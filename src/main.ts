@@ -27,7 +27,6 @@ import './learn/lessons/find-it/find-it.css';
 import './learn/scale/scale.css';
 import './today/today.css';
 import './drills/drills.css';
-import './lab/lab.css';
 import './settings/settings.css';
 import './intro/intro.css';
 

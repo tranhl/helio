@@ -73,29 +73,6 @@ export interface TimerOptions {
   a4?: number;
 }
 
-/** A finished run, kept to compare tempos, and to copy out whole. */
-export interface TimingRecord extends Tempo {
-  summary: TimingSummary;
-  /** Each note: where it was, how far off it was heard (ms), what pitch, and how long the app took (ms). */
-  notes: { string: number; fret: number; midi: number; offset: number | null; heard: number | null; lag: number | null }[];
-  extras: ExtraNote[];
-}
-
-/**
- * A note heard that no planned note took, to find out what it was: when (ms from the first
- * beat; below 0 in the count-in), the planned note nearest it (its index, or null outside the
- * walk) and how far from it (ms), how far from the nearest click (ms), and its pitch (MIDI).
- * A click picked up from the speakers would come at much the same time after every click; a
- * fretting finger landing, at the next note's pitch, some way before it.
- */
-export interface ExtraNote {
-  at: number;
-  near: number | null;
-  offset: number | null;
-  fromClick: number;
-  heard: number | null;
-}
-
 /** A run played to its end: what was planned, each note and what was heard for it, and the notes heard besides. */
 export interface FinishedRun {
   plan: TimingPlan;

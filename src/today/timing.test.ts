@@ -3,7 +3,7 @@ import { CLICK, CLICK_ATTACK, CLICK_LENGTH } from '../rhythm/metronome.ts';
 import { magnitudeSpectrum } from '../common/audio/fft.ts';
 import { bandLevelDb } from '../common/audio/chroma.ts';
 import { ONSET_THRESHOLD } from '../common/audio/listener.ts';
-import { countIn, matchNotes, NoteTimer, planRun, recordRun, summarize } from './timing.ts';
+import { countIn, matchNotes, NoteTimer, planRun, summarize } from './timing.ts';
 import { SCALE_PATTERNS, scaleRun, spiderWalk } from './exercises.ts';
 import { BOX_NUMBERS } from '../learn/scale/scale.ts';
 import { mulberry32, strum } from '../common/audio/testing/synth.ts';
@@ -39,21 +39,6 @@ test('each note heard goes to the planned note nearest it; one in the count-in, 
   expect(results.slice(0, 4).map((r) => r.heard?.at ?? null)).toEqual([0.02, 0.98, null, 3.05]);
   expect(extras.map((e) => e.at)).toEqual([-0.8, 1.2]);
   expect(summarize(results, extras)).toMatchObject({ notes: 48, found: 3, right: 2, medianError: 20, meanOffset: 17, extras: 2 });
-});
-
-test('a run kept says when each extra note came: from the note nearest it, and from the click', () => {
-  const plan = planRun(spiderWalk(1), { bpm: 120, perBeat: 2 }); // a click every 0.5 s, a note every 0.25 s
-  const heard: HeardNote[] = [
-    { at: -0.49, midi: null, lag: 0.1 }, // the speakers' click, in the count-in
-    { at: 0.01, midi: 41, lag: 0.1 },
-    { at: 0.18, midi: 42, lag: 0.1 }, // a finger landing on the next note before it's picked
-    { at: 0.26, midi: 42, lag: 0.1 },
-  ];
-  const { results, extras } = matchNotes(plan, heard);
-  expect(recordRun(plan, results, extras).extras).toEqual([
-    { at: -490, near: null, offset: null, fromClick: 10, heard: null },
-    { at: 180, near: 1, offset: -70, fromClick: 180, heard: 42 },
-  ]);
 });
 
 /** How the spider walk is played and heard in a test. */

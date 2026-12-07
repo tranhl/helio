@@ -14,7 +14,6 @@
   import { navigation } from './navigation.svelte.ts';
   import { drills } from '../drills/drills.svelte.ts';
   import { enabled } from '../common/env.ts';
-  import { noteTiming } from '../lab/note-timing.svelte.ts';
   import { rhythm } from '../rhythm/rhythm.svelte.ts';
   import { today } from '../today/today.svelte.ts';
   import { setShowChart, setTimeLimit } from '../trainer/setup/run-setup.ts';
@@ -27,7 +26,6 @@
   import TopBar from './TopBar.svelte';
   import LearnView from '../learn/LearnView.svelte';
   import DrillsView from '../drills/DrillsView.svelte';
-  import NoteTimingView from '../lab/NoteTimingView.svelte';
   import RhythmView from '../rhythm/RhythmView.svelte';
   import TodayBanner from '../today/TodayBanner.svelte';
   import TodayView from '../today/TodayView.svelte';
@@ -68,7 +66,6 @@
     const message = 'Stopped: the app was in the background.';
     if (trainer.running) trainer.stop(message);
     rhythm.stop(message);
-    noteTiming.stop(message);
     today.stop(message);
     drills.stop(message);
     stopLessons(message);
@@ -94,7 +91,7 @@
     }
     const activates = tag === 'BUTTON' || input?.type === 'checkbox'; // Space clicks these itself
 
-    const runs = { rhythm, timing: noteTiming, today, drills }; // the views whose runs Space starts and stops
+    const runs = { rhythm, today, drills }; // the views whose runs Space starts and stops
     if (navigation.view in runs && event.code === 'Space' && !dialogs.settings) {
       if (activates) return;
       event.preventDefault();
@@ -143,7 +140,6 @@
     mic.onLost = (message) => {
       if (trainer.running) trainer.stop(message);
       rhythm.stop(message);
-      noteTiming.stop(message);
       today.stop(message);
       drills.stop(message);
       stopLessons(message);
@@ -186,7 +182,6 @@
 <LearnView />
 {#if enabled('today')}<TodayView />{/if}
 {#if enabled('drills')}<DrillsView />{/if}
-{#if enabled('noteTiming')}<NoteTimingView />{/if}
 <TunerView />
 <SettingsDialog />
 <IntroDialog />

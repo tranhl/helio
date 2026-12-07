@@ -1,8 +1,8 @@
 /**
- * Single notes timed against a click, for the daily plan's exercises (and the Note timing
- * prototype). Each note picked is spotted as the Rhythm view spots a strum (an onset, pinned
- * down to a few milliseconds by locateOnset); then its pitch is read from the audio just after
- * it began, before the next note can blur it. Times are in seconds from the first beat; the
+ * Single notes timed against a click, for the daily plan's exercises and Drills. Each note
+ * picked is spotted as the Rhythm view spots a strum (an onset, pinned down to a few
+ * milliseconds by locateOnset); then its pitch is read from the audio just after it began,
+ * before the next note can blur it. Times are in seconds from the first beat; the
  * runner (runner.svelte.ts) turns the audio clock into these.
  */
 import { gradeStrum } from '../rhythm/rhythm.ts';
@@ -11,7 +11,7 @@ import { COARSE_ONSET, OnsetDetector, STRONG_ONSET, locateOnset } from '../commo
 import { fft } from '../common/audio/fft.ts';
 import { STRING_MIDI } from '../common/chords/chords.ts';
 import type { Place } from '../learn/scale/scale.types.ts';
-import type { HeardNote, NoteGrade, NoteResult, PlannedNote, Tempo, TimerOptions, TimingPlan, TimingRecord, TimingSummary } from './timing.types.ts';
+import type { HeardNote, NoteGrade, NoteResult, PlannedNote, Tempo, TimerOptions, TimingPlan, TimingSummary } from './timing.types.ts';
 
 /** Seconds after a note begins that its pitch is read from: past the pick's scrape. */
 const PITCH_FROM = 0.015;
@@ -188,34 +188,6 @@ export function summarize(results: NoteResult[], extras: HeardNote[]): TimingSum
     spread: ms(spread),
     medianLag: ms(median(found.map((f) => f.heard.lag))),
     extras: extras.length,
-  };
-}
-
-/** A finished run, to keep and copy out. */
-export function recordRun(plan: TimingPlan, results: NoteResult[], extras: HeardNote[]): TimingRecord {
-  return {
-    bpm: plan.bpm,
-    perBeat: plan.perBeat,
-    summary: summarize(results, extras),
-    notes: results.map(({ note, heard }) => ({
-      string: note.string,
-      fret: note.fret,
-      midi: note.midi,
-      offset: heard ? ms(heard.at - note.at) : null,
-      heard: heard?.midi ?? null,
-      lag: heard ? ms(heard.lag) : null,
-    })),
-    extras: extras.map(({ at, midi }) => {
-      const i = Math.round(at / plan.slot);
-      const near = i >= 0 && i < plan.notes.length ? i : null;
-      return {
-        at: ms(at) ?? 0,
-        near,
-        offset: near === null ? null : ms(at - plan.notes[near].at),
-        fromClick: ms(at - Math.round(at / plan.beat) * plan.beat) ?? 0,
-        heard: midi,
-      };
-    }),
   };
 }
 

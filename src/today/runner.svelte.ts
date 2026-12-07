@@ -1,7 +1,7 @@
 /**
  * A run of notes played with the click, timed note by note (see timing.ts): four clicks count
  * it in, then each note is heard, timed and its pitch checked as it's played. Today's
- * exercises run on it, and so does the Note timing prototype.
+ * exercises run on it, and so does Drills.
  *
  * Times are as in the Rhythm view: the run is planned in seconds from the first beat (`t0`,
  * on the audio clock); the click leaves the speakers `outputLatency` later, and the guitar

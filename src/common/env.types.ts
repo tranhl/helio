@@ -4,4 +4,4 @@
 export type Env = 'dev' | 'prod';
 
 /** A feature that is on in some environments only. */
-export type Flag = 'audioDiagnostics' | 'noteTiming' | 'today' | 'drills';
+export type Flag = 'audioDiagnostics' | 'today' | 'drills';

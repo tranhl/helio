@@ -1,7 +1,7 @@
 /*
  * The Today view (dev only): the contributions grid, the day's plan block by block, the
  * exercise played here, the bar shown while a block is played elsewhere; and a run's notes as
- * a strip of boxes (NoteStrip.svelte), which the Note timing prototype shows too.
+ * a strip of boxes (NoteStrip.svelte).
  */
 
 .lesson-part.today-part {
