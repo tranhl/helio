@@ -12,6 +12,7 @@
   import Check from '../common/Check.svelte';
   import ContributionGrid from './log/ContributionGrid.svelte';
   import ExerciseRun from './ExerciseRun.svelte';
+  import MoveOn from './MoveOn.svelte';
   import Segmented from '../common/Segmented.svelte';
 
   const plan = $derived(today.plan);
@@ -76,14 +77,7 @@
           {#if active && isTimed(block) && run}
             <ExerciseRun {block} {run} />
           {/if}
-          {#if today.upNext?.from === block.kind && today.upcoming}
-            <div class="up-next" id="todayUpNext" role="status">
-              <span>Up next in {today.upNext.left} s: <strong>{blockTitle(today.upcoming)}</strong></span>
-              <span class="spacer"></span>
-              <button type="button" class="btn small primary" onclick={() => today.moveOn()}>Go now</button>
-              <button type="button" class="btn small ghost" onclick={() => today.stay()}>Stay here</button>
-            </div>
-          {/if}
+          {#if today.upNext?.from === block.kind}<MoveOn id="todayUpNext" />{/if}
         </li>
       {/each}
     </ol>

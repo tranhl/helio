@@ -276,16 +276,67 @@
   font-size: 13px;
 }
 
-/* The block just done, and the next coming up by itself. */
-.up-next {
+/* The plan about to move on: the seconds left as a number and a bar draining to nothing. */
+.move-on {
   grid-column: 1 / -1;
+  flex-basis: 100%;
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  padding: 10px 12px;
+  padding: 10px 12px 14px;
   border: 2px solid var(--accent);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.move-on-count {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  animation: move-on-tick 240ms ease-out;
+}
+
+.move-on-text {
+  flex: 1;
   font-weight: 700;
+}
+
+.move-on-drain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: move-on-drain var(--move-on) linear forwards;
+}
+
+@keyframes move-on-tick {
+  from {
+    transform: scale(1.25);
+  }
+}
+
+@keyframes move-on-drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .move-on-count,
+  .move-on-drain {
+    animation: none;
+  }
 }
 
 .today-run {

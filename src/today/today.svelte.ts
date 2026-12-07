@@ -25,7 +25,7 @@ import type { Frame } from '../common/audio/listener.types.ts';
 
 const DAY_KEY = storageKey('today:v1');
 /** Seconds from the block under way being done to the plan moving on. */
-const MOVE_ON = 5;
+export const MOVE_ON = 5;
 
 /** The block each thing finished elsewhere does. */
 const DOES: Partial<Record<Activity, ExerciseKind>> = { chords: 'chords', rhythm: 'rhythm', lesson: 'lesson' };
