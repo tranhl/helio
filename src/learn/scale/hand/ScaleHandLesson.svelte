@@ -6,7 +6,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { BOXES, degreeOf, FINGERS, G_MAJOR, noteName, STRING_LABELS } from '../scale.ts';
-  import { BUILD, BUILD_HAND, buildStep, handAt, placesOf, TOP, TWINS } from './hand.ts';
+  import { BUILD, BUILD_HAND, buildStep, handAt, placesOf, placesText, TOP, TWINS } from './hand.ts';
   import { scaleHand as lesson } from './scale-hand.svelte.ts';
   import Check from '../../../common/Check.svelte';
   import LessonBar from '../../lessons/LessonBar.svelte';
@@ -23,7 +23,7 @@
   const twinPlaces = $derived(placesOf(lesson.twin));
   const twinDots = $derived(twinPlaces.map((place): NeckDot => ({ ...place, label: name(lesson.twin), kind: 'root' })));
 
-  // 2: box 1 so far, the note to play ringed, and where it would have been, past the pinky.
+  // 2: box 1 so far, the note to play circled, and where it would have been, past the pinky.
   const said = $derived(buildStep(lesson.step));
   const buildDots = $derived([
     ...BUILD.slice(0, lesson.step).map(
@@ -60,8 +60,9 @@
   <span class="interactive-tag"><span aria-hidden="true"></span>Interactive lesson: have your guitar ready</span>
   <h1 class="learn-title small">The scale under one hand</h1>
   <p class="learn-lede">
-    Along one string, G major takes twelve frets and your hand never stops moving. Guitarists keep the hand still instead, and fetch the notes from the other
-    strings. All the notes of the scale your hand can reach in one place are called a box.
+    This lesson uses G major, the major scale that starts on G. Along one string it takes twelve frets, and your hand never stops moving. Guitarists keep the
+    hand still instead, and fetch the notes from the other strings. All the notes of the scale your hand can reach without sliding along the neck are called a
+    box.
   </p>
 </div>
 
@@ -69,14 +70,24 @@
   <div class="part-text">
     <h2 id="handPart1"><span class="part-no">1</span>The same note is in more than one place</h2>
     <p>
-      Each string starts on the note five frets up the string below it (four, from G to B). So the A at fret 5 on the low E string is the same A as the open
-      A string: same pitch, same sound. Most notes are in two or three places.
+      Play fret 5 on the low E string, then the open A string, played without pressing any fret. They're the same note, A, and exactly as high. That's how a
+      guitar is tuned: each open string is the note at fret 5 of the next thicker string. The one exception is the B string, which is the note at fret 4 of the
+      G string.
+    </p>
+    <p>
+      So a note on one string is also on the next thinner string, five frets lower (four lower, from G to B). Most notes are in two, three or four places. Pick
+      one to see them all.
+    </p>
+    <p>
+      Each place shown is the very same note, not just one with the same name. Twelve frets up any string, every note comes back higher, the way do comes back
+      after ti: that's an octave. Notes an octave apart share a name, and aren't shown here.
     </p>
   </div>
   <div class="play-row">
     <span class="field-label">Show every</span>
     <Segmented id="handTwin" aria-label="Show every" options={twinOptions} value={lesson.twin} onpick={(midi) => (lesson.twin = midi)} />
   </div>
+  <p class="say" id="handTwinSay" aria-live="polite">{placesText(lesson.twin)}</p>
   <ScaleNeck
     from={0}
     to={TOP}
@@ -84,14 +95,19 @@
     id="handTwins"
     label="Every place the same {name(lesson.twin)} is, frets 0 to {TOP}: {twinPlaces.map((p) => `${STRING_LABELS[p.string]} string fret ${p.fret}`).join(', ')}"
   />
+  <p class="key-note">
+    The neck is drawn as if you held your guitar up in front of you, strings facing you and the neck to the left: the thinnest string, high e, at the top, and
+    the thickest, low E, at the bottom. Fret numbers run along the top; 0 is the open string.
+  </p>
 </section>
 
 <section class="lesson-part scale-part" aria-labelledby="handPart2">
   <div class="part-text">
     <h2 id="handPart2"><span class="part-no">2</span>Build a box, one note at a time</h2>
     <p>
-      Put your index finger on fret 2 and leave your hand there: one finger per fret, frets 2 to 5. Start on G and climb the scale. Each time, find the next
-      note without moving your hand. Play the ringed note and the next one comes up, or press Next note.
+      Put your index finger on fret 2, then give each finger its own fret: middle on 3, ring on 4, pinky on 5. Leave your hand there. Start on G, the root: the
+      note the scale starts on and is named after. Then play up the scale, finding each next note without moving your hand. Play the circled note and the next
+      one comes up, or press Next note.
     </p>
   </div>
   <div class="play-row">
@@ -116,10 +132,15 @@
       .map((n) => `${name(n.midi)} on ${STRING_LABELS[n.string]} ${n.fret}`)
       .join(', ')}"
   />
+  <p class="key-note">
+    Numbers are the notes of the scale, 1 to 7; yellow 1 is G, the root. Shaded: the frets under your hand. Circled: the note to play. Green: notes played.
+    Dashed: where the note would be on the string you were on, past your pinky.
+  </p>
   {#if lesson.step === BUILD.length}
     <p class="say good" id="handBuilt">
-      {#if lesson.built}<Check />{/if}That's a box: every note of G major your hand reaches from fret 2. 17 notes, over two octaves, and your hand never moved.
-      The rule that built it: stay under your hand, and when the next note is out of reach, it's on the next string.
+      {#if lesson.built}<Check />{/if}That's a box: every note of G major your hand reaches with your index finger on fret 2. 17 notes, over two octaves, and
+      your hand never moved. The rule that built it: stay under your hand, and when the next note is past your pinky, play it on the next string, five frets
+      lower (four, from G to B).
     </p>
   {/if}
 </section>
@@ -128,8 +149,10 @@
   <div class="part-text">
     <h2 id="handPart3"><span class="part-no">3</span>Move your hand, get another box</h2>
     <p>
-      Slide your hand up the neck and different notes fall under it. In some places the whole scale fits under four fingers. In others a note sits a fret
-      outside, and a finger stretches for it. Five places cover the whole neck, each overlapping the next: those are the five boxes, numbered up the neck.
+      Slide your hand up the neck, toward the guitar's body, and different notes fall under it. In most places the scale has gaps: play up from the lowest note
+      under your hand and some notes are missing, so you'd have to move. In five places every note is there, all under your four fingers or a fret outside,
+      where your index finger or pinky stretches for it. Those are the five boxes, numbered up the neck. Each shares some notes with the next, and together they
+      cover the neck.
     </p>
   </div>
   <div class="play-row">
@@ -150,8 +173,8 @@
     label="G major with your index finger on fret {lesson.hand}: {at.text}"
   />
   <p class="key-note">
-    Numbers are the notes of the scale; yellow 1 is G, the root. Dashed: a note a fret outside your hand, that a finger stretches for. Grey: out of reach from
-    here.
+    Numbers are the notes of the scale, 1 to 7; yellow 1 is G, the root. Shaded: the frets under your four fingers. Dashed: a note a fret outside your hand,
+    that your index finger or pinky stretches for. Grey: out of reach from here.
   </p>
   <div class="play-row">
     <span class="hint">Up next: play box 1 up and back down while the app listens.</span>
@@ -160,4 +183,4 @@
   </div>
 </section>
 
-<LessonBar heard={lesson.heard || 'Play the ringed note in part 2.'} />
+<LessonBar heard={lesson.heard || 'Play the circled note in part 2.'} />

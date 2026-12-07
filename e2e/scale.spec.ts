@@ -40,7 +40,7 @@ test('scale: the path tab leads to lesson 0, which follows one octave up the low
   await expect(page.locator('#scaleBasicsStart')).toContainText('Done');
 });
 
-test('scale: in lesson 1, each ringed note played builds box 1 a note further, crossing strings past the pinky', async ({ page }) => {
+test('scale: in lesson 1, each circled note played builds box 1 a note further, crossing strings past the pinky', async ({ page }) => {
   await page.goto('/#learn/scale-hand');
   await expect(page.locator('#lessonListening')).toHaveText('Listening');
   await expect(page.locator('#handStep')).toHaveText('Note 1 of 17');
