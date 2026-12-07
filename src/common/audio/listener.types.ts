@@ -40,4 +40,4 @@ export interface OnsetOptions {
   maxHz?: number;
 }
 
-export type FilterType = 'highpass' | 'lowpass' | 'notch';
+export type FilterType = 'highpass' | 'lowpass';

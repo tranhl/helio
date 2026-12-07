@@ -10,7 +10,7 @@
  * the click as it's heard (see eachFrame).
  */
 import { COARSE_ONSET, ONSET_THRESHOLD, OnsetDetector, STRONG_ONSET, locateOnset } from '../common/audio/listener.ts';
-import { CLICK_HZ, Metronome } from './metronome.ts';
+import { Metronome } from './metronome.ts';
 import { countdownAt } from '../common/countdown.ts';
 import { eachFrame } from '../common/audio/sync.ts';
 import {
@@ -207,7 +207,7 @@ class Rhythm {
     const loud = frame.voiced || run.onsets.newestLevelDb(frame.samples) > settings.gateDb;
     if (run.onsets.detect(frame.samples, end, loud)) {
       const before =
-        locateOnset(frame.samples, run.ctx.sampleRate, 0.1, { ignoreHz: CLICK_HZ }) ??
+        locateOnset(frame.samples, run.ctx.sampleRate, 0.1) ??
         (run.onsets.lastFlux >= STRONG_ONSET ? COARSE_ONSET : null);
       const at = before === null ? null : end - before - shift;
       if (at !== null && at > -MATCH_WINDOW && at < run.plan.length + MATCH_WINDOW) {

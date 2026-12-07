@@ -1,7 +1,7 @@
 /** A run with the click coming back through the speakers, as a test has it. */
 export interface Scene {
-  /** The app's click, or a woodblock right where a pick's attack is listened for. */
-  click?: 'app' | 'wood';
+  /** The app's click, right where a pick's attack is listened for, or a pure tone well above it, as the cues are. */
+  click?: 'app' | 'tone';
   /** Seconds from a click being played to it reaching the mic's audio, and what the browser says it is. */
   delay?: number;
   reported?: number | null;

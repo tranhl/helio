@@ -74,18 +74,16 @@ export function heardBack(played: Played[], length: number, { sampleRate = 48000
 }
 
 /**
- * A struck woodblock, as a click the app doesn't play (yet): two notes dying away and the knock
- * of the strike, right where a pick's attack is listened for. The accent is higher and louder.
+ * A pure tone, rising gently and dying away, well above the notes the app listens for: as the
+ * sound cues are, and as the metronome's click was. The accent is higher and louder.
  */
-export function woodClick(accent: boolean, sampleRate = 48000): Float32Array {
-  const out = new Float32Array(Math.round(0.04 * sampleRate));
-  const hz = accent ? 1650 : 1100;
-  const rand = mulberry32(accent ? 11 : 12);
+export function toneClick(accent: boolean, sampleRate = 48000): Float32Array {
+  const [attack, length] = [0.005, 0.045];
+  const out = new Float32Array(Math.round(length * sampleRate));
   for (let i = 0; i < out.length; i++) {
     const t = i / sampleRate;
-    const edges = Math.min(1, t / 0.0005, (out.length - i) / (0.002 * sampleRate));
-    const notes = Math.exp(-t / 0.006) * Math.sin(2 * Math.PI * hz * t) + 0.5 * Math.exp(-t / 0.003) * Math.sin(2 * Math.PI * 2.76 * hz * t);
-    out[i] = (accent ? 0.6 : 0.38) * edges * (notes + 0.3 * Math.exp(-t / 0.0008) * (2 * rand() - 1));
+    const strength = t < attack ? 1e-4 ** (1 - t / attack) : 1e-4 ** ((t - attack) / (length - attack));
+    out[i] = (accent ? 0.6 : 0.38) * strength * Math.sin(2 * Math.PI * (accent ? 8400 : 7000) * t);
   }
   return out;
 }

@@ -2,19 +2,33 @@ import type { Click } from './metronome.types.ts';
 import type { Play } from '../common/audio/audio.types.ts';
 
 /**
- * Rhythm mode's metronome. Its clicks are pure tones well above the notes the app listens
- * for and above the band the strum detector watches (up to 3 kHz). The strum locator
- * notches them out too (locateOnset's ignoreHz), so a click the mic picks up through the
- * speakers is never taken for a strum, or for when one began.
+ * The metronome's click: a short, dry tick like a studio click track's. The knock of a strike
+ * and two notes that die away in a few hundredths of a second, higher and louder on the bar's
+ * first beat.
+ *
+ * It sounds right where a pick's attack is listened for, so its pitch doesn't keep it out of
+ * the strum and note timers' way: a click the mic picks up through the speakers is taken out
+ * of the audio by the echo canceller instead (common/audio/echo.ts). Its notes are above the
+ * 1.4 kHz the chord detector listens up to, as the sound cues are.
  */
-export const CLICK = { accent: 8400, beat: 7000 }; // Hz: the bar's first beat, and the others
-export const CLICK_HZ = [CLICK.beat, CLICK.accent];
-export const CLICK_ATTACK = 0.005; // seconds; a gentle attack keeps the click's energy near its pitch
-export const CLICK_LENGTH = 0.045;
-const CLICK_GAIN = { accent: 0.6, beat: 0.38 };
+const CLICK = { accent: 2400, beat: 1600 }; // Hz: the bar's first beat, and the others
+const CLICK_GAIN = { accent: 0.46, beat: 0.29 }; // it peaks at about 0.57 and 0.37
+const CLICK_LENGTH = 0.04; // seconds
+const OVERTONE = { times: 2.76, gain: 0.5, ring: 0.003 }; // a struck bar's second note: higher, quieter, sooner gone
+const RING = 0.006; // seconds for the note to die away to 1/e
+const KNOCK = { gain: 0.3, ring: 0.0008 }; // the strike: a burst of noise
+const EDGES = [0.0005, 0.002]; // seconds it comes in over, and is faded out over at its end
 
-const SILENT = 1e-4; // the share of its strength a click rises from and dies away to
 const made = new Map<string, Float32Array>();
+
+/** Noise that's the same each time it's made, from `seed`: -1 to 1. */
+function noise(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 2 ** 31 - 1;
+  };
+}
 
 /** A click's samples at full volume. The same samples each time it's asked for (the echo canceller tells sounds apart by them). */
 export function clickSound(accent: boolean, sampleRate: number): Float32Array {
@@ -22,10 +36,13 @@ export function clickSound(accent: boolean, sampleRate: number): Float32Array {
   let sound = made.get(key);
   if (sound) return sound;
   sound = new Float32Array(Math.round(CLICK_LENGTH * sampleRate));
+  const hz = accent ? CLICK.accent : CLICK.beat;
+  const knock = noise(accent ? 11 : 12);
   for (let i = 0; i < sound.length; i++) {
     const t = i / sampleRate;
-    const strength = t < CLICK_ATTACK ? SILENT ** (1 - t / CLICK_ATTACK) : SILENT ** ((t - CLICK_ATTACK) / (CLICK_LENGTH - CLICK_ATTACK));
-    sound[i] = (accent ? CLICK_GAIN.accent : CLICK_GAIN.beat) * strength * Math.sin(2 * Math.PI * (accent ? CLICK.accent : CLICK.beat) * t);
+    const edges = Math.min(1, t / EDGES[0], (sound.length - i) / (EDGES[1] * sampleRate));
+    const notes = Math.exp(-t / RING) * Math.sin(2 * Math.PI * hz * t) + OVERTONE.gain * Math.exp(-t / OVERTONE.ring) * Math.sin(2 * Math.PI * OVERTONE.times * hz * t);
+    sound[i] = (accent ? CLICK_GAIN.accent : CLICK_GAIN.beat) * edges * (notes + KNOCK.gain * Math.exp(-t / KNOCK.ring) * knock());
   }
   made.set(key, sound);
   return sound;

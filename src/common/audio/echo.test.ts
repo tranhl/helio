@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { delayed, EchoCanceller } from './echo.ts';
 import { clickSound } from '../../rhythm/metronome.ts';
-import { heardBack, roomPath, woodClick } from './testing/room.ts';
+import { heardBack, roomPath, toneClick } from './testing/room.ts';
 import { mulberry32, strum } from './testing/synth.ts';
 import type { Played } from './testing/room.types.ts';
 import type { Scene } from './echo.test.types.ts';
@@ -26,7 +26,7 @@ const note = (string: number, fret: number, seconds: number, seed: number) => {
  * guitar plays a note on every click and one between), and what it did.
  */
 function run({ click = 'app', delay = 0.062, reported = 0.045, driftPpm = 0, movedShare = 0, loud = 1, noteOverFirst = false, stops = Infinity, silent = false, gapAt = Infinity }: Scene = {}) {
-  const sounds = { accent: click === 'app' ? clickSound(true, SR) : woodClick(true), beat: click === 'app' ? clickSound(false, SR) : woodClick(false) };
+  const sounds = { accent: click === 'app' ? clickSound(true, SR) : toneClick(true), beat: click === 'app' ? clickSound(false, SR) : toneClick(false) };
   const length = Math.ceil((T0 + BEATS * BEAT + 0.5) * SR);
   const played: Played[] = [];
   // Played early by the delay, so each click reaches the mic with the note played to it.
@@ -79,53 +79,54 @@ test('a sound shifted by part of a sample is the sound as it was between its sam
   }
 });
 
-test("the app's click, heard back through the speakers, is learned over the count-in and taken out from under the guitar", () => {
-  const still = run();
-  console.info(`the app's click: ${still.removedDb.toFixed(1)} dB taken out; learned from ${still.stats.learned} hearings`);
-  expect(still.stats.learned, 'learned from the four count-in clicks, and never from one with the guitar over it').toBe(4);
-  expect(still.removedDb).toBeGreaterThan(20);
+test("the app's click, heard back through the speakers, is learned over the count-in and taken out from under the guitar, louder or not", () => {
+  const rows = [1, 3].map((loud) => ({ loud, ...run({ loud }) }));
+  console.info(rows.map((r) => `the app's click ×${r.loud}: ${r.removedDb.toFixed(1)} dB taken out; learned from ${r.stats.learned} hearings`).join('\n'));
+  expect(rows[0].stats.learned, 'learned from the four count-in clicks, and never from one with the guitar over it').toBe(4);
+  expect(rows[0].removedDb, 'as loud as the pick').toBeGreaterThan(16);
+  expect(rows[1].removedDb, 'three times as loud').toBeGreaterThan(23);
 });
 
-test('a woodblock click, right where a pick is listened for, is taken out too, louder or not', () => {
-  const rows = [1, 3].map((loud) => ({ loud, ...run({ click: 'wood', loud }) }));
-  console.info(rows.map((r) => `woodblock ×${r.loud}: ${r.removedDb.toFixed(1)} dB taken out`).join('\n'));
-  expect(rows[0].removedDb, 'as loud as the pick').toBeGreaterThan(12);
-  expect(rows[1].removedDb, 'three times as loud').toBeGreaterThan(20);
+test('a pure tone, as the sound cues are, is taken out too', () => {
+  const tone = run({ click: 'tone' });
+  console.info(`a pure tone: ${tone.removedDb.toFixed(1)} dB taken out; learned from ${tone.stats.learned} hearings`);
+  expect(tone.stats.learned).toBe(4);
+  expect(tone.removedDb).toBeGreaterThan(20);
 });
 
 test('it is found whatever the delay, with the browser saying what it is or not', () => {
   for (const [delay, reported] of [[0.062, null], [0.02, 0.02], [0.14, 0.09]] as const) {
-    const { removedDb } = run({ click: 'wood', delay, reported });
+    const { removedDb } = run({ delay, reported });
     console.info(`${delay * 1000} ms late, reported as ${reported}: ${removedDb.toFixed(1)} dB taken out`);
-    expect(removedDb, `${delay * 1000} ms late, reported as ${reported}`).toBeGreaterThan(12);
+    expect(removedDb, `${delay * 1000} ms late, reported as ${reported}`).toBeGreaterThan(16);
   }
 });
 
 test('the delay is followed as it drifts, when the speakers and the mic keep their own clocks', () => {
-  const rows = [20, 100].map((driftPpm) => ({ driftPpm, ...run({ click: 'wood', driftPpm }) }));
+  const rows = [20, 100].map((driftPpm) => ({ driftPpm, ...run({ driftPpm }) }));
   console.info(rows.map((r) => `drifting ${r.driftPpm} ppm: ${r.removedDb.toFixed(1)} dB taken out`).join('\n'));
   expect(rows[0].removedDb, '20 parts per million').toBeGreaterThan(16);
-  expect(rows[1].removedDb, '100 parts per million').toBeGreaterThan(13);
-  const app = run({ driftPpm: 100 });
-  console.info(`the app's click, drifting 100 ppm: ${app.removedDb.toFixed(1)} dB taken out`);
-  expect(app.removedDb, "the app's click, 100 parts per million").toBeGreaterThan(20);
+  expect(rows[1].removedDb, '100 parts per million').toBeGreaterThan(17);
+  const tone = run({ click: 'tone', driftPpm: 100 });
+  console.info(`a pure tone, drifting 100 ppm: ${tone.removedDb.toFixed(1)} dB taken out`);
+  expect(tone.removedDb, 'a pure tone, 100 parts per million').toBeGreaterThan(20);
 });
 
 test('what stays the same is still taken out when the player moves and some of the room changes', () => {
-  const moved = run({ click: 'wood', movedShare: 0.4 });
+  const moved = run({ movedShare: 0.4 });
   console.info(`40% of the reflections moved: ${moved.removedDb.toFixed(1)} dB taken out`);
-  expect(moved.removedDb).toBeGreaterThan(11);
+  expect(moved.removedDb).toBeGreaterThan(13);
 });
 
 test('with headphones on nothing comes back, nothing is learned, and the audio is left as it was', () => {
   const headphones = run({ loud: 0 });
   expect(headphones.stats.learned).toBe(0);
   expect(headphones.touched, 'samples changed').toBe(0);
-  expect(run({ click: 'wood', loud: 0 }).touched, 'samples changed, with the woodblock').toBe(0);
+  expect(run({ click: 'tone', loud: 0 }).touched, 'samples changed, with a pure tone').toBe(0);
 });
 
 test('a click with a note over it in the count-in is not learned from, and nothing is made worse', () => {
-  const over = run({ click: 'wood', noteOverFirst: true });
+  const over = run({ noteOverFirst: true });
   expect(over.stats.learned, 'the three clean clicks').toBe(3);
   console.info(`a note over the first click: ${over.removedDb.toFixed(1)} dB taken out`);
   expect(over.removedDb, 'the other click is still taken out').toBeGreaterThan(1);

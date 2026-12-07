@@ -3,7 +3,9 @@ import { CHORDS, chordOf } from '../common/chords/chords.ts';
 import { magnitudeSpectrum } from '../common/audio/fft.ts';
 import { analyseSpectrum, bandLevelDb, buildTemplates, STRICTNESS } from '../common/audio/chroma.ts';
 import { COARSE_ONSET, ONSET_THRESHOLD, OnsetDetector, STRONG_ONSET, locateOnset } from '../common/audio/listener.ts';
-import { CLICK, CLICK_ATTACK, CLICK_HZ, CLICK_LENGTH } from './metronome.ts';
+import { clickSound } from './metronome.ts';
+import { EchoCanceller } from '../common/audio/echo.ts';
+import { heardBack, roomPath } from '../common/audio/testing/room.ts';
 import {
   BarJudge,
   CUSTOM,
@@ -55,12 +57,16 @@ function record(events: (StrumOptions & { frets: number[]; at: number; until?: n
   return audio;
 }
 
-/** Runs the listener's analysis over a recording, frame by frame, as the app does. */
-function* frames(audio: Float32Array, { notes = false, tone = 'clean' }: { notes?: boolean; tone?: ToneName } = {}) {
+/**
+ * Runs the listener's analysis over a recording, frame by frame, as the app does: with a
+ * canceller, the app's own sounds are taken out of each frame first.
+ */
+function* frames(audio: Float32Array, { notes = false, tone = 'clean', canceller }: { notes?: boolean; tone?: ToneName; canceller?: EchoCanceller } = {}) {
   const onsets = new OnsetDetector(SR, { maxHz: 3000, threshold: ONSET_THRESHOLD[tone] });
   for (let now = SIZE / SR; now < audio.length / SR; now += HOP) {
     const end = Math.round(now * SR);
-    const window = audio.subarray(end - SIZE, end);
+    const window = audio.slice(end - SIZE, end);
+    canceller?.clean(window, end);
     const mag = magnitudeSpectrum(window);
     const levelDb = bandLevelDb(mag, SR);
     const voiced = levelDb > -50;
@@ -73,11 +79,11 @@ function* frames(audio: Float32Array, { notes = false, tone = 'clean' }: { notes
 }
 
 /** Strum times as the Rhythm tab hears them: an onset, pinned down by locateOnset where it can. */
-function heardStrums(audio: Float32Array, { ignoreHz = [], tone }: { ignoreHz?: number[]; tone?: ToneName } = {}): number[] {
+function heardStrums(audio: Float32Array, { tone, canceller }: { tone?: ToneName; canceller?: EchoCanceller } = {}): number[] {
   const times: number[] = [];
-  for (const frame of frames(audio, { tone })) {
+  for (const frame of frames(audio, { tone, canceller })) {
     if (!frame.onset) continue;
-    const before = locateOnset(frame.window, SR, 0.1, { ignoreHz }) ?? (frame.flux >= STRONG_ONSET ? COARSE_ONSET : null);
+    const before = locateOnset(frame.window, SR, 0.1) ?? (frame.flux >= STRONG_ONSET ? COARSE_ONSET : null);
     if (before !== null) times.push(frame.now - before);
   }
   return times;
@@ -155,33 +161,33 @@ test('strums are timed to within a few milliseconds', () => {
   expect(errors[errors.length - 1], 'worst error (a slow up strum, spread over 50 ms)').toBeLessThan(0.025);
 });
 
-/** Adds metronome clicks ({ at, accent }) to a recording, shaped as the app plays them. */
-function addClicks(audio: Float32Array, clicks: { at: number; accent: boolean }[], level: number): void {
-  for (const { at, accent } of clicks) {
-    const hz = accent ? CLICK.accent : CLICK.beat;
-    const from = Math.round(at * SR);
-    const to = Math.min(audio.length, Math.round((at + CLICK_LENGTH) * SR));
-    for (let i = from; i < to; i++) {
-      const t = i / SR - at;
-      const env = t < CLICK_ATTACK ? 1e-4 ** (1 - t / CLICK_ATTACK) : 1e-4 ** ((t - CLICK_ATTACK) / (CLICK_LENGTH - CLICK_ATTACK));
-      audio[i] += level * (accent ? 1 : 0.63) * env * Math.sin(2 * Math.PI * hz * t);
-    }
-  }
-}
-
-test('the metronome is never taken for a strum', () => {
-  // A click every 0.3 s, as loud at the mic as the pick's attack, with a strum 20–40 ms
-  // behind every other click: strums are timed to themselves, not to the click before them.
+test('the metronome, heard back through the speakers, is never taken for a strum', () => {
+  // A click every 0.3 s, as loud at the mic as the pick's attack: four to count in, then a
+  // strum 20–40 ms behind every other click. The click sounds right where a strum is listened
+  // for, so it's the echo canceller that keeps strums timed to themselves, not to the click
+  // before them. Only what's heard from the first strum's time on counts, as in the app.
   const G = chordOf('G').frets;
-  const clicks = Array.from({ length: 13 }, (_, i) => ({ at: 0.5 + i * 0.3, accent: i % 4 === 0 }));
+  const delay = 0.062; // seconds from a click being played to the mic hearing it
+  const clicks = Array.from({ length: 17 }, (_, i) => ({ at: 0.5 + i * 0.3, accent: i % 4 === 0 }));
   const lags = [0.02, 0.04, 0.03, 0.025, 0.035, 0.04];
-  const struck = lags.map((lag, i) => clicks[i * 2].at + lag);
-  const audio = record(struck.map((at, i) => ({ frets: G, at, seed: 50 + i })), 4.4);
-  addClicks(audio, clicks, 0.3);
-  const { strums, extras } = matchStrums(struck.map((at) => ({ at })), heardStrums(audio, { ignoreHz: CLICK_HZ }), 0.06);
+  const struck = lags.map((lag, i) => clicks[4 + i * 2].at + lag);
+  const audio = record(struck.map((at, i) => ({ frets: G, at, seed: 50 + i })), 5.6);
+  const played = clicks.map(({ at, accent }) => ({ sound: clickSound(accent, SR), at: Math.round((at - delay) * SR) / SR, level: 0.3 / 0.6 }));
+  heardBack(played, audio.length, { delay, path: roomPath() }).forEach((v, i) => (audio[i] += v));
+  const heard = (canceller?: EchoCanceller) => {
+    for (const click of played) canceller?.played(click.sound, click.at, click.level);
+    const times = heardStrums(audio, { canceller }).filter((at) => at > struck[0] - 0.15);
+    return matchStrums(struck.map((at) => ({ at })), times, 0.06);
+  };
+  const canceller = new EchoCanceller(SR);
+  canceller.latency = 0.045;
+  const { strums, extras } = heard(canceller);
   expect(extras, 'clicks heard as strums').toEqual([]);
   const errors = strums.map((s) => s.offset !== null && Math.round(Math.abs(s.offset) * 1000));
   expect(errors.every((ms) => ms !== false && ms <= 12), `timing errors (ms): ${errors}`).toBe(true);
+  // Left in, the click is what each strum behind it is timed to.
+  const early = heard().strums.map((s) => s.offset !== null && Math.round(s.offset * 1000));
+  expect(early.every((ms) => ms !== false && ms <= -15), `timing errors with the click left in (ms): ${early}`).toBe(true);
 });
 
 test("each bar's chord is judged on its own, string by string", () => {

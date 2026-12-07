@@ -83,11 +83,7 @@ function biquad(x: Float32Array | Float64Array, sampleRate: number, type: Filter
   const cos = Math.cos(w);
   const alpha = Math.sin(w) / (2 * q);
   const [b0, b1, b2] =
-    type === 'highpass'
-      ? [(1 + cos) / 2, -(1 + cos), (1 + cos) / 2]
-      : type === 'notch'
-        ? [1, -2 * cos, 1]
-        : [(1 - cos) / 2, 1 - cos, (1 - cos) / 2];
+    type === 'highpass' ? [(1 + cos) / 2, -(1 + cos), (1 + cos) / 2] : [(1 - cos) / 2, 1 - cos, (1 - cos) / 2];
   const a0 = 1 + alpha;
   const a1 = -2 * cos;
   const a2 = 1 - alpha;
@@ -117,7 +113,6 @@ const STEP_AFTER = 0.01; // seconds averaged after each candidate start…
 const STEP_BEFORE = 0.02; // …against this long before it
 const MIN_STEP = 0.2; // log10 energy ratio: a clear step up (about 1.6×)
 const STEP_SHARE = 0.6; // the strum starts at the first step this close to the biggest one
-const NOTCH_Q = 3; // each notch, run twice: deep enough that a click out of silence isn't a step
 const FLOOR = 1e-3; // 30 dB
 
 /**
@@ -130,22 +125,15 @@ const FLOOR = 1e-3; // 30 dB
  * On synthesized strums the median error is about 5 ms (see rhythm/rhythm.test.js).
  * @param samples audio ending now
  * @param search seconds back from the end to look in
- * @param ignoreHz tones to notch out first, such as a metronome's click
  * @returns seconds before the end of `samples` the strum began, or null if there's no clear step
  */
-export function locateOnset(samples: Float32Array, sampleRate: number, search = 0.1, { ignoreHz = [] }: { ignoreHz?: number[] } = {}): number | null {
+export function locateOnset(samples: Float32Array, sampleRate: number, search = 0.1): number | null {
   const ms = Math.round(sampleRate / 1000);
   const settle = Math.round(sampleRate * 0.05); // let the filters settle before measuring
   const before = Math.round(STEP_BEFORE * 1000);
   const after = Math.round(STEP_AFTER * 1000);
   const length = Math.min(samples.length, settle + Math.round(sampleRate * search) + before * ms);
-  let x = biquad(
-    biquad(samples.subarray(samples.length - length), sampleRate, 'highpass', ATTACK_BAND[0]),
-    sampleRate,
-    'lowpass',
-    ATTACK_BAND[1],
-  );
-  for (const hz of [...ignoreHz, ...ignoreHz]) x = biquad(x, sampleRate, 'notch', hz, NOTCH_Q);
+  const x = biquad(biquad(samples.subarray(samples.length - length), sampleRate, 'highpass', ATTACK_BAND[0]), sampleRate, 'lowpass', ATTACK_BAND[1]);
   const count = Math.floor((length - settle) / ms);
   const offset = length - count * ms;
   const sums = new Float64Array(count + 1); // running total of energy, by millisecond
@@ -156,7 +144,7 @@ export function locateOnset(samples: Float32Array, sampleRate: number, search = 
   }
   const mean = (from: number, to: number) => (sums[to] - sums[from]) / (to - from);
   // Energy is measured from a floor 30 dB under the loudest 10 ms, so a faint sound out of
-  // silence (a click leaking past the notch) isn't a bigger step than the strum itself.
+  // silence (what's left of a click taken out) isn't a bigger step than the strum itself.
   let loudest = 0;
   for (let b = 0; b + after <= count; b++) loudest = Math.max(loudest, mean(b, b + after));
   const floor = loudest * FLOOR + 1e-14;

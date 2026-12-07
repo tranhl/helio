@@ -6,7 +6,6 @@
  * runner (runner.svelte.ts) turns the audio clock into these.
  */
 import { gradeStrum } from '../rhythm/rhythm.ts';
-import { CLICK_HZ } from '../rhythm/metronome.ts';
 import { COARSE_ONSET, OnsetDetector, STRONG_ONSET, locateOnset } from '../common/audio/listener.ts';
 import { fft } from '../common/audio/fft.ts';
 import { STRING_MIDI } from '../common/chords/chords.ts';
@@ -58,7 +57,7 @@ export class NoteTimer {
     this.#sampleRate = sampleRate;
     this.#gateDb = gateDb;
     this.#a4 = a4;
-    // Up to 3 kHz, as in the Rhythm view: the metronome's clicks are well above it.
+    // Up to 3 kHz, as in the Rhythm view.
     this.#onsets = new OnsetDetector(sampleRate, { maxHz: 3000, threshold: threshold * NOTE_SHARE, holdOff: HOLD_OFF });
   }
 
@@ -72,7 +71,7 @@ export class NoteTimer {
     if (this.#onsets.detect(samples, end, loud)) {
       const search = Math.min(0.1, 0.8 * this.#plan.slot); // not back as far as the note before
       const before =
-        locateOnset(samples, this.#sampleRate, search, { ignoreHz: CLICK_HZ }) ?? (this.#onsets.lastFlux >= STRONG_ONSET * NOTE_SHARE ? COARSE_ONSET : null);
+        locateOnset(samples, this.#sampleRate, search) ?? (this.#onsets.lastFlux >= STRONG_ONSET * NOTE_SHARE ? COARSE_ONSET : null);
       if (before !== null) this.#pending.push(end - before);
     }
     const done: HeardNote[] = [];
