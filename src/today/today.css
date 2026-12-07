@@ -246,6 +246,45 @@
   gap: 12px;
 }
 
+/* The count-in, drawn in the say box: no taller than a line of what it says once the notes start. */
+.count-in {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: -5px 0;
+}
+
+.count-beat {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition: transform 80ms;
+}
+
+.count-beat.gone {
+  background: var(--surface-3);
+  color: var(--faint);
+}
+
+.count-beat.lit {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .count-beat {
+    transition: none;
+  }
+}
+
 /* The bar over another view while one of the day's blocks is played there. */
 .today-banner {
   display: flex;

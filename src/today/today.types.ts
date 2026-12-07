@@ -76,12 +76,18 @@ export interface Rung {
 /** Each exercise's rung, by key (see ladderKey). */
 export type Ladder = Record<string, Rung>;
 
+/** The tempo ladder's step after a run: the rung it was played on, and the next. */
+export interface LadderStep {
+  from: Rung;
+  to: Rung;
+}
+
 /** How a run of an exercise went, and the ladder's step after it. */
 export interface RunVerdict {
   notes: number;
   /** Notes played right and in time (within 60 ms). */
   good: number;
   clean: boolean;
-  from: Rung;
-  to: Rung;
+  /** Null for a run played off the ladder, at a tempo set (see Drills). */
+  step: LadderStep | null;
 }

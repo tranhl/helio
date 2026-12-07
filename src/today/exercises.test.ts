@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { inView, SCALE_PATTERNS, scaleRun, spiderFingers, spiderWalk, stackDepths } from './exercises.ts';
+import { inView, orderOnString, SCALE_PATTERNS, scaleRun, spiderFingers, spiderWalk, stackDepths } from './exercises.ts';
 import { G_MAJOR, degreeOf, midiAt } from '../learn/scale/scale.ts';
 import { BOX_NUMBERS } from '../learn/scale/scale.ts';
 
@@ -9,14 +9,14 @@ test('the spider walk goes up each string, then a fret higher, back down', () =>
   const walk = spiderWalk(1);
   expect(walk).toHaveLength(48);
   expect(frets(walk.slice(0, 5))).toBe('0:1 0:2 0:3 0:4 1:1');
-  expect(frets(walk.slice(23, 26))).toBe('5:4 5:5 5:4');
-  expect(walk.at(-1)).toEqual({ string: 0, fret: 2 });
+  expect(frets(walk.slice(23, 26)), 'the high e, then a fret up, from the index').toBe('5:4 5:2 5:3');
+  expect(walk.at(-1)).toEqual({ string: 0, fret: 5 });
 });
 
-test('a spider pattern puts the fingers down in its order, and back in the reverse', () => {
+test('a spider pattern puts the fingers down in its order, and on the way back too, a fret higher', () => {
   const walk = spiderWalk(5, '1324');
   expect(frets(walk.slice(0, 8))).toBe('0:5 0:7 0:6 0:8 1:5 1:7 1:6 1:8');
-  expect(frets(walk.slice(24, 28))).toBe('5:9 5:7 5:8 5:6'); // a fret up: 4 2 3 1
+  expect(frets(walk.slice(24, 28))).toBe('5:6 5:8 5:7 5:9'); // the high e, a fret up: 1 3 2 4
   expect(frets(spiderWalk(5, '1423').slice(0, 4))).toBe('0:5 0:8 0:6 0:7');
 });
 
@@ -47,7 +47,7 @@ test('box 1 in threes goes 1 2 3, 2 3 4 … to the top, and down the same way', 
 test('each note of the spider walk is played by the finger for its fret, a fret higher on the way back', () => {
   const fingers = spiderFingers(5, spiderWalk(5, '1324'));
   expect(fingers.slice(0, 4)).toEqual([1, 3, 2, 4]);
-  expect(fingers.slice(24, 28)).toEqual([4, 2, 3, 1]);
+  expect(fingers.slice(24, 28)).toEqual([1, 3, 2, 4]);
 });
 
 test('the notes in view are the four on the string being played and the four on the next', () => {
@@ -74,7 +74,7 @@ test('a place played twice shows the note due there in front: the first, then th
 });
 
 test('where both notes at a place are in view, the sooner is in front', () => {
-  const walk = spiderWalk(5, '1324'); // the high e: 5 7 6 8 up, then 9 7 8 6 back
+  const walk = spiderWalk(5, '1324'); // the high e: 5 7 6 8 up, then 6 8 7 9 back
   const first = walk.findIndex((p) => p.string === 5 && p.fret === 8);
   const second = walk.findIndex((p, i) => i > first && p.string === 5 && p.fret === 8);
   expect(inView(second, first), 'both in view').toBe(true);
@@ -82,4 +82,16 @@ test('where both notes at a place are in view, the sooner is in front', () => {
   expect([depths[first], depths[second]]).toEqual([0, 1]);
   const played = stackDepths(walk, first + 1);
   expect([played[first], played[second]]).toEqual([-1, 0]);
+});
+
+test('each note is numbered by when it is played on its string: across the frets, 1 3 2 4 reads 1 3 2 4, and 1 4 2 3 reads 1 3 4 2', () => {
+  const across = (pattern: '1324' | '1423') =>
+    spiderWalk(5, pattern)
+      .slice(0, 4)
+      .map((place, i) => ({ fret: place.fret, order: orderOnString(i) }))
+      .toSorted((a, b) => a.fret - b.fret)
+      .map((note) => note.order);
+  expect(across('1324')).toEqual([1, 3, 2, 4]);
+  expect(across('1423')).toEqual([1, 3, 4, 2]);
+  expect(orderOnString(24), 'the way back starts each string afresh').toBe(1);
 });

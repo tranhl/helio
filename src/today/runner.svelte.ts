@@ -8,7 +8,7 @@
  * played with it reaches the analyser `inputLatency` after that.
  */
 import { ensureAudio } from '../common/audio/audio.svelte.ts';
-import { matchNotes, NoteTimer, PITCH_READY } from './timing.ts';
+import { COUNT_IN, countIn, matchNotes, NoteTimer, PITCH_READY } from './timing.ts';
 import { Metronome } from '../rhythm/metronome.ts';
 import { mic } from '../common/audio/mic.svelte.ts';
 import { ONSET_THRESHOLD } from '../common/audio/listener.ts';
@@ -18,7 +18,6 @@ import type { Frame } from '../common/audio/listener.types.ts';
 import type { FinishedRun, NoteResult, TimingPlan } from './timing.types.ts';
 
 const LEAD_IN = 0.3; // seconds from Start to the first count-in click
-export const COUNT_IN = 4; // clicks counted in
 
 interface Run {
   ctx: AudioContext;
@@ -34,8 +33,10 @@ export class NoteRunner {
   status = $state('');
   /** The run under way, or the last one: each note and what was heard for it. */
   results = $state.raw<NoteResult[]>([]);
-  /** The note to play now, by the clock, or -1. */
+  /** The note to play now, by the clock (the last, once it's played, till the run ends), or -1. */
   now = $state(-1);
+  /** The count-in's clicks still to come, the one sounding now among them (see countIn), or null. */
+  count = $state<number | null>(null);
   downbeat = $state<number | null>(null); // for end-to-end tests: when (performance.now()) the analyser should hear the first beat
 
   #run: Run | null = null;
@@ -102,8 +103,8 @@ export class NoteRunner {
     if (!run) return;
     requestAnimationFrame(this.tick);
     const at = run.ctx.currentTime - run.outputLatency - run.t0;
-    const now = Math.round(at / run.plan.slot);
-    this.now = at < -run.plan.slot / 2 || now >= run.plan.notes.length ? -1 : now;
+    this.now = at < -run.plan.slot / 2 ? -1 : Math.min(Math.round(at / run.plan.slot), run.plan.notes.length - 1);
+    this.count = countIn(at, run.plan.beat);
   };
 
   #finish(run: Run) {
@@ -118,6 +119,7 @@ export class NoteRunner {
     this.#run = null;
     this.running = false;
     this.now = -1;
+    this.count = null;
     this.downbeat = null;
   }
 }

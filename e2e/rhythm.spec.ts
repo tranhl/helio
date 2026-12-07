@@ -266,11 +266,11 @@ test('rhythm: switching views stops a run; the tuner button opens and closes the
   await expect(page.locator('#rhythmStart')).toContainText('Start');
   await expect(page.locator('#rhythmProgression')).toBeEnabled();
 
-  // The menu holds the views (in dev, the tests' environment, Today and Note timing too); picking one closes the tuner.
+  // The menu holds the views (in dev, the tests' environment, Today, Drills and Note timing too); picking one closes the tuner.
   await tunerBtn.click();
   await button.click();
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole('menuitemradio')).toHaveCount(5);
+  await expect(menu.getByRole('menuitemradio')).toHaveCount(6);
   await expect(page.locator('#tabRhythm')).toBeFocused();
   await page.locator('#tabRhythm').click();
   await expect(menu).toBeHidden();
@@ -288,6 +288,8 @@ test('rhythm: switching views stops a run; the tuner button opens and closes the
   await expect(page.locator('#tabTiming')).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('#tabToday')).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#tabDrills')).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('#tabTrainer')).toBeFocused();
   await page.keyboard.press('Enter');

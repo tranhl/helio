@@ -3,51 +3,34 @@
  * the scale are played here, a run at a time, at their rung of the tempo ladder; the other
  * blocks are played in their own view, and each is done once its goal is met there, from
  * Today or not: the strings tuned, a Chords run or a Rhythm run played, the lesson's time up.
- * The day, and the ladder, are kept in this browser.
+ * The day is kept in this browser, and so is the tempo ladder (see ladder.svelte.ts).
  */
 import { BOX_NUMBERS } from '../learn/scale/scale.ts';
 import { boxDrill, CLEAN_RUNS } from '../learn/scale/box/box-drill.svelte.ts';
-import { climb, finished, goodNotes, isClean, ladderKey, nextLesson, PER_BEAT, planOf, rungOf, sanitizeLadder, sanitizeRecord } from './plan.ts';
-import { COUNT_IN, NoteRunner } from './runner.svelte.ts';
+import { finished, nextLesson, PER_BEAT, planOf, sanitizeRecord } from './plan.ts';
+import { NoteRunner } from './runner.svelte.ts';
 import { dayKey } from './log/log.ts';
 import { LESSON_IDS, LESSONS } from '../learn/lessons.ts';
+import { ladder } from './ladder.svelte.ts';
 import { placesOf } from './exercises.ts';
-import { planRun } from './timing.ts';
+import { COUNT_IN, planRun } from './timing.ts';
 import { practice } from './log/log.svelte.ts';
 import { progress } from '../learn/learn.svelte.ts';
-import { storageKey } from '../common/storage.ts';
+import { readJson, storageKey, writeJson } from '../common/storage.ts';
 import type { Activity } from './log/log.types.ts';
-import type { Block, DayPlan, DayRecord, ExerciseKind, Ladder, Learned, Length, Rung, RunVerdict, TimedExercise } from './today.types.ts';
+import type { Block, DayPlan, DayRecord, ExerciseKind, Learned, Length, RunVerdict, TimedExercise } from './today.types.ts';
 import type { FinishedRun, TimingPlan } from './timing.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
 
 const DAY_KEY = storageKey('today:v1');
-const LADDER_KEY = storageKey('ladder:v1');
 
 /** The block each thing finished elsewhere does. */
 const DOES: Partial<Record<Activity, ExerciseKind>> = { chords: 'chords', rhythm: 'rhythm', lesson: 'lesson' };
 
-function read(key: string): unknown {
-  try {
-    return JSON.parse(localStorage.getItem(key) ?? 'null');
-  } catch {
-    return null;
-  }
-}
-
-function write(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Storage full or unavailable: this visit keeps it.
-  }
-}
-
 export const isTimed = (block: Block | null): block is Block & TimedExercise => block?.kind === 'spider' || block?.kind === 'scale';
 
 class Today {
-  record = $state<DayRecord>(sanitizeRecord(read(DAY_KEY), dayKey(new Date())));
-  ladder = $state.raw<Ladder>(sanitizeLadder(read(LADDER_KEY)));
+  record = $state<DayRecord>(sanitizeRecord(readJson(DAY_KEY), dayKey(new Date())));
   /** The block under way, or null. */
   active = $state<ExerciseKind | null>(null);
   /** Seconds since the block under way was started. */
@@ -87,15 +70,10 @@ class Today {
     return this.plan.blocks.find((b) => b.kind === this.active) ?? null;
   }
 
-  /** The rung of an exercise's tempo ladder. */
-  rung(exercise: TimedExercise): Rung {
-    return rungOf(this.ladder, ladderKey(exercise));
-  }
-
   /** The run the exercise under way plays next: at its rung's tempo, in eighths. */
   get run(): TimingPlan | null {
     const block = this.block;
-    return isTimed(block) ? planRun(placesOf(block), { bpm: this.rung(block).bpm, perBeat: PER_BEAT }) : null;
+    return isTimed(block) ? planRun(placesOf(block), { bpm: ladder.rung(block).bpm, perBeat: PER_BEAT }) : null;
   }
 
   /** On showing Today: the player is back from any block played elsewhere, and a new day starts a new plan. */
@@ -186,18 +164,13 @@ class Today {
   #ran({ plan, results }: FinishedRun) {
     const block = this.block;
     if (!isTimed(block)) return;
-    const from = this.rung(block);
-    const clean = isClean(results);
-    const to = climb(from, clean);
-    this.ladder = { ...this.ladder, [ladderKey(block)]: to };
-    write(LADDER_KEY, this.ladder);
-    this.verdict = { notes: results.length, good: goodNotes(results), clean, from, to };
+    this.verdict = ladder.step(block, results);
     practice.record('exercise', plan.length + COUNT_IN * plan.beat);
     if (this.#timeUp(block)) this.mark(block.kind, 'done');
   }
 
   #save() {
-    write(DAY_KEY, $state.snapshot(this.record));
+    writeJson(DAY_KEY, $state.snapshot(this.record));
   }
 }
 

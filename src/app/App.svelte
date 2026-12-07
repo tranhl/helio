@@ -12,6 +12,7 @@
   import { live } from '../trainer/live.svelte.ts';
   import { mic } from '../common/audio/mic.svelte.ts';
   import { navigation } from './navigation.svelte.ts';
+  import { drills } from '../drills/drills.svelte.ts';
   import { enabled } from '../common/env.ts';
   import { noteTiming } from '../lab/note-timing.svelte.ts';
   import { rhythm } from '../rhythm/rhythm.svelte.ts';
@@ -25,6 +26,7 @@
   import ToneAlert from '../tone/ToneAlert.svelte';
   import TopBar from './TopBar.svelte';
   import LearnView from '../learn/LearnView.svelte';
+  import DrillsView from '../drills/DrillsView.svelte';
   import NoteTimingView from '../lab/NoteTimingView.svelte';
   import RhythmView from '../rhythm/RhythmView.svelte';
   import TodayBanner from '../today/TodayBanner.svelte';
@@ -68,6 +70,7 @@
     rhythm.stop(message);
     noteTiming.stop(message);
     today.stop(message);
+    drills.stop(message);
     stopLessons(message);
     mic.pause();
   }
@@ -91,7 +94,7 @@
     }
     const activates = tag === 'BUTTON' || input?.type === 'checkbox'; // Space clicks these itself
 
-    const runs = { rhythm, timing: noteTiming, today }; // the views whose runs Space starts and stops
+    const runs = { rhythm, timing: noteTiming, today, drills }; // the views whose runs Space starts and stops
     if (navigation.view in runs && event.code === 'Space' && !dialogs.settings) {
       if (activates) return;
       event.preventDefault();
@@ -142,6 +145,7 @@
       rhythm.stop(message);
       noteTiming.stop(message);
       today.stop(message);
+      drills.stop(message);
       stopLessons(message);
     };
     intro.onFinish = (how) => {
@@ -181,6 +185,7 @@
 <RhythmView />
 <LearnView />
 {#if enabled('today')}<TodayView />{/if}
+{#if enabled('drills')}<DrillsView />{/if}
 {#if enabled('noteTiming')}<NoteTimingView />{/if}
 <TunerView />
 <SettingsDialog />

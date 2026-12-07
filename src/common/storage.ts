@@ -8,6 +8,24 @@ export const LEGACY_PREFIXES = ['chord-dojo:', 'open-chord-trainer:'];
 
 export const storageKey = (name: string) => `${PREFIX}${name}`;
 
+/** What's kept under a key, parsed; null if nothing is, or it can't be read. */
+export function readJson(key: string): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
+/** Keeps a value under a key, as JSON. */
+export function writeJson(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage full or unavailable: this visit keeps it.
+  }
+}
+
 /** Moves data saved under the old names to the new ones, unless there is newer data there already. */
 export function migrateLegacyKeys() {
   try {

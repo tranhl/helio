@@ -15,6 +15,7 @@
 
   const ITEMS = {
     today: { id: 'tabToday', name: 'Today' },
+    drills: { id: 'tabDrills', name: 'Drills' },
     trainer: { id: 'tabTrainer', name: 'Chords' },
     rhythm: { id: 'tabRhythm', name: 'Rhythm' },
     learn: { id: 'tabLearn', name: 'Learn' },

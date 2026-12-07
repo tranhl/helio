@@ -3,7 +3,7 @@ import { CLICK, CLICK_ATTACK, CLICK_LENGTH } from '../rhythm/metronome.ts';
 import { magnitudeSpectrum } from '../common/audio/fft.ts';
 import { bandLevelDb } from '../common/audio/chroma.ts';
 import { ONSET_THRESHOLD } from '../common/audio/listener.ts';
-import { matchNotes, NoteTimer, planRun, recordRun, summarize } from './timing.ts';
+import { countIn, matchNotes, NoteTimer, planRun, recordRun, summarize } from './timing.ts';
 import { SCALE_PATTERNS, scaleRun, spiderWalk } from './exercises.ts';
 import { BOX_NUMBERS } from '../learn/scale/scale.ts';
 import { mulberry32, strum } from '../common/audio/testing/synth.ts';
@@ -19,6 +19,11 @@ test('a run puts its notes on the beat: eighths at 120 bpm are 0.25 s apart', ()
   expect(plan.slot).toBe(0.25);
   expect(plan.notes[2]).toEqual({ string: 0, fret: 3, midi: 43, at: 0.5 });
   expect(plan.length).toBeCloseTo(47 * 0.25);
+});
+
+test('the count-in counts its four clicks down, 4 from the first to 1 from the last; none before them, or once the notes start', () => {
+  const beat = 0.5; // 120 bpm: the clicks 2, 1.5, 1 and 0.5 s before the first beat
+  expect([-2.2, -2, -1.6, -1.5, -0.6, -0.5, -0.1, 0, 0.2].map((at) => countIn(at, beat))).toEqual([null, 4, 4, 3, 2, 1, 1, null, null]);
 });
 
 test('each note heard goes to the planned note nearest it; one in the count-in, or a second for the same note, is an extra', () => {

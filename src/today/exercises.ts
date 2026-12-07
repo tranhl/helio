@@ -19,12 +19,13 @@ export const SCALE_PATTERN_NAMES: Record<ScalePattern, string> = {
 
 /**
  * The spider walk: on each string, low E to high e, fingers in the pattern's order on frets
- * `fret` to `fret + 3`; then up a fret and back, the order reversed, high e to low E.
+ * `fret` to `fret + 3`; then up a fret and back across the strings, high e to low E, each in
+ * the pattern's order again, so the order picked is drilled both ways.
  */
 export function spiderWalk(fret: number, pattern: SpiderPattern = '1234'): Place[] {
   const fingers = [...pattern].map(Number);
-  const across = (from: number) => [0, 1, 2, 3, 4, 5].flatMap((string) => fingers.map((finger) => ({ string, fret: from + finger - 1 })));
-  return [...across(fret), ...across(fret + 1).toReversed()];
+  const across = (from: number, strings: number[]) => strings.flatMap((string) => fingers.map((finger) => ({ string, fret: from + finger - 1 })));
+  return [...across(fret, [0, 1, 2, 3, 4, 5]), ...across(fret + 1, [5, 4, 3, 2, 1, 0])];
 }
 
 /** The finger (1 the index to 4 the pinky) for each note of a spider walk from `fret`: a fret higher on the way back. */
@@ -32,6 +33,9 @@ export const spiderFingers = (fret: number, walk: Place[]): number[] => walk.map
 
 /** The spider walk plays four notes on each string. */
 const PER_STRING = 4;
+
+/** When note `i` of a spider walk is played on its string: 1 for the first of its four, to 4. */
+export const orderOnString = (i: number): number => (i % PER_STRING) + 1;
 
 /**
  * Whether note `i` of a spider walk is in view, with note `now` the one to play (−1 before a

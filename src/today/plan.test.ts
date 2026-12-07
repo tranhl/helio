@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { buildPlan, climb, finished, isClean, LENGTHS, nextLesson, planOf, sanitizeLadder, sanitizeRecord, START_BPM } from './plan.ts';
+import { buildPlan, climb, finished, isClean, ladderKey, LENGTHS, nextLesson, planOf, sanitizeLadder, sanitizeRecord, SPIDER_FRET, START_BPM } from './plan.ts';
 import { addDays } from './log/log.ts';
 import type { LessonInOrder } from './today.types.ts';
 import type { NoteResult } from './timing.types.ts';
@@ -79,6 +79,19 @@ test('the tempo ladder climbs a step after two clean runs in a row, and drops a 
   expect(sanitizeLadder({ 'spider:1234': { bpm: 72, clean: 1 }, bad: { bpm: 'fast' }, 'scale:1:threes': { bpm: 500, clean: 0 } })).toEqual({
     'spider:1234': { bpm: 72, clean: 1 },
   });
+});
+
+test('each spider pattern climbs its own rung, and so does each fret but the usual one; each box in each pattern too', () => {
+  const keys = [
+    ladderKey({ kind: 'spider', pattern: '1324', fret: SPIDER_FRET }),
+    ladderKey({ kind: 'spider', pattern: '1423', fret: SPIDER_FRET }),
+    ladderKey({ kind: 'spider', pattern: '1324', fret: 1 }),
+    ladderKey({ kind: 'spider', pattern: '1324', fret: 9 }),
+    ladderKey({ kind: 'scale', box: 2, pattern: 'threes' }),
+    ladderKey({ kind: 'scale', box: 2, pattern: 'thirds' }),
+  ];
+  expect(new Set(keys).size).toBe(keys.length);
+  expect(keys[0], 'from the usual fret: the key kept before frets could be picked').toBe('spider:1324');
 });
 
 test('a run is clean with nine notes in ten right and within 60 ms of the click', () => {

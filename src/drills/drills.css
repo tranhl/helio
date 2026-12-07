@@ -1,0 +1,125 @@
+/* The Drills view: the Chords view's columns (see trainer.css), the spider walk on the stage. */
+
+.drill-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 22px 0;
+  overflow: hidden;
+}
+
+.drill-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.drill-stage .neck-wrap,
+.drill-stage .say {
+  align-self: stretch;
+}
+
+.drill-stage .start {
+  height: 46px;
+}
+
+.drill-stage .progress {
+  margin-top: auto;
+}
+
+.drill-score {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.drill-score .key-note {
+  margin: 0;
+}
+
+/* The ladder: a row for each finger order, a column for each fret, the tempo it's at in each. */
+.drill-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.drill-ladder .hint {
+  margin: 0;
+  font-size: 13px;
+}
+
+.ladder-table {
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+  margin: -4px;
+  width: calc(100% + 8px);
+}
+
+.ladder-table th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.ladder-table thead th.today {
+  color: var(--accent);
+}
+
+.ladder-table tbody th {
+  width: 64px;
+  color: var(--text);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ladder-table thead th:first-child {
+  width: 64px;
+  text-align: left;
+}
+
+.ladder-table button {
+  width: 100%;
+  height: 34px;
+  padding: 0;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  color: var(--faint);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+/* Rungs not yet played are faint. */
+.ladder-table button.climbed {
+  color: var(--text);
+}
+
+.ladder-table button:not(:disabled):hover {
+  border-color: var(--text);
+}
+
+.ladder-table button[aria-pressed='true'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.ladder-table button:disabled {
+  cursor: default;
+}

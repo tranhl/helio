@@ -14,6 +14,8 @@ const FLAGS: Record<Flag, readonly Env[]> = {
   noteTiming: ['dev'],
   /** The Today view: the daily plan, its exercises, and the contributions grid. */
   today: ['dev'],
+  /** The Drills view: the spider walk on its own, on Today's tempo ladder. */
+  drills: ['dev'],
 };
 
 /** Whether a feature is on in this environment. */

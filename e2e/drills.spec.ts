@@ -1,0 +1,134 @@
+import { test, expect } from './fixtures.ts';
+import type { TimingPlan } from '../src/today/timing.types.ts';
+
+declare global {
+  interface Window {
+    preparedWalk: { plan: TimingPlan; ids: number[] };
+  }
+}
+
+test('drills (dev only): the spider walk in the order and from the fret picked climbs its own rung; from fret 5, the one Today climbs', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('helio:ladder:v1'))
+      localStorage.setItem('helio:ladder:v1', JSON.stringify({ 'spider:1324': { bpm: 88, clean: 0 }, 'spider:1423@1': { bpm: 120, clean: 1 } }));
+  });
+  await page.goto('/#drills');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  const pattern = page.locator('#drillPattern');
+  const fret = page.locator('#drillFret');
+
+  // From fret 5, each order is on the rung Today's spider walk climbs.
+  await pattern.getByRole('button', { name: '1 3 2 4' }).click();
+  await fret.getByRole('button', { name: 'Fret 5' }).click();
+  await expect(page.locator('#drillTempo')).toContainText('88 bpm');
+
+  // From fret 1, on a rung of its own, the open strings and the nut beside the walk.
+  await pattern.getByRole('button', { name: '1 4 2 3' }).click();
+  await fret.getByRole('button', { name: 'Fret 1' }).click();
+  await expect(page.locator('#drillTempo')).toHaveText('120 bpm');
+  await expect(page.locator('#drillNeck .neck-no').first()).toHaveText('0');
+  // Each square says when it's played on its string: 1 4 2 3 reads 1 3 4 2 across the frets, on the A and the low E.
+  await expect(page.locator('#drillNeck .walk-dot:not(.far)')).toHaveText(['1', '3', '4', '2', '1', '3', '4', '2']);
+
+  await page.evaluate(async () => {
+    const { planRun } = await import('/src/today/timing.ts');
+    const { spiderWalk } = await import('/src/today/exercises.ts');
+    const plan = planRun(spiderWalk(1, '1423'), { bpm: 120, perBeat: 2 });
+    const ids: number[] = [];
+    for (const [i, note] of plan.notes.entries()) {
+      const frets = [-1, -1, -1, -1, -1, -1];
+      frets[note.string] = note.fret;
+      ids.push(await window.fakeMic.prepare(frets, { until: plan.slot, strumMs: 0, pick: 0.4, length: 24000, seed: 120 + i }));
+    }
+    window.preparedWalk = { plan, ids };
+  });
+  await page.keyboard.press('Space');
+  await expect(pattern.getByRole('button', { name: '1 3 2 4' }), 'no picking another while a run is under way').toBeDisabled();
+  await expect(page.locator('#drillNeck')).toHaveAttribute('data-downbeat', /\d/);
+  await page.evaluate(() => {
+    const { plan, ids } = window.preparedWalk;
+    const downbeat = Number(document.getElementById('drillNeck')?.dataset.downbeat);
+    const now = performance.now();
+    plan.notes.forEach((note, i) => window.fakeMic.play(ids[i], (downbeat - now) / 1000 + note.at));
+  });
+  await expect(page.locator('#drillSay .count-beat.lit'), 'the count-in lights its clicks as they sound').toHaveCount(1);
+  await expect(page.locator('#drillSay'), 'a clean run, the second in a row, climbs a step').toContainText(/clean\. Up to 124 bpm\./, { timeout: 25_000 });
+  await expect(page.locator('#drillTempo')).toContainText('124 bpm');
+  await expect(page.locator('#drillNeck .walk-dot.tight')).not.toHaveCount(0);
+
+  // The same order from fret 5 hasn't moved.
+  await fret.getByRole('button', { name: 'Fret 5' }).click();
+  await expect(page.locator('#drillTempo')).toContainText('60 bpm');
+  await expect(page.locator('#drillSay .count-beat'), 'the count-in, waiting for Start').toHaveText(['4', '3', '2', '1']);
+  await expect(page.locator('#drillSay .count-beat.lit')).toHaveCount(0);
+
+  // The picks are kept, and the run counts on Today's grid.
+  await page.reload();
+  await expect(pattern.getByRole('button', { name: '1 4 2 3' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(fret.getByRole('button', { name: 'Fret 5' })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/#today');
+  await expect(page.locator('#contribTitle')).toHaveText('1 contribution in the last year');
+});
+
+test('drills (dev only): the tempo is set by hand; with the ladder off, runs are played at it and leave the ladder as it was', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('helio:ladder:v1')) localStorage.setItem('helio:ladder:v1', JSON.stringify({ 'spider:1234': { bpm: 100, clean: 1 } }));
+  });
+  await page.goto('/#drills');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  const tempo = page.locator('#drillTempo');
+  const ladderOn = page.getByRole('switch', { name: 'Tempo ladder' });
+  const rung = page.getByRole('button', { name: '1 2 3 4 from fret 5' });
+  await expect(ladderOn).toBeChecked();
+  await expect(tempo).toHaveText('100 bpm');
+
+  // Off the ladder, the tempo stays where the rung had it, and is set by hand; it's kept.
+  await page.locator('#drillsView label.switch').click();
+  await expect(ladderOn).not.toBeChecked();
+  await expect(tempo).toHaveText('100 bpm');
+  for (let i = 0; i < 5; i++) await page.locator('#drillFaster').click();
+  await expect(tempo).toHaveText('120 bpm');
+  await expect(page.locator('#drillClean')).toHaveText('–');
+  await page.reload();
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  await expect(ladderOn).not.toBeChecked();
+  await expect(tempo).toHaveText('120 bpm');
+
+  await page.evaluate(async () => {
+    const { planRun } = await import('/src/today/timing.ts');
+    const { spiderWalk } = await import('/src/today/exercises.ts');
+    const plan = planRun(spiderWalk(5, '1234'), { bpm: 120, perBeat: 2 });
+    const ids: number[] = [];
+    for (const [i, note] of plan.notes.entries()) {
+      const frets = [-1, -1, -1, -1, -1, -1];
+      frets[note.string] = note.fret;
+      ids.push(await window.fakeMic.prepare(frets, { until: plan.slot, strumMs: 0, pick: 0.4, length: 24000, seed: 200 + i }));
+    }
+    window.preparedWalk = { plan, ids };
+  });
+  await page.keyboard.press('Space');
+  await expect(page.locator('#drillFaster'), 'no setting the tempo while a run is under way').toBeDisabled();
+  await expect(ladderOn).toBeDisabled();
+  await expect(page.locator('#drillNeck')).toHaveAttribute('data-downbeat', /\d/);
+  await page.evaluate(() => {
+    const { plan, ids } = window.preparedWalk;
+    const downbeat = Number(document.getElementById('drillNeck')?.dataset.downbeat);
+    const now = performance.now();
+    plan.notes.forEach((note, i) => window.fakeMic.play(ids[i], (downbeat - now) / 1000 + note.at));
+  });
+  const say = page.locator('#drillSay');
+  await expect(say, 'a clean run, played off the ladder').toContainText(/in time: clean\./, { timeout: 25_000 });
+  await expect(say, 'says nothing of the ladder').not.toContainText('bpm');
+  await expect(tempo).toHaveText('120 bpm');
+  await expect(page.locator('#drillRuns')).toHaveText('1');
+  await expect(rung).toHaveText('100');
+
+  // Back on, the rung is as it was, one clean run in; a tempo set there starts its clean runs over.
+  await page.locator('#drillsView label.switch').click();
+  await expect(tempo).toHaveText('100 bpm');
+  await expect(page.locator('#drillClean')).toHaveText('1/2');
+  await page.locator('#drillSlower').click();
+  await expect(tempo).toHaveText('96 bpm');
+  await expect(page.locator('#drillClean')).toHaveText('0/2');
+  await expect(rung).toHaveText('96');
+});

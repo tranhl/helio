@@ -2,6 +2,7 @@
  * Every frame the microphone hears (see MicListener), and where it goes: calibration and the
  * intro always; then the view on show.
  */
+import { drills } from '../drills/drills.svelte.ts';
 import { intro } from '../intro/intro.svelte.ts';
 import { LESSONS } from '../learn/lessons.ts';
 import { live } from '../trainer/live.svelte.ts';
@@ -33,6 +34,10 @@ export function routeFrame(frame: Frame) {
   }
   if (navigation.view === 'today') {
     today.frame(frame);
+    return;
+  }
+  if (navigation.view === 'drills') {
+    drills.frame(frame);
     return;
   }
   const rhythmView = navigation.view === 'rhythm';

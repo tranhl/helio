@@ -7,7 +7,7 @@
 import { daysBetween } from './log/log.ts';
 import { gradeNote } from './timing.ts';
 import { SCALE_PATTERNS, SPIDER_PATTERNS } from './exercises.ts';
-import type { Block, BlockStatus, DayPlan, DayRecord, Exercise, ExerciseKind, Ladder, LessonInOrder, Learned, Length, Rung, TimedExercise } from './today.types.ts';
+import type { Block, BlockStatus, DayPlan, DayRecord, Exercise, ExerciseKind, Ladder, LessonInOrder, Learned, Length, Rung, RunVerdict, TimedExercise } from './today.types.ts';
 import type { DayKey } from './log/log.types.ts';
 import type { LessonId } from '../learn/learn.types.ts';
 import type { NoteResult } from './timing.types.ts';
@@ -95,9 +95,15 @@ export function nextLesson(order: LessonInOrder[], done: Record<string, string>)
   return (todo.find((l) => l.path === path) ?? todo[0])?.id ?? null;
 }
 
-/** The key an exercise's rung is kept under: each spider pattern, and each box in each pattern, climbs on its own. */
+/**
+ * The key an exercise's rung is kept under: each spider pattern, and each box in each pattern,
+ * climbs on its own; so does the spider walk from any fret but SPIDER_FRET, the stretch there
+ * being harder or easier.
+ */
 export const ladderKey = (exercise: TimedExercise) =>
-  exercise.kind === 'spider' ? `spider:${exercise.pattern}` : `scale:${exercise.box}:${exercise.pattern}`;
+  exercise.kind === 'spider'
+    ? `spider:${exercise.pattern}${exercise.fret === SPIDER_FRET ? '' : `@${exercise.fret}`}`
+    : `scale:${exercise.box}:${exercise.pattern}`;
 
 export const rungOf = (ladder: Ladder, key: string): Rung => ladder[key] ?? { bpm: START_BPM, clean: 0 };
 
@@ -112,6 +118,12 @@ export function climb(rung: Rung, clean: boolean): Rung {
 export const goodNotes = (results: NoteResult[]) => results.filter((r) => ['tight', 'close'].includes(gradeNote(r))).length;
 
 export const isClean = (results: NoteResult[]) => results.length > 0 && goodNotes(results) >= CLEAN_SHARE * results.length;
+
+/** How a run went, before any step of the ladder. */
+export const judgeRun = (results: NoteResult[]): RunVerdict => ({ notes: results.length, good: goodNotes(results), clean: isClean(results), step: null });
+
+/** A tempo set by hand, kept to the ladder's range. */
+export const clampBpm = (bpm: number) => Math.max(MIN_BPM, Math.min(MAX_BPM, bpm));
 
 /** The ladder as stored, read back: rungs that aren't are dropped. */
 export function sanitizeLadder(raw: unknown): Ladder {
