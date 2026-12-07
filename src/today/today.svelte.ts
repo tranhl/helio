@@ -1,8 +1,8 @@
 /**
- * The Today view (dev only; see env.ts): the day's plan, block by block. The spider walk and
- * the scale are played here, a run at a time, at their rung of the tempo ladder; the other
- * blocks are played in their own view, and each is done once its goal is met there, from
- * Today or not: the strings tuned, a Chords run or a Rhythm run played, the lesson's time up.
+ * The Today view (dev only; see env.ts): the day's plan, block by block. The scale is played
+ * here, a run at a time, at its rung of the tempo ladder; the other blocks are played in their
+ * own view, and each is done once its goal is met there: the strings tuned, a Chords run or a
+ * Rhythm run played, the lesson's time up, or the Drills block's time up as a run ends there.
  * Once the block under way is done, the plan moves on to the next by itself, a few seconds
  * later. The day is kept in this browser, and so is the tempo ladder (see ladder.svelte.ts).
  */
@@ -13,13 +13,13 @@ import { NoteRunner } from './runner.svelte.ts';
 import { dayKey } from './log/log.ts';
 import { LESSON_IDS, LESSONS } from '../learn/lessons.ts';
 import { ladder } from './ladder.svelte.ts';
-import { placesOf } from './exercises.ts';
+import { scaleRun } from './exercises.ts';
 import { COUNT_IN, planRun } from './timing.ts';
 import { practice } from './log/log.svelte.ts';
 import { progress } from '../learn/learn.svelte.ts';
 import { readJson, storageKey, writeJson } from '../common/storage.ts';
 import type { Activity } from './log/log.types.ts';
-import type { Block, DayPlan, DayRecord, ExerciseKind, Learned, Length, RunVerdict, TimedExercise, UpNext } from './today.types.ts';
+import type { Block, DayPlan, DayRecord, ExerciseKind, Learned, Length, RunVerdict, UpNext } from './today.types.ts';
 import type { FinishedRun, TimingPlan } from './timing.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
 
@@ -30,7 +30,8 @@ export const MOVE_ON = 5;
 /** The block each thing finished elsewhere does. */
 const DOES: Partial<Record<Activity, ExerciseKind>> = { chords: 'chords', rhythm: 'rhythm', lesson: 'lesson' };
 
-export const isTimed = (block: Block | null): block is Block & TimedExercise => block?.kind === 'spider' || block?.kind === 'scale';
+/** The one block played in Today itself: the scale. */
+export const playedHere = (block: Block | null): block is Extract<Block, { kind: 'scale' }> => block?.kind === 'scale';
 
 class Today {
   record = $state<DayRecord>(sanitizeRecord(readJson(DAY_KEY), dayKey(new Date())));
@@ -56,6 +57,9 @@ class Today {
     practice.listen((activity) => {
       const kind = DOES[activity];
       if (kind) this.#did(kind);
+      // A run played to the end in Drills, with the Drills block under way: done once its time is up.
+      const block = this.block;
+      if (activity === 'exercise' && block?.kind === 'spider' && this.#timeUp(block)) this.#did('spider');
     });
   }
 
@@ -85,10 +89,10 @@ class Today {
     return [...blocks.slice(from), ...blocks.slice(0, from)].find((b) => b.status === 'todo') ?? null;
   }
 
-  /** The run the exercise under way plays next: at its rung's tempo, in eighths. */
+  /** The run the scale under way plays next: at its rung's tempo, in eighths. */
   get run(): TimingPlan | null {
     const block = this.block;
-    return isTimed(block) ? planRun(placesOf(block), { bpm: ladder.rung(block).bpm, perBeat: PER_BEAT }) : null;
+    return playedHere(block) ? planRun(scaleRun(block.box, block.pattern), { bpm: ladder.rung(block).bpm, perBeat: PER_BEAT }) : null;
   }
 
   /** On showing Today: the player is back from any block played elsewhere, and a new day starts a new plan. */
@@ -115,7 +119,7 @@ class Today {
 
   /** Starts a block, or carries on with it. A block not played here is played in its own view (see TodayView). */
   start(kind: ExerciseKind) {
-    if (kind !== 'spider' && kind !== 'scale') this.away = kind;
+    if (kind !== 'scale') this.away = kind;
     if (this.active === kind) return;
     this.runner.stop();
     this.runner.clear();
@@ -208,7 +212,7 @@ class Today {
   /** A run of the exercise under way, played to the end: the ladder's next rung, and once the time is up, the block done. */
   #ran({ plan, results }: FinishedRun) {
     const block = this.block;
-    if (!isTimed(block)) return;
+    if (!playedHere(block)) return;
     this.verdict = ladder.step(block, results);
     practice.record('exercise', plan.length + COUNT_IN * plan.beat);
     if (this.#timeUp(block)) this.mark(block.kind, 'done');

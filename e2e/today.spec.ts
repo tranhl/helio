@@ -7,7 +7,7 @@ declare global {
   }
 }
 
-test('today (dev only): the spider walk played clean climbs the ladder and adds to the grid; the plan moves on to Chords, played in its own view and counted there', async ({
+test('today (dev only): the Drills block plays the spider walk in Drills, climbing the ladder and adding to the grid; the plan moves on to Chords, played in its own view and counted there', async ({
   page,
   app,
 }) => {
@@ -22,17 +22,25 @@ test('today (dev only): the spider walk played clean climbs the ladder and adds 
   await expect(page.locator('#tabToday')).toHaveText('Today');
   await page.keyboard.press('Escape');
   await expect(page.locator('#contribTitle')).toHaveText('0 contributions in the last year');
-  await expect(page.locator('#todayBlocks > li'), 'no box learned: tune, the spider walk, chords, and rhythm or a lesson').toHaveCount(4);
+  await expect(page.locator('#todayBlocks > li'), 'no box learned: tune, drills, chords, and rhythm or a lesson').toHaveCount(4);
 
+  // Drills: the spider walk, in the day's finger order from fret 5, in the Drills view with the bar over it.
   const spider = page.locator('#todayBlocks li[data-kind="spider"]');
-  const pattern = (await spider.locator('h3').textContent())?.replace(/\D/g, '');
-  await spider.getByRole('button', { name: 'Start' }).click();
-  await expect(page.locator('#todayTempo')).toContainText('120 bpm · eighths · 48 notes');
+  await expect(spider.locator('h3')).toHaveText('Drills');
+  const pattern = (await spider.locator('p').textContent())?.match(/fingers ([\d ]+) from/)?.[1].replace(/ /g, '') ?? '';
+  expect(pattern).toMatch(/^1\d{3}$/);
+  await spider.getByRole('button', { name: 'Go to Drills' }).click();
+  await expect(page).toHaveURL(/#drills$/);
+  const banner = page.locator('#todayBanner');
+  await expect(banner).toContainText('Drills');
+  await expect(page.locator('#drillsPattern button[aria-pressed="true"]')).toHaveText([...pattern].join(' '));
+  await expect(page.locator('#drillsFret button[aria-pressed="true"]')).toHaveAccessibleName('Fret 5');
+  await expect(page.locator('#drillsTempo')).toHaveText('120 bpm');
   // On the neck: frets 6 to 8 are played on the way up and again on the way back, the second waiting behind the first.
-  await expect(page.locator('#todayNeck .walk-dot')).toHaveCount(48);
-  await expect(page.locator('#todayNeck .walk-dot.behind')).toHaveCount(18);
-  await expect(page.locator('#todayNeck .walk-dot:not(.far)'), 'the first two strings stand out').toHaveCount(8);
-  await expect(page.locator('#todayNeck .neck-cell.hand'), 'the low E, the first string played, is shaded: frets 4 to 10').toHaveCount(7);
+  await expect(page.locator('#drillsNeck .walk-dot')).toHaveCount(48);
+  await expect(page.locator('#drillsNeck .walk-dot.behind')).toHaveCount(18);
+  await expect(page.locator('#drillsNeck .walk-dot:not(.far)'), 'the first two strings stand out').toHaveCount(8);
+  await expect(page.locator('#drillsNeck .neck-cell.hand'), 'the low E, the first string played, is shaded: frets 4 to 10').toHaveCount(7);
 
   // The day's walk, each note synthesized first, picked on its own string, and damped as the next is picked.
   await page.evaluate(async (pattern) => {
@@ -48,30 +56,25 @@ test('today (dev only): the spider walk played clean climbs the ladder and adds 
     window.preparedWalk = { plan, ids };
   }, pattern);
   await page.keyboard.press('Space');
-  await expect(page.locator('#todayNeck')).toHaveAttribute('data-downbeat', /\d/);
+  await expect(page.locator('#drillsNeck')).toHaveAttribute('data-downbeat', /\d/);
   await page.evaluate(() => {
     const { plan, ids } = window.preparedWalk;
-    const downbeat = Number(document.getElementById('todayNeck')?.dataset.downbeat);
+    const downbeat = Number(document.getElementById('drillsNeck')?.dataset.downbeat);
     const now = performance.now();
     plan.notes.forEach((note, i) => window.fakeMic.play(ids[i], (downbeat - now) / 1000 + note.at));
   });
 
-  await expect(page.locator('#todaySay'), 'a clean run, the second in a row, climbs a step').toContainText(/clean\. Up to 124 bpm\./, { timeout: 25_000 });
-  await expect(page.locator('#todayTempo')).toContainText('124 bpm');
-  await expect(page.locator('#todayNeck .walk-dot.tight')).not.toHaveCount(0);
-  await expect(page.locator('#todayNeck .walk-dot.far'), 'once the run is over, every note shows how it went').toHaveCount(0);
-  await expect(page.locator('#todayNeck .neck-cell.hand')).toHaveCount(0);
-  await expect(page.locator('#contribTitle')).toHaveText('1 contribution in the last year');
-  await spider.getByRole('button', { name: 'Done' }).click();
-  await expect(spider).toHaveClass(/done/);
-  await expect(page.locator('#todayPlanTitle')).toContainText('1 of 4 done');
+  await expect(page.locator('#drillsSay'), 'a clean run, the second in a row, climbs a step').toContainText(/clean\. Up to 124 bpm\./, { timeout: 25_000 });
+  await expect(page.locator('#drillsTempo')).toHaveText('124 bpm');
+  await expect(banner, 'one run, before its time is up, does not finish the block').toContainText('of 9:00');
+  await banner.getByRole('button', { name: 'Done' }).click();
+  await expect(banner).toContainText('Done.');
 
   // The plan moves on by itself, to the next block after the one done (Tune, passed over, waits): Chords, in its own view.
-  const upNext = spider.locator('#todayUpNext');
+  const upNext = page.locator('#todayBannerNext');
   await expect(upNext).toContainText('Moving on to Chords');
   await expect(upNext.locator('.move-on-count'), 'a countdown, from 5').toHaveText(/^[1-5]$/);
   await expect(upNext.locator('.move-on-count')).toHaveText(/^[1-3]$/, { timeout: 4_000 });
-  const banner = page.locator('#todayBanner');
   await expect(banner, 'five seconds later').toContainText('Play a run in the Chords view.', { timeout: 8_000 });
   await app.start();
   const chord = await app.waitForChord();
@@ -111,7 +114,7 @@ test('today (dev only): a block skipped can be taken back, and the plan is done 
   await expect(page.locator('#tunerView')).toBeVisible();
   const banner = page.locator('#todayBanner');
   await banner.getByRole('button', { name: 'Done' }).click();
-  await expect(page.locator('#todayBannerNext')).toContainText('Moving on to Spider walk');
+  await expect(page.locator('#todayBannerNext')).toContainText('Moving on to Drills');
   await banner.getByRole('button', { name: 'Stay here' }).click();
   await expect(page.locator('#todayBannerNext')).toBeHidden();
   await expect(page.locator('#tunerView')).toBeVisible();

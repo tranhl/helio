@@ -146,7 +146,7 @@
       </div>
       <p class="hint">
         Each finger order, from each fret, climbs on its own: two clean runs in a row and the click speeds up {BPM_STEP} bpm; a run that isn't clean slows
-        it down. From fret {SPIDER_FRET} it's the ladder Today's spider walk climbs. Pick one to play it.
+        it down. From fret {SPIDER_FRET} it's the ladder Today's Drills block climbs. Pick one to play it.
         {#if !climbing}<strong>The ladder is off:</strong> runs are played at the tempo set, and leave the ladder as it is.{/if}
       </p>
       <table class="ladder-table" id="drillsLadder">

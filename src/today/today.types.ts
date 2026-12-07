@@ -16,8 +16,8 @@ export type ScalePattern = 'straight' | 'threes' | 'fours' | 'thirds';
 export type Length = 10 | 20 | 30;
 
 /**
- * An exercise of the day's plan. The spider walk and the scale are played in Today, timed note
- * by note against a click; the rest are played in their own view, or lesson.
+ * An exercise of the day's plan. The scale is played in Today, timed note by note against a
+ * click; the rest are played in their own view, or lesson (the spider walk in Drills).
  */
 export type Exercise =
   | { kind: 'tune' }

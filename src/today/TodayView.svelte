@@ -1,12 +1,13 @@
 <!--
   The Today view (dev only): the contributions grid, and the day's plan, block by block (see
-  today.svelte.ts). The spider walk and the scale are played here; each other block opens its own view, with a bar there leading back. Once the
-  block under way is done, the next comes up by itself.
+  today.svelte.ts). The scale is played here; each other block opens its own view (the spider
+  walk, Drills), with a bar there leading back. Once the block under way is done, the next
+  comes up by itself.
 -->
 <script lang="ts">
   import { blockGoal, blockTitle, clock, startLabel } from './blocks.ts';
   import { finished, LENGTHS } from './plan.ts';
-  import { isTimed, today } from './today.svelte.ts';
+  import { playedHere, today } from './today.svelte.ts';
   import { navigation } from '../app/navigation.svelte.ts';
   import { openBlock } from './open.ts';
   import Check from '../common/Check.svelte';
@@ -62,7 +63,7 @@
           <span class="block-time">{active ? `${clock(today.elapsed)} of ${block.minutes}:00` : `${block.minutes} min`}</span>
           <div class="block-actions">
             {#if block.status === 'todo'}
-              {#if !(active && isTimed(block))}
+              {#if !(active && playedHere(block))}
                 <button type="button" class="btn small" class:primary={block.kind === next} onclick={() => openBlock(block)}>
                   {active ? 'Carry on' : startLabel(block)}
                 </button>
@@ -74,7 +75,7 @@
               <button type="button" class="btn small ghost" onclick={() => today.mark(block.kind, 'todo')}>Undo</button>
             {/if}
           </div>
-          {#if active && isTimed(block) && run}
+          {#if active && playedHere(block) && run}
             <ExerciseRun {block} {run} />
           {/if}
           {#if today.upNext?.from === block.kind}<MoveOn id="todayUpNext" />{/if}

@@ -1,11 +1,11 @@
 /**
- * The exercises Today times note by note: what notes each plays, in order. The spider walk
- * crosses the strings one finger to a fret; the scale goes through a box of G major (see
- * scale.ts) in one of four patterns.
+ * The exercises timed note by note: what notes each plays, in order. The spider walk (played in
+ * Drills) crosses the strings one finger to a fret; the scale (played in Today) goes through a
+ * box of G major (see scale.ts) in one of four patterns.
  */
 import { boxIn, G_MAJOR, notesOf } from '../learn/scale/scale.ts';
 import type { BoxNumber, Place } from '../learn/scale/scale.types.ts';
-import type { ScalePattern, SpiderPattern, TimedExercise } from './today.types.ts';
+import type { ScalePattern, SpiderPattern } from './today.types.ts';
 
 export const SPIDER_PATTERNS: SpiderPattern[] = ['1234', '1324', '1423'];
 export const SCALE_PATTERNS: ScalePattern[] = ['straight', 'threes', 'fours', 'thirds'];
@@ -87,10 +87,3 @@ export function scaleRun(box: BoxNumber, pattern: ScalePattern): Place[] {
   return withoutRepeats([...way(notes), ...way(down)]);
 }
 
-/** The notes an exercise plays. */
-export const placesOf = (exercise: TimedExercise): Place[] =>
-  exercise.kind === 'spider' ? spiderWalk(exercise.fret, exercise.pattern) : scaleRun(exercise.box, exercise.pattern);
-
-/** The exercise's name: 'Spider walk, 1 3 2 4' or 'Box 2, in threes'. */
-export const exerciseName = (exercise: TimedExercise): string =>
-  exercise.kind === 'spider' ? `Spider walk, ${[...exercise.pattern].join(' ')}` : `Box ${exercise.box}, ${SCALE_PATTERN_NAMES[exercise.pattern]}`;
