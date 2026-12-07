@@ -301,7 +301,9 @@
   font-weight: 800;
 }
 
+/* Each step's line runs under both its notes, so neighbours overlap under the note they share: the one-fret steps go on top. */
 .os-step.half {
+  z-index: 1;
   border-color: var(--accent);
   color: var(--accent);
 }
