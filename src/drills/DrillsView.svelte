@@ -38,14 +38,14 @@
 
 <main class="layout drills-view" id="drillsView" aria-label="Drills" hidden={navigation.view !== 'drills'}>
   <div class="main-col">
-    <section class="card drill-stage" class:running id="drillStage" aria-label="Spider walk">
+    <section class="card drill-stage" class:running id="drillsStage" aria-label="Spider walk">
       <div class="drill-top">
-        <span id="drillWhere">{where}</span>
+        <span id="drillsWhere">{where}</span>
         <span>{bpm} bpm · eighths · {run.notes.length} notes</span>
       </div>
-      <WalkNeck {runner} plan={run} {fingers} id="drillNeck" />
-      <RunSay {runner} verdict={drills.verdict} {fingers} id="drillSay" />
-      <button type="button" class="btn primary start" class:running id="drillStart" onclick={() => drills.toggle()}>
+      <WalkNeck {runner} plan={run} {fingers} id="drillsNeck" />
+      <RunSay {runner} verdict={drills.verdict} {fingers} id="drillsSay" />
+      <button type="button" class="btn primary start" class:running id="drillsStart" onclick={() => drills.toggle()}>
         <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
         <svg class="icon-stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" /></svg>
         <span>{running ? 'Stop' : 'Start'}</span>
@@ -58,10 +58,10 @@
 
     <section class="controls card run-options" aria-label="Drill settings">
       <div class="control">
-        <span class="field-label" id="drillPatternLabel">Finger order</span>
+        <span class="field-label" id="drillsPatternLabel">Finger order</span>
         <Segmented
-          id="drillPattern"
-          aria-labelledby="drillPatternLabel"
+          id="drillsPattern"
+          aria-labelledby="drillsPatternLabel"
           options={SPIDER_PATTERNS.map((value) => ({ value, label: spaced(value) }))}
           value={drills.picks.pattern}
           disabled={running}
@@ -69,10 +69,10 @@
         />
       </div>
       <div class="control">
-        <span class="field-label" id="drillFretLabel">Index finger on</span>
+        <span class="field-label" id="drillsFretLabel">Index finger on</span>
         <Segmented
-          id="drillFret"
-          aria-labelledby="drillFretLabel"
+          id="drillsFret"
+          aria-labelledby="drillsFretLabel"
           options={DRILL_FRETS.map((value) => ({ value, label: String(value), ariaLabel: `Fret ${value}` }))}
           value={drills.picks.fret}
           disabled={running}
@@ -80,21 +80,21 @@
         />
       </div>
       <div class="control">
-        <span class="field-label" id="drillTempoLabel">Tempo</span>
+        <span class="field-label" id="drillsTempoLabel">Tempo</span>
         <div class="stepper">
           <button
             type="button"
             class="btn icon"
-            id="drillSlower"
+            id="drillsSlower"
             aria-label="Slower"
             disabled={running || bpm <= MIN_BPM}
             onclick={() => drills.setBpm(bpm - BPM_STEP)}>−</button
           >
-          <output class="time-value" id="drillTempo" aria-labelledby="drillTempoLabel">{bpm} bpm</output>
+          <output class="time-value" id="drillsTempo" aria-labelledby="drillsTempoLabel">{bpm} bpm</output>
           <button
             type="button"
             class="btn icon"
-            id="drillFaster"
+            id="drillsFaster"
             aria-label="Faster"
             disabled={running || bpm >= MAX_BPM}
             onclick={() => drills.setBpm(bpm + BPM_STEP)}>+</button
@@ -102,13 +102,13 @@
         </div>
       </div>
       <div class="control">
-        <span class="field-label" id="drillLadderLabel">Tempo ladder</span>
+        <span class="field-label" id="drillsLadderLabel">Tempo ladder</span>
         <label class="switch" title="Two clean runs in a row and the click speeds up; a run that isn't clean slows it down">
           <input
             type="checkbox"
             role="switch"
-            id="drillLadderOn"
-            aria-labelledby="drillLadderLabel"
+            id="drillsLadderOn"
+            aria-labelledby="drillsLadderLabel"
             checked={climbing}
             disabled={running}
             onchange={(e) => drills.useLadder(e.currentTarget.checked)}
@@ -117,39 +117,39 @@
       </div>
     </section>
 
-    <section class="card drill-score" aria-labelledby="drillScoreHeading">
+    <section class="card drill-score" aria-labelledby="drillsScoreHeading">
       <div class="card-head">
-        <h2 id="drillScoreHeading">This run</h2>
+        <h2 id="drillsScoreHeading">This run</h2>
       </div>
       <div class="score-stats">
         <div class="stat">
-          <span class="stat-value" id="drillGood">{good === null ? '–' : `${good}/${runner.results.length}`}</span><span class="stat-label"
+          <span class="stat-value" id="drillsGood">{good === null ? '–' : `${good}/${runner.results.length}`}</span><span class="stat-label"
             >Right &amp; in time</span
           >
         </div>
         <div class="stat">
-          <span class="stat-value" id="drillClean">{climbing ? `${rung.clean}/${CLEAN_TO_CLIMB}` : '–'}</span><span class="stat-label">Clean in a row</span>
+          <span class="stat-value" id="drillsClean">{climbing ? `${rung.clean}/${CLEAN_TO_CLIMB}` : '–'}</span><span class="stat-label">Clean in a row</span>
         </div>
         <div class="stat">
           <span class="stat-value">{climbing && bpm < MAX_BPM ? Math.min(bpm + BPM_STEP, MAX_BPM) : '–'}</span><span class="stat-label">Next tempo</span>
         </div>
-        <div class="stat"><span class="stat-value" id="drillRuns">{drills.runs}</span><span class="stat-label">Runs</span></div>
+        <div class="stat"><span class="stat-value" id="drillsRuns">{drills.runs}</span><span class="stat-label">Runs</span></div>
       </div>
       <RunKey neck />
     </section>
   </div>
 
   <aside class="side-col">
-    <section class="card drill-ladder" aria-labelledby="drillLadderHeading">
+    <section class="card drill-ladder" aria-labelledby="drillsLadderHeading">
       <div class="card-head">
-        <h2 id="drillLadderHeading">Tempo ladder</h2>
+        <h2 id="drillsLadderHeading">Tempo ladder</h2>
       </div>
       <p class="hint">
         Each finger order, from each fret, climbs on its own: two clean runs in a row and the click speeds up {BPM_STEP} bpm; a run that isn't clean slows
         it down. From fret {SPIDER_FRET} it's the ladder Today's spider walk climbs. Pick one to play it.
         {#if !climbing}<strong>The ladder is off:</strong> runs are played at the tempo set, and leave the ladder as it is.{/if}
       </p>
-      <table class="ladder-table" id="drillLadder">
+      <table class="ladder-table" id="drillsLadder">
         <thead>
           <tr>
             <th scope="col">Fret</th>
