@@ -134,6 +134,31 @@ test('today: a block skipped can be taken back, and the plan is done once every 
   await expect(page.locator('#contribStreak')).toHaveClass(/lit/);
 });
 
+test('today: a block done sets off confetti, gone in a few seconds; a block skipped, or with reduced motion asked for, none', async ({ page }) => {
+  await page.goto('/#today');
+  const confetti = page.locator('canvas.confetti');
+  const tune = page.locator('#todayBlocks li[data-kind="tune"]');
+  const banner = page.locator('#todayBanner');
+
+  await page.locator('#todayBlocks li[data-kind="spider"]').getByRole('button', { name: 'Skip' }).click();
+  expect(await confetti.count(), 'none for a block skipped').toBe(0); // not waited for: a burst lasts seconds
+
+  await tune.getByRole('button', { name: 'Tune' }).click();
+  await banner.getByRole('button', { name: 'Done' }).click();
+  await expect(confetti).toHaveCount(1);
+  await expect(confetti, 'gone in a few seconds').toHaveCount(0, { timeout: 5_000 });
+
+  // Done again, after taking it back, with reduced motion asked for.
+  await banner.getByRole('button', { name: 'Stay here' }).click();
+  await banner.getByRole('button', { name: 'Back to Today' }).click();
+  await tune.getByRole('button', { name: 'Undo' }).click();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await tune.getByRole('button', { name: 'Tune' }).click();
+  await banner.getByRole('button', { name: 'Done' }).click();
+  await expect(banner).toContainText('Done.');
+  expect(await confetti.count(), 'none with reduced motion').toBe(0);
+});
+
 test('today: the streak counts the days anything was practised, and a day off between two is forgiven', async ({ page }) => {
   // A Chords run three days ago, a lesson the day before yesterday; yesterday off.
   await page.addInitScript(() => {

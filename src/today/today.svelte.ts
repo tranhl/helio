@@ -16,6 +16,7 @@ import { ladder } from './ladder.svelte.ts';
 import { scaleRun } from './exercises.ts';
 import { COUNT_IN, planRun } from './timing.ts';
 import { countdownAt } from '../common/countdown.ts';
+import { confetti } from '../common/confetti.ts';
 import { practice } from './log/log.svelte.ts';
 import { progress } from '../learn/learn.svelte.ts';
 import { readJson, storageKey, writeJson } from '../common/storage.ts';
@@ -27,6 +28,8 @@ import type { Frame } from '../common/audio/listener.types.ts';
 const DAY_KEY = storageKey('today:v1');
 /** Seconds from the block under way being done to the plan moving on. */
 export const MOVE_ON = 5;
+const BURST = 90; // pieces of confetti for a block done
+const BIG_BURST = 220; // and for the day's plan done
 
 /** The block each thing finished elsewhere does. */
 const DOES: Partial<Record<Activity, ExerciseKind>> = { chords: 'chords', rhythm: 'rhythm', lesson: 'lesson' };
@@ -130,18 +133,24 @@ class Today {
     this.#since = Date.now();
   }
 
-  /** Marks a block done or skipped; or, back to do. The day's plan finished counts once; the block under way finished moves the plan on. */
+  /**
+   * Marks a block done or skipped; or, back to do. A block done sets off confetti, more for the
+   * day's plan finished, which counts once; the block under way finished moves the plan on.
+   */
   mark(kind: ExerciseKind, status: 'done' | 'skipped' | 'todo') {
     const finishing = this.active === kind && status !== 'todo';
+    const done = status === 'done' && this.record.status[kind] !== 'done';
     if (this.active === kind) {
       this.runner.stop();
       this.active = null;
     }
     this.record.status[kind] = status;
-    if (!this.record.counted && finished(this.plan)) {
+    const planDone = !this.record.counted && finished(this.plan);
+    if (planDone) {
       this.record.counted = true;
       practice.record('plan');
     }
+    if (done) confetti(planDone ? BIG_BURST : BURST);
     this.#save();
     if (finishing) this.#moveOn(kind);
   }

@@ -1,0 +1,9 @@
+/* A burst of confetti (confetti.ts): over everything, and the pointer goes through it. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1000;
+}
