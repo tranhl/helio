@@ -239,6 +239,55 @@
   color: var(--good);
 }
 
+/* The streak: the days practised in a row, lit once today is one. */
+.streak {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 2px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.streak strong {
+  color: var(--text);
+  font-size: 18px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.streak.lit {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.streak.lit strong {
+  color: var(--accent-ink);
+}
+
+.streak-note {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* The block just done, and the next coming up by itself. */
+.up-next {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--accent);
+  font-weight: 700;
+}
+
 .today-run {
   grid-column: 1 / -1;
   display: flex;

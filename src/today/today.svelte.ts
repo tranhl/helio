@@ -3,7 +3,8 @@
  * the scale are played here, a run at a time, at their rung of the tempo ladder; the other
  * blocks are played in their own view, and each is done once its goal is met there, from
  * Today or not: the strings tuned, a Chords run or a Rhythm run played, the lesson's time up.
- * The day is kept in this browser, and so is the tempo ladder (see ladder.svelte.ts).
+ * Once the block under way is done, the plan moves on to the next by itself, a few seconds
+ * later. The day is kept in this browser, and so is the tempo ladder (see ladder.svelte.ts).
  */
 import { BOX_NUMBERS } from '../learn/scale/scale.ts';
 import { boxDrill, CLEAN_RUNS } from '../learn/scale/box/box-drill.svelte.ts';
@@ -18,11 +19,13 @@ import { practice } from './log/log.svelte.ts';
 import { progress } from '../learn/learn.svelte.ts';
 import { readJson, storageKey, writeJson } from '../common/storage.ts';
 import type { Activity } from './log/log.types.ts';
-import type { Block, DayPlan, DayRecord, ExerciseKind, Learned, Length, RunVerdict, TimedExercise } from './today.types.ts';
+import type { Block, DayPlan, DayRecord, ExerciseKind, Learned, Length, RunVerdict, TimedExercise, UpNext } from './today.types.ts';
 import type { FinishedRun, TimingPlan } from './timing.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
 
 const DAY_KEY = storageKey('today:v1');
+/** Seconds from the block under way being done to the plan moving on. */
+const MOVE_ON = 5;
 
 /** The block each thing finished elsewhere does. */
 const DOES: Partial<Record<Activity, ExerciseKind>> = { chords: 'chords', rhythm: 'rhythm', lesson: 'lesson' };
@@ -41,8 +44,13 @@ class Today {
 
   /** The block being played in its own view, from Today, until Today is back on show (see TodayBanner). */
   away = $state<ExerciseKind | null>(null);
+  /** The block under way just done, while the plan waits to move on to the next (see #moveOn). */
+  upNext = $state<UpNext | null>(null);
+  /** Opens the next block (in its own view, for those not played here), or Today with the plan done: set by App. */
+  onMoveOn: (block: Block | null) => void = () => {};
 
   #since = 0; // when (Date.now()) the block under way was started
+  #moveAt = 0; // when (Date.now()) the plan moves on
 
   constructor() {
     practice.listen((activity) => {
@@ -70,6 +78,13 @@ class Today {
     return this.plan.blocks.find((b) => b.kind === this.active) ?? null;
   }
 
+  /** The block the plan moves on to: the next still to do after the one just done, coming back round to any passed over; null with the plan done. */
+  get upcoming(): Block | null {
+    const blocks = this.plan.blocks;
+    const from = blocks.findIndex((b) => b.kind === this.upNext?.from) + 1;
+    return [...blocks.slice(from), ...blocks.slice(0, from)].find((b) => b.status === 'todo') ?? null;
+  }
+
   /** The run the exercise under way plays next: at its rung's tempo, in eighths. */
   get run(): TimingPlan | null {
     const block = this.block;
@@ -79,6 +94,7 @@ class Today {
   /** On showing Today: the player is back from any block played elsewhere, and a new day starts a new plan. */
   refresh() {
     this.away = null;
+    this.upNext = null;
     this.#rollOver();
   }
 
@@ -109,8 +125,9 @@ class Today {
     this.#since = Date.now();
   }
 
-  /** Marks a block done or skipped; or, back to do. The day's plan finished counts once. */
+  /** Marks a block done or skipped; or, back to do. The day's plan finished counts once; the block under way finished moves the plan on. */
   mark(kind: ExerciseKind, status: 'done' | 'skipped' | 'todo') {
+    const finishing = this.active === kind && status !== 'todo';
     if (this.active === kind) {
       this.runner.stop();
       this.active = null;
@@ -121,6 +138,27 @@ class Today {
       practice.record('plan');
     }
     this.#save();
+    if (finishing) this.#moveOn(kind);
+  }
+
+  /** In MOVE_ON seconds, on to the next block; with none left, back to Today from the view the last was played in. */
+  #moveOn(from: ExerciseKind) {
+    if (finished(this.plan) && !this.away) return;
+    this.#moveAt = Date.now() + MOVE_ON * 1000;
+    this.upNext = { from, left: MOVE_ON };
+  }
+
+  /** Moves on now, without waiting. */
+  moveOn() {
+    if (!this.upNext) return;
+    const to = this.upcoming;
+    this.upNext = null;
+    this.onMoveOn(to);
+  }
+
+  /** Stays where the block was just done: the plan doesn't move on. */
+  stay() {
+    this.upNext = null;
   }
 
   /** Space: starts or stops a run of the exercise under way. */
@@ -129,8 +167,10 @@ class Today {
     else if (this.run) this.runner.start(this.run);
   }
 
+  /** Stops a run under way, and the plan moving on: the player has gone elsewhere. */
   stop(message = '') {
     this.runner.stop(message);
+    this.upNext = null;
   }
 
   frame(frame: Frame) {
@@ -142,8 +182,13 @@ class Today {
     this.#did('tune');
   }
 
-  /** The clock for the block under way; a lesson is done once its time is up. */
+  /** The clock for the block under way (a lesson is done once its time is up), and for moving on. */
   tick() {
+    if (this.upNext) {
+      const left = Math.ceil((this.#moveAt - Date.now()) / 1000);
+      if (left <= 0) this.moveOn();
+      else if (left !== this.upNext.left) this.upNext = { ...this.upNext, left };
+    }
     const block = this.block;
     if (!block) return;
     this.elapsed = (Date.now() - this.#since) / 1000;

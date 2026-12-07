@@ -4,7 +4,6 @@
   how the last run went.
 -->
 <script lang="ts">
-  import { BPM_STEP, CLEAN_TO_CLIMB } from './plan.ts';
   import { ladder } from './ladder.svelte.ts';
   import { spiderFingers } from './exercises.ts';
   import { today } from './today.svelte.ts';
@@ -39,7 +38,6 @@
   {/if}
   <RunSay {runner} verdict={today.verdict} {fingers} id="todaySay" />
   <RunKey neck={fingers !== null}>
-    {CLEAN_TO_CLIMB} clean runs in a row and the click speeds up {BPM_STEP} bpm; a run that isn't clean slows it down. The block is done once its
-    {block.minutes} minutes are up and the run under way ends, or when you say.
+    The block is done once its {block.minutes} minutes are up and the run under way ends, or when you say.
   </RunKey>
 </div>

@@ -1,33 +1,24 @@
 <!--
   The Today view (dev only): the contributions grid, and the day's plan, block by block (see
-  today.svelte.ts). The spider walk and the scale are played here; each other block opens its
-  own view, with a bar there leading back.
+  today.svelte.ts). The spider walk and the scale are played here; each other block opens its own view, with a bar there leading back. Once the
+  block under way is done, the next comes up by itself.
 -->
 <script lang="ts">
   import { blockGoal, blockTitle, clock, startLabel } from './blocks.ts';
   import { finished, LENGTHS } from './plan.ts';
   import { isTimed, today } from './today.svelte.ts';
   import { navigation } from '../app/navigation.svelte.ts';
+  import { openBlock } from './open.ts';
   import Check from '../common/Check.svelte';
   import ContributionGrid from './log/ContributionGrid.svelte';
   import ExerciseRun from './ExerciseRun.svelte';
   import Segmented from '../common/Segmented.svelte';
-  import type { Block } from './today.types.ts';
 
   const plan = $derived(today.plan);
   const run = $derived(today.run);
   const done = $derived(plan.blocks.filter((b) => b.status === 'done').length);
   /** The block to do next: the one under way, else the first still to do. */
   const next = $derived(today.active ?? plan.blocks.find((b) => b.status === 'todo')?.kind);
-
-  /** Starts a block: here for the exercises, in its own view for the rest. */
-  function start(block: Block) {
-    today.start(block.kind);
-    if (block.kind === 'tune') navigation.toggleTuner();
-    else if (block.kind === 'chords') navigation.show('trainer');
-    else if (block.kind === 'rhythm') navigation.show('rhythm');
-    else if (block.kind === 'lesson') navigation.show('learn', { lesson: block.lesson });
-  }
 </script>
 
 <main class="learn-view today-view" id="todayView" aria-label="Today" hidden={navigation.view !== 'today'}>
@@ -71,7 +62,7 @@
           <div class="block-actions">
             {#if block.status === 'todo'}
               {#if !(active && isTimed(block))}
-                <button type="button" class="btn small" class:primary={block.kind === next} onclick={() => start(block)}>
+                <button type="button" class="btn small" class:primary={block.kind === next} onclick={() => openBlock(block)}>
                   {active ? 'Carry on' : startLabel(block)}
                 </button>
               {/if}
@@ -84,6 +75,14 @@
           </div>
           {#if active && isTimed(block) && run}
             <ExerciseRun {block} {run} />
+          {/if}
+          {#if today.upNext?.from === block.kind && today.upcoming}
+            <div class="up-next" id="todayUpNext" role="status">
+              <span>Up next in {today.upNext.left} s: <strong>{blockTitle(today.upcoming)}</strong></span>
+              <span class="spacer"></span>
+              <button type="button" class="btn small primary" onclick={() => today.moveOn()}>Go now</button>
+              <button type="button" class="btn small ghost" onclick={() => today.stay()}>Stay here</button>
+            </div>
           {/if}
         </li>
       {/each}

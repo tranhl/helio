@@ -29,6 +29,12 @@ export type Exercise =
 
 export type ExerciseKind = Exercise['kind'];
 
+/** The block under way just done or skipped, and the whole seconds left before the plan moves on (see Today.next). */
+export interface UpNext {
+  from: ExerciseKind;
+  left: number;
+}
+
 /** The exercises played in Today, against a click. */
 export type TimedExercise = Extract<Exercise, { kind: 'spider' | 'scale' }>;
 

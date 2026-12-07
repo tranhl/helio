@@ -1,10 +1,11 @@
 <!--
   The contributions grid: a square for each day of the last year, a column a week, darker the
-  more was finished that day (see log.ts). Hovering a day says what was done.
+  more was finished that day (see log.ts), and the streak of days practised. Hovering a day says
+  what was done.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { dateOf, dayKey, gridOf, LEVELS, totalsOf } from './log.ts';
+  import { dateOf, dayKey, gridOf, LEVELS, streakOf, totalsOf } from './log.ts';
   import { practice } from './log.svelte.ts';
   import type { Activity, Cell } from './log.types.ts';
 
@@ -24,6 +25,7 @@
   const day = $derived((void practice.log, dayKey(new Date())));
   const grid = $derived(gridOf(practice.log, day));
   const totals = $derived(totalsOf(grid, day));
+  const streak = $derived(streakOf(practice.log, day));
 
   let root: HTMLDivElement;
   let scroller: HTMLDivElement;
@@ -66,7 +68,15 @@
   <div class="contrib-head">
     <h2 id="contribTitle">{plural(totals.year, ['contribution', 'contributions'])} in the last year</h2>
     <span class="contrib-week" id="contribWeek">Practised {totals.week} of the last 7 days · {totals.today} today</span>
+    <span class="streak" class:lit={streak.today} id="contribStreak" title="Days you practised, in a row. A day off between two doesn't break it.">
+      <strong>{streak.days}</strong> day streak
+    </span>
   </div>
+  <p class="hint streak-note" id="contribStreakNote">
+    {#if streak.today}Today counts. A day off won't break it.
+    {:else if streak.days}Anything you play today adds to it. A day off won't break it.
+    {:else}Play anything to start a streak. A day off won't break it.{/if}
+  </p>
   <div class="contrib-scroll" bind:this={scroller}>
     <div class="contrib-plot" style:--weeks={grid.weeks.length}>
       <div class="contrib-months" aria-hidden="true">

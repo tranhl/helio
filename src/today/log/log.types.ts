@@ -43,3 +43,9 @@ export interface Totals {
   today: number;
   week: number;
 }
+
+/** The days practised, in a row, back from today (see streakOf); `today`, whether today is one. */
+export interface Streak {
+  days: number;
+  today: boolean;
+}

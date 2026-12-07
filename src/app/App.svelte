@@ -16,6 +16,7 @@
   import { enabled } from '../common/env.ts';
   import { rhythm } from '../rhythm/rhythm.svelte.ts';
   import { today } from '../today/today.svelte.ts';
+  import { openBlock } from '../today/open.ts';
   import { setShowChart, setTimeLimit } from '../trainer/setup/run-setup.ts';
   import { settings } from '../settings/settings.svelte.ts';
   import { trainer } from '../trainer/trainer.svelte.ts';
@@ -144,6 +145,7 @@
       drills.stop(message);
       stopLessons(message);
     };
+    today.onMoveOn = (block) => (block ? openBlock(block) : navigation.show('today'));
     intro.onFinish = (how) => {
       if (how === 'tuner') navigation.show('tuner');
       else if (how === 'chords') navigation.show('trainer');

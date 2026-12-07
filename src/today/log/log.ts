@@ -4,7 +4,7 @@
  * day for the last year, darker the more was done.
  */
 import { storageKey } from '../../common/storage.ts';
-import type { Activity, Cell, DayKey, DayLog, Grid, Level, PracticeLog, Totals } from './log.types.ts';
+import type { Activity, Cell, DayKey, DayLog, Grid, Level, PracticeLog, Streak, Totals } from './log.types.ts';
 
 export const LOG_KEY = storageKey('practice:v1');
 /** The contributions a day needs for each shade darker than none. */
@@ -101,6 +101,24 @@ export function gridOf(log: PracticeLog, today: DayKey, weeks = WEEKS): Grid {
   }
   if (months.length > 1 && months[0].week === 0 && months[1].week < 3) months.shift();
   return { weeks: columns, months };
+}
+
+/**
+ * The streak: the days anything was practised, back from today. A day off between two is
+ * forgiven; two in a row end it. Today isn't missed until it's over.
+ */
+export function streakOf(log: PracticeLog, today: DayKey): Streak {
+  const practised = (day: DayKey) => contributions(log[day]) > 0;
+  const oldest = Object.keys(log).sort()[0] ?? today;
+  let days = practised(today) ? 1 : 0;
+  let missed = 0;
+  for (let day = addDays(today, -1); day >= oldest && missed < 2; day = addDays(day, -1)) {
+    if (practised(day)) {
+      days += 1;
+      missed = 0;
+    } else missed += 1;
+  }
+  return { days, today: practised(today) };
 }
 
 /** Contributions on the grid and today, and the days of the last seven with any. */

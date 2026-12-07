@@ -1,6 +1,7 @@
 <!--
   While a block of the day's plan is played in its own view: what it asks for, its clock, and
-  the way back to Today. It also tells Today when the tuner has all six strings in tune.
+  the way back to Today; once it's done, the next block coming up. It also tells Today when the
+  tuner has all six strings in tune.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -28,6 +29,13 @@
       <button type="button" class="btn small" onclick={() => today.mark(block.kind, 'done')}>Done</button>
     {:else}
       <span class="banner-goal done"><Check /> {block.status === 'done' ? 'Done.' : 'Skipped.'}</span>
+      {#if today.upNext}
+        <span class="block-time" id="todayBannerNext">
+          {today.upcoming ? `Up next in ${today.upNext.left} s: ${blockTitle(today.upcoming)}` : `Plan done: back to Today in ${today.upNext.left} s`}
+        </span>
+        {#if today.upcoming}<button type="button" class="btn small" onclick={() => today.moveOn()}>Go now</button>{/if}
+        <button type="button" class="btn small ghost" onclick={() => today.stay()}>Stay here</button>
+      {/if}
     {/if}
     <button type="button" class="btn small primary" onclick={() => navigation.show('today')}>Back to Today</button>
   </div>

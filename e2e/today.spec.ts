@@ -7,7 +7,7 @@ declare global {
   }
 }
 
-test('today (dev only): the spider walk played clean climbs the ladder and adds to the grid; Chords is played in its own view and counts there', async ({
+test('today (dev only): the spider walk played clean climbs the ladder and adds to the grid; the plan moves on to Chords, played in its own view and counted there', async ({
   page,
   app,
 }) => {
@@ -66,19 +66,21 @@ test('today (dev only): the spider walk played clean climbs the ladder and adds 
   await expect(spider).toHaveClass(/done/);
   await expect(page.locator('#todayPlanTitle')).toContainText('1 of 4 done');
 
-  // Chords: played in its own view, a bar there with the goal and the way back; a run played does it.
-  await page.locator('#todayBlocks li[data-kind="chords"]').getByRole('button', { name: 'Go to Chords' }).click();
+  // The plan moves on by itself, to the next block after the one done (Tune, passed over, waits): Chords, in its own view.
+  await expect(spider.locator('#todayUpNext')).toContainText(/Up next in \d s: Chords/);
   const banner = page.locator('#todayBanner');
-  await expect(banner).toContainText('Play a run in the Chords view.');
+  await expect(banner, 'five seconds later').toContainText('Play a run in the Chords view.', { timeout: 8_000 });
   await app.start();
   const chord = await app.waitForChord();
   await app.strum(chord.frets);
   await expect.poll(async () => (await app.chord())?.id, { timeout: 3_000 }).not.toBe(chord.id);
   await app.start(); // stop: the run is kept
   await expect(banner).toContainText('Done.');
+  await expect(page.locator('#todayBannerNext')).toContainText(/Up next in \d s: (Rhythm|Lesson)/);
   await banner.getByRole('button', { name: 'Back to Today' }).click();
   await expect(page).toHaveURL(/#today$/);
   await expect(page.locator('#todayPlanTitle')).toContainText('2 of 4 done');
+  await expect(page.locator('#todayUpNext'), 'back in Today, the plan stays').toBeHidden();
   await expect(page.locator('#contribTitle')).toHaveText('2 contributions in the last year');
 
   // The day is kept: after a reload, the same blocks are done, and today's square says what was.
@@ -101,16 +103,52 @@ test('today (dev only): a block skipped can be taken back, and the plan is done 
   await tune.getByRole('button', { name: 'Undo' }).click();
   await expect(tune).not.toHaveClass(/skipped/);
 
-  // The tuner, from the plan: its bar leads back.
+  // The tuner, from the plan: done there, the next block comes up, unless the player stays.
   await tune.getByRole('button', { name: 'Tune' }).click();
   await expect(page.locator('#tunerView')).toBeVisible();
-  await page.locator('#todayBanner').getByRole('button', { name: 'Done' }).click();
-  await page.locator('#todayBanner').getByRole('button', { name: 'Back to Today' }).click();
+  const banner = page.locator('#todayBanner');
+  await banner.getByRole('button', { name: 'Done' }).click();
+  await expect(page.locator('#todayBannerNext')).toContainText(/Up next in \d s: Spider walk/);
+  await banner.getByRole('button', { name: 'Stay here' }).click();
+  await expect(page.locator('#todayBannerNext')).toBeHidden();
+  await expect(page.locator('#tunerView')).toBeVisible();
+  await banner.getByRole('button', { name: 'Back to Today' }).click();
   await expect(tune).toHaveClass(/done/);
 
   for (const kind of ['spider', 'chords']) await page.locator(`#todayBlocks li[data-kind="${kind}"]`).getByRole('button', { name: 'Skip' }).click();
   await expect(page.locator('#todayDone')).toBeHidden();
+  await expect(page.locator('#contribStreak')).toHaveText('0 day streak');
   await page.locator('#todayBlocks > li').last().getByRole('button', { name: 'Skip' }).click();
   await expect(page.locator('#todayDone')).toBeVisible();
   await expect(page.locator('#contribTitle'), "the day's plan finished counts").toHaveText('1 contribution in the last year');
+  await expect(page.locator('#contribStreak'), 'and starts a streak').toHaveText('1 day streak');
+  await expect(page.locator('#contribStreak')).toHaveClass(/lit/);
+});
+
+test('today (dev only): the streak counts the days anything was practised, and a day off between two is forgiven', async ({ page }) => {
+  // A Chords run three days ago, a lesson the day before yesterday; yesterday off.
+  await page.addInitScript(() => {
+    if (localStorage.getItem('helio:practice:v1')) return;
+    const day = (ago: number) => {
+      const date = new Date();
+      date.setDate(date.getDate() - ago);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    };
+    localStorage.setItem('helio:practice:v1', JSON.stringify({ [day(3)]: { counts: { chords: 1 }, seconds: 60 }, [day(2)]: { counts: { lesson: 1 }, seconds: 0 } }));
+  });
+  await page.goto('/#today');
+  await expect(page.locator('#contribStreak')).toHaveText('2 day streak');
+  await expect(page.locator('#contribStreak')).not.toHaveClass(/lit/);
+  await expect(page.locator('#contribStreakNote')).toHaveText("Anything you play today adds to it. A day off won't break it.");
+
+  // Every block skipped but the tuning, done last: with the plan done, back to Today by itself.
+  const blocks = page.locator('#todayBlocks > li:not([data-kind="tune"])');
+  for (let i = 0; i < (await blocks.count()); i++) await blocks.nth(i).getByRole('button', { name: 'Skip' }).click();
+  await page.locator('#todayBlocks li[data-kind="tune"]').getByRole('button', { name: 'Tune' }).click();
+  await page.locator('#todayBanner').getByRole('button', { name: 'Done' }).click();
+  await expect(page.locator('#todayBannerNext')).toContainText(/Plan done: back to Today in \d s/);
+  await expect(page.locator('#todayDone'), 'five seconds later').toBeVisible({ timeout: 8_000 });
+  await expect(page.locator('#contribStreak')).toHaveText('3 day streak');
+  await expect(page.locator('#contribStreak')).toHaveClass(/lit/);
+  await expect(page.locator('#contribStreakNote')).toHaveText("Today counts. A day off won't break it.");
 });

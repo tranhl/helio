@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addDays, backfill, contributions, dayKey, gridOf, levelOf, logActivity, sanitizeLog, totalsOf } from './log.ts';
+import { addDays, backfill, contributions, dayKey, gridOf, levelOf, logActivity, sanitizeLog, streakOf, totalsOf } from './log.ts';
 import type { PracticeLog } from './log.types.ts';
 
 test('a day is the date where the player is, and days add across months and years', () => {
@@ -65,4 +65,17 @@ test('the grid ends with this week, a column a week from Sunday, the days to com
   expect(grid.months[1].week).toBe(3); // Sunday 28 December's week holds 1 January
   // The first week's month isn't named when the next is named only a week or two on.
   expect(gridOf(log, '2026-12-21').months[0].label).toBe('Jan');
+});
+
+test('the streak counts the days anything was practised; a day off between two is forgiven, two in a row end it', () => {
+  /** A log with something practised on each day given, days before 2026-12-07. */
+  const practisedOn = (...daysBefore: number[]): PracticeLog =>
+    daysBefore.reduce((log, ago, i) => logActivity(log, addDays('2026-12-07', -ago), (['chords', 'lesson', 'exercise', 'plan'] as const)[i % 4]), {});
+  expect(streakOf({}, '2026-12-07')).toEqual({ days: 0, today: false });
+  expect(streakOf(practisedOn(0, 1, 2), '2026-12-07')).toEqual({ days: 3, today: true });
+  expect(streakOf(practisedOn(1, 2), '2026-12-07'), "today isn't missed until it's over").toEqual({ days: 2, today: false });
+  expect(streakOf(practisedOn(2, 3), '2026-12-07'), 'nor is yesterday, with today still to come').toEqual({ days: 2, today: false });
+  expect(streakOf(practisedOn(0, 2, 4, 5), '2026-12-07'), 'a day off between two is forgiven, each time').toEqual({ days: 4, today: true });
+  expect(streakOf(practisedOn(0, 3, 4), '2026-12-07'), 'two days off in a row end it').toEqual({ days: 1, today: true });
+  expect(streakOf(practisedOn(3, 4), '2026-12-07')).toEqual({ days: 0, today: false });
 });
