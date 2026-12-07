@@ -285,9 +285,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  padding: 10px 12px 14px;
-  border: 2px solid var(--accent);
-  background: var(--surface);
+  padding-bottom: 10px;
   overflow: hidden;
 }
 
