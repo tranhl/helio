@@ -29,7 +29,7 @@ import {
   regrid,
   timingSummary,
 } from './rhythm.ts';
-import { ensureAudio } from '../common/audio/audio.svelte.ts';
+import { ensureAudio, play } from '../common/audio/audio.svelte.ts';
 import { mic } from '../common/audio/mic.svelte.ts';
 import { practice } from '../today/log/log.svelte.ts';
 import { judgeLevel, settings, templates, updateSettings } from '../settings/settings.svelte.ts';
@@ -142,7 +142,7 @@ class Rhythm {
     for (let beat = -BEATS_PER_BAR; beat < plan.bars.length * BEATS_PER_BAR; beat++) {
       clicks.push({ time: t0 + beat * plan.beat, accent: beat % BEATS_PER_BAR === 0 });
     }
-    this.#metronome ??= new Metronome(ctx);
+    this.#metronome ??= new Metronome(ctx.sampleRate, play);
     this.#metronome.schedule(clicks, settings.volume);
 
     this.#run = {

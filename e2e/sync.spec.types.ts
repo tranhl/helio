@@ -2,7 +2,7 @@
 export interface SyncLog {
   /** The audio context the sounds are scheduled on. */
   context: AudioContext | null;
-  /** When each tone was scheduled to sound (an oscillator started), on the audio clock. */
+  /** When each sound was scheduled to start, on the audio clock. */
   sounds: number[];
   /** Each number shown on a Start button, and the start of the frame it was drawn in (ms, performance.now()). */
   counts: { count: string; frame: number }[];

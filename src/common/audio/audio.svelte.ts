@@ -2,15 +2,19 @@
  * The page's one AudioContext, shared by the microphone, the metronome and the sound cues.
  * Browsers keep it paused until the page is first clicked or a key is pressed.
  */
-import { playCue } from './cues.ts';
+import { cueLevel, cueSound } from './cues.ts';
+import { EchoCanceller } from './echo.ts';
 import type { CueKind } from './cues.types.ts';
 import type { LastCue } from './diagnostics.types.ts';
+import type { Play } from './audio.types.ts';
 import { settings } from '../../settings/settings.svelte.ts';
-import { watchAudio } from './diagnostics.ts';
+import { watchAudio, watchEchoes } from './diagnostics.ts';
 import { enabled } from '../env.ts';
 
 let ctx: AudioContext | null = null;
 let lastCue: LastCue | null = null;
+let canceller: EchoCanceller | null = null;
+const buffers = new WeakMap<Float32Array, AudioBuffer>();
 
 /** Whether the audio is running (not waiting for a click). */
 export const audio = $state({ running: false });
@@ -23,7 +27,11 @@ export function ensureAudio(): AudioContext {
     context.addEventListener?.('statechange', () => (audio.running = context.state === 'running'));
     audio.running = context.state === 'running';
     ctx = context;
-    if (enabled('audioDiagnostics')) watchAudio(context, () => lastCue);
+    canceller = new EchoCanceller(context.sampleRate);
+    if (enabled('audioDiagnostics')) {
+      watchAudio(context, () => lastCue);
+      watchEchoes(canceller);
+    }
   }
   resumeAudio();
   return ctx;
@@ -38,10 +46,55 @@ export function resumeAudio() {
 }
 
 /**
+ * Plays a sound: its samples, at `level`, now or at `when` on the audio clock. Every sound the
+ * app makes that the microphone might hear is played here, so the echo canceller is told of it
+ * and can take it out of what the mic hears (see echo.ts). Returns a way to call it off.
+ */
+export const play: Play = (sound, level, when = 0) => {
+  const context = ctx;
+  if (!context || !canceller || level <= 0 || sound.length === 0) return () => {};
+  // A quarter into a sample: wherever a browser starts a sound that isn't on a whole one, it starts each of these the same.
+  const at = (Math.ceil(Math.max(when, context.currentTime + 0.005) * context.sampleRate) + 0.25) / context.sampleRate;
+  let buffer = buffers.get(sound);
+  if (!buffer) {
+    buffer = context.createBuffer(1, sound.length, context.sampleRate);
+    buffer.getChannelData(0).set(sound);
+    buffers.set(sound, buffer);
+  }
+  const source = context.createBufferSource();
+  const gain = context.createGain();
+  source.buffer = buffer;
+  gain.gain.value = level;
+  source.connect(gain).connect(context.destination);
+  source.start(at);
+  const unheard = canceller.played(sound, at, level);
+  return () => {
+    gain.disconnect();
+    unheard(context.currentTime);
+  };
+};
+
+/**
  * Plays a sound cue ('success', 'miss', 'tick') at the player's volume: now, or at `when` on the
  * audio clock, to keep time (see sync.ts). Returns a way to call it off before it sounds.
  */
 export function cue(kind: CueKind, when = 0): () => void {
-  if (ctx) lastCue = { kind, at: Math.max(when, ctx.currentTime) };
-  return playCue(ctx, kind, settings.volume, when);
+  if (!ctx) return () => {};
+  lastCue = { kind, at: Math.max(when, ctx.currentTime) };
+  return play(cueSound(kind, ctx.sampleRate), cueLevel(settings.volume), when);
+}
+
+/**
+ * Takes the app's own sounds out of audio the microphone has just heard, in place (see
+ * EchoCanceller.clean). `inputLatency` is the microphone's, in seconds.
+ */
+export function unecho(samples: Float32Array, end: number, inputLatency: number): void {
+  if (!ctx || !canceller) return;
+  canceller.latency = (ctx.outputLatency || ctx.baseLatency || 0) + inputLatency;
+  canceller.clean(samples, end);
+}
+
+/** Forgets what the microphone hears of the app's sounds: the microphone changed, or some of its audio was missed. */
+export function forgetEchoes(): void {
+  canceller?.reset();
 }

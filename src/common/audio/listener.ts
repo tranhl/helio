@@ -173,6 +173,32 @@ export function locateOnset(samples: Float32Array, sampleRate: number, search = 
   return null;
 }
 
+const JOIN = 64; // samples two frames are matched by where they overlap
+const JOIN_REACH = 1024; // samples either side of where it's expected that the overlap is looked for
+
+/**
+ * How many samples newer `newest` is than the audio that ended with `last` (its final samples,
+ * untouched): found by where the two overlap, looking outward from `expected`. Frames come
+ * every 40 ms or so but the audio moves on in blocks, so only the audio itself says exactly how
+ * far. Null if they overlap nowhere near: some audio was missed. In silence nothing tells
+ * samples apart, and `expected` is taken.
+ */
+export function samplesOn(last: Float32Array, newest: Float32Array, expected: number): number | null {
+  if (last.every((v) => v === last[0])) return Math.max(0, expected);
+  const most = newest.length - last.length;
+  const joins = (on: number) => {
+    if (on < 0 || on > most) return false;
+    const from = most - on;
+    for (let i = 0; i < last.length; i++) if (newest[from + i] !== last[i]) return false;
+    return true;
+  };
+  for (let away = 0; away <= JOIN_REACH; away++) {
+    if (joins(expected + away)) return expected + away;
+    if (away && joins(expected - away)) return expected - away;
+  }
+  return null;
+}
+
 /**
  * Captures the microphone and, every 40 ms, analyses the most recent ~340 ms of audio
  * for the chord, and the newest ~43 ms of it for fret buzz.
@@ -185,6 +211,7 @@ export class MicListener {
   ctx: AudioContext;
   onFrame: ListenerCallbacks['onFrame'];
   onEnded: ListenerCallbacks['onEnded'];
+  onAudio: ListenerCallbacks['onAudio'];
   /** In-band level (dB) below which a frame isn't judged. */
   gateDb = -50;
   onsetThreshold = ONSET_THRESHOLD.clean;
@@ -203,11 +230,16 @@ export class MicListener {
   buzz: BuzzAnalyser | null = null;
   onsets: OnsetDetector | null = null;
   timer: number | undefined = undefined;
+  /** The samples heard so far, as the audio clock counts them, up to the end of the last frame; its final samples; and when it was read. */
+  #end = 0;
+  #last: Float32Array | null = null;
+  #read = 0;
 
-  constructor(ctx: AudioContext, { onFrame, onEnded }: ListenerCallbacks = {}) {
+  constructor(ctx: AudioContext, { onFrame, onEnded, onAudio }: ListenerCallbacks = {}) {
     this.ctx = ctx;
     this.onFrame = onFrame;
     this.onEnded = onEnded;
+    this.onAudio = onAudio;
   }
 
   async start(deviceId: string | null = null): Promise<void> {
@@ -235,6 +267,7 @@ export class MicListener {
     this.sink = sink;
 
     this.buffer = new Float32Array(analyser.fftSize);
+    this.#last = null;
     this.frameSpan = analyser.fftSize / ctx.sampleRate;
     const track = stream.getAudioTracks()[0];
     const trackSettings = track?.getSettings?.() ?? {};
@@ -267,6 +300,13 @@ export class MicListener {
     if (!analyser || !buffer || !onsets || !buzz) return;
     analyser.getFloatTimeDomainData(buffer);
     const now = ctx.currentTime;
+    // The audio is counted sample by sample from frame to frame, then cleaned of the app's own sounds before anything listens to it.
+    const on = this.#last && samplesOn(this.#last, buffer, Math.round((now - this.#read) * ctx.sampleRate));
+    const joined = on !== null;
+    this.#end = joined ? this.#end + on : Math.round(now * ctx.sampleRate);
+    this.#last = buffer.slice(-JOIN);
+    this.#read = now;
+    this.onAudio?.(buffer, this.#end, joined);
     const mag = magnitudeSpectrum(buffer);
     const levelDb = bandLevelDb(mag, ctx.sampleRate);
     const voiced = levelDb > this.gateDb;

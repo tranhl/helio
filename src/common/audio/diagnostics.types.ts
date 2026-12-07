@@ -1,4 +1,11 @@
 import type { CueKind } from './cues.types.ts';
+import type { EchoStats, Hearing } from './echo.types.ts';
+
+/** What `helioEchoes()` returns: how the app's sounds were last heard by the microphone, and what the canceller has done so far. */
+export interface EchoReport {
+  hearings: Hearing[];
+  stats: EchoStats;
+}
 
 /** Chrome's AudioContext.playbackStats: how the audio has reached the speakers so far. */
 export interface PlaybackStats {

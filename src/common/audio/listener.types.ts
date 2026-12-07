@@ -23,6 +23,12 @@ export interface ListenerCallbacks {
   onFrame?: (frame: Frame) => void;
   /** The microphone went away (unplugged, or the permission taken back). */
   onEnded?: () => void;
+  /**
+   * The newest audio, before it's analysed, to be changed in place. `end` counts the samples
+   * heard so far (the one after its last), on the audio clock; `joined` is false when it
+   * doesn't follow on from the audio before (the first, or some was missed).
+   */
+  onAudio?: (samples: Float32Array, end: number, joined: boolean) => void;
 }
 
 export interface OnsetOptions {

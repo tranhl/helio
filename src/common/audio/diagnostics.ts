@@ -4,13 +4,45 @@
  * (an underrun; only Chrome counts those), and records what the page hands the speakers.
  * In the console: `helioUnderruns()` lists the underruns, `helioRecording()` downloads the
  * recording. If the recording is clean where the speakers broke up, the fault is after the page.
+ * `helioEchoes()` lists how the app's own sounds were last heard by the microphone (see echo.ts).
  */
-import type { LastCue, PlaybackStats, Underrun } from './diagnostics.types.ts';
+import type { EchoCanceller } from './echo.ts';
+import type { Hearing } from './echo.types.ts';
+import type { EchoReport, LastCue, PlaybackStats, Underrun } from './diagnostics.types.ts';
 
 const LOOK_MS = 500;
 const CLOCK_MS = 2000;
+const HEARINGS = 200; // of the app's sounds, kept for helioEchoes()
 
-type Helpers = { helioUnderruns?: () => void; helioRecording?: () => void };
+type Helpers = { helioUnderruns?: () => void; helioRecording?: () => void; helioEchoes?: () => EchoReport };
+
+/** Keeps how each of the app's sounds was last heard by the microphone, for `helioEchoes()` in the console: it lists them, and returns them. */
+export function watchEchoes(canceller: EchoCanceller): void {
+  const heard: Hearing[] = [];
+  canceller.watch = (hearing) => {
+    heard.push(hearing);
+    if (heard.length > HEARINGS) heard.shift();
+  };
+  (window as Window & Helpers).helioEchoes = () => {
+    console.table(
+      heard.map((h) => ({
+        'played at (s)': h.at.toFixed(2),
+        'sound (ms)': Math.round(h.length * 1000),
+        'explained (%)': Math.round(h.explained * 100),
+        'on its own': h.clear,
+        'moved (samples)': h.off.toFixed(2),
+        loudness: h.loud.toFixed(2),
+        'delay (ms)': (h.delay * 1000).toFixed(2),
+        'drift (ppm)': h.driftPpm.toFixed(1),
+        'in its way': h.noise.toFixed(2),
+        there: h.there.toFixed(2),
+      })),
+    );
+    const { learned, settled, missing } = canceller.stats;
+    console.info(`[audio] Echoes: ${learned} hearings learned from, ${settled} taken out as heard, ${missing} forgotten for not arriving.`);
+    return { hearings: [...heard], stats: { learned, settled, missing } };
+  };
+}
 
 export function watchAudio(ctx: AudioContext, lastCue: () => LastCue | null): void {
   const log = (message: string) => console.info(`[audio] ${new Date().toLocaleTimeString()} ${message}`);

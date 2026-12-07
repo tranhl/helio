@@ -8,7 +8,7 @@
  * played with it reaches the analyser `inputLatency` after that. What's drawn follows the
  * click as it's heard (see eachFrame).
  */
-import { ensureAudio } from '../common/audio/audio.svelte.ts';
+import { ensureAudio, play } from '../common/audio/audio.svelte.ts';
 import { COUNT_IN, matchNotes, NoteTimer, PITCH_READY } from './timing.ts';
 import { countdownAt } from '../common/countdown.ts';
 import { eachFrame } from '../common/audio/sync.ts';
@@ -75,7 +75,7 @@ export class NoteRunner {
     const outputLatency = ctx.outputLatency || ctx.baseLatency || 0;
     const clicks: Click[] = [];
     for (let beat = -COUNT_IN; beat * plan.beat <= plan.length; beat++) clicks.push({ time: t0 + beat * plan.beat, accent: beat % COUNT_IN === 0 });
-    this.#metronome ??= new Metronome(ctx);
+    this.#metronome ??= new Metronome(ctx.sampleRate, play);
     this.#metronome.schedule(clicks, settings.volume);
     const latency = outputLatency + mic.inputLatency;
     const timer = new NoteTimer(plan, ctx.sampleRate, { threshold: ONSET_THRESHOLD[settings.tone], gateDb: settings.gateDb, a4: settings.a4 });

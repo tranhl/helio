@@ -6,8 +6,11 @@ import { ONSET_THRESHOLD } from '../common/audio/listener.ts';
 import { matchNotes, NoteTimer, planRun, summarize } from './timing.ts';
 import { SCALE_PATTERNS, scaleRun, spiderWalk } from './exercises.ts';
 import { BOX_NUMBERS } from '../learn/scale/scale.ts';
+import { EchoCanceller } from '../common/audio/echo.ts';
+import { heardBack, roomPath, woodClick } from '../common/audio/testing/room.ts';
 import { mulberry32, strum } from '../common/audio/testing/synth.ts';
 import type { HeardNote, TimingPlan } from './timing.types.ts';
+import type { Played } from '../common/audio/testing/room.types.ts';
 
 const SR = 48000;
 const SIZE = 16384; // the listener's frame: ~0.34 s of audio, every 40 ms
@@ -49,17 +52,32 @@ interface Playing {
   /** A laptop mic's low cut, and background noise (see strum()). */
   lowCutHz?: number;
   noiseDb?: number;
+  /** Seconds after its time every note is picked: a player behind the beat. */
+  late?: number;
+  /**
+   * In place of the app's click, a woodblock this many times as loud, heard back through the
+   * speakers and a room: a click right where a pick's attack is listened for.
+   */
+  woodblock?: number;
+  /** Whether the app's own sounds are taken out of the audio first (see echo.ts). */
+  cancel?: boolean;
 }
+
+const ECHO_DELAY = 0.062; // seconds from a click being played to the mic hearing it, and what the browser makes of it
+const ECHO_REPORTED = 0.045;
 
 /**
  * A run played into a recording, with the count-in and the click. Returns the
  * recording, and when each note really was played.
  */
-function play(plan: TimingPlan, { jitter = 0.01, seed = 1, ring = 0, lowCutHz = 0, noiseDb = -60 }: Playing): { audio: Float32Array; played: number[]; t0: number } {
+function play(
+  plan: TimingPlan,
+  { jitter = 0.01, seed = 1, ring = 0, lowCutHz = 0, noiseDb = -60, late = 0, woodblock }: Playing,
+): { audio: Float32Array; played: number[]; t0: number; clicks: Played[] } {
   const t0 = LEAD + 4 * plan.beat;
   const audio = new Float32Array(Math.ceil((t0 + plan.length + 1) * SR));
   const rand = mulberry32(seed);
-  const played = plan.notes.map((note) => note.at + (2 * rand() - 1) * jitter);
+  const played = plan.notes.map((note) => note.at + late + (2 * rand() - 1) * jitter);
   plan.notes.forEach((note, i) => {
     const next = plan.notes[i + 1];
     // A string rings on past a crossing, but stops when it's picked again.
@@ -78,9 +96,16 @@ function play(plan: TimingPlan, { jitter = 0.01, seed = 1, ring = 0, lowCutHz = 
       audio[from + j] += sound[j] * (t > until ? Math.exp(-(t - until) * 60) : 1);
     }
   });
+  const clicks: Played[] = [];
+  const wood = { accent: woodClick(true), beat: woodClick(false) };
   for (let beat = -4; beat * plan.beat <= plan.length; beat++) {
     const at = t0 + beat * plan.beat;
     const accent = beat % 4 === 0;
+    if (woodblock) {
+      // Played early by the delay, so it reaches the mic on the beat.
+      clicks.push({ sound: accent ? wood.accent : wood.beat, at: Math.round((at - ECHO_DELAY) * SR) / SR, level: (0.1 / 0.6) * woodblock });
+      continue;
+    }
     const from = Math.round(at * SR);
     for (let i = from; i < Math.min(audio.length, Math.round((at + CLICK_LENGTH) * SR)); i++) {
       const t = i / SR - at;
@@ -88,7 +113,8 @@ function play(plan: TimingPlan, { jitter = 0.01, seed = 1, ring = 0, lowCutHz = 
       audio[i] += 0.1 * (accent ? 1 : 0.63) * env * Math.sin(2 * Math.PI * (accent ? CLICK.accent : CLICK.beat) * t);
     }
   }
-  return { audio, played, t0 };
+  if (clicks.length) heardBack(clicks, audio.length, { delay: ECHO_DELAY, path: roomPath() }).forEach((v, i) => (audio[i] += v));
+  return { audio, played, t0, clicks };
 }
 
 /**
@@ -97,11 +123,15 @@ function play(plan: TimingPlan, { jitter = 0.01, seed = 1, ring = 0, lowCutHz = 
  * player's; with the notes it missed or heard wrong.
  */
 function time(plan: TimingPlan, playing: Playing = {}) {
-  const { audio, played, t0 } = play(plan, playing);
+  const { audio, played, t0, clicks } = play(plan, playing);
   const timer = new NoteTimer(plan, SR, { threshold: ONSET_THRESHOLD.acoustic, gateDb: -50 });
+  const canceller = playing.cancel ? new EchoCanceller(SR) : null;
+  if (canceller) canceller.latency = ECHO_REPORTED;
+  for (const click of clicks) canceller?.played(click.sound, click.at, click.level);
   for (let now = SIZE / SR; now < audio.length / SR; now += HOP) {
     const end = Math.round(now * SR);
-    const window = audio.subarray(end - SIZE, end);
+    const window = audio.slice(end - SIZE, end);
+    canceller?.clean(window, end);
     timer.hear(window, now - t0, bandLevelDb(magnitudeSpectrum(window), SR) > -50);
   }
   const asPlayed = { ...plan, notes: plan.notes.map((note, i) => ({ ...note, at: played[i] })) };
@@ -162,3 +192,15 @@ for (const [scenario, playing] of Object.entries(SCENARIOS)) {
     console.info(rows.join('\n'));
   });
 }
+
+test('a loud click heard back through the speakers is taken for the pick by a player behind the beat; taken out of the audio first, it is not', () => {
+  const plan = planRun(spiderWalk(1), { bpm: 100, perBeat: 2 });
+  // 40 ms behind a woodblock three times as loud: the click lands just before every other note.
+  const behind = { late: 0.04, woodblock: 3 };
+  const left = time(plan, behind);
+  const taken = time(plan, { ...behind, cancel: true });
+  console.info(`a loud woodblock, played 40 ms behind: timing error ${left.medianError} ms with the click left in, ${taken.medianError} ms with it taken out`);
+  expect(left.medianError, 'timing error with the click left in, ms').toBeGreaterThan(15);
+  expect(taken.medianError, 'timing error with the click taken out, ms').toBeLessThan(10);
+  expect(taken.right, 'notes heard right with the click taken out').toBeGreaterThanOrEqual(taken.notes - 1);
+});

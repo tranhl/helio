@@ -7,7 +7,7 @@
  * goes to `mic.onFrame` (see app/frames.ts).
  */
 import { MicListener, ONSET_THRESHOLD } from './listener.ts';
-import { ensureAudio } from './audio.svelte.ts';
+import { ensureAudio, forgetEchoes, unecho } from './audio.svelte.ts';
 import { settings, updateSettings } from '../../settings/settings.svelte.ts';
 import type { ToneName } from './chroma.types.ts';
 import type { Frame } from './listener.types.ts';
@@ -180,6 +180,11 @@ class Microphone {
     const listener = (this.listener ??= new MicListener(ctx, {
       onFrame: (frame) => this.onFrame(frame),
       onEnded: () => this.#lost('The microphone was disconnected.'),
+      // The app's own sounds are taken out of everything heard; they're learned afresh after a gap, or with another microphone.
+      onAudio: (samples, end, joined) => {
+        if (!joined) forgetEchoes();
+        unecho(samples, end, listener.inputLatency);
+      },
     }));
     listener.gateDb = settings.gateDb;
     listener.onsetThreshold = ONSET_THRESHOLD[settings.tone];

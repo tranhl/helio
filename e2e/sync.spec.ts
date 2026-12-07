@@ -5,18 +5,19 @@ import type { SyncLog } from './sync.spec.types.ts';
 /**
  * What's drawn keeps time with what's heard: each number of a count-in, and each note as it
  * comes due in Drills, reaches the screen on the refresh nearest its click, as the output says
- * it's heard. The page logs each tone scheduled and the frame each change was drawn in; a frame
- * reaches the screen one refresh after it starts.
+ * it's heard. The page logs each sound scheduled and the frame each change was drawn in; a frame
+ * reaches the screen one refresh after it starts. (Nothing is played into the fake mic here, so
+ * every sound started is the app's.)
  */
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const log: SyncLog = { context: null, sounds: [], counts: [], notes: [], frames: [] };
     window.syncLog = log;
-    const start = OscillatorNode.prototype.start;
-    OscillatorNode.prototype.start = function (when = 0) {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (when = 0, ...rest) {
       log.context = this.context as AudioContext;
       log.sounds.push(when);
-      start.call(this, when);
+      start.call(this, when, ...rest);
     };
     requestAnimationFrame(function frame(time) {
       log.frames.push(time);
