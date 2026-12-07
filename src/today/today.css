@@ -424,38 +424,36 @@
   color: var(--bad);
 }
 
-/* Graded as the strip is. */
-.walk-dot.tight {
+/* Graded as the strip is, and the legend's swatches with them. */
+:is(.walk-dot, .key-swatch).tight {
   --grade: var(--good);
 }
 
-.walk-dot.close {
+:is(.walk-dot, .key-swatch).close {
   --grade: var(--info);
 }
 
-.walk-dot.early,
-.walk-dot.late {
+:is(.walk-dot, .key-swatch):is(.early, .late) {
   --grade: var(--accent);
 }
 
-.walk-dot.wrong,
-.walk-dot.missed {
+:is(.walk-dot, .key-swatch):is(.wrong, .missed) {
   --grade: var(--bad);
 }
 
-.walk-dot:is(.tight, .close, .early, .late, .wrong) {
+:is(.walk-dot, .key-swatch):is(.tight, .close, .early, .late, .wrong) {
   background: var(--grade);
   border-color: var(--grade);
   color: var(--accent-ink);
 }
 
-.walk-dot.missed {
+:is(.walk-dot, .key-swatch).missed {
   border-color: var(--grade);
   color: var(--grade);
 }
 
 /* Off the two strings in view: as solid, but quieter, a grade only a tint. */
-.walk-dot.far {
+:is(.walk-dot, .key-swatch).far {
   border-color: var(--border);
   color: var(--faint);
 }
@@ -469,6 +467,64 @@
 .walk-dot.far.missed {
   border-color: color-mix(in oklab, var(--grade) 45%, var(--surface));
   color: color-mix(in oklab, var(--grade) 60%, var(--surface));
+}
+
+/* The legend under a timed exercise (RunKey.svelte): a swatch drawn as the note is, and what it means. */
+.run-key {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.key-row {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.key-row li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key-swatch {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 2px solid var(--text);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.key-swatch.now {
+  margin-inline: 2px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
+}
+
+/* The string you're on, shaded as on the neck, its string running through. */
+.key-swatch.hand {
+  width: 28px;
+  border: 0;
+  background:
+    linear-gradient(var(--faint), var(--faint)) center / 100% 2px no-repeat,
+    var(--accent-soft);
+}
+
+.run-key .key-note {
+  margin: 0;
 }
 
 @media (max-width: 760px) {

@@ -43,10 +43,6 @@
   gap: 14px;
 }
 
-.drills-score .key-note {
-  margin: 0;
-}
-
 /* The ladder: a row for each finger order, a column for each fret, the tempo it's at in each. */
 .drills-ladder {
   display: flex;
