@@ -80,7 +80,7 @@ test('sync: Chords shows its countdown on the refresh nearest each tick', async 
   await expectInTime(page, 3);
 });
 
-test('sync (dev only): Drills shows its count-in, and each note as it comes due, on the refresh nearest its click', async ({ page }) => {
+test('sync: Drills shows its count-in, and each note as it comes due, on the refresh nearest its click', async ({ page }) => {
   // In quarters, a click to each note.
   await page.addInitScript(() => localStorage.setItem('helio:drills:v1', JSON.stringify({ pattern: '1234', fret: 1, notes: 'quarters', ladder: false, bpm: 120 })));
   await page.goto('/#drills');

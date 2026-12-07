@@ -1,11 +1,10 @@
 /**
- * Which view is on show: 'trainer' (Chords), 'rhythm', 'learn' or, in dev, 'today' and 'drills',
- * switched from the menu at the top left, or 'tuner', opened and closed by its button at the top
+ * Which view is on show: 'today', 'drills', 'trainer' (Chords), 'rhythm' or 'learn', switched
+ * from the menu at the top left, or 'tuner', opened and closed by its button at the top
  * right; or by the address (#today, #drills, #rhythm, #learn, #tuner). In Learn, `lesson` is the lesson open
  * (#learn/barre-basics, #learn/two-strings, …), or null for the path that leads to them.
  */
 import { isLesson, isPath, LESSONS, PATHS, stopLessons } from '../learn/lessons.ts';
-import { enabled } from '../common/env.ts';
 import { drills } from '../drills/drills.svelte.ts';
 import { live } from '../trainer/live.svelte.ts';
 import { rhythm } from '../rhythm/rhythm.svelte.ts';
@@ -16,18 +15,12 @@ import type { LessonId, PathId } from '../learn/learn.types.ts';
 import type { MenuView, ShowOptions, View } from './navigation.types.ts';
 
 /** The views in the menu. */
-export const VIEWS: readonly MenuView[] = [
-  ...(enabled('today') ? (['today'] as const) : []),
-  ...(enabled('drills') ? (['drills'] as const) : []),
-  'trainer',
-  'rhythm',
-  'learn',
-];
+export const VIEWS: readonly MenuView[] = ['today', 'drills', 'trainer', 'rhythm', 'learn'];
 
 function fromHash(): { view: View; lesson: LessonId | null; path: PathId | undefined } {
   const [view, page] = location.hash.slice(1).split('/');
   if (view === 'learn') return { view, lesson: isLesson(page) ? page : null, path: isPath(page) ? page : isLesson(page) ? undefined : 'barre-chords' };
-  const known = view === 'tuner' || view === 'rhythm' || ((view === 'today' || view === 'drills') && VIEWS.includes(view));
+  const known = view === 'tuner' || view === 'rhythm' || view === 'today' || view === 'drills';
   return { view: known ? view : 'trainer', lesson: null, path: undefined };
 }
 

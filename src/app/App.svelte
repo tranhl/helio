@@ -14,7 +14,6 @@
   import { eachFrame } from '../common/audio/sync.ts';
   import { navigation } from './navigation.svelte.ts';
   import { drills } from '../drills/drills.svelte.ts';
-  import { enabled } from '../common/env.ts';
   import { rhythm } from '../rhythm/rhythm.svelte.ts';
   import { today } from '../today/today.svelte.ts';
   import { openBlock } from '../today/open.ts';
@@ -177,13 +176,13 @@
 <svelte:window onblur={leavePage} onfocus={() => mic.resume()} onhashchange={() => navigation.followHash()} />
 
 <TopBar onOpenSettings={() => (dialogs.settings = true)} />
-{#if enabled('today')}<TodayBanner />{/if}
+<TodayBanner />
 <ToneAlert />
 <TrainerView />
 <RhythmView />
 <LearnView />
-{#if enabled('today')}<TodayView />{/if}
-{#if enabled('drills')}<DrillsView />{/if}
+<TodayView />
+<DrillsView />
 <TunerView />
 <SettingsDialog />
 <IntroDialog />

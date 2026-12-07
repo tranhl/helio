@@ -1,5 +1,5 @@
 <!--
-  The Drills view (dev only), laid out as the Chords view is: the spider walk on the stage with
+  The Drills view, laid out as the Chords view is: the spider walk on the stage with
   Start, what it's played in under it (the finger order, the fret, the note value, the tempo set
   by hand, and the ladder on or off), and how the run is going; beside them, the tempo ladder for
   each finger order from each fret, in the note value picked (see drills.svelte.ts).

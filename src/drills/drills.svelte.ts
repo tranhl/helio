@@ -1,5 +1,5 @@
 /**
- * The Drills view (dev only; see env.ts): the spider walk on its own, as long as the player
+ * The Drills view: the spider walk on its own, as long as the player
  * likes, in the finger order, from the fret and in the note value picked. Each run is played at its rung of the
  * tempo ladder, the one Today climbs too (see ladder.svelte.ts), or with the ladder off at a
  * tempo of the player's; either way it counts on the grid.

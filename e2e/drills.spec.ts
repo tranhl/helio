@@ -7,7 +7,7 @@ declare global {
   }
 }
 
-test('drills (dev only): the spider walk in the order and from the fret picked climbs its own rung; from fret 5, the one Today climbs', async ({ page }) => {
+test('drills: the spider walk in the order and from the fret picked climbs its own rung; from fret 5, the one Today climbs', async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('helio:ladder:v1'))
       localStorage.setItem('helio:ladder:v1', JSON.stringify({ 'spider:1324': { bpm: 88, clean: 0 }, 'spider:1423@1': { bpm: 120, clean: 1 } }));
@@ -70,7 +70,7 @@ test('drills (dev only): the spider walk in the order and from the fret picked c
   await expect(page.locator('#contribTitle')).toHaveText('1 contribution in the last year');
 });
 
-test('drills (dev only): the tempo is set by hand; with the ladder off, runs are played at it and leave the ladder as it was', async ({ page }) => {
+test('drills: the tempo is set by hand; with the ladder off, runs are played at it and leave the ladder as it was', async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('helio:ladder:v1')) localStorage.setItem('helio:ladder:v1', JSON.stringify({ 'spider:1234': { bpm: 100, clean: 1 } }));
   });
@@ -133,7 +133,7 @@ test('drills (dev only): the tempo is set by hand; with the ladder off, runs are
   await expect(rung).toHaveText('96');
 });
 
-test('drills (dev only): the walk is played in the note value picked, each climbing a rung of its own; eighths from fret 5 are the rung Today climbs', async ({ page }) => {
+test('drills: the walk is played in the note value picked, each climbing a rung of its own; eighths from fret 5 are the rung Today climbs', async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('helio:ladder:v1'))
       localStorage.setItem('helio:ladder:v1', JSON.stringify({ 'spider:1234': { bpm: 100, clean: 0 }, 'spider:1234/quarters': { bpm: 152, clean: 1 } }));

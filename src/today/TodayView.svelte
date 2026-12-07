@@ -1,5 +1,5 @@
 <!--
-  The Today view (dev only): the contributions grid, and the day's plan, block by block (see
+  The Today view: the contributions grid, and the day's plan, block by block (see
   today.svelte.ts). The scale is played here; each other block opens its own view (the spider
   walk, Drills), with a bar there leading back. Once the block under way is done, the next
   comes up by itself.
@@ -25,7 +25,7 @@
 
 <main class="learn-view today-view" id="todayView" aria-label="Today" hidden={navigation.view !== 'today'}>
   <div class="learn-head">
-    <span class="kicker">Daily practice · dev only</span>
+    <span class="kicker">Daily practice</span>
     <h1 class="learn-title small">Today</h1>
     <p class="learn-lede">
       A plan for the day, built from what you've learned. Everything you finish, here or anywhere in the app, adds to the grid: a square a day, darker the

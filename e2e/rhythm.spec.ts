@@ -268,7 +268,7 @@ test('rhythm: switching views stops a run; the tuner button opens and closes the
   await expect(page.locator('#rhythmStart')).toContainText('Start');
   await expect(page.locator('#rhythmProgression')).toBeEnabled();
 
-  // The menu holds the views (in dev, the tests' environment, Today and Drills too); picking one closes the tuner.
+  // The menu holds the views; picking one closes the tuner.
   await tunerBtn.click();
   await button.click();
   await expect(menu).toBeVisible();

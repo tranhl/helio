@@ -7,7 +7,7 @@ declare global {
   }
 }
 
-test('today (dev only): the Drills block plays the spider walk in Drills, climbing the ladder and adding to the grid; the plan moves on to Chords, played in its own view and counted there', async ({
+test('today: the Drills block plays the spider walk in Drills, climbing the ladder and adding to the grid; the plan moves on to Chords, played in its own view and counted there', async ({
   page,
   app,
 }) => {
@@ -100,7 +100,7 @@ test('today (dev only): the Drills block plays the spider walk in Drills, climbi
   await expect(page.locator('#contribTip')).toContainText('1 exercise run, 1 Chords run');
 });
 
-test('today (dev only): a block skipped can be taken back, and the plan is done once every block is done or skipped', async ({ page }) => {
+test('today: a block skipped can be taken back, and the plan is done once every block is done or skipped', async ({ page }) => {
   await page.goto('/#today');
   await page.locator('#todayLength button', { hasText: '10 min' }).click();
   const times = await page.locator('#todayBlocks .block-time').allTextContents();
@@ -134,7 +134,7 @@ test('today (dev only): a block skipped can be taken back, and the plan is done 
   await expect(page.locator('#contribStreak')).toHaveClass(/lit/);
 });
 
-test('today (dev only): the streak counts the days anything was practised, and a day off between two is forgiven', async ({ page }) => {
+test('today: the streak counts the days anything was practised, and a day off between two is forgiven', async ({ page }) => {
   // A Chords run three days ago, a lesson the day before yesterday; yesterday off.
   await page.addInitScript(() => {
     if (localStorage.getItem('helio:practice:v1')) return;

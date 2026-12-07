@@ -1,5 +1,5 @@
 /**
- * The Today view (dev only; see env.ts): the day's plan, block by block. The scale is played
+ * The Today view: the day's plan, block by block. The scale is played
  * here, a run at a time, at its rung of the tempo ladder; the other blocks are played in their
  * own view, and each is done once its goal is met there: the strings tuned, a Chords run or a
  * Rhythm run played, the lesson's time up, or the Drills block's time up as a run ends there.
