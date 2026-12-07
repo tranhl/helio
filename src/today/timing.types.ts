@@ -1,7 +1,7 @@
-/** The Note timing prototype's types (see note-timing.ts). */
+/** Timing single notes: the types (see timing.ts). */
 import type { StrumGrade } from '../rhythm/rhythm.types.ts';
 
-/** A note of the exercise: where it's played, its pitch (MIDI), and when, in seconds from the first beat. */
+/** A note of a run: where it's played, its pitch (MIDI), and when, in seconds from the first beat. */
 export interface PlannedNote {
   string: number;
   fret: number;
@@ -9,13 +9,14 @@ export interface PlannedNote {
   at: number;
 }
 
-/** A run of the exercise at one tempo. */
-export interface TimingPlan {
+/** How fast a run goes: clicks a minute, and notes to each click (1 quarter notes, 2 eighths, 4 sixteenths). */
+export interface Tempo {
   bpm: number;
-  /** Notes to each click: 1 quarter notes, 2 eighths, 4 sixteenths. */
   perBeat: number;
-  /** The fret the index finger starts on. */
-  fret: number;
+}
+
+/** A run of an exercise at one tempo. */
+export interface TimingPlan extends Tempo {
   /** Seconds from one click to the next, and from one note to the next. */
   beat: number;
   slot: number;
@@ -23,9 +24,6 @@ export interface TimingPlan {
   /** Seconds from the first beat to the last note. */
   length: number;
 }
-
-/** What makes a run (see TimingPlan). */
-export type PlanOptions = Pick<TimingPlan, 'bpm' | 'perBeat' | 'fret'>;
 
 /**
  * A note the app heard: when it began (seconds from the first beat), its pitch (MIDI, or
@@ -76,10 +74,7 @@ export interface TimerOptions {
 }
 
 /** A finished run, kept to compare tempos, and to copy out whole. */
-export interface TimingRecord {
-  bpm: number;
-  perBeat: number;
-  fret: number;
+export interface TimingRecord extends Tempo {
   summary: TimingSummary;
   /** Each note: where it was, how far off it was heard (ms), what pitch, and how long the app took (ms). */
   notes: { string: number; fret: number; midi: number; offset: number | null; heard: number | null; lag: number | null }[];
@@ -99,4 +94,11 @@ export interface ExtraNote {
   offset: number | null;
   fromClick: number;
   heard: number | null;
+}
+
+/** A run played to its end: what was planned, each note and what was heard for it, and the notes heard besides. */
+export interface FinishedRun {
+  plan: TimingPlan;
+  results: NoteResult[];
+  extras: HeardNote[];
 }

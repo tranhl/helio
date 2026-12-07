@@ -10,6 +10,7 @@ import { reportRun } from './run-report.ts';
 import { audioContext, cue, ensureAudio } from '../common/audio/audio.svelte.ts';
 import { currentBuzzThreshold, learnBuzz } from './buzz.ts';
 import { history } from './history/history.svelte.ts';
+import { practice } from '../today/log/log.svelte.ts';
 import { mic } from '../common/audio/mic.svelte.ts';
 import { navigation } from '../app/navigation.svelte.ts';
 import { Score } from './score/score.svelte.ts';
@@ -316,7 +317,9 @@ class Trainer {
     if (!current || current.chords.length === 0) return null;
     const seconds =
       current.startTime != null && current.endTime != null ? Math.max(0, current.endTime - current.startTime) : 0;
-    return history.record({ ...current, seconds, complete });
+    const record = history.record({ ...current, seconds, complete });
+    if (record) practice.record('chords', seconds);
+    return record;
   }
 
   #show(id: string | null, advance = false) {

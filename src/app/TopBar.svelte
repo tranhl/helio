@@ -14,6 +14,7 @@
   let { onOpenSettings }: Props = $props();
 
   const ITEMS = {
+    today: { id: 'tabToday', name: 'Today' },
     trainer: { id: 'tabTrainer', name: 'Chords' },
     rhythm: { id: 'tabRhythm', name: 'Rhythm' },
     learn: { id: 'tabLearn', name: 'Learn' },

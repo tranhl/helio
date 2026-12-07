@@ -25,6 +25,7 @@ import './learn/lessons/two-strings/two-strings.css';
 import './learn/lessons/two-shapes/two-shapes.css';
 import './learn/lessons/find-it/find-it.css';
 import './learn/scale/scale.css';
+import './today/today.css';
 import './lab/lab.css';
 import './settings/settings.css';
 import './intro/intro.css';

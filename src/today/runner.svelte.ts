@@ -1,0 +1,123 @@
+/**
+ * A run of notes played with the click, timed note by note (see timing.ts): four clicks count
+ * it in, then each note is heard, timed and its pitch checked as it's played. Today's
+ * exercises run on it, and so does the Note timing prototype.
+ *
+ * Times are as in the Rhythm view: the run is planned in seconds from the first beat (`t0`,
+ * on the audio clock); the click leaves the speakers `outputLatency` later, and the guitar
+ * played with it reaches the analyser `inputLatency` after that.
+ */
+import { ensureAudio } from '../common/audio/audio.svelte.ts';
+import { matchNotes, NoteTimer, PITCH_READY } from './timing.ts';
+import { Metronome } from '../rhythm/metronome.ts';
+import { mic } from '../common/audio/mic.svelte.ts';
+import { ONSET_THRESHOLD } from '../common/audio/listener.ts';
+import { settings } from '../settings/settings.svelte.ts';
+import type { Click } from '../rhythm/metronome.types.ts';
+import type { Frame } from '../common/audio/listener.types.ts';
+import type { FinishedRun, NoteResult, TimingPlan } from './timing.types.ts';
+
+const LEAD_IN = 0.3; // seconds from Start to the first count-in click
+export const COUNT_IN = 4; // clicks counted in
+
+interface Run {
+  ctx: AudioContext;
+  plan: TimingPlan;
+  t0: number;
+  outputLatency: number;
+  latency: number;
+  timer: NoteTimer;
+}
+
+export class NoteRunner {
+  running = $state(false);
+  status = $state('');
+  /** The run under way, or the last one: each note and what was heard for it. */
+  results = $state.raw<NoteResult[]>([]);
+  /** The note to play now, by the clock, or -1. */
+  now = $state(-1);
+  downbeat = $state<number | null>(null); // for end-to-end tests: when (performance.now()) the analyser should hear the first beat
+
+  #run: Run | null = null;
+  #starting = false;
+  #metronome: Metronome | null = null;
+  #onFinish: (run: FinishedRun) => void;
+
+  /** `onFinish` is told of each run played to its end. */
+  constructor(onFinish: (run: FinishedRun) => void) {
+    this.#onFinish = onFinish;
+  }
+
+  /** Forgets the last run, between runs. */
+  clear() {
+    if (!this.running) this.results = [];
+  }
+
+  async start(plan: TimingPlan) {
+    if (this.running || this.#starting) return;
+    const ctx = ensureAudio();
+    this.#starting = true;
+    this.status = 'Waiting for the microphone…';
+    const listening = await mic.forRun();
+    this.#starting = false;
+    if (!listening) {
+      this.status = 'No microphone. Try again from Settings (⚙).';
+      return;
+    }
+    const t0 = ctx.currentTime + LEAD_IN + COUNT_IN * plan.beat;
+    const outputLatency = ctx.outputLatency || ctx.baseLatency || 0;
+    const clicks: Click[] = [];
+    for (let beat = -COUNT_IN; beat * plan.beat <= plan.length; beat++) clicks.push({ time: t0 + beat * plan.beat, accent: beat % COUNT_IN === 0 });
+    this.#metronome ??= new Metronome(ctx);
+    this.#metronome.schedule(clicks, settings.volume);
+    const latency = outputLatency + mic.inputLatency;
+    const timer = new NoteTimer(plan, ctx.sampleRate, { threshold: ONSET_THRESHOLD[settings.tone], gateDb: settings.gateDb, a4: settings.a4 });
+    this.#run = { ctx, plan, t0, outputLatency, latency, timer };
+    this.results = matchNotes(plan, []).results;
+    this.downbeat = performance.now() + (t0 + latency - ctx.currentTime) * 1000;
+    this.running = true;
+    this.status = settings.volume > 0 ? '' : 'The click is muted (Settings › Sound cues).';
+    this.tick();
+  }
+
+  /** Stops the run; a run stopped partway isn't kept. */
+  stop(message = '') {
+    if (!this.#run) return;
+    this.#close();
+    this.status = message;
+  }
+
+  /** A microphone frame (see MicListener). */
+  frame(frame: Frame) {
+    const run = this.#run;
+    if (!run) return;
+    const end = frame.time + frame.span / 2 - run.t0 - run.latency; // the newest sample, in seconds from the first beat
+    if (run.timer.hear(frame.samples, end, frame.voiced).length) this.results = matchNotes(run.plan, run.timer.heard).results;
+    if (end > run.plan.length + run.plan.slot / 2 + PITCH_READY) this.#finish(run);
+  }
+
+  /** Animation: the note to play now, as the player hears the click. */
+  tick = () => {
+    const run = this.#run;
+    if (!run) return;
+    requestAnimationFrame(this.tick);
+    const at = run.ctx.currentTime - run.outputLatency - run.t0;
+    const now = Math.round(at / run.plan.slot);
+    this.now = at < -run.plan.slot / 2 || now >= run.plan.notes.length ? -1 : now;
+  };
+
+  #finish(run: Run) {
+    const { results, extras } = matchNotes(run.plan, run.timer.heard);
+    this.#close();
+    this.results = results;
+    this.#onFinish({ plan: run.plan, results, extras });
+  }
+
+  #close() {
+    this.#metronome?.stop();
+    this.#run = null;
+    this.running = false;
+    this.now = -1;
+    this.downbeat = null;
+  }
+}

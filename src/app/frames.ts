@@ -9,6 +9,7 @@ import { mic } from '../common/audio/mic.svelte.ts';
 import { navigation } from './navigation.svelte.ts';
 import { noteTiming } from '../lab/note-timing.svelte.ts';
 import { rhythm } from '../rhythm/rhythm.svelte.ts';
+import { today } from '../today/today.svelte.ts';
 import { tone } from '../tone/tone.svelte.ts';
 import { trainer } from '../trainer/trainer.svelte.ts';
 import { tuner } from '../tuner/tuner.svelte.ts';
@@ -28,6 +29,10 @@ export function routeFrame(frame: Frame) {
   }
   if (navigation.view === 'timing') {
     noteTiming.frame(frame);
+    return;
+  }
+  if (navigation.view === 'today') {
+    today.frame(frame);
     return;
   }
   const rhythmView = navigation.view === 'rhythm';

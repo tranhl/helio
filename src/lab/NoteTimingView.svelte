@@ -3,10 +3,10 @@
   its pitch checked, and the runs so far to compare tempos (see note-timing.svelte.ts).
 -->
 <script lang="ts">
-  import { gradeNote } from './note-timing.ts';
   import { navigation } from '../app/navigation.svelte.ts';
   import { noteTiming as lab } from './note-timing.svelte.ts';
   import { STRING_LABELS } from '../learn/scale/scale.ts';
+  import NoteStrip from '../today/NoteStrip.svelte';
   import Segmented from '../common/Segmented.svelte';
 
   const FINGERS = ['index finger', 'middle finger', 'ring finger', 'pinky'];
@@ -21,8 +21,9 @@
   ];
   const BPM = { min: 40, max: 160, step: 4 };
 
+  const run = lab.runner;
   const plan = $derived(lab.plan);
-  const next = $derived(lab.now >= 0 ? lab.results[lab.now]?.note : null);
+  const next = $derived(run.now >= 0 ? run.results[run.now]?.note : null);
   const last = $derived(lab.runs[0] ?? null);
   const ms = (value: number | null) => (value === null ? '–' : `${value} ms`);
   let copied = $state(false);
@@ -48,35 +49,29 @@
   <section class="lesson-part scale-part" aria-labelledby="timingRunTitle">
     <div class="play-row">
       <div class="stepper" role="group" aria-label="Tempo">
-        <button type="button" class="btn icon" aria-label="Slower" disabled={lab.running || lab.bpm <= BPM.min} onclick={() => lab.set({ bpm: lab.bpm - BPM.step })}>−</button>
+        <button type="button" class="btn icon" aria-label="Slower" disabled={run.running || lab.bpm <= BPM.min} onclick={() => lab.set({ bpm: lab.bpm - BPM.step })}>−</button>
         <output id="timingBpm">{lab.bpm} bpm</output>
-        <button type="button" class="btn icon" aria-label="Faster" disabled={lab.running || lab.bpm >= BPM.max} onclick={() => lab.set({ bpm: lab.bpm + BPM.step })}>+</button>
+        <button type="button" class="btn icon" aria-label="Faster" disabled={run.running || lab.bpm >= BPM.max} onclick={() => lab.set({ bpm: lab.bpm + BPM.step })}>+</button>
       </div>
       <Segmented
         id="timingPerBeat"
         aria-label="Notes to each click"
         options={SUBDIVISIONS}
         value={lab.perBeat}
-        disabled={lab.running}
+        disabled={run.running}
         onpick={(perBeat) => lab.set({ perBeat })}
       />
-      <Segmented id="timingFret" aria-label="Index finger on" options={FRETS} value={lab.fret} disabled={lab.running} onpick={(fret) => lab.set({ fret })} />
+      <Segmented id="timingFret" aria-label="Index finger on" options={FRETS} value={lab.fret} disabled={run.running} onpick={(fret) => lab.set({ fret })} />
       <span class="spacer"></span>
       <span class="field-label">{Math.round(plan.slot * 1000)} ms a note</span>
-      <button type="button" class="btn primary" id="timingStart" onclick={() => lab.toggle()}>{lab.running ? 'Stop' : 'Start'}</button>
+      <button type="button" class="btn primary" id="timingStart" onclick={() => lab.toggle()}>{run.running ? 'Stop' : 'Start'}</button>
     </div>
     <h2 class="run-title" id="timingRunTitle">Spider walk · {plan.notes.length} notes</h2>
-    <ol class="timing-strip" id="timingStrip" data-downbeat={lab.downbeat ?? ''}>
-      {#each lab.results.length ? lab.results : plan.notes.map((note) => ({ note, heard: null })) as result, i (i)}
-        <!-- A note not heard is missed once the run is over, or the clock is well past it. -->
-        {@const grade = result.heard || (lab.results.length && (!lab.running || i < lab.now - 1)) ? gradeNote(result) : ''}
-        <li class={grade} class:now={i === lab.now} title="{STRING_LABELS[result.note.string]} fret {result.note.fret}">{result.note.fret}</li>
-      {/each}
-    </ol>
+    <NoteStrip runner={run} {plan} id="timingStrip" />
     <p class="say" id="timingSay" aria-live="polite">
       {#if next}
-        Now: {STRING_LABELS[next.string]} string, fret {next.fret}, {FINGERS[next.fret - plan.fret - (lab.now >= plan.notes.length / 2 ? 1 : 0)]}.
-      {:else if lab.running}
+        Now: {STRING_LABELS[next.string]} string, fret {next.fret}, {FINGERS[next.fret - lab.fret - (run.now >= plan.notes.length / 2 ? 1 : 0)]}.
+      {:else if run.running}
         Count in: {plan.notes.length} notes start on the next first beat.
       {:else if last}
         {last.bpm} bpm, {SUBDIVISIONS.find((s) => s.value === last.perBeat)?.label.toLowerCase()}: {last.summary.right} of {last.summary.notes} right,
@@ -84,7 +79,7 @@
       {:else}
         Press Start: four clicks count you in.
       {/if}
-      {#if lab.status}<span class="hint">{lab.status}</span>{/if}
+      {#if run.status}<span class="hint">{run.status}</span>{/if}
     </p>
     <p class="key-note">
       Each box is a note, numbered by fret. Green: within 30 ms of the click. Blue: within 60 ms. Yellow: further off. Red: the wrong note. Red outline:
@@ -106,17 +101,17 @@
           </tr>
         </thead>
         <tbody>
-          {#each lab.runs as run, i (i)}
+          {#each lab.runs as kept, i (i)}
             <tr>
-              <td>{run.bpm} bpm</td>
-              <td>{SUBDIVISIONS.find((s) => s.value === run.perBeat)?.label}</td>
-              <td>{run.summary.right}/{run.summary.notes}</td>
-              <td>{run.summary.found}</td>
-              <td>{ms(run.summary.medianError)}</td>
-              <td>{ms(run.summary.meanOffset)}</td>
-              <td>{ms(run.summary.spread)}</td>
-              <td>{ms(run.summary.medianLag)}</td>
-              <td>{run.summary.extras}</td>
+              <td>{kept.bpm} bpm</td>
+              <td>{SUBDIVISIONS.find((s) => s.value === kept.perBeat)?.label}</td>
+              <td>{kept.summary.right}/{kept.summary.notes}</td>
+              <td>{kept.summary.found}</td>
+              <td>{ms(kept.summary.medianError)}</td>
+              <td>{ms(kept.summary.meanOffset)}</td>
+              <td>{ms(kept.summary.spread)}</td>
+              <td>{ms(kept.summary.medianLag)}</td>
+              <td>{kept.summary.extras}</td>
             </tr>
           {/each}
         </tbody>

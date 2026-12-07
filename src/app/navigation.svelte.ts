@@ -1,7 +1,7 @@
 /**
- * Which view is on show: 'trainer' (Chords), 'rhythm', 'learn' or, in dev, 'timing', switched
- * from the menu at the top left, or 'tuner', opened and closed by its button at the top right;
- * or by the address (#rhythm, #learn, #timing, #tuner). In Learn, `lesson` is the lesson open
+ * Which view is on show: 'trainer' (Chords), 'rhythm', 'learn' or, in dev, 'today' and 'timing',
+ * switched from the menu at the top left, or 'tuner', opened and closed by its button at the top
+ * right; or by the address (#today, #rhythm, #learn, #timing, #tuner). In Learn, `lesson` is the lesson open
  * (#learn/barre-basics, #learn/two-strings, …), or null for the path that leads to them.
  */
 import { isLesson, isPath, LESSONS, PATHS, stopLessons } from '../learn/lessons.ts';
@@ -9,18 +9,25 @@ import { enabled } from '../common/env.ts';
 import { live } from '../trainer/live.svelte.ts';
 import { noteTiming } from '../lab/note-timing.svelte.ts';
 import { rhythm } from '../rhythm/rhythm.svelte.ts';
+import { today } from '../today/today.svelte.ts';
 import { trainer } from '../trainer/trainer.svelte.ts';
 import { tuner } from '../tuner/tuner.svelte.ts';
 import type { LessonId, PathId } from '../learn/learn.types.ts';
 import type { MenuView, ShowOptions, View } from './navigation.types.ts';
 
 /** The views in the menu. */
-export const VIEWS: readonly MenuView[] = enabled('noteTiming') ? ['trainer', 'rhythm', 'learn', 'timing'] : ['trainer', 'rhythm', 'learn'];
+export const VIEWS: readonly MenuView[] = [
+  ...(enabled('today') ? (['today'] as const) : []),
+  'trainer',
+  'rhythm',
+  'learn',
+  ...(enabled('noteTiming') ? (['timing'] as const) : []),
+];
 
 function fromHash(): { view: View; lesson: LessonId | null; path: PathId | undefined } {
   const [view, page] = location.hash.slice(1).split('/');
   if (view === 'learn') return { view, lesson: isLesson(page) ? page : null, path: isPath(page) ? page : isLesson(page) ? undefined : 'barre-chords' };
-  const known = view === 'tuner' || view === 'rhythm' || (view === 'timing' && VIEWS.includes(view));
+  const known = view === 'tuner' || view === 'rhythm' || ((view === 'timing' || view === 'today') && VIEWS.includes(view));
   return { view: known ? view : 'trainer', lesson: null, path: undefined };
 }
 
@@ -44,6 +51,8 @@ class Navigation {
     if (next !== 'trainer' && trainer.running) trainer.stop('Stopped: switched views.');
     if (next !== 'rhythm') rhythm.stop('Stopped: switched views.');
     if (next !== 'timing') noteTiming.stop('Stopped: switched views.');
+    if (next !== 'today') today.stop('Stopped: switched views.');
+    else today.refresh();
     stopLessons('Stopped: switched views.', next === 'learn' ? lesson : null);
     // A lesson opened afresh starts from the top; one the tuner was opened over carries on.
     const back = this.view === 'tuner' && this.#lessonBefore === lesson;

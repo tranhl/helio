@@ -28,6 +28,7 @@ import {
 } from './rhythm.ts';
 import { ensureAudio } from '../common/audio/audio.svelte.ts';
 import { mic } from '../common/audio/mic.svelte.ts';
+import { practice } from '../today/log/log.svelte.ts';
 import { judgeLevel, settings, templates, updateSettings } from '../settings/settings.svelte.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
 import type { Settings } from '../settings/settings.types.ts';
@@ -177,6 +178,7 @@ class Rhythm {
     this.#close();
     this.result = this.#results(run, true);
     this.status = '';
+    practice.record('rhythm', run.plan.length);
   }
 
   #close() {

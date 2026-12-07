@@ -1,0 +1,126 @@
+/**
+ * The day's plan, built from what the player has learned: tune, the spider walk, a scale box
+ * once one is learned, chords, and on alternate days rhythm or the next lesson. The patterns
+ * and boxes change from day to day. The spider walk and the scale climb a tempo ladder: two
+ * clean runs in a row raise the tempo, and a messy run brings it back down.
+ */
+import { daysBetween } from './log/log.ts';
+import { gradeNote } from './timing.ts';
+import { SCALE_PATTERNS, SPIDER_PATTERNS } from './exercises.ts';
+import type { Block, BlockStatus, DayPlan, DayRecord, Exercise, ExerciseKind, Ladder, LessonInOrder, Learned, Length, Rung, TimedExercise } from './today.types.ts';
+import type { DayKey } from './log/log.types.ts';
+import type { LessonId } from '../learn/learn.types.ts';
+import type { NoteResult } from './timing.types.ts';
+
+export const LENGTHS: Length[] = [10, 20, 30];
+
+/** Each kind's minutes, for each length. 'other' is rhythm or the lesson. */
+const MINUTES: Record<Length, { tune: number; spider: number; scale: number; chords: number; other: number }> = {
+  10: { tune: 1, spider: 2, scale: 2, chords: 3, other: 2 },
+  20: { tune: 1, spider: 4, scale: 5, chords: 5, other: 5 },
+  30: { tune: 2, spider: 6, scale: 8, chords: 7, other: 7 },
+};
+
+/** The fret the spider walk's index finger starts on: far enough up that the stretch is easy. */
+export const SPIDER_FRET = 5;
+
+/** The tempo ladder: where it starts, its limits and step, and the clean runs in a row that climb it. */
+export const START_BPM = 60;
+export const MIN_BPM = 40;
+export const MAX_BPM = 160;
+export const BPM_STEP = 4;
+export const CLEAN_TO_CLIMB = 2;
+/** Notes to each click in the exercises: eighths. */
+export const PER_BEAT = 2;
+/** The share of a run's notes played right, and within 60 ms of the click, for it to be clean. */
+export const CLEAN_SHARE = 0.9;
+
+const EPOCH = '2026-01-04'; // a Sunday: days are counted from it to turn the patterns
+
+/** The plan for a day, its blocks all still to do. */
+export function buildPlan(day: DayKey, length: Length, learned: Learned): DayPlan {
+  const n = Math.abs(daysBetween(EPOCH, day));
+  const minutes = MINUTES[length];
+  const boxes = learned.boxes;
+  const blocks: Block[] = [
+    { kind: 'tune', minutes: minutes.tune, status: 'todo' },
+    {
+      kind: 'spider',
+      pattern: SPIDER_PATTERNS[n % SPIDER_PATTERNS.length],
+      fret: SPIDER_FRET,
+      minutes: minutes.spider + (boxes.length ? 0 : minutes.scale),
+      status: 'todo',
+    },
+  ];
+  if (boxes.length) {
+    const pattern = SCALE_PATTERNS[Math.floor(n / boxes.length) % SCALE_PATTERNS.length];
+    blocks.push({ kind: 'scale', box: boxes[n % boxes.length], pattern, minutes: minutes.scale, status: 'todo' });
+  }
+  blocks.push({ kind: 'chords', minutes: minutes.chords, status: 'todo' });
+  const other: Exercise = n % 2 === 0 && learned.lesson ? { kind: 'lesson', lesson: learned.lesson } : { kind: 'rhythm' };
+  blocks.push({ ...other, minutes: minutes.other, status: 'todo' });
+  return { day, length, blocks };
+}
+
+/** The day's plan, each block as it went. */
+export function planOf(record: DayRecord, learned: Learned): DayPlan {
+  const plan = buildPlan(record.day, record.length, learned);
+  return { ...plan, blocks: plan.blocks.map((block) => ({ ...block, status: record.status[block.kind] ?? 'todo' })) };
+}
+
+/** Whether every block is done or skipped, with at least one done. */
+export const finished = (plan: DayPlan) => plan.blocks.every((b) => b.status !== 'todo') && plan.blocks.some((b) => b.status === 'done');
+
+/** The day as kept, read back; a day gone by starts the new one afresh, at the same length. */
+export function sanitizeRecord(raw: unknown, today: DayKey): DayRecord {
+  const record = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+  const length = LENGTHS.find((l) => l === record.length) ?? 20;
+  if (record.day !== today) return { day: today, length, status: {}, counted: false };
+  const status: DayRecord['status'] = {};
+  const saved = typeof record.status === 'object' && record.status !== null ? (record.status as Record<string, unknown>) : {};
+  const KINDS: ExerciseKind[] = ['tune', 'spider', 'scale', 'chords', 'rhythm', 'lesson'];
+  const STATUSES: BlockStatus[] = ['todo', 'done', 'skipped'];
+  for (const kind of KINDS) {
+    const value = STATUSES.find((s) => s === saved[kind]);
+    if (value) status[kind] = value;
+  }
+  return { day: today, length, status, counted: record.counted === true };
+}
+
+/** The lesson to do next: the first not finished on the path the player last finished one on, else the major scale's. */
+export function nextLesson(order: LessonInOrder[], done: Record<string, string>): LessonId | null {
+  const latest = order.filter((l) => done[l.id]).toSorted((a, b) => (done[b.id] > done[a.id] ? 1 : -1))[0];
+  const path = latest?.path ?? 'major-scale';
+  const todo = order.filter((l) => !done[l.id]);
+  return (todo.find((l) => l.path === path) ?? todo[0])?.id ?? null;
+}
+
+/** The key an exercise's rung is kept under: each spider pattern, and each box in each pattern, climbs on its own. */
+export const ladderKey = (exercise: TimedExercise) =>
+  exercise.kind === 'spider' ? `spider:${exercise.pattern}` : `scale:${exercise.box}:${exercise.pattern}`;
+
+export const rungOf = (ladder: Ladder, key: string): Rung => ladder[key] ?? { bpm: START_BPM, clean: 0 };
+
+/** The rung after a run: up a step after CLEAN_TO_CLIMB clean runs in a row, down a step after a messy one. */
+export function climb(rung: Rung, clean: boolean): Rung {
+  if (!clean) return { bpm: Math.max(MIN_BPM, rung.bpm - BPM_STEP), clean: 0 };
+  if (rung.clean + 1 < CLEAN_TO_CLIMB) return { bpm: rung.bpm, clean: rung.clean + 1 };
+  return { bpm: Math.min(MAX_BPM, rung.bpm + BPM_STEP), clean: 0 };
+}
+
+/** The notes of a run played right and within 60 ms of the click. */
+export const goodNotes = (results: NoteResult[]) => results.filter((r) => ['tight', 'close'].includes(gradeNote(r))).length;
+
+export const isClean = (results: NoteResult[]) => results.length > 0 && goodNotes(results) >= CLEAN_SHARE * results.length;
+
+/** The ladder as stored, read back: rungs that aren't are dropped. */
+export function sanitizeLadder(raw: unknown): Ladder {
+  const ladder: Ladder = {};
+  if (typeof raw !== 'object' || raw === null) return ladder;
+  for (const [key, rung] of Object.entries(raw)) {
+    if (typeof rung !== 'object' || rung === null) continue;
+    const { bpm, clean } = rung as Record<string, unknown>;
+    if (typeof bpm === 'number' && bpm >= MIN_BPM && bpm <= MAX_BPM && Number.isInteger(clean) && Number(clean) >= 0) ladder[key] = { bpm, clean: Number(clean) };
+  }
+  return ladder;
+}

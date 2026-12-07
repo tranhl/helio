@@ -15,6 +15,7 @@
   import { enabled } from '../common/env.ts';
   import { noteTiming } from '../lab/note-timing.svelte.ts';
   import { rhythm } from '../rhythm/rhythm.svelte.ts';
+  import { today } from '../today/today.svelte.ts';
   import { setShowChart, setTimeLimit } from '../trainer/setup/run-setup.ts';
   import { settings } from '../settings/settings.svelte.ts';
   import { trainer } from '../trainer/trainer.svelte.ts';
@@ -26,6 +27,8 @@
   import LearnView from '../learn/LearnView.svelte';
   import NoteTimingView from '../lab/NoteTimingView.svelte';
   import RhythmView from '../rhythm/RhythmView.svelte';
+  import TodayBanner from '../today/TodayBanner.svelte';
+  import TodayView from '../today/TodayView.svelte';
   import SettingsDialog from '../settings/SettingsDialog.svelte';
   import TrainerView from '../trainer/TrainerView.svelte';
   import TunerView from '../tuner/TunerView.svelte';
@@ -64,6 +67,7 @@
     if (trainer.running) trainer.stop(message);
     rhythm.stop(message);
     noteTiming.stop(message);
+    today.stop(message);
     stopLessons(message);
     mic.pause();
   }
@@ -87,10 +91,11 @@
     }
     const activates = tag === 'BUTTON' || input?.type === 'checkbox'; // Space clicks these itself
 
-    if ((navigation.view === 'rhythm' || navigation.view === 'timing') && event.code === 'Space' && !dialogs.settings) {
+    const runs = { rhythm, timing: noteTiming, today }; // the views whose runs Space starts and stops
+    if (navigation.view in runs && event.code === 'Space' && !dialogs.settings) {
       if (activates) return;
       event.preventDefault();
-      (navigation.view === 'rhythm' ? rhythm : noteTiming).toggle();
+      runs[navigation.view as keyof typeof runs].toggle();
       return;
     }
     const lesson = navigation.view === 'learn' && navigation.lesson ? LESSONS[navigation.lesson] : null;
@@ -136,6 +141,7 @@
       if (trainer.running) trainer.stop(message);
       rhythm.stop(message);
       noteTiming.stop(message);
+      today.stop(message);
       stopLessons(message);
     };
     intro.onFinish = (how) => {
@@ -148,6 +154,7 @@
     let frame = requestAnimationFrame(function loop() {
       frame = requestAnimationFrame(loop);
       trainer.tick();
+      today.tick();
       for (const id of LESSON_IDS) LESSONS[id].tick?.();
     });
     welcome();
@@ -168,10 +175,12 @@
 <svelte:window onblur={leavePage} onfocus={() => mic.resume()} onhashchange={() => navigation.followHash()} />
 
 <TopBar onOpenSettings={() => (dialogs.settings = true)} />
+{#if enabled('today')}<TodayBanner />{/if}
 <ToneAlert />
 <TrainerView />
 <RhythmView />
 <LearnView />
+{#if enabled('today')}<TodayView />{/if}
 {#if enabled('noteTiming')}<NoteTimingView />{/if}
 <TunerView />
 <SettingsDialog />

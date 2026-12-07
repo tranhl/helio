@@ -7,6 +7,7 @@
 import { boxIn, G_MAJOR, judge, noteName, notesOf, upAndDown } from '../scale.ts';
 import { cue } from '../../../common/audio/audio.svelte.ts';
 import { NoteEar } from '../../../common/audio/note-ear.ts';
+import { practice } from '../../../today/log/log.svelte.ts';
 import { progress } from '../../learn.svelte.ts';
 import { storageKey } from '../../../common/storage.ts';
 import type { BoxLessonId, Clean, RunEnd } from './box-drill.types.ts';
@@ -104,6 +105,7 @@ class BoxDrill {
       if (BOX_LESSONS[this.lesson].every((box) => this.cleanRuns(box) >= CLEAN_RUNS)) progress.finish(this.lesson);
     }
     cue(clean ? 'success' : 'miss');
+    practice.record('scale');
     this.ended = { clean, wrong: this.wrong };
     this.#restart(1);
   }

@@ -1,7 +1,7 @@
 import type { LessonId, PathId } from '../learn/learn.types.ts';
 
-/** A view in the menu at the top left. 'timing' is the Note timing prototype, in dev only (see env.ts). */
-export type MenuView = 'trainer' | 'rhythm' | 'learn' | 'timing';
+/** A view in the menu at the top left. 'today' and 'timing' (the Note timing prototype) are in dev only (see env.ts). */
+export type MenuView = 'today' | 'trainer' | 'rhythm' | 'learn' | 'timing';
 
 /** A view that can be on show: one in the menu, or the tuner. */
 export type View = MenuView | 'tuner';

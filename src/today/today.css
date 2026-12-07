@@ -1,0 +1,431 @@
+/*
+ * The Today view (dev only): the contributions grid, the day's plan block by block, the
+ * exercise played here, the bar shown while a block is played elsewhere; and a run's notes as
+ * a strip of boxes (NoteStrip.svelte), which the Note timing prototype shows too.
+ */
+
+.lesson-part.today-part {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+/* The contributions grid: one hue, the accent, brighter the more was done. */
+/* Squares as big as the card's width allows, between 10 and 16 px: a narrow screen scrolls. */
+.contrib {
+  container-type: inline-size;
+  --gap: 3px;
+  --cell: clamp(10px, calc((100cqi - 40px) / 53 - var(--gap)), 16px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contrib-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.contrib-week {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.contrib-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.contrib-plot {
+  display: grid;
+  grid-template-columns: auto max-content;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  row-gap: 4px;
+  width: max-content;
+}
+
+.contrib-months {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), var(--cell));
+  column-gap: var(--gap);
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.contrib-days {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  row-gap: var(--gap);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: var(--cell);
+}
+
+.contrib-cells {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  grid-auto-columns: var(--cell);
+  grid-auto-flow: column;
+  gap: var(--gap);
+}
+
+.cell {
+  display: block;
+  width: var(--cell);
+  height: var(--cell);
+  background: var(--surface-3);
+}
+
+.cell.level-1 {
+  background: color-mix(in oklab, var(--accent) 30%, var(--surface-3));
+}
+
+.cell.level-2 {
+  background: color-mix(in oklab, var(--accent) 55%, var(--surface-3));
+}
+
+.cell.level-3 {
+  background: color-mix(in oklab, var(--accent) 78%, var(--surface-3));
+}
+
+.cell.level-4 {
+  background: var(--accent);
+}
+
+.cell.future {
+  background: transparent;
+}
+
+.cell.today {
+  outline: 2px solid var(--text);
+  outline-offset: -1px;
+}
+
+.contrib-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.contrib-legend span:first-child {
+  margin-right: 4px;
+}
+
+.contrib-legend span:last-child {
+  margin-left: 4px;
+}
+
+.contrib-tip {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  background: var(--text);
+  color: var(--bg);
+  width: max-content;
+  max-width: min(420px, 100cqi);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.contrib-tip.left {
+  transform: translate(-12px, calc(-100% - 8px));
+}
+
+.contrib-tip.right {
+  transform: translate(calc(-100% + 12px), calc(-100% - 8px));
+}
+
+/* The day's plan. */
+.today-blocks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.today-block {
+  display: grid;
+  grid-template-columns: 36px 1fr auto auto;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+}
+
+.today-block.active {
+  border-color: var(--text);
+  box-shadow: var(--lift-accent);
+}
+
+.today-block.done,
+.today-block.skipped {
+  background: transparent;
+}
+
+.today-block.skipped .block-text {
+  color: var(--faint);
+}
+
+.block-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--border);
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.today-block.done .block-mark {
+  border-color: var(--good);
+  background: var(--good);
+  color: var(--accent-ink);
+}
+
+.block-text h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+.block-text p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.block-time {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.block-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.block-status {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.today-block.done .block-status {
+  color: var(--good);
+}
+
+.today-run {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* The bar over another view while one of the day's blocks is played there. */
+.today-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  max-width: 1040px;
+  margin: 16px auto 0;
+  padding: 10px 16px;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+}
+
+.today-banner .banner-goal {
+  flex: 1;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.today-banner .banner-goal.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--good);
+  font-weight: 700;
+}
+
+/* A run's notes, as the Rhythm view's lane grades its strums. */
+.timing-strip {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.timing-strip li {
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.timing-strip .now {
+  border-color: var(--text);
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/*
+ * The spider walk on the neck (WalkNeck.svelte): each note a square at its place, numbered by
+ * its finger. Where the walk comes back to a place its notes pile up, each a step up and to the
+ * right of the one in front, and slide along as the one due there changes.
+ */
+.walk-neck .neck-cell {
+  height: 40px;
+  transition: background-color 80ms ease;
+}
+
+.walk-dot {
+  grid-area: 1 / 1;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 2px solid var(--text);
+  box-shadow: 0 0 0 2px var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+  transform: translate(calc(var(--depth) * 5px), calc(var(--depth) * -5px));
+  transition:
+    transform 240ms cubic-bezier(0.22, 0.8, 0.24, 1),
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.walk-dot.now {
+  background: var(--text);
+  color: var(--bg);
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 6px var(--accent);
+}
+
+/* As the Rhythm view's lane grades its strums. */
+.timing-strip .tight {
+  background: var(--good);
+  border-color: var(--good);
+  color: var(--accent-ink);
+}
+
+.timing-strip .close {
+  background: var(--info);
+  border-color: var(--info);
+  color: var(--accent-ink);
+}
+
+.timing-strip .early,
+.timing-strip .late {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.timing-strip .wrong {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: var(--accent-ink);
+}
+
+.timing-strip .missed {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+/* Graded as the strip is. */
+.walk-dot.tight {
+  --grade: var(--good);
+}
+
+.walk-dot.close {
+  --grade: var(--info);
+}
+
+.walk-dot.early,
+.walk-dot.late {
+  --grade: var(--accent);
+}
+
+.walk-dot.wrong,
+.walk-dot.missed {
+  --grade: var(--bad);
+}
+
+.walk-dot:is(.tight, .close, .early, .late, .wrong) {
+  background: var(--grade);
+  border-color: var(--grade);
+  color: var(--accent-ink);
+}
+
+.walk-dot.missed {
+  border-color: var(--grade);
+  color: var(--grade);
+}
+
+/* Off the two strings in view: as solid, but quieter, a grade only a tint. */
+.walk-dot.far {
+  border-color: var(--border);
+  color: var(--faint);
+}
+
+.walk-dot.far:is(.tight, .close, .early, .late, .wrong) {
+  background: color-mix(in oklab, var(--grade) 28%, var(--surface));
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.walk-dot.far.missed {
+  border-color: color-mix(in oklab, var(--grade) 45%, var(--surface));
+  color: color-mix(in oklab, var(--grade) 60%, var(--surface));
+}
+
+@media (max-width: 760px) {
+  .today-block {
+    grid-template-columns: 36px 1fr;
+  }
+
+  .block-time,
+  .block-actions {
+    grid-column: 2;
+  }
+
+  .timing-strip {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}

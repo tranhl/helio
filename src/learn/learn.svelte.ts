@@ -1,5 +1,6 @@
 /** Which lessons of the Learn path are finished (see learn.ts). */
 import { loadProgress, saveProgress } from './learn.ts';
+import { practice } from '../today/log/log.svelte.ts';
 import type { LessonId } from './learn.types.ts';
 
 class LearnProgress {
@@ -14,6 +15,7 @@ class LearnProgress {
     if (this.done[id]) return;
     this.done[id] = new Date().toISOString();
     saveProgress({ done: $state.snapshot(this.done) });
+    practice.record('lesson');
   }
 }
 

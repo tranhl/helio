@@ -1,16 +1,17 @@
 /**
- * The Note timing prototype: can the app time single notes against a click, fast enough for
- * the daily plan's exercises? Each note picked is spotted as the Rhythm view spots a strum (an
- * onset, pinned down to a few milliseconds by locateOnset); then its pitch is read from the
- * audio just after it began, before the next note can blur it. Times are in seconds from the
- * first beat; the view turns the audio clock into these.
+ * Single notes timed against a click, for the daily plan's exercises (and the Note timing
+ * prototype). Each note picked is spotted as the Rhythm view spots a strum (an onset, pinned
+ * down to a few milliseconds by locateOnset); then its pitch is read from the audio just after
+ * it began, before the next note can blur it. Times are in seconds from the first beat; the
+ * runner (runner.svelte.ts) turns the audio clock into these.
  */
 import { gradeStrum } from '../rhythm/rhythm.ts';
 import { CLICK_HZ } from '../rhythm/metronome.ts';
 import { COARSE_ONSET, OnsetDetector, STRONG_ONSET, locateOnset } from '../common/audio/listener.ts';
 import { fft } from '../common/audio/fft.ts';
 import { STRING_MIDI } from '../common/chords/chords.ts';
-import type { HeardNote, NoteGrade, NoteResult, PlannedNote, PlanOptions, TimerOptions, TimingPlan, TimingRecord, TimingSummary } from './note-timing.types.ts';
+import type { Place } from '../learn/scale/scale.types.ts';
+import type { HeardNote, NoteGrade, NoteResult, PlannedNote, Tempo, TimerOptions, TimingPlan, TimingRecord, TimingSummary } from './timing.types.ts';
 
 /** Seconds after a note begins that its pitch is read from: past the pick's scrape. */
 const PITCH_FROM = 0.015;
@@ -31,20 +32,12 @@ const HOLD_OFF = 0.06;
  */
 const NOTE_SHARE = 2 / 3;
 
-/**
- * The spider walk: fingers 1 to 4 on frets `fret` to `fret + 3` of each string, low E to high e;
- * then up a fret and back down, 4 to 1 on each string.
- */
-export function spiderWalk(fret: number): { string: number; fret: number }[] {
-  const across = (from: number) => STRING_MIDI.flatMap((_, string) => [0, 1, 2, 3].map((finger) => ({ string, fret: from + finger })));
-  return [...across(fret), ...across(fret + 1).toReversed()];
-}
-
-export function planRun({ bpm, perBeat, fret }: PlanOptions): TimingPlan {
+/** A run of notes, one to each slot from the first beat, at a tempo. */
+export function planRun(places: Place[], { bpm, perBeat }: Tempo): TimingPlan {
   const beat = 60 / bpm;
   const slot = beat / perBeat;
-  const notes = spiderWalk(fret).map((place, i): PlannedNote => ({ ...place, midi: STRING_MIDI[place.string] + place.fret, at: i * slot }));
-  return { bpm, perBeat, fret, beat, slot, notes, length: (notes.length - 1) * slot };
+  const notes = places.map((place, i): PlannedNote => ({ ...place, midi: STRING_MIDI[place.string] + place.fret, at: i * slot }));
+  return { bpm, perBeat, beat, slot, notes, length: (notes.length - 1) * slot };
 }
 
 /** Hears notes in audio given a frame at a time, as the microphone delivers it. */
@@ -194,7 +187,6 @@ export function recordRun(plan: TimingPlan, results: NoteResult[], extras: Heard
   return {
     bpm: plan.bpm,
     perBeat: plan.perBeat,
-    fret: plan.fret,
     summary: summarize(results, extras),
     notes: results.map(({ note, heard }) => ({
       string: note.string,

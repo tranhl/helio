@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures.ts';
-import type { TimingPlan, TimingRecord } from '../src/lab/note-timing.types.ts';
+import type { TimingPlan, TimingRecord } from '../src/today/timing.types.ts';
 
 declare global {
   interface Window {
@@ -20,8 +20,9 @@ test('note timing (dev only): the spider walk in sixteenths at 100 bpm, every no
 
   // Each note synthesized first, picked on its own string, and damped as the next is picked.
   await page.evaluate(async () => {
-    const { planRun } = await import('/src/lab/note-timing.ts');
-    const plan = planRun({ bpm: 100, perBeat: 4, fret: 1 });
+    const { planRun } = await import('/src/today/timing.ts');
+    const { spiderWalk } = await import('/src/today/exercises.ts');
+    const plan = planRun(spiderWalk(1), { bpm: 100, perBeat: 4 });
     const ids: number[] = [];
     for (const [i, note] of plan.notes.entries()) {
       const frets = [-1, -1, -1, -1, -1, -1];

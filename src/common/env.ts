@@ -12,6 +12,8 @@ const FLAGS: Record<Flag, readonly Env[]> = {
   audioDiagnostics: ['dev'],
   /** The Note timing view: single notes timed against a click, to try out the daily plan's exercises. */
   noteTiming: ['dev'],
+  /** The Today view: the daily plan, its exercises, and the contributions grid. */
+  today: ['dev'],
 };
 
 /** Whether a feature is on in this environment. */
