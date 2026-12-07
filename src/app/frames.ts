@@ -7,6 +7,7 @@ import { LESSONS } from '../learn/lessons.ts';
 import { live } from '../trainer/live.svelte.ts';
 import { mic } from '../common/audio/mic.svelte.ts';
 import { navigation } from './navigation.svelte.ts';
+import { noteTiming } from '../lab/note-timing.svelte.ts';
 import { rhythm } from '../rhythm/rhythm.svelte.ts';
 import { tone } from '../tone/tone.svelte.ts';
 import { trainer } from '../trainer/trainer.svelte.ts';
@@ -23,6 +24,10 @@ export function routeFrame(frame: Frame) {
   }
   if (navigation.view === 'learn') {
     if (navigation.lesson) LESSONS[navigation.lesson].frame?.(frame);
+    return;
+  }
+  if (navigation.view === 'timing') {
+    noteTiming.frame(frame);
     return;
   }
   const rhythmView = navigation.view === 'rhythm';

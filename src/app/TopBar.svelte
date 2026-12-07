@@ -17,6 +17,7 @@
     trainer: { id: 'tabTrainer', name: 'Chords' },
     rhythm: { id: 'tabRhythm', name: 'Rhythm' },
     learn: { id: 'tabLearn', name: 'Learn' },
+    timing: { id: 'tabTiming', name: 'Note timing' },
   };
 
   let open = $state(false);

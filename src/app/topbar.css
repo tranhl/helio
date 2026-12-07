@@ -49,7 +49,8 @@ kbd {
 
 body[data-view='tuner'] .keys,
 body[data-view='rhythm'] .keys,
-body[data-view='learn'] .keys {
+body[data-view='learn'] .keys,
+body[data-view='timing'] .keys {
   visibility: hidden; /* the Chords tab's shortcuts */
 }
 

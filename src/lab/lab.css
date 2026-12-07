@@ -1,0 +1,90 @@
+/* The Note timing prototype (dev only): the walk's notes as a strip of boxes, and the runs so far. */
+
+.timing-strip {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.timing-strip li {
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.timing-strip .now {
+  border-color: var(--text);
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/* As the Rhythm view's lane grades its strums. */
+.timing-strip .tight {
+  background: var(--good);
+  border-color: var(--good);
+  color: var(--accent-ink);
+}
+
+.timing-strip .close {
+  background: var(--info);
+  border-color: var(--info);
+  color: var(--accent-ink);
+}
+
+.timing-strip .early,
+.timing-strip .late {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.timing-strip .wrong {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: var(--accent-ink);
+}
+
+.timing-strip .missed {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.timing-runs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timing-runs th,
+.timing-runs td {
+  padding: 6px 10px;
+  border-bottom: 2px solid var(--border);
+  text-align: right;
+}
+
+.timing-runs th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.timing-runs th:first-child,
+.timing-runs td:first-child {
+  text-align: left;
+}
+
+@media (max-width: 760px) {
+  .timing-strip {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}

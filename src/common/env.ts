@@ -10,6 +10,8 @@ export const ENV: Env = import.meta.env.MODE === 'production' ? 'prod' : 'dev';
 const FLAGS: Record<Flag, readonly Env[]> = {
   /** Audio problems logged to the console, and what the page plays recorded (see audio/diagnostics.ts). */
   audioDiagnostics: ['dev'],
+  /** The Note timing view: single notes timed against a click, to try out the daily plan's exercises. */
+  noteTiming: ['dev'],
 };
 
 /** Whether a feature is on in this environment. */

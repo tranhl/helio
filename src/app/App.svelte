@@ -12,6 +12,8 @@
   import { live } from '../trainer/live.svelte.ts';
   import { mic } from '../common/audio/mic.svelte.ts';
   import { navigation } from './navigation.svelte.ts';
+  import { enabled } from '../common/env.ts';
+  import { noteTiming } from '../lab/note-timing.svelte.ts';
   import { rhythm } from '../rhythm/rhythm.svelte.ts';
   import { setShowChart, setTimeLimit } from '../trainer/setup/run-setup.ts';
   import { settings } from '../settings/settings.svelte.ts';
@@ -22,6 +24,7 @@
   import ToneAlert from '../tone/ToneAlert.svelte';
   import TopBar from './TopBar.svelte';
   import LearnView from '../learn/LearnView.svelte';
+  import NoteTimingView from '../lab/NoteTimingView.svelte';
   import RhythmView from '../rhythm/RhythmView.svelte';
   import SettingsDialog from '../settings/SettingsDialog.svelte';
   import TrainerView from '../trainer/TrainerView.svelte';
@@ -60,6 +63,7 @@
     const message = 'Stopped: the app was in the background.';
     if (trainer.running) trainer.stop(message);
     rhythm.stop(message);
+    noteTiming.stop(message);
     stopLessons(message);
     mic.pause();
   }
@@ -83,10 +87,10 @@
     }
     const activates = tag === 'BUTTON' || input?.type === 'checkbox'; // Space clicks these itself
 
-    if (navigation.view === 'rhythm' && event.code === 'Space' && !dialogs.settings) {
+    if ((navigation.view === 'rhythm' || navigation.view === 'timing') && event.code === 'Space' && !dialogs.settings) {
       if (activates) return;
       event.preventDefault();
-      rhythm.toggle();
+      (navigation.view === 'rhythm' ? rhythm : noteTiming).toggle();
       return;
     }
     const lesson = navigation.view === 'learn' && navigation.lesson ? LESSONS[navigation.lesson] : null;
@@ -131,6 +135,7 @@
     mic.onLost = (message) => {
       if (trainer.running) trainer.stop(message);
       rhythm.stop(message);
+      noteTiming.stop(message);
       stopLessons(message);
     };
     intro.onFinish = (how) => {
@@ -167,6 +172,7 @@
 <TrainerView />
 <RhythmView />
 <LearnView />
+{#if enabled('noteTiming')}<NoteTimingView />{/if}
 <TunerView />
 <SettingsDialog />
 <IntroDialog />
