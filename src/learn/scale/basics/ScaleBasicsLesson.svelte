@@ -31,14 +31,18 @@
   <h1 class="learn-title small">What a scale is</h1>
   <p class="learn-lede">
     A scale is a short list of notes that sound right together. The major scale is the do-re-mi you already know: seven notes, then the first one again,
-    higher. Most melodies, and most solos over a song in that key, use only those notes.
+    higher. Most melodies, and most solos, stick to the notes of one scale. That scale is the song's key: a song in G major uses mostly the notes of the G
+    major scale.
   </p>
 </div>
 
 <section class="lesson-part scale-part" aria-labelledby="scalePart1">
   <div class="part-text">
     <h2 id="scalePart1"><span class="part-no">1</span>Seven notes, then the first again</h2>
-    <p>Pick a note to start on and hear its major scale. Whichever note it starts on, it's the same do-re-mi, just higher or lower.</p>
+    <p>
+      Pick a note to start on and hear its major scale. The note a scale starts on is its root, and the scale is named after it: start on G and you get G
+      major. Whichever note it starts on, it's the same do-re-mi, just higher or lower.
+    </p>
   </div>
   <div class="play-row">
     <span class="field-label">Start on</span>
@@ -52,6 +56,10 @@
       <li class:root={i === 0 || i === 7} class:playing={i === lesson.playing}><b>{name}</b><span>{SOLFEGE[i % 7]}</span></li>
     {/each}
   </ol>
+  <p class="key-note">
+    Some scales need a note with ♯ or ♭. ♯, said “sharp”, means one fret higher; ♭, said “flat”, one fret lower. So F♯ is the note one fret above F, and B♭
+    the note one fret below B.
+  </p>
 </section>
 
 <section class="lesson-part scale-part" aria-labelledby="scalePart2">
@@ -59,8 +67,13 @@
     <h2 id="scalePart2"><span class="part-no">2</span>The recipe: two frets, two frets, one</h2>
     <p>
       Play it on one string and you can see how it's made. Each note is two frets above the last, except two steps of one fret: from the 3rd note to the
-      4th, and from the 7th back to the 1st. Start on any fret, follow the steps, and you get that note's major scale. Here it starts on {lesson.key.name},
-      fret {lesson.root} of the low E string.
+      4th, and from the 7th to the root again. That top root is twelve frets above the first: the same note, higher. That distance is called an octave.
+      Start on any fret, follow the steps, and you get that note's major scale.
+    </p>
+    <p>
+      Here it starts on {lesson.key.name}, fret {lesson.root} of the low E string: the thickest string, nearest your face as you play. Frets are the metal
+      bars across the neck, counted from the end with the tuning pegs. To play fret {lesson.root}, press the string down in the gap just before bar {lesson.root},
+      counting from the tuning pegs, and pluck it. Fret 0 is the string played open, with no finger down.
     </p>
   </div>
   <div class="neck-wrap">
@@ -81,13 +94,19 @@
       {/each}
     </div>
   </div>
-  <p class="key-note">Numbers on the string are the notes of the scale, 1 to 7 and 1 again; under it, the frets from each to the next.</p>
+  <p class="key-note">
+    Numbers on the string are the notes of the scale, 1 to 7 and 1 again; yellow 1 is the root. Under it, the frets from each to the next. Bold fret numbers
+    are the frets most guitars mark with a dot, to help you find your place.
+  </p>
 </section>
 
 <section class="lesson-part scale-part" aria-labelledby="scalePart3">
   <div class="part-text">
     <h2 id="scalePart3"><span class="part-no">3</span>Play it on one string</h2>
-    <p>Now you: play the eight notes on your low E string, from the root up to the next. The app hears each one, and says if a note is off, and by how much.</p>
+    <p>
+      Now you: play the eight notes on your low E string, from the root up to the root an octave higher. The app hears each one, and says if a note is off,
+      and by how much.
+    </p>
   </div>
   <div class="run-strip" id="scaleRun" aria-label="{lesson.at} of {lesson.run.length} notes played">
     {#each runNames as name, i (i)}<span class:done={i < lesson.at || lesson.played} class:next={i === lesson.at && !lesson.played}>{name}</span>{/each}

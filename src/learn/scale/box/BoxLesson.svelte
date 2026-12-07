@@ -27,7 +27,7 @@
     'scale-box-2': {
       no: 3,
       title: 'Box 2',
-      lede: 'One step up the neck. Its lowest notes are box 1’s highest, so you already know some of it.',
+      lede: 'The next box up the neck, toward the guitar’s body. Its bottom two frets, 4 and 5, are box 1’s top two, so you already know some of its notes.',
       next: { href: '#learn/scale-boxes-3-5', label: 'Next: Boxes 3 to 5' },
     },
     'scale-boxes-3-5': {
@@ -38,11 +38,11 @@
     },
   };
   const EXPLAIN: Record<number, string> = {
-    1: 'Index finger on fret 2, one finger per fret up to your pinky on fret 5: every note is under a finger, no stretches. The root, G, is under your middle finger on both E strings, and under your pinky on the D string.',
-    2: 'Index finger on fret 5, pinky on fret 8. On the D and G strings your index reaches back a fret, to fret 4. The root is under your index finger on the D string, and under your pinky on the B string.',
-    3: 'Index finger on fret 7, one finger per fret to fret 10: no stretches. The root is under your pinky on the A string, and under your middle finger on the B string.',
-    4: 'Index finger on fret 9, pinky on fret 12. On the B string your pinky stretches up to fret 13. The root is under your middle finger on the A string, and under your pinky on the G string.',
-    5: 'Index finger on fret 12, pinky on fret 15. On the G string your index reaches back to fret 11. The root is under your index finger on the G string, and under your pinky on both E strings.',
+    1: 'Index finger on fret 2, middle on 3, ring on 4, pinky on 5: every note is under a finger, no stretches. The root, G, is under your middle finger on the low E and high e strings, and under your pinky on the D string.',
+    2: 'Index finger on fret 5, middle on 6, ring on 7, pinky on 8. On the D and G strings your index finger also stretches back a fret, to fret 4. The root is under your index finger on the D string, and under your pinky on the B string.',
+    3: 'Index finger on fret 7, middle on 8, ring on 9, pinky on 10: every note is under a finger, no stretches. The root is under your pinky on the A string, and under your middle finger on the B string.',
+    4: 'Index finger on fret 9, middle on 10, ring on 11, pinky on 12. On the B string your pinky stretches a fret further, to fret 13. The root is under your middle finger on the A string, and under your pinky on the G string.',
+    5: 'Index finger on fret 12, middle on 13, ring on 14, pinky on 15. On the G string your index finger stretches back a fret, to fret 11. The root is under your index finger on the G string, and under your pinky on the low E and high e strings.',
   };
 
   const lesson = $derived(LESSONS[drill.lesson]);
@@ -75,9 +75,10 @@
     <div class="part-text">
       <h2 id="mapTitle">Five boxes, one neck</h2>
       <p>
-        Slide your hand a fret at a time and most places leave gaps in the scale. Five places don't, with at most one stretch, and each overlaps the next so
-        you can move between them. After box 5 the pattern starts again at box 1, twelve frets up. Teachers call these the five positions; here, box 1 is the
-        one with the root under your middle finger on the low E string, and each box keeps its number in every key.
+        Slide your hand a fret at a time and most places leave gaps in the scale. Five places don't, with at most one fret to stretch to, and each overlaps
+        the next so you can move between them. After box 5 the pattern starts again at box 1, an octave up: twelve frets higher, where every note comes back.
+        Pick another key above the map and the five boxes keep their shapes and their order, just slid along the neck. Other teachers may call them the five
+        positions, and number them differently; here, box 1 is always the one with the root under your middle finger on the low E string.
       </p>
     </div>
     <NeckMap known={[1, 2]} />
@@ -112,7 +113,10 @@
       .map((frets, string) => `${STRING_LABELS[string]} ${frets.join(' ')}`)
       .join('; ')}"
   />
-  <p class="key-note">Numbers are the notes of the scale; yellow 1 is G, the root. Under the frets: which finger; reach means stretch to it. Ringed: the next note to play.</p>
+  <p class="key-note">
+    Numbers are the notes of the scale, 1 to 7; yellow 1 is G, the root. Under the frets: the finger that plays each one. Reach: a fret just outside your hand,
+    that your index finger or pinky stretches to. Circled: the next note to play.
+  </p>
 </section>
 
 <section class="lesson-part scale-part" aria-labelledby="runTitle">
@@ -137,12 +141,13 @@
       {#if drill.ended && drill.at <= 1}
         {drill.ended.clean ? 'A clean run. ' : `Run done, with ${drill.ended.wrong} wrong note${drill.ended.wrong > 1 ? 's' : ''}. `}Keep going: up again.
       {/if}
-      Next: {name(next.midi)}, {STRING_LABELS[next.string]} string, fret {next.fret} (the {ORDINALS[degreeOf(next.midi, G_MAJOR) - 1]} note).
+      Next: {name(next.midi)}, {STRING_LABELS[next.string]} string, fret {next.fret} (the {ORDINALS[degreeOf(next.midi, G_MAJOR) - 1]} note of the scale).
     </p>
   {/if}
   <p class="key-note">
-    Play each note in turn, low to high and back, as slowly as you like. A wrong note doesn't stop the run: find the right one and carry on. {CLEAN_RUNS} runs with
-    no wrong notes learn the box.
+    Start on the box's lowest note, on the low E string (it isn't always the root), and play every note in turn up to its highest, on the high e string, then
+    back down. Go as slowly as you like; the strip above fills in as you play. A wrong note doesn't stop the run: find the right one and carry on. A run with
+    no wrong notes is a clean run, and {CLEAN_RUNS} clean runs learn the box.
   </p>
   {#if learned}
     <div class="play-row">
@@ -153,4 +158,4 @@
   {/if}
 </section>
 
-<LessonBar heard={drill.heard || 'Play the ringed note.'} />
+<LessonBar heard={drill.heard || 'Play the circled note.'} />

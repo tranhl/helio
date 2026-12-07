@@ -49,13 +49,19 @@
     ),
   );
   const CAPTION: Record<number, string> = {
-    0: 'Every note of the scale, from the open strings to fret 15. Pick a box to see which notes it takes.',
+    0: 'Every note of the scale, from the open strings to fret 15. The bars above the neck show the frets each box covers. Pick a box to see which notes it takes.',
     1: 'Box 1: lesson 2. Its top two frets are box 2’s bottom two.',
     2: 'Box 2: lesson 3. It shares frets with box 1 below it and box 3 above.',
     3: 'Box 3: like box 1, every note is under a finger, no stretches.',
     4: 'Box 4: your pinky stretches up a fret on the B string.',
     5: 'Box 5. Past it, box 1 comes round again twelve frets up: the neck repeats every 12 frets.',
   };
+  /** In most keys some box would run past TOP, so it's shown twelve frets lower and the boxes don't run 1 to 5 up the map: why. */
+  const lowered = $derived(
+    [...boxes].sort((a, b) => spanOf(a).lo - spanOf(b).lo).every((box, i) => box.number === i + 1)
+      ? ''
+      : ` In ${key.name} major the boxes don't run 1 to 5 up the map: a box that would run past fret ${TOP} is shown twelve frets lower, where the same notes come round again.`,
+  );
   const showOptions = [{ value: 0, label: 'All' }, ...BOX_NUMBERS.map((n) => ({ value: n, label: `Box ${n}` }))];
   const keyOptions = MAP_KEYS.map((k) => ({ value: k.name, label: k.name }));
 </script>
@@ -77,4 +83,4 @@
     .map((box) => `box ${box.number}, frets ${spanOf(box).lo} to ${spanOf(box).hi}`)
     .join(', ')}"
 />
-<p class="key-note" id="mapCaption">{CAPTION[show]}</p>
+<p class="key-note" id="mapCaption">{CAPTION[show]}{show === 0 ? lowered : ''}</p>

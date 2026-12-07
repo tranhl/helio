@@ -67,7 +67,7 @@ test('scale: box 1 played up and back down with no wrong notes is a clean run, a
   await page.goto('/#learn/scale-box-1');
   await expect(page.locator('#lessonListening')).toHaveText('Listening');
   await expect(page.locator('#boxClean1')).toContainText('0 of 3');
-  await expect(page.locator('#boxSay')).toHaveText('Next: F♯, low E string, fret 2 (the 7th note).');
+  await expect(page.locator('#boxSay')).toHaveText('Next: F♯, low E string, fret 2 (the 7th note of the scale).');
 
   const run = [...BOX_1, ...BOX_1.slice(0, -1).reverse()];
   for (const [i, [string, fret]] of run.entries()) {
