@@ -1,11 +1,11 @@
 <!--
   The Drills view (dev only), laid out as the Chords view is: the spider walk on the stage with
-  Start, what it's played in under it (the tempo set by hand, and the ladder on or off), and how
-  the run is going; beside them, the tempo ladder for each finger order from each fret (see
-  drills.svelte.ts).
+  Start, what it's played in under it (the finger order, the fret, the note value, the tempo set
+  by hand, and the ladder on or off), and how the run is going; beside them, the tempo ladder for
+  each finger order from each fret, in the note value picked (see drills.svelte.ts).
 -->
 <script lang="ts">
-  import { BPM_STEP, CLEAN_TO_CLIMB, goodNotes, MAX_BPM, MIN_BPM, SPIDER_FRET, START_BPM } from '../today/plan.ts';
+  import { BPM_STEP, CLEAN_TO_CLIMB, goodNotes, MAX_BPM, MIN_BPM, NOTE_VALUES, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
   import { DRILL_FRETS } from './drills.ts';
   import { drills } from './drills.svelte.ts';
   import { ladder } from '../today/ladder.svelte.ts';
@@ -41,7 +41,7 @@
     <section class="card drills-stage" class:running id="drillsStage" aria-label="Spider walk">
       <div class="drills-top">
         <span id="drillsWhere">{where}</span>
-        <span>{bpm} bpm · eighths · {run.notes.length} notes</span>
+        <span id="drillsMeter">{bpm} bpm · {drills.picks.notes} · {run.notes.length} notes</span>
       </div>
       <WalkNeck {runner} plan={run} {fingers} id="drillsNeck" />
       <RunSay {runner} verdict={drills.verdict} {fingers} id="drillsSay" />
@@ -77,6 +77,17 @@
           value={drills.picks.fret}
           disabled={running}
           onpick={(fret) => drills.set({ fret })}
+        />
+      </div>
+      <div class="control">
+        <span class="field-label" id="drillsNotesLabel">Notes to a click</span>
+        <Segmented
+          id="drillsNotes"
+          aria-labelledby="drillsNotesLabel"
+          options={NOTE_VALUES.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))}
+          value={drills.picks.notes}
+          disabled={running}
+          onpick={(notes) => drills.set({ notes })}
         />
       </div>
       <div class="control">
@@ -145,15 +156,16 @@
         <h2 id="drillsLadderHeading">Tempo ladder</h2>
       </div>
       <p class="hint">
-        Each finger order, from each fret, climbs on its own: two clean runs in a row and the click speeds up {BPM_STEP} bpm; a run that isn't clean slows
-        it down. From fret {SPIDER_FRET} it's the ladder Today's Drills block climbs. Pick one to play it.
+        Each finger order, from each fret, in each note value, climbs on its own: two clean runs in a row and the click speeds up {BPM_STEP} bpm; a run
+        that isn't clean slows it down. These are in {drills.picks.notes}. From fret {SPIDER_FRET} in {TODAY_NOTES} it's the ladder Today's Drills block
+        climbs. Pick one to play it.
         {#if !climbing}<strong>The ladder is off:</strong> runs are played at the tempo set, and leave the ladder as it is.{/if}
       </p>
       <table class="ladder-table" id="drillsLadder">
         <thead>
           <tr>
             <th scope="col">Fret</th>
-            {#each DRILL_FRETS as fret (fret)}<th scope="col" class:today={fret === SPIDER_FRET}>{fret}</th>{/each}
+            {#each DRILL_FRETS as fret (fret)}<th scope="col" class:today={fret === SPIDER_FRET && drills.picks.notes === TODAY_NOTES}>{fret}</th>{/each}
           </tr>
         </thead>
         <tbody>
@@ -161,7 +173,7 @@
             <tr>
               <th scope="row">{spaced(pattern)}</th>
               {#each DRILL_FRETS as fret (fret)}
-                {@const at = ladder.rung({ kind: 'spider', pattern, fret })}
+                {@const at = ladder.rung({ kind: 'spider', pattern, fret, notes: drills.picks.notes })}
                 <td>
                   <button
                     type="button"

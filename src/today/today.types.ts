@@ -12,6 +12,9 @@ export type SpiderPattern = '1234' | '1324' | '1423';
  */
 export type ScalePattern = 'straight' | 'threes' | 'fours' | 'thirds';
 
+/** How many notes to each click: one (quarters), two (eighths) or four (sixteenths). */
+export type NoteValue = 'quarters' | 'eighths' | 'sixteenths';
+
 /** How long the day's practice is, in minutes. */
 export type Length = 10 | 20 | 30;
 
@@ -21,7 +24,7 @@ export type Length = 10 | 20 | 30;
  */
 export type Exercise =
   | { kind: 'tune' }
-  | { kind: 'spider'; pattern: SpiderPattern; fret: number }
+  | { kind: 'spider'; pattern: SpiderPattern; fret: number; notes: NoteValue }
   | { kind: 'scale'; box: BoxNumber; pattern: ScalePattern }
   | { kind: 'chords' }
   | { kind: 'rhythm' }

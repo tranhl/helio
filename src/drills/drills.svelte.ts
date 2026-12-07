@@ -1,6 +1,6 @@
 /**
  * The Drills view (dev only; see env.ts): the spider walk on its own, as long as the player
- * likes, in the finger order and from the fret picked. Each run is played at its rung of the
+ * likes, in the finger order, from the fret and in the note value picked. Each run is played at its rung of the
  * tempo ladder, the one Today climbs too (see ladder.svelte.ts), or with the ladder off at a
  * tempo of the player's; either way it counts on the grid.
  */
@@ -28,7 +28,8 @@ class Drills {
   runner = new NoteRunner((run) => this.#ran(run));
 
   get exercise(): TimedExercise {
-    return { kind: 'spider', ...this.picks };
+    const { pattern, fret, notes } = this.picks;
+    return { kind: 'spider', pattern, fret, notes };
   }
 
   /** The exercise's rung of the tempo ladder. */
@@ -41,12 +42,12 @@ class Drills {
     return this.picks.ladder ? this.rung.bpm : this.picks.bpm;
   }
 
-  /** The run played next, in eighths. */
+  /** The run played next. */
   get run(): TimingPlan {
-    return planRun(spiderWalk(this.picks.fret, this.picks.pattern), { bpm: this.bpm, perBeat: PER_BEAT });
+    return planRun(spiderWalk(this.picks.fret, this.picks.pattern), { bpm: this.bpm, perBeat: PER_BEAT[this.picks.notes] });
   }
 
-  /** Picks another finger order or fret, between runs; the last run's notes and verdict go. */
+  /** Picks another finger order, fret or note value, between runs; the last run's notes and verdict go. */
   set(picks: Partial<DrillPicks>) {
     if (this.runner.running) return;
     this.picks = { ...this.picks, ...picks };

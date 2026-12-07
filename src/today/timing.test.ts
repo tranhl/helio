@@ -121,10 +121,10 @@ const SCENARIOS: Record<string, Playing> = {
   'a laptop mic': { lowCutHz: 200, noiseDb: -45 },
 };
 
-test('single notes are timed to within 10 ms and heard right, up to sixteenths at 120 bpm', { timeout: 300_000 }, () => {
-  const rows: string[] = [];
-  for (const [scenario, playing] of Object.entries(SCENARIOS)) {
-    for (const perBeat of [2, 4]) {
+for (const [scenario, playing] of Object.entries(SCENARIOS)) {
+  test(`single notes are timed to within 10 ms and heard right, quarters to sixteenths at 60 to 120 bpm: ${scenario}`, { timeout: 300_000 }, () => {
+    const rows: string[] = [];
+    for (const perBeat of [1, 2, 4]) {
       for (const bpm of [60, 80, 100, 120]) {
         const run = `${scenario}, ${bpm} bpm ×${perBeat} (${Math.round(60_000 / bpm / perBeat)} ms apart)`;
         const s = time(planRun(spiderWalk(1), { bpm, perBeat }), playing);
@@ -137,9 +137,9 @@ test('single notes are timed to within 10 ms and heard right, up to sixteenths a
         expect(s.extras, `${run}: notes heard that weren't played`).toBeLessThanOrEqual(1);
       }
     }
-  }
-  console.info(rows.join('\n'));
-});
+    console.info(rows.join('\n'));
+  });
+}
 
 /**
  * Up to two notes of a run may be missed with each string ringing on: on the two lowest

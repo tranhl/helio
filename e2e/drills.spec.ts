@@ -132,3 +132,60 @@ test('drills (dev only): the tempo is set by hand; with the ladder off, runs are
   await expect(page.locator('#drillsClean')).toHaveText('0/2');
   await expect(rung).toHaveText('96');
 });
+
+test('drills (dev only): the walk is played in the note value picked, each climbing a rung of its own; eighths from fret 5 are the rung Today climbs', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('helio:ladder:v1'))
+      localStorage.setItem('helio:ladder:v1', JSON.stringify({ 'spider:1234': { bpm: 100, clean: 0 }, 'spider:1234/quarters': { bpm: 152, clean: 1 } }));
+  });
+  await page.goto('/#drills');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  const notes = page.locator('#drillsNotes');
+  const meter = page.locator('#drillsMeter');
+  const tempo = page.locator('#drillsTempo');
+  const rung = page.getByRole('button', { name: '1 2 3 4 from fret 5' });
+  await expect(notes.getByRole('button', { name: 'Eighths' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(meter).toHaveText('100 bpm · eighths · 48 notes');
+  await expect(rung).toHaveText('100');
+
+  // In quarters, a rung of their own, and the ladder beside shows the rungs in quarters.
+  await notes.getByRole('button', { name: 'Quarters' }).click();
+  await expect(meter).toHaveText('152 bpm · quarters · 48 notes');
+  await expect(tempo).toHaveText('152 bpm');
+  await expect(rung).toHaveText('152');
+  await expect(page.locator('.drills-ladder .hint')).toContainText('These are in quarters.');
+
+  // A note to each click, played clean: a step up.
+  await page.evaluate(async () => {
+    const { planRun } = await import('/src/today/timing.ts');
+    const { spiderWalk } = await import('/src/today/exercises.ts');
+    const plan = planRun(spiderWalk(5, '1234'), { bpm: 152, perBeat: 1 });
+    const ids: number[] = [];
+    for (const [i, note] of plan.notes.entries()) {
+      const frets = [-1, -1, -1, -1, -1, -1];
+      frets[note.string] = note.fret;
+      ids.push(await window.fakeMic.prepare(frets, { until: plan.slot, strumMs: 0, pick: 0.4, length: 24000, seed: 300 + i }));
+    }
+    window.preparedWalk = { plan, ids };
+  });
+  await page.keyboard.press('Space');
+  await expect(notes.getByRole('button', { name: 'Eighths' }), 'no picking another while a run is under way').toBeDisabled();
+  await expect(page.locator('#drillsNeck')).toHaveAttribute('data-downbeat', /\d/);
+  await page.evaluate(() => {
+    const { plan, ids } = window.preparedWalk;
+    const downbeat = Number(document.getElementById('drillsNeck')?.dataset.downbeat);
+    const now = performance.now();
+    plan.notes.forEach((note, i) => window.fakeMic.play(ids[i], (downbeat - now) / 1000 + note.at));
+  });
+  await expect(page.locator('#drillsSay'), 'a clean run in quarters, the second in a row').toContainText(/clean\. Up to 156 bpm\./, { timeout: 35_000 });
+  await expect(tempo).toHaveText('156 bpm');
+
+  // Eighths haven't moved; the note value picked is kept.
+  await notes.getByRole('button', { name: 'Eighths' }).click();
+  await expect(tempo).toHaveText('100 bpm');
+  await notes.getByRole('button', { name: 'Quarters' }).click();
+  await page.reload();
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  await expect(notes.getByRole('button', { name: 'Quarters' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(tempo).toHaveText('156 bpm');
+});

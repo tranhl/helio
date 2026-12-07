@@ -11,10 +11,12 @@ test('today (dev only): the Drills block plays the spider walk in Drills, climbi
   page,
   app,
 }) => {
-  // Each spider walk a clean run short of its first step up the ladder, at 120 bpm.
+  // Each spider walk a clean run short of its first step up the ladder, at 120 bpm; Drills left on quarters from fret 1.
   await page.addInitScript(() => {
     const rung = { bpm: 120, clean: 1 };
     if (!localStorage.getItem('helio:ladder:v1')) localStorage.setItem('helio:ladder:v1', JSON.stringify({ 'spider:1234': rung, 'spider:1324': rung, 'spider:1423': rung }));
+    if (!localStorage.getItem('helio:drills:v1'))
+      localStorage.setItem('helio:drills:v1', JSON.stringify({ pattern: '1234', fret: 1, notes: 'quarters', ladder: true, bpm: 60 }));
   });
   await page.goto('/#today');
   await expect(page.locator('#micBadge')).toHaveText('Listening');
@@ -35,6 +37,7 @@ test('today (dev only): the Drills block plays the spider walk in Drills, climbi
   await expect(banner).toContainText('Drills');
   await expect(page.locator('#drillsPattern button[aria-pressed="true"]')).toHaveText([...pattern].join(' '));
   await expect(page.locator('#drillsFret button[aria-pressed="true"]')).toHaveAccessibleName('Fret 5');
+  await expect(page.locator('#drillsNotes button[aria-pressed="true"]'), "Today's walk is in eighths").toHaveText('Eighths');
   await expect(page.locator('#drillsTempo')).toHaveText('120 bpm');
   // On the neck: every note is played on the way up and again, on the same fret, on the way back, the second waiting behind the first.
   await expect(page.locator('#drillsNeck .walk-dot')).toHaveCount(48);

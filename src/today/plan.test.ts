@@ -81,17 +81,19 @@ test('the tempo ladder climbs a step after two clean runs in a row, and drops a 
   });
 });
 
-test('each spider pattern climbs its own rung, and so does each fret but the usual one; each box in each pattern too', () => {
+test('each spider pattern climbs its own rung, and so does each fret and note value but the usual ones; each box in each pattern too', () => {
   const keys = [
-    ladderKey({ kind: 'spider', pattern: '1324', fret: SPIDER_FRET }),
-    ladderKey({ kind: 'spider', pattern: '1423', fret: SPIDER_FRET }),
-    ladderKey({ kind: 'spider', pattern: '1324', fret: 1 }),
-    ladderKey({ kind: 'spider', pattern: '1324', fret: 9 }),
+    ladderKey({ kind: 'spider', pattern: '1324', fret: SPIDER_FRET, notes: 'eighths' }),
+    ladderKey({ kind: 'spider', pattern: '1423', fret: SPIDER_FRET, notes: 'eighths' }),
+    ladderKey({ kind: 'spider', pattern: '1324', fret: 1, notes: 'eighths' }),
+    ladderKey({ kind: 'spider', pattern: '1324', fret: 9, notes: 'eighths' }),
+    ladderKey({ kind: 'spider', pattern: '1324', fret: SPIDER_FRET, notes: 'quarters' }),
+    ladderKey({ kind: 'spider', pattern: '1324', fret: 9, notes: 'sixteenths' }),
     ladderKey({ kind: 'scale', box: 2, pattern: 'threes' }),
     ladderKey({ kind: 'scale', box: 2, pattern: 'thirds' }),
   ];
   expect(new Set(keys).size).toBe(keys.length);
-  expect(keys[0], 'from the usual fret: the key kept before frets could be picked').toBe('spider:1324');
+  expect(keys[0], 'from the usual fret, in eighths: the key kept before frets and note values could be picked').toBe('spider:1324');
 });
 
 test('a run is clean with nine notes in ten right and within 60 ms of the click', () => {

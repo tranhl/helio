@@ -7,7 +7,7 @@
 import { daysBetween } from './log/log.ts';
 import { gradeNote } from './timing.ts';
 import { SCALE_PATTERNS, SPIDER_PATTERNS } from './exercises.ts';
-import type { Block, BlockStatus, DayPlan, DayRecord, Exercise, ExerciseKind, Ladder, LessonInOrder, Learned, Length, Rung, RunVerdict, TimedExercise } from './today.types.ts';
+import type { Block, BlockStatus, DayPlan, DayRecord, Exercise, ExerciseKind, Ladder, LessonInOrder, Learned, Length, NoteValue, Rung, RunVerdict, TimedExercise } from './today.types.ts';
 import type { DayKey } from './log/log.types.ts';
 import type { LessonId } from '../learn/learn.types.ts';
 import type { NoteResult } from './timing.types.ts';
@@ -30,8 +30,11 @@ export const MIN_BPM = 40;
 export const MAX_BPM = 160;
 export const BPM_STEP = 4;
 export const CLEAN_TO_CLIMB = 2;
-/** Notes to each click in the exercises: eighths. */
-export const PER_BEAT = 2;
+/** Notes to each click, for each note value. */
+export const PER_BEAT: Record<NoteValue, number> = { quarters: 1, eighths: 2, sixteenths: 4 };
+export const NOTE_VALUES: NoteValue[] = ['quarters', 'eighths', 'sixteenths'];
+/** Today's exercises are played in eighths. */
+export const TODAY_NOTES: NoteValue = 'eighths';
 /** The share of a run's notes played right, and within 60 ms of the click, for it to be clean. */
 export const CLEAN_SHARE = 0.9;
 
@@ -48,6 +51,7 @@ export function buildPlan(day: DayKey, length: Length, learned: Learned): DayPla
       kind: 'spider',
       pattern: SPIDER_PATTERNS[n % SPIDER_PATTERNS.length],
       fret: SPIDER_FRET,
+      notes: TODAY_NOTES,
       minutes: minutes.spider + (boxes.length ? 0 : minutes.scale),
       status: 'todo',
     },
@@ -102,7 +106,7 @@ export function nextLesson(order: LessonInOrder[], done: Record<string, string>)
  */
 export const ladderKey = (exercise: TimedExercise) =>
   exercise.kind === 'spider'
-    ? `spider:${exercise.pattern}${exercise.fret === SPIDER_FRET ? '' : `@${exercise.fret}`}`
+    ? `spider:${exercise.pattern}${exercise.fret === SPIDER_FRET ? '' : `@${exercise.fret}`}${exercise.notes === TODAY_NOTES ? '' : `/${exercise.notes}`}`
     : `scale:${exercise.box}:${exercise.pattern}`;
 
 export const rungOf = (ladder: Ladder, key: string): Rung => ladder[key] ?? { bpm: START_BPM, clean: 0 };

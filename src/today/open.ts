@@ -13,7 +13,7 @@ export function openBlock(block: Block) {
   else if (block.kind === 'rhythm') navigation.show('rhythm');
   else if (block.kind === 'lesson') navigation.show('learn', { lesson: block.lesson });
   else if (block.kind === 'spider') {
-    drills.set({ pattern: block.pattern, fret: block.fret as DrillFret });
+    drills.set({ pattern: block.pattern, fret: block.fret as DrillFret, notes: block.notes });
     navigation.show('drills');
   } else if (navigation.view !== 'today') navigation.show('today');
 }

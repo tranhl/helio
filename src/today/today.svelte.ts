@@ -8,7 +8,7 @@
  */
 import { BOX_NUMBERS } from '../learn/scale/scale.ts';
 import { boxDrill, CLEAN_RUNS } from '../learn/scale/box/box-drill.svelte.ts';
-import { finished, nextLesson, PER_BEAT, planOf, sanitizeRecord } from './plan.ts';
+import { finished, nextLesson, PER_BEAT, planOf, sanitizeRecord, TODAY_NOTES } from './plan.ts';
 import { NoteRunner } from './runner.svelte.ts';
 import { dayKey } from './log/log.ts';
 import { LESSON_IDS, LESSONS } from '../learn/lessons.ts';
@@ -92,7 +92,7 @@ class Today {
   /** The run the scale under way plays next: at its rung's tempo, in eighths. */
   get run(): TimingPlan | null {
     const block = this.block;
-    return playedHere(block) ? planRun(scaleRun(block.box, block.pattern), { bpm: ladder.rung(block).bpm, perBeat: PER_BEAT }) : null;
+    return playedHere(block) ? planRun(scaleRun(block.box, block.pattern), { bpm: ladder.rung(block).bpm, perBeat: PER_BEAT[TODAY_NOTES] }) : null;
   }
 
   /** On showing Today: the player is back from any block played elsewhere, and a new day starts a new plan. */
