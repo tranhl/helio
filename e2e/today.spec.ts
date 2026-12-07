@@ -36,11 +36,11 @@ test('today (dev only): the Drills block plays the spider walk in Drills, climbi
   await expect(page.locator('#drillsPattern button[aria-pressed="true"]')).toHaveText([...pattern].join(' '));
   await expect(page.locator('#drillsFret button[aria-pressed="true"]')).toHaveAccessibleName('Fret 5');
   await expect(page.locator('#drillsTempo')).toHaveText('120 bpm');
-  // On the neck: frets 6 to 8 are played on the way up and again on the way back, the second waiting behind the first.
+  // On the neck: every note is played on the way up and again, on the same fret, on the way back, the second waiting behind the first.
   await expect(page.locator('#drillsNeck .walk-dot')).toHaveCount(48);
-  await expect(page.locator('#drillsNeck .walk-dot.behind')).toHaveCount(18);
+  await expect(page.locator('#drillsNeck .walk-dot.behind')).toHaveCount(24);
   await expect(page.locator('#drillsNeck .walk-dot:not(.far)'), 'the first two strings stand out').toHaveCount(8);
-  await expect(page.locator('#drillsNeck .neck-cell.hand'), 'the low E, the first string played, is shaded: frets 4 to 10').toHaveCount(7);
+  await expect(page.locator('#drillsNeck .neck-cell.hand'), 'the low E, the first string played, is shaded: frets 4 to 9').toHaveCount(6);
 
   // The day's walk, each note synthesized first, picked on its own string, and damped as the next is picked.
   await page.evaluate(async (pattern) => {
