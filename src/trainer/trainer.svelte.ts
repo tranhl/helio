@@ -24,6 +24,7 @@ import type { CountIn, Phase, Progress, Run, Shown } from './trainer.types.ts';
 import type { Countdown } from '../common/countdown.types.ts';
 
 const COUNTDOWN_SECONDS = 3;
+const LEAD_IN = 0.1; // seconds from Start to the countdown's first tick: time to schedule it
 
 /** The audio clock. Only read once Start has set the audio going. */
 function now(): number {
@@ -134,7 +135,9 @@ class Trainer {
 
     this.#requestWakeLock();
     this.phase = 'countin';
-    this.#countIn = { end: now() + COUNTDOWN_SECONDS };
+    const end = now() + LEAD_IN + COUNTDOWN_SECONDS;
+    const ticks = Array.from({ length: COUNTDOWN_SECONDS }, (_, i) => cue('tick', end - COUNTDOWN_SECONDS + i));
+    this.#countIn = { end, callOff: () => ticks.forEach((callOff) => callOff()) };
     this.progress = { value: 1, low: false };
   }
 
@@ -178,17 +181,17 @@ class Trainer {
     }
   }
 
-  /** Called every animation frame: the countdown, and the clock for the chord being played. */
-  tick() {
-    if (!audioContext()) return;
+  /** Called every animation frame (see eachFrame): the countdown, as its ticks are heard, and the clock for the chord being played. */
+  tick(heard: number | null) {
+    if (heard === null) return;
     const t = now();
     const countIn = this.#countIn;
     if (this.phase === 'countin' && countIn) {
-      const countdown = countdownAt(t - countIn.end, 1, COUNTDOWN_SECONDS);
-      if (countdown && countdown.count !== this.countdown?.count) cue('tick');
-      this.countdown = countdown;
-      this.progress = { value: countdown?.left ?? 0, low: false };
-      if (t >= countIn.end) this.#beginAttempt();
+      if (heard >= countIn.end) this.#beginAttempt();
+      else {
+        this.countdown = countdownAt(heard - countIn.end, 1, COUNTDOWN_SECONDS);
+        this.progress = { value: this.countdown?.left ?? 1, low: false };
+      }
     } else if (this.phase === 'playing' && this.attempt) {
       const elapsed = t - this.attempt.shownAt;
       const limit = settings.timeLimit;
@@ -292,6 +295,7 @@ class Trainer {
   #halt() {
     this.phase = 'idle';
     this.attempt = null;
+    this.#countIn?.callOff();
     this.#countIn = null;
     this.countdown = null;
     this.upcomingId = null;

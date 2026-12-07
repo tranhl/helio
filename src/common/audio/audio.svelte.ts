@@ -37,8 +37,11 @@ export function resumeAudio() {
   if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
 }
 
-/** Plays a sound cue ('success', 'miss', 'tick') at the player's volume. */
-export function cue(kind: CueKind) {
-  playCue(ctx, kind, settings.volume);
-  if (ctx) lastCue = { kind, at: ctx.currentTime };
+/**
+ * Plays a sound cue ('success', 'miss', 'tick') at the player's volume: now, or at `when` on the
+ * audio clock, to keep time (see sync.ts). Returns a way to call it off before it sounds.
+ */
+export function cue(kind: CueKind, when = 0): () => void {
+  if (ctx) lastCue = { kind, at: Math.max(when, ctx.currentTime) };
+  return playCue(ctx, kind, settings.volume, when);
 }

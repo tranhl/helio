@@ -126,7 +126,7 @@ export interface LaneSlot {
   grade: StrumGrade | '';
 }
 
-/** Where the player is while a run plays (see Rhythm.tick). */
+/** Where the player is while a run plays, as they hear it: drawn each frame (see eachFrame). */
 export interface Position {
   /** In the count-in bar. */
   counting: boolean;
@@ -163,7 +163,6 @@ export interface Run {
   progression: Progression;
   /** When the first downbeat is played (audio clock). */
   t0: number;
-  outputLatency: number;
   /** From the click being played to the guitar played with it reaching the analyser. */
   latency: number;
   onsets: OnsetDetector;
@@ -172,4 +171,6 @@ export interface Run {
   heard: number[];
   matched: Matched;
   verdicts: BarVerdict[];
+  /** Stops drawing the run. */
+  stopDrawing: () => void;
 }

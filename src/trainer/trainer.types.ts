@@ -17,9 +17,10 @@ export interface Progress {
   low: boolean;
 }
 
-/** The countdown before the first chord: when it ends (audio clock). */
+/** The countdown before the first chord: when it ends (audio clock), and a way to call off its ticks still to sound. */
 export interface CountIn {
   end: number;
+  callOff: () => void;
 }
 
 /**

@@ -11,6 +11,7 @@
   import { intro, welcome } from '../intro/intro.svelte.ts';
   import { live } from '../trainer/live.svelte.ts';
   import { mic } from '../common/audio/mic.svelte.ts';
+  import { eachFrame } from '../common/audio/sync.ts';
   import { navigation } from './navigation.svelte.ts';
   import { drills } from '../drills/drills.svelte.ts';
   import { enabled } from '../common/env.ts';
@@ -153,14 +154,13 @@
     navigation.followHash();
 
     // The countdown, and the clock for the chord being played.
-    let frame = requestAnimationFrame(function loop() {
-      frame = requestAnimationFrame(loop);
-      trainer.tick();
+    const stopDrawing = eachFrame((heard) => {
+      trainer.tick(heard);
       today.tick();
       for (const id of LESSON_IDS) LESSONS[id].tick?.();
     });
     welcome();
-    return () => cancelAnimationFrame(frame);
+    return stopDrawing;
   });
 </script>
 

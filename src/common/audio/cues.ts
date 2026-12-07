@@ -25,13 +25,16 @@ const HOLD = 0.6;
  */
 const level = (volume: number) => volume ** 3;
 
-export function playCue(ctx: AudioContext | null, kind: CueKind, volume = 0.6): void {
+/** Plays a cue now, or at `when` on the audio clock; returns a way to call it off before it sounds. */
+export function playCue(ctx: AudioContext | null, kind: CueKind, volume = 0.6, when = 0): () => void {
   const notes = CUES[kind];
-  if (!ctx || !notes || volume <= 0) return;
-  const start = ctx.currentTime + 0.005;
+  if (!ctx || !notes || volume <= 0) return () => {};
+  const start = Math.max(when, ctx.currentTime + 0.005);
+  const envs: GainNode[] = [];
   for (const { hz, at, length, gain } of notes) {
     const osc = ctx.createOscillator();
     const env = ctx.createGain();
+    envs.push(env);
     const t = start + at;
     osc.type = 'sine';
     osc.frequency.value = hz;
@@ -44,4 +47,5 @@ export function playCue(ctx: AudioContext | null, kind: CueKind, volume = 0.6): 
     osc.start(t);
     osc.stop(t + length + 0.02);
   }
+  return () => envs.forEach((env) => env.disconnect());
 }

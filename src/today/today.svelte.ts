@@ -190,9 +190,10 @@ class Today {
   /** The clock for the block under way (a lesson is done once its time is up), and for moving on. */
   tick() {
     if (this.upNext) {
-      const countdown = countdownAt((Date.now() - this.#moveAt) / 1000, 1, MOVE_ON);
-      if (countdown) this.upNext = { ...this.upNext, countdown };
-      else this.moveOn();
+      const at = (Date.now() - this.#moveAt) / 1000;
+      const countdown = countdownAt(at, 1, MOVE_ON);
+      if (at >= 0) this.moveOn();
+      else if (countdown) this.upNext = { ...this.upNext, countdown };
     }
     const block = this.block;
     if (!block) return;

@@ -6,11 +6,13 @@
  * Times: the run is planned in seconds from the first downbeat (`t0`, on the audio clock,
  * when the click is scheduled). The click leaves the speakers `outputLatency` later, and
  * the guitar played with it reaches the analyser `inputLatency` after that; so a strum
- * heard at analyser time T was played at plan time T − t0 − latency.
+ * heard at analyser time T was played at plan time T − t0 − latency. What's drawn follows
+ * the click as it's heard (see eachFrame).
  */
 import { COARSE_ONSET, ONSET_THRESHOLD, OnsetDetector, STRONG_ONSET, locateOnset } from '../common/audio/listener.ts';
 import { CLICK_HZ, Metronome } from './metronome.ts';
 import { countdownAt } from '../common/countdown.ts';
+import { eachFrame } from '../common/audio/sync.ts';
 import {
   BarJudge,
   BEATS_PER_BAR,
@@ -150,20 +152,19 @@ class Rhythm {
       bpm: settings.bpm,
       progression,
       t0,
-      outputLatency,
       latency: outputLatency + mic.inputLatency,
       onsets: new OnsetDetector(ctx.sampleRate, { maxHz: 3000, threshold: ONSET_THRESHOLD[settings.tone] }),
       judge: new BarJudge({ templates, getLevel: judgeLevel }),
       heard: [], // strum times, in plan time
       matched: matchStrums(plan.strums, []),
       verdicts: [],
+      stopDrawing: eachFrame(this.#draw),
     };
     this.result = null;
     this.lastBar = null;
     this.downbeat = performance.now() + (t0 + this.#run.latency - ctx.currentTime) * 1000;
     this.running = true;
     this.status = settings.volume > 0 ? '' : 'The metronome is muted (Settings › Sound cues).';
-    this.tick();
   }
 
   /** Stops the run; a run stopped partway still shows how its finished bars went. */
@@ -187,6 +188,7 @@ class Rhythm {
 
   #close() {
     this.#metronome?.stop();
+    this.#run?.stopDrawing();
     this.#run = null;
     this.running = false;
     this.position = null;
@@ -237,13 +239,12 @@ class Rhythm {
     return run.plan.bars.find((b) => from >= b.start && to <= b.end)?.chordId ?? null;
   }
 
-  /** Animation: where the player is in the pattern, as they hear it. */
-  tick = () => {
+  /** Each frame: where the player is in the pattern, as they hear it. */
+  #draw = (heard: number | null) => {
     const run = this.#run;
-    if (!run) return;
-    requestAnimationFrame(this.tick);
+    if (!run || heard === null) return;
     const { plan } = run;
-    const pos = run.ctx.currentTime - run.outputLatency - run.t0;
+    const pos = heard - run.t0;
     const barIndex = Math.min(plan.bars.length - 1, Math.floor(pos / plan.barLength));
     const shownBar = Math.max(0, barIndex);
     const counting = pos < 0;
@@ -261,7 +262,7 @@ class Rhythm {
       return { strum: Boolean(strum), now: i === slotNow, grade };
     });
     this.countdown = countdownAt(pos, plan.beat, Math.round(plan.barLength / plan.beat));
-    this.progress = this.countdown ? this.countdown.left : Math.min(1, pos / plan.length);
+    this.progress = pos < 0 ? (this.countdown?.left ?? 1) : Math.min(1, pos / plan.length);
     this.position = {
       counting,
       beat: Math.min(BEATS_PER_BAR, beat),

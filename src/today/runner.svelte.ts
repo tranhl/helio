@@ -5,11 +5,13 @@
  *
  * Times are as in the Rhythm view: the run is planned in seconds from the first beat (`t0`,
  * on the audio clock); the click leaves the speakers `outputLatency` later, and the guitar
- * played with it reaches the analyser `inputLatency` after that.
+ * played with it reaches the analyser `inputLatency` after that. What's drawn follows the
+ * click as it's heard (see eachFrame).
  */
 import { ensureAudio } from '../common/audio/audio.svelte.ts';
 import { COUNT_IN, matchNotes, NoteTimer, PITCH_READY } from './timing.ts';
 import { countdownAt } from '../common/countdown.ts';
+import { eachFrame } from '../common/audio/sync.ts';
 import { Metronome } from '../rhythm/metronome.ts';
 import { mic } from '../common/audio/mic.svelte.ts';
 import { ONSET_THRESHOLD } from '../common/audio/listener.ts';
@@ -22,12 +24,12 @@ import type { FinishedRun, NoteResult, TimingPlan } from './timing.types.ts';
 const LEAD_IN = 0.3; // seconds from Start to the first count-in click
 
 interface Run {
-  ctx: AudioContext;
   plan: TimingPlan;
   t0: number;
-  outputLatency: number;
   latency: number;
   timer: NoteTimer;
+  /** Stops drawing the run. */
+  stopDrawing: () => void;
 }
 
 export class NoteRunner {
@@ -35,7 +37,7 @@ export class NoteRunner {
   status = $state('');
   /** The run under way, or the last one: each note and what was heard for it. */
   results = $state.raw<NoteResult[]>([]);
-  /** The note to play now, by the clock (the last, once it's played, till the run ends), or -1. */
+  /** The note due: from its click, as heard, to the next note's (the last till the run ends); -1 before the first. */
   now = $state(-1);
   /** The count-in under way: its clicks still to come, the one sounding now among them (see countdownAt), or null. */
   countdown = $state.raw<Countdown | null>(null);
@@ -77,12 +79,11 @@ export class NoteRunner {
     this.#metronome.schedule(clicks, settings.volume);
     const latency = outputLatency + mic.inputLatency;
     const timer = new NoteTimer(plan, ctx.sampleRate, { threshold: ONSET_THRESHOLD[settings.tone], gateDb: settings.gateDb, a4: settings.a4 });
-    this.#run = { ctx, plan, t0, outputLatency, latency, timer };
+    this.#run = { plan, t0, latency, timer, stopDrawing: eachFrame(this.#draw) };
     this.results = matchNotes(plan, []).results;
     this.downbeat = performance.now() + (t0 + latency - ctx.currentTime) * 1000;
     this.running = true;
     this.status = settings.volume > 0 ? '' : 'The click is muted (Settings › Sound cues).';
-    this.tick();
   }
 
   /** Stops the run; a run stopped partway isn't kept. */
@@ -101,15 +102,14 @@ export class NoteRunner {
     if (end > run.plan.length + run.plan.slot / 2 + PITCH_READY) this.#finish(run);
   }
 
-  /** Animation: the note to play now, as the player hears the click. */
-  tick = () => {
+  /** Each frame: the note to play now, as the player hears the click. */
+  #draw = (heard: number | null) => {
     const run = this.#run;
-    if (!run) return;
-    requestAnimationFrame(this.tick);
-    const at = run.ctx.currentTime - run.outputLatency - run.t0;
-    this.now = at < -run.plan.slot / 2 ? -1 : Math.min(Math.round(at / run.plan.slot), run.plan.notes.length - 1);
+    if (!run || heard === null) return;
+    const at = heard - run.t0;
+    this.now = at < 0 ? -1 : Math.min(Math.floor(at / run.plan.slot), run.plan.notes.length - 1);
     this.countdown = countdownAt(at, run.plan.beat, COUNT_IN);
-    this.progress = this.countdown ? this.countdown.left : (this.now + 1) / run.plan.notes.length;
+    this.progress = at < 0 ? (this.countdown?.left ?? 1) : (this.now + 1) / run.plan.notes.length;
   };
 
   #finish(run: Run) {
@@ -121,6 +121,7 @@ export class NoteRunner {
 
   #close() {
     this.#metronome?.stop();
+    this.#run?.stopDrawing();
     this.#run = null;
     this.running = false;
     this.now = -1;
