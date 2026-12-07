@@ -149,9 +149,10 @@ test('single notes are timed to within 10 ms and heard right, up to sixteenths a
  */
 const MISSES: Record<string, number> = { 'fingers lifting': 1, 'each string ringing on': 2, 'a laptop mic': 1 };
 
-test('a scale box in each pattern is heard right, the notes crossing strings back and forth', { timeout: 300_000 }, () => {
-  const rows: string[] = [];
-  for (const [scenario, playing] of Object.entries(SCENARIOS)) {
+// A test for each way of playing, so each has the time limit to itself: 40 runs each.
+for (const [scenario, playing] of Object.entries(SCENARIOS)) {
+  test(`a scale box in each pattern is heard right, the notes crossing strings back and forth: ${scenario}`, { timeout: 300_000 }, () => {
+    const rows: string[] = [];
     for (const pattern of SCALE_PATTERNS) {
       for (const box of BOX_NUMBERS) {
         for (const bpm of [60, 100]) {
@@ -163,6 +164,6 @@ test('a scale box in each pattern is heard right, the notes crossing strings bac
         }
       }
     }
-  }
-  console.info(rows.join('\n'));
-});
+    console.info(rows.join('\n'));
+  });
+}
