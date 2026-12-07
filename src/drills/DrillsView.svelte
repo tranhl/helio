@@ -38,8 +38,8 @@
 
 <main class="layout drills-view" id="drillsView" aria-label="Drills" hidden={navigation.view !== 'drills'}>
   <div class="main-col">
-    <section class="card drill-stage" class:running id="drillsStage" aria-label="Spider walk">
-      <div class="drill-top">
+    <section class="card drills-stage" class:running id="drillsStage" aria-label="Spider walk">
+      <div class="drills-top">
         <span id="drillsWhere">{where}</span>
         <span>{bpm} bpm · eighths · {run.notes.length} notes</span>
       </div>
@@ -117,7 +117,7 @@
       </div>
     </section>
 
-    <section class="card drill-score" aria-labelledby="drillsScoreHeading">
+    <section class="card drills-score" aria-labelledby="drillsScoreHeading">
       <div class="card-head">
         <h2 id="drillsScoreHeading">This run</h2>
       </div>
@@ -140,7 +140,7 @@
   </div>
 
   <aside class="side-col">
-    <section class="card drill-ladder" aria-labelledby="drillsLadderHeading">
+    <section class="card drills-ladder" aria-labelledby="drillsLadderHeading">
       <div class="card-head">
         <h2 id="drillsLadderHeading">Tempo ladder</h2>
       </div>

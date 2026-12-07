@@ -9,7 +9,7 @@
 /* Each view's main card is the hero: a bone frame with a hard yellow shadow. */
 .stage.card,
 .rhythm-stage.card,
-.drill-stage.card,
+.drills-stage.card,
 .tuner.card {
   border-color: var(--text);
   box-shadow: var(--lift-accent);

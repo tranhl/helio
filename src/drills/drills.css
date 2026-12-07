@@ -1,6 +1,6 @@
 /* The Drills view: the Chords view's columns (see trainer.css), the spider walk on the stage. */
 
-.drill-stage {
+.drills-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -9,7 +9,7 @@
   overflow: hidden;
 }
 
-.drill-top {
+.drills-top {
   width: 100%;
   display: flex;
   align-items: center;
@@ -24,37 +24,37 @@
   font-variant-numeric: tabular-nums;
 }
 
-.drill-stage .neck-wrap,
-.drill-stage .say {
+.drills-stage .neck-wrap,
+.drills-stage .say {
   align-self: stretch;
 }
 
-.drill-stage .start {
+.drills-stage .start {
   height: 46px;
 }
 
-.drill-stage .progress {
+.drills-stage .progress {
   margin-top: auto;
 }
 
-.drill-score {
+.drills-score {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.drill-score .key-note {
+.drills-score .key-note {
   margin: 0;
 }
 
 /* The ladder: a row for each finger order, a column for each fret, the tempo it's at in each. */
-.drill-ladder {
+.drills-ladder {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.drill-ladder .hint {
+.drills-ladder .hint {
   margin: 0;
   font-size: 13px;
 }
