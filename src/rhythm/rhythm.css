@@ -1,14 +1,5 @@
 /* The Rhythm view. */
 
-.rhythm-view {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 20px 24px 48px;
-}
-
 .rhythm-stage {
   display: flex;
   flex-direction: column;
@@ -385,9 +376,10 @@
   gap: 6px;
 }
 
+/* Sixteenths: in the column beside the stage, two rows of eight (half a bar each). */
 .strum-edit.sixteenths {
-  grid-template-columns: repeat(16, minmax(0, 44px));
-  gap: 4px;
+  grid-template-columns: repeat(8, minmax(0, 52px));
+  gap: 6px;
 }
 
 .strum-slot {
@@ -438,11 +430,6 @@
 }
 
 @media (max-width: 640px) {
-  .rhythm-view {
-    padding: 14px 12px 32px;
-    gap: 12px;
-  }
-
   .rhythm-name {
     font-size: 72px;
   }
@@ -467,10 +454,5 @@
   .lane.sixteenths {
     grid-template-columns: repeat(8, 1fr);
     gap: 6px 3px;
-  }
-
-  .strum-edit.sixteenths {
-    grid-template-columns: repeat(8, minmax(0, 52px));
-    gap: 6px;
   }
 }
