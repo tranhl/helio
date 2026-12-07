@@ -35,6 +35,14 @@ Then:
 | `npm run build` | build the GitHub Pages site into `_site/` |
 | `npm run preview` | serve the built site on <http://localhost:8765> |
 
+### Environments and flags
+
+The app runs in two environments (`src/common/env.ts`). **dev** is `npm run dev`, which the end-to-end tests use too; **prod** is the site `npm run build` makes, the one GitHub Pages serves. A feature still being tried out gets a flag in `env.ts` that lists the environments it's on in, so it can be pushed to `main` without reaching the published site. The flag hides it at run time: its code is still in the built bundle, just never reached.
+
+| Flag | On in | What it is |
+| --- | --- | --- |
+| `audioDiagnostics` | dev | logs audio problems to the console and records what the page plays (`helioRecording()`, `helioUnderruns()`) |
+
 ## Deploy (GitHub Pages)
 
 `.github/workflows/ci.yml` runs on every push and pull request:
@@ -155,6 +163,7 @@ src/common/                 what every feature uses
   Logo.svelte               the logo
   format.ts                 times, dates and percentages for display
   storage.ts                localStorage keys, and moving data saved under the old app name
+  env.ts                    dev or prod, and the features flagged on in each
   chords/                   chord library (frets, fingers, notes): the open chords and the barre chords; SVG chord charts
     barre.ts                the E and A barre shapes in six qualities, and how their chords are named
   audio/                    the audio context, the microphone, and what it hears

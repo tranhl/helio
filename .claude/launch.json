@@ -7,6 +7,13 @@
       "runtimeArgs": ["run", "--", "npx", "vite", "--port", "8765", "--strictPort"],
       "port": 8765,
       "autoPort": false
+    },
+    {
+      "name": "helio-prod",
+      "runtimeExecutable": "devbox",
+      "runtimeArgs": ["run", "--", "sh", "-c", "npx vite build && npx vite preview --port 8767 --strictPort"],
+      "port": 8767,
+      "autoPort": false
     }
   ]
 }

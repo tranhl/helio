@@ -1,6 +1,6 @@
 /**
- * Development only, to find what makes the sound cues break up and the audio die. Logs to the
- * console when the audio context changes state, errors, stalls, or misses the speakers' deadline
+ * On in dev only (see env.ts), to find what makes the sound cues break up and the audio die.
+ * Logs to the console when the audio context changes state, errors, stalls, or misses the speakers' deadline
  * (an underrun; only Chrome counts those), and records what the page hands the speakers.
  * In the console: `helioUnderruns()` lists the underruns, `helioRecording()` downloads the
  * recording. If the recording is clean where the speakers broke up, the fault is after the page.

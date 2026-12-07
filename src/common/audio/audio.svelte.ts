@@ -7,6 +7,7 @@ import type { CueKind } from './cues.types.ts';
 import type { LastCue } from './diagnostics.types.ts';
 import { settings } from '../../settings/settings.svelte.ts';
 import { watchAudio } from './diagnostics.ts';
+import { enabled } from '../env.ts';
 
 let ctx: AudioContext | null = null;
 let lastCue: LastCue | null = null;
@@ -22,7 +23,7 @@ export function ensureAudio(): AudioContext {
     context.addEventListener?.('statechange', () => (audio.running = context.state === 'running'));
     audio.running = context.state === 'running';
     ctx = context;
-    if (import.meta.env.MODE === 'development') watchAudio(context, () => lastCue);
+    if (enabled('audioDiagnostics')) watchAudio(context, () => lastCue);
   }
   resumeAudio();
   return ctx;

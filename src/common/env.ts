@@ -1,0 +1,16 @@
+/**
+ * Where the app runs, and the features switched on there. `npm run dev` (which the tests use
+ * too) is dev; `npm run build`, the site GitHub Pages serves, is prod. A feature still being
+ * tried out is flagged on in dev only, so it never reaches the published site.
+ */
+import type { Env, Flag } from './env.types.ts';
+
+export const ENV: Env = import.meta.env.MODE === 'production' ? 'prod' : 'dev';
+
+const FLAGS: Record<Flag, readonly Env[]> = {
+  /** Audio problems logged to the console, and what the page plays recorded (see audio/diagnostics.ts). */
+  audioDiagnostics: ['dev'],
+};
+
+/** Whether a feature is on in this environment. */
+export const enabled = (flag: Flag): boolean => FLAGS[flag].includes(ENV);
