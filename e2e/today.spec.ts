@@ -76,8 +76,8 @@ test('today (dev only): the Drills block plays the spider walk in Drills, climbi
   // The plan moves on by itself, to the next block after the one done (Tune, passed over, waits): Chords, in its own view.
   const upNext = page.locator('#todayBannerNext');
   await expect(upNext).toContainText('Moving on to Chords');
-  await expect(upNext.locator('.move-on-count'), 'a countdown, from 5').toHaveText(/^[1-5]$/);
-  await expect(upNext.locator('.move-on-count')).toHaveText(/^[1-3]$/, { timeout: 4_000 });
+  await expect(upNext.locator('.countdown-count'), 'a countdown, from 5').toHaveText(/^[1-5]$/);
+  await expect(upNext.locator('.countdown-count')).toHaveText(/^[1-3]$/, { timeout: 4_000 });
   await expect(banner, 'five seconds later').toContainText('Play a run in the Chords view.', { timeout: 8_000 });
   await app.start();
   const chord = await app.waitForChord();

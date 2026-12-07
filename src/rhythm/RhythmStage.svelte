@@ -8,6 +8,7 @@
   import { SIXTEENTHS } from './rhythm.ts';
   import { rhythm } from './rhythm.svelte.ts';
   import { settings } from '../settings/settings.svelte.ts';
+  import StartIcon from '../common/StartIcon.svelte';
   import RhythmResults from './RhythmResults.svelte';
   import { ARROWS, barText, counts, slotLabel } from './text.ts';
 
@@ -27,7 +28,7 @@
 
   const where = $derived.by(() => {
     if (position) {
-      if (position.counting) return `Count-in ${position.beat}`;
+      if (position.counting) return 'Count-in';
       return position.over ? 'Last bar' : `Bar ${position.bar + 1} of ${position.bars.length}`;
     }
     if (rhythm.running || done) return '';
@@ -79,8 +80,7 @@
   </div>
   <p class="status" id="rhythmStatus" aria-live="polite">{rhythm.status}</p>
   <button type="button" class="btn primary start" class:running={rhythm.running} id="rhythmStart" onclick={() => rhythm.toggle()}>
-    <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
-    <svg class="icon-stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" /></svg>
+    <StartIcon countdown={rhythm.countdown} />
     <span id="rhythmStartLabel">{rhythm.running ? 'Stop' : done ? 'Again' : 'Start'}</span>
     <kbd aria-hidden="true">Space</kbd>
   </button>

@@ -478,13 +478,9 @@
   transform-origin: left center;
 }
 
-/* Practice has no time limit, so no bar. */
-.stage.practice .progress {
+/* Practice has no time limit, so no bar but the count-in's, draining to the first chord. */
+.stage.practice:not(.counting) .progress {
   display: none;
-}
-
-.stage.counting .progress-fill {
-  background: var(--info);
 }
 
 /* Challenge: the bar runs down and turns red near the end. */

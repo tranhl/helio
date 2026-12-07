@@ -7,6 +7,7 @@
   import { runChordIds, settings } from '../../settings/settings.svelte.ts';
   import { trainer } from '../trainer.svelte.ts';
   import Carousel from './Carousel.svelte';
+  import StartIcon from '../../common/StartIcon.svelte';
   import LiveReadout from './LiveReadout.svelte';
   import ReadyPanel from './ReadyPanel.svelte';
   import ResultsPanel from './ResultsPanel.svelte';
@@ -60,8 +61,7 @@
         disabled={runChordIds().length === 0 && trainer.phase === 'idle'}
         onclick={() => trainer.toggle()}
       >
-        <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
-        <svg class="icon-stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" /></svg>
+        <StartIcon countdown={trainer.countdown} />
         <span id="startLabel">{trainer.running ? 'Stop' : 'Start'}</span>
         <kbd aria-hidden="true">Space</kbd>
       </button>

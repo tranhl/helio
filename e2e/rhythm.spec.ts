@@ -248,6 +248,8 @@ test('rhythm: switching views stops a run; the tuner button opens and closes the
   await page.keyboard.press('Space');
   await expect(page.locator('#rhythmStart')).toContainText('Stop');
   await expect(page.locator('#rhythmProgression')).toBeDisabled();
+  await expect(page.locator('#rhythmWhere')).toHaveText('Count-in');
+  await expect(page.locator('#rhythmStart .countdown-count'), 'the count-in counts its clicks down on Stop').toHaveText(/^[1-4]$/);
 
   const button = page.locator('#viewBtn');
   const menu = page.locator('#viewMenu');

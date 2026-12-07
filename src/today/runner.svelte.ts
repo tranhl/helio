@@ -8,12 +8,14 @@
  * played with it reaches the analyser `inputLatency` after that.
  */
 import { ensureAudio } from '../common/audio/audio.svelte.ts';
-import { COUNT_IN, countIn, matchNotes, NoteTimer, PITCH_READY } from './timing.ts';
+import { COUNT_IN, matchNotes, NoteTimer, PITCH_READY } from './timing.ts';
+import { countdownAt } from '../common/countdown.ts';
 import { Metronome } from '../rhythm/metronome.ts';
 import { mic } from '../common/audio/mic.svelte.ts';
 import { ONSET_THRESHOLD } from '../common/audio/listener.ts';
 import { settings } from '../settings/settings.svelte.ts';
 import type { Click } from '../rhythm/metronome.types.ts';
+import type { Countdown } from '../common/countdown.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
 import type { FinishedRun, NoteResult, TimingPlan } from './timing.types.ts';
 
@@ -35,8 +37,10 @@ export class NoteRunner {
   results = $state.raw<NoteResult[]>([]);
   /** The note to play now, by the clock (the last, once it's played, till the run ends), or -1. */
   now = $state(-1);
-  /** The count-in's clicks still to come, the one sounding now among them (see countIn), or null. */
-  count = $state<number | null>(null);
+  /** The count-in under way: its clicks still to come, the one sounding now among them (see countdownAt), or null. */
+  countdown = $state.raw<Countdown | null>(null);
+  /** The bar along the foot of the card: draining through the count-in, then filling as the notes come due. */
+  progress = $state(0);
   downbeat = $state<number | null>(null); // for end-to-end tests: when (performance.now()) the analyser should hear the first beat
 
   #run: Run | null = null;
@@ -104,7 +108,8 @@ export class NoteRunner {
     requestAnimationFrame(this.tick);
     const at = run.ctx.currentTime - run.outputLatency - run.t0;
     this.now = at < -run.plan.slot / 2 ? -1 : Math.min(Math.round(at / run.plan.slot), run.plan.notes.length - 1);
-    this.count = countIn(at, run.plan.beat);
+    this.countdown = countdownAt(at, run.plan.beat, COUNT_IN);
+    this.progress = this.countdown ? this.countdown.left : (this.now + 1) / run.plan.notes.length;
   };
 
   #finish(run: Run) {
@@ -119,7 +124,8 @@ export class NoteRunner {
     this.#run = null;
     this.running = false;
     this.now = -1;
-    this.count = null;
+    this.countdown = null;
+    this.progress = 0;
     this.downbeat = null;
   }
 }

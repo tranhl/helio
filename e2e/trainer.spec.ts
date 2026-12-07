@@ -154,11 +154,16 @@ test('history saved under the old app name carries over', async ({ page }) => {
   expect(keys).not.toContain('chord-dojo:runs:v1');
 });
 
-test('a run counts in for 3 seconds before the first chord', async ({ page, app }) => {
+test('a run counts down 3 seconds before the first chord, the seconds left on the Start button and the bar along the stage draining', async ({ page, app }) => {
   await app.open('challenge');
   await app.start();
   await expect(page.locator('#stage')).toHaveClass(/counting/);
-  await expect(page.locator('#status')).toHaveText('Get ready… 3');
+  const count = page.locator('#startBtn .countdown-count');
+  await expect(count).toHaveText('3');
+  await expect(count).toHaveText('2');
+  const drain = await page.locator('#progress').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+  expect(drain, 'the bar part drained').toBeLessThan(0.7);
+  expect(drain).toBeGreaterThan(0);
   await expect(page.locator('#stage')).not.toHaveClass(/counting/, { timeout: 5_000 });
   expect(await app.chord(), 'the first chord is up').not.toBeNull();
 });

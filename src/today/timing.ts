@@ -35,12 +35,6 @@ const NOTE_SHARE = 2 / 3;
 /** Clicks that count a run in, the beats before the first. */
 export const COUNT_IN = 4;
 
-/** The clicks of the count-in still to come, the one sounding now among them (4 at the first, 1 at the last), `at` seconds from the first beat; null outside the count-in. */
-export function countIn(at: number, beat: number): number | null {
-  const left = Math.ceil(-at / beat);
-  return left >= 1 && left <= COUNT_IN ? left : null;
-}
-
 /** A run of notes, one to each slot from the first beat, at a tempo. */
 export function planRun(places: Place[], { bpm, perBeat }: Tempo): TimingPlan {
   const beat = 60 / bpm;

@@ -15,6 +15,7 @@ import { LESSON_IDS, LESSONS } from '../learn/lessons.ts';
 import { ladder } from './ladder.svelte.ts';
 import { scaleRun } from './exercises.ts';
 import { COUNT_IN, planRun } from './timing.ts';
+import { countdownAt } from '../common/countdown.ts';
 import { practice } from './log/log.svelte.ts';
 import { progress } from '../learn/learn.svelte.ts';
 import { readJson, storageKey, writeJson } from '../common/storage.ts';
@@ -149,7 +150,7 @@ class Today {
   #moveOn(from: ExerciseKind) {
     if (finished(this.plan) && !this.away) return;
     this.#moveAt = Date.now() + MOVE_ON * 1000;
-    this.upNext = { from, left: MOVE_ON };
+    this.upNext = { from, countdown: { count: MOVE_ON, left: 1 } };
   }
 
   /** Moves on now, without waiting. */
@@ -189,9 +190,9 @@ class Today {
   /** The clock for the block under way (a lesson is done once its time is up), and for moving on. */
   tick() {
     if (this.upNext) {
-      const left = Math.ceil((this.#moveAt - Date.now()) / 1000);
-      if (left <= 0) this.moveOn();
-      else if (left !== this.upNext.left) this.upNext = { ...this.upNext, left };
+      const countdown = countdownAt((Date.now() - this.#moveAt) / 1000, 1, MOVE_ON);
+      if (countdown) this.upNext = { ...this.upNext, countdown };
+      else this.moveOn();
     }
     const block = this.block;
     if (!block) return;

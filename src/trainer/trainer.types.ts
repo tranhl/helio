@@ -17,10 +17,9 @@ export interface Progress {
   low: boolean;
 }
 
-/** The countdown before the first chord: when it ends (audio clock), and the second last shown. */
-export interface Countdown {
+/** The countdown before the first chord: when it ends (audio clock). */
+export interface CountIn {
   end: number;
-  shown: number | null;
 }
 
 /**

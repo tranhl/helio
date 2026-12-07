@@ -1,12 +1,12 @@
 <!--
-  What a timed exercise says under its notes: the count-in, drawn (see CountIn), until the first
-  note is due; then the note to play now (with its finger, on the spider walk); and once a run
-  is over, how it went and the ladder's step after it.
+  What a timed exercise says under its notes: how it counts in, until the first note is due;
+  then the note to play now (with its finger, on the spider walk); and once a run is over, how
+  it went and the ladder's step after it.
 -->
 <script lang="ts">
   import { BPM_STEP, MAX_BPM } from './plan.ts';
+  import { COUNT_IN } from './timing.ts';
   import { FINGERS, STRING_LABELS } from '../learn/scale/scale.ts';
-  import CountIn from './CountIn.svelte';
   import type { NoteRunner } from './runner.svelte.ts';
   import type { RunVerdict } from './today.types.ts';
 
@@ -28,7 +28,7 @@
   {#if next}
     Now: {STRING_LABELS[next.string]} string, fret {next.fret}{fingers ? `, ${FINGERS[fingers[runner.now] - 1]} finger` : ''}.
   {:else if runner.running || !verdict}
-    <CountIn count={runner.count} />
+    {COUNT_IN} clicks count you in, then play a note on each.
   {:else}
     {verdict.good} of {verdict.notes} right and in time: {verdict.clean ? 'clean.' : 'not clean yet.'}
     {#if step && step.to.bpm > step.from.bpm}

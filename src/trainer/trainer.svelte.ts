@@ -3,6 +3,7 @@
  * it is judged (or its time runs out), and the run's end, saved to the history.
  */
 import { AttemptJudge, GRACE } from './attempt.ts';
+import { countdownAt } from '../common/countdown.ts';
 import { chordLabel, chordOf } from '../common/chords/chords.ts';
 import { runSummary } from './history/history.ts';
 import { ChordPicker } from './picker.ts';
@@ -19,7 +20,8 @@ import type { Attempt, Verdict } from './attempt.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
 import type { RunRecord } from './history/history.types.ts';
 import type { RunReport } from './run-report.types.ts';
-import type { Countdown, Phase, Progress, Run, Shown } from './trainer.types.ts';
+import type { CountIn, Phase, Progress, Run, Shown } from './trainer.types.ts';
+import type { Countdown } from '../common/countdown.types.ts';
 
 const COUNTDOWN_SECONDS = 3;
 
@@ -47,7 +49,9 @@ class Trainer {
 
   run: Run | null = null; // the run in progress: what was shown and how each chord went
   #idleNotice = ''; // the status line refreshNotice() last set
-  #countdown: Countdown | null = null; // while counting down
+  #countIn: CountIn | null = null; // while counting down
+  /** The countdown before the first chord, while it runs (see countdownAt). */
+  countdown = $state.raw<Countdown | null>(null);
   #wakeLock: WakeLockSentinel | null = null;
 
   picker = new ChordPicker(Math.random, { getCards: () => history.cards });
@@ -130,7 +134,8 @@ class Trainer {
 
     this.#requestWakeLock();
     this.phase = 'countin';
-    this.#countdown = { end: now() + COUNTDOWN_SECONDS, shown: null };
+    this.#countIn = { end: now() + COUNTDOWN_SECONDS };
+    this.progress = { value: 1, low: false };
   }
 
   /**
@@ -177,16 +182,13 @@ class Trainer {
   tick() {
     if (!audioContext()) return;
     const t = now();
-    const countdown = this.#countdown;
-    if (this.phase === 'countin' && countdown) {
-      const left = Math.ceil(countdown.end - t);
-      if (left > 0 && left !== countdown.shown) {
-        countdown.shown = left;
-        this.status = `Get ready… ${left}`;
-        cue('tick');
-      }
-      this.progress = { value: Math.min(1, Math.max(0, 1 - (countdown.end - t) / COUNTDOWN_SECONDS)), low: this.progress.low };
-      if (t >= countdown.end) this.#beginAttempt();
+    const countIn = this.#countIn;
+    if (this.phase === 'countin' && countIn) {
+      const countdown = countdownAt(t - countIn.end, 1, COUNTDOWN_SECONDS);
+      if (countdown && countdown.count !== this.countdown?.count) cue('tick');
+      this.countdown = countdown;
+      this.progress = { value: countdown?.left ?? 0, low: false };
+      if (t >= countIn.end) this.#beginAttempt();
     } else if (this.phase === 'playing' && this.attempt) {
       const elapsed = t - this.attempt.shownAt;
       const limit = settings.timeLimit;
@@ -236,7 +238,8 @@ class Trainer {
     const { run, chordId } = this;
     if (!run || !chordId) return; // Start sets both before any chord is played
     this.phase = 'playing';
-    this.#countdown = null;
+    this.#countIn = null;
+    this.countdown = null;
     const index = run.chords.length;
     this.attempt = { index, chordId, shownAt: now() };
     run.startTime ??= this.attempt.shownAt;
@@ -289,7 +292,8 @@ class Trainer {
   #halt() {
     this.phase = 'idle';
     this.attempt = null;
-    this.#countdown = null;
+    this.#countIn = null;
+    this.countdown = null;
     this.upcomingId = null;
     this.judge.cancel();
     this.progress = { value: 0, low: false };

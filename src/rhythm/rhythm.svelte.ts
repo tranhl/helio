@@ -10,6 +10,7 @@
  */
 import { COARSE_ONSET, ONSET_THRESHOLD, OnsetDetector, STRONG_ONSET, locateOnset } from '../common/audio/listener.ts';
 import { CLICK_HZ, Metronome } from './metronome.ts';
+import { countdownAt } from '../common/countdown.ts';
 import {
   BarJudge,
   BEATS_PER_BAR,
@@ -33,6 +34,7 @@ import { judgeLevel, settings, templates, updateSettings } from '../settings/set
 import type { Frame } from '../common/audio/listener.types.ts';
 import type { Settings } from '../settings/settings.types.ts';
 import type { Click } from './metronome.types.ts';
+import type { Countdown } from '../common/countdown.types.ts';
 import type { BarVerdict, LaneSlot, Pattern, Position, Progression, Run, RunResult } from './rhythm.types.ts';
 
 const LEAD_IN = 0.3; // seconds from Start to the first count-in click
@@ -45,7 +47,9 @@ class Rhythm {
   /** Where the player is while a run plays. */
   position = $state.raw<Position | null>(null);
   lastBar = $state.raw<BarVerdict | null>(null); // the verdict on the bar just played
-  progress = $state(0); // the bar under the stage: how far through the run, 0–1
+  progress = $state(0); // the bar under the stage: draining through the count-in, then how far through the run, 0–1
+  /** The count-in bar under way: its clicks still to come (see countdownAt), or null. */
+  countdown = $state.raw<Countdown | null>(null);
   downbeat = $state<number | null>(null); // for end-to-end tests: when (performance.now()) the analyser should hear the first downbeat
 
   #run: Run | null = null;
@@ -186,6 +190,7 @@ class Rhythm {
     this.#run = null;
     this.running = false;
     this.position = null;
+    this.countdown = null;
     this.downbeat = null;
   }
 
@@ -255,7 +260,8 @@ class Rhythm {
       }
       return { strum: Boolean(strum), now: i === slotNow, grade };
     });
-    this.progress = Math.max(0, Math.min(1, pos / plan.length));
+    this.countdown = countdownAt(pos, plan.beat, Math.round(plan.barLength / plan.beat));
+    this.progress = this.countdown ? this.countdown.left : Math.min(1, pos / plan.length);
     this.position = {
       counting,
       beat: Math.min(BEATS_PER_BAR, beat),

@@ -1,4 +1,5 @@
 /** Today's types: the day's plan, its exercises, and the tempo ladder (see plan.ts and exercises.ts). */
+import type { Countdown } from '../common/countdown.types.ts';
 import type { BoxNumber } from '../learn/scale/scale.types.ts';
 import type { DayKey } from './log/log.types.ts';
 import type { LessonId, PathId } from '../learn/learn.types.ts';
@@ -32,10 +33,10 @@ export type Exercise =
 
 export type ExerciseKind = Exercise['kind'];
 
-/** The block under way just done or skipped, and the whole seconds left before the plan moves on (see Today.next). */
+/** The block under way just done or skipped, and the countdown to the plan moving on (see Today.moveOn). */
 export interface UpNext {
   from: ExerciseKind;
-  left: number;
+  countdown: Countdown;
 }
 
 /** The exercises played in Today, against a click. */

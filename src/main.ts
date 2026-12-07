@@ -10,6 +10,7 @@ import './trainer/trainer.css';
 import './trainer/stage/stage.css';
 import './common/chords/chord-diagram.css';
 import './common/controls.css';
+import './common/countdown.css';
 import './trainer/setup/chord-pool.css';
 import './settings/microphone/microphone.css';
 import './trainer/score/score.css';

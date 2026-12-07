@@ -51,7 +51,7 @@ test('drills (dev only): the spider walk in the order and from the fret picked c
     const now = performance.now();
     plan.notes.forEach((note, i) => window.fakeMic.play(ids[i], (downbeat - now) / 1000 + note.at));
   });
-  await expect(page.locator('#drillsSay .count-beat.lit'), 'the count-in lights its clicks as they sound').toHaveCount(1);
+  await expect(page.locator('#drillsStart .countdown-count'), 'the count-in counts its clicks down on Start as they sound').toHaveText(/^[1-4]$/);
   await expect(page.locator('#drillsSay'), 'a clean run, the second in a row, climbs a step').toContainText(/clean\. Up to 124 bpm\./, { timeout: 25_000 });
   await expect(page.locator('#drillsTempo')).toContainText('124 bpm');
   await expect(page.locator('#drillsNeck .walk-dot.tight')).not.toHaveCount(0);
@@ -59,8 +59,8 @@ test('drills (dev only): the spider walk in the order and from the fret picked c
   // The same order from fret 5 hasn't moved.
   await fret.getByRole('button', { name: 'Fret 5' }).click();
   await expect(page.locator('#drillsTempo')).toContainText('60 bpm');
-  await expect(page.locator('#drillsSay .count-beat'), 'the count-in, waiting for Start').toHaveText(['4', '3', '2', '1']);
-  await expect(page.locator('#drillsSay .count-beat.lit')).toHaveCount(0);
+  await expect(page.locator('#drillsSay'), 'before Start, what the count-in is').toHaveText('4 clicks count you in, then play a note on each.');
+  await expect(page.locator('#drillsStart .countdown-count')).toHaveCount(0);
 
   // The picks are kept, and the run counts on Today's grid.
   await page.reload();

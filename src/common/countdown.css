@@ -1,0 +1,62 @@
+/*
+ * A countdown (Countdown.svelte): the number still to come, ticking down, and a bar across its
+ * foot draining to nothing. A tool's count-in puts the number on its Start button (StartIcon.svelte)
+ * and drains the bar along its card's foot.
+ */
+.countdown {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.countdown-count {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  animation: countdown-tick 240ms ease-out;
+}
+
+/* On a Start button, in the icon's place: no taller than the button's line. */
+.start .countdown-count {
+  width: 24px;
+  height: 24px;
+  margin-block: -4px;
+  font-size: 15px;
+}
+
+.countdown-text {
+  font-weight: 700;
+}
+
+.countdown-drain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+@keyframes countdown-tick {
+  from {
+    transform: scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown-count {
+    animation: none;
+  }
+}

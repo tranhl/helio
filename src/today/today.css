@@ -276,65 +276,18 @@
   font-size: 13px;
 }
 
-/* The plan about to move on: the seconds left as a number and a bar draining to nothing. */
+/* The plan about to move on (MoveOn.svelte): the countdown across the block, or the bar. */
 .move-on {
   grid-column: 1 / -1;
   flex-basis: 100%;
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  padding-bottom: 10px;
-  overflow: hidden;
 }
 
-.move-on-count {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 20px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  animation: move-on-tick 240ms ease-out;
+.move-on .countdown {
+  display: flex;
 }
 
 .move-on-text {
   flex: 1;
-  font-weight: 700;
-}
-
-.move-on-drain {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  background: var(--accent);
-  transform-origin: left;
-  animation: move-on-drain var(--move-on) linear forwards;
-}
-
-@keyframes move-on-tick {
-  from {
-    transform: scale(1.25);
-  }
-}
-
-@keyframes move-on-drain {
-  to {
-    transform: scaleX(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .move-on-count,
-  .move-on-drain {
-    animation: none;
-  }
 }
 
 .today-run {
@@ -344,43 +297,9 @@
   gap: 12px;
 }
 
-/* The count-in, drawn in the say box: no taller than a line of what it says once the notes start. */
-.count-in {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin: -5px 0;
-}
-
-.count-beat {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--border);
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  transition: transform 80ms;
-}
-
-.count-beat.gone {
-  background: var(--surface-3);
-  color: var(--faint);
-}
-
-.count-beat.lit {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  transform: scale(1.15);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .count-beat {
-    transition: none;
-  }
+/* Along the block's foot, as the bar along each tool's card. */
+.today-run .progress {
+  margin: 0 -16px -14px;
 }
 
 /* The bar over another view while one of the day's blocks is played there. */

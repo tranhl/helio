@@ -14,6 +14,7 @@
   import RunKey from '../today/RunKey.svelte';
   import RunSay from '../today/RunSay.svelte';
   import Segmented from '../common/Segmented.svelte';
+  import StartIcon from '../common/StartIcon.svelte';
   import WalkNeck from '../today/WalkNeck.svelte';
   import type { SpiderPattern } from '../today/today.types.ts';
 
@@ -31,8 +32,6 @@
     if (running) return 'Count-in';
     return `Spider walk · ${spaced(drills.picks.pattern)} · from fret ${drills.picks.fret}`;
   });
-  /** How far through the run: by the note to play. */
-  const progress = $derived(running && runner.now >= 0 ? (runner.now + 1) / run.notes.length : 0);
   const good = $derived(runner.results.length ? goodNotes(runner.results) : null);
 </script>
 
@@ -46,13 +45,12 @@
       <WalkNeck {runner} plan={run} {fingers} id="drillsNeck" />
       <RunSay {runner} verdict={drills.verdict} {fingers} id="drillsSay" />
       <button type="button" class="btn primary start" class:running id="drillsStart" onclick={() => drills.toggle()}>
-        <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
-        <svg class="icon-stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" /></svg>
+        <StartIcon countdown={runner.countdown} />
         <span>{running ? 'Stop' : 'Start'}</span>
         <kbd aria-hidden="true">Space</kbd>
       </button>
       <div class="progress" aria-hidden="true">
-        <div class="progress-fill" style:transform="scaleX({progress})"></div>
+        <div class="progress-fill" style:transform="scaleX({runner.progress.toFixed(4)})"></div>
       </div>
     </section>
 
