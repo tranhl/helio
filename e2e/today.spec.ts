@@ -39,9 +39,9 @@ test('today (dev only): the Drills block plays the spider walk in Drills, climbi
   await expect(page.locator('#drillsFret button[aria-pressed="true"]')).toHaveAccessibleName('Fret 5');
   await expect(page.locator('#drillsNotes'), "Today's walk is in eighths").toHaveValue('eighths');
   await expect(page.locator('#drillsTempo')).toHaveText('120 bpm');
-  // On the neck: every note is played on the way up and again, on the same fret, on the way back, the second waiting behind the first.
-  await expect(page.locator('#drillsNeck .walk-dot')).toHaveCount(48);
-  await expect(page.locator('#drillsNeck .walk-dot.behind')).toHaveCount(24);
+  // On the neck: every note but the high e's is played on the way up and again, on the same fret, on the way back, the second waiting behind the first.
+  await expect(page.locator('#drillsNeck .walk-dot')).toHaveCount(44);
+  await expect(page.locator('#drillsNeck .walk-dot.behind')).toHaveCount(20);
   await expect(page.locator('#drillsNeck .walk-dot:not(.far)'), 'the first two strings stand out').toHaveCount(8);
   await expect(page.locator('#drillsNeck .neck-cell.hand'), 'the low E, the first string played, is shaded: frets 4 to 9').toHaveCount(6);
 

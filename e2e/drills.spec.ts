@@ -145,12 +145,12 @@ test('drills (dev only): the walk is played in the note value picked, each climb
   const tempo = page.locator('#drillsTempo');
   const rung = page.getByRole('button', { name: '1 2 3 4 from fret 5' });
   await expect(notes).toHaveValue('eighths');
-  await expect(meter).toHaveText('100 bpm · eighths · 48 notes');
+  await expect(meter).toHaveText('100 bpm · eighths · 44 notes');
   await expect(rung).toHaveText('100');
 
   // In quarters, a rung of their own, and the ladder beside shows the rungs in quarters.
   await notes.selectOption('quarters');
-  await expect(meter).toHaveText('152 bpm · quarters · 48 notes');
+  await expect(meter).toHaveText('152 bpm · quarters · 44 notes');
   await expect(tempo).toHaveText('152 bpm');
   await expect(rung).toHaveText('152');
   await expect(page.locator('.drills-ladder .hint')).toContainText('These are in quarters.');

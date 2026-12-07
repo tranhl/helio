@@ -19,13 +19,14 @@ export const SCALE_PATTERN_NAMES: Record<ScalePattern, string> = {
 
 /**
  * The spider walk: on each string, low E to high e, fingers in the pattern's order on frets
- * `fret` to `fret + 3`; then back across the strings, high e to low E, on the same frets in the
- * same order, so the order picked is drilled both ways.
+ * `fret` to `fret + 3`; then it bounces off the high e straight back across the strings, B to
+ * low E, on the same frets in the same order. So the order picked is drilled both ways: the high
+ * e once, at the turn, and every other string twice.
  */
 export function spiderWalk(fret: number, pattern: SpiderPattern = '1234'): Place[] {
   const fingers = [...pattern].map(Number);
   const across = (strings: number[]) => strings.flatMap((string) => fingers.map((finger) => ({ string, fret: fret + finger - 1 })));
-  return [...across([0, 1, 2, 3, 4, 5]), ...across([5, 4, 3, 2, 1, 0])];
+  return [...across([0, 1, 2, 3, 4, 5]), ...across([4, 3, 2, 1, 0])];
 }
 
 /** The finger (1 the index to 4 the pinky) for each note of a spider walk from `fret`. */

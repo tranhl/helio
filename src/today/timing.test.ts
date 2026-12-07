@@ -18,7 +18,7 @@ test('a run puts its notes on the beat: eighths at 120 bpm are 0.25 s apart', ()
   const plan = planRun(spiderWalk(1), { bpm: 120, perBeat: 2 });
   expect(plan.slot).toBe(0.25);
   expect(plan.notes[2]).toEqual({ string: 0, fret: 3, midi: 43, at: 0.5 });
-  expect(plan.length).toBeCloseTo(47 * 0.25);
+  expect(plan.length, 'the last of its 44 notes').toBeCloseTo(43 * 0.25);
 });
 
 test('each note heard goes to the planned note nearest it; one in the count-in, or a second for the same note, is an extra', () => {
@@ -33,7 +33,7 @@ test('each note heard goes to the planned note nearest it; one in the count-in, 
   const { results, extras } = matchNotes(plan, heard);
   expect(results.slice(0, 4).map((r) => r.heard?.at ?? null)).toEqual([0.02, 0.98, null, 3.05]);
   expect(extras.map((e) => e.at)).toEqual([-0.8, 1.2]);
-  expect(summarize(results, extras)).toMatchObject({ notes: 48, found: 3, right: 2, medianError: 20, meanOffset: 17, extras: 2 });
+  expect(summarize(results, extras)).toMatchObject({ notes: 44, found: 3, right: 2, medianError: 20, meanOffset: 17, extras: 2 });
 });
 
 /** How the spider walk is played and heard in a test. */
@@ -127,7 +127,7 @@ for (const [scenario, playing] of Object.entries(SCENARIOS)) {
           `${run}: right ${s.right}/${s.notes}, found ${s.found}, error ${s.medianError} ms (mean ${s.meanOffset}, spread ${s.spread}), ` +
             `lag ${s.medianLag} ms, extras ${s.extras} ${s.misses.join('; ')}`,
         );
-        expect(s.right, `${run}: notes heard right`).toBeGreaterThanOrEqual(47);
+        expect(s.right, `${run}: notes heard right`).toBeGreaterThanOrEqual(s.notes - 1);
         expect(s.medianError, `${run}: median timing error, ms`).toBeLessThan(10);
         expect(s.extras, `${run}: notes heard that weren't played`).toBeLessThanOrEqual(1);
       }

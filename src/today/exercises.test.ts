@@ -5,18 +5,19 @@ import { BOX_NUMBERS } from '../learn/scale/scale.ts';
 
 const frets = (places: { string: number; fret: number }[]) => places.map((p) => `${p.string}:${p.fret}`).join(' ');
 
-test('the spider walk goes up each string, then back down on the same frets', () => {
+test('the spider walk goes up each string, then bounces off the high e straight back down on the same frets', () => {
   const walk = spiderWalk(1);
-  expect(walk).toHaveLength(48);
+  expect(walk, 'the high e once, every other string twice').toHaveLength(44);
   expect(frets(walk.slice(0, 5))).toBe('0:1 0:2 0:3 0:4 1:1');
-  expect(frets(walk.slice(23, 26)), 'the high e, then again from the index').toBe('5:4 5:1 5:2');
+  expect(frets(walk.slice(23, 26)), 'the high e, then the B string from the index').toBe('5:4 4:1 4:2');
+  expect(walk.filter((p) => p.string === 5)).toHaveLength(4);
   expect(walk.at(-1)).toEqual({ string: 0, fret: 4 });
 });
 
 test('a spider pattern puts the fingers down in its order, and on the way back too, on the same frets', () => {
   const walk = spiderWalk(5, '1324');
   expect(frets(walk.slice(0, 8))).toBe('0:5 0:7 0:6 0:8 1:5 1:7 1:6 1:8');
-  expect(frets(walk.slice(24, 28))).toBe('5:5 5:7 5:6 5:8'); // the high e, back: 1 3 2 4
+  expect(frets(walk.slice(24, 28))).toBe('4:5 4:7 4:6 4:8'); // the B string, back: 1 3 2 4
   expect(frets(spiderWalk(5, '1423').slice(0, 4))).toBe('0:5 0:8 0:6 0:7');
 });
 
@@ -54,8 +55,8 @@ test('the notes in view are the four on the string being played and the four on 
   const shown = (now: number) => [...spiderWalk(5).keys()].filter((i) => inView(i, now));
   expect(shown(-1), 'before a run: the first two strings').toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
   expect(shown(10)).toEqual([8, 9, 10, 11, 12, 13, 14, 15]);
-  expect(shown(45), 'the last string: nothing after it').toEqual([44, 45, 46, 47]);
-  expect(shown(Infinity), 'after a run: every note').toHaveLength(48);
+  expect(shown(41), 'the last string: nothing after it').toEqual([40, 41, 42, 43]);
+  expect(shown(Infinity), 'after a run: every note').toHaveLength(44);
 });
 
 test('a place played twice shows the note due there in front: the first, then the second as it comes up', () => {
@@ -73,9 +74,10 @@ test('a place played twice shows the note due there in front: the first, then th
 });
 
 test('where both notes at a place are in view, the sooner is in front', () => {
-  const walk = spiderWalk(5, '1324'); // the high e: 5 7 6 8 up, then again back
-  const first = walk.findIndex((p) => p.string === 5 && p.fret === 8);
-  const second = walk.findIndex((p, i) => i > first && p.string === 5 && p.fret === 8);
+  // Four notes up a string and straight back down it: the way back is the next four, in view.
+  const walk = [5, 6, 7, 8, 8, 7, 6, 5].map((fret) => ({ string: 5, fret }));
+  const first = walk.findIndex((p) => p.fret === 8);
+  const second = walk.findIndex((p, i) => i > first && p.fret === 8);
   expect(inView(second, first), 'both in view').toBe(true);
   const depths = stackDepths(walk, first - 1);
   expect([depths[first], depths[second]]).toEqual([0, 1]);
