@@ -144,12 +144,12 @@ test('drills (dev only): the walk is played in the note value picked, each climb
   const meter = page.locator('#drillsMeter');
   const tempo = page.locator('#drillsTempo');
   const rung = page.getByRole('button', { name: '1 2 3 4 from fret 5' });
-  await expect(notes.getByRole('button', { name: 'Eighths' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(notes).toHaveValue('eighths');
   await expect(meter).toHaveText('100 bpm · eighths · 48 notes');
   await expect(rung).toHaveText('100');
 
   // In quarters, a rung of their own, and the ladder beside shows the rungs in quarters.
-  await notes.getByRole('button', { name: 'Quarters' }).click();
+  await notes.selectOption('quarters');
   await expect(meter).toHaveText('152 bpm · quarters · 48 notes');
   await expect(tempo).toHaveText('152 bpm');
   await expect(rung).toHaveText('152');
@@ -169,7 +169,7 @@ test('drills (dev only): the walk is played in the note value picked, each climb
     window.preparedWalk = { plan, ids };
   });
   await page.keyboard.press('Space');
-  await expect(notes.getByRole('button', { name: 'Eighths' }), 'no picking another while a run is under way').toBeDisabled();
+  await expect(notes, 'no picking another while a run is under way').toBeDisabled();
   await expect(page.locator('#drillsNeck')).toHaveAttribute('data-downbeat', /\d/);
   await page.evaluate(() => {
     const { plan, ids } = window.preparedWalk;
@@ -181,11 +181,11 @@ test('drills (dev only): the walk is played in the note value picked, each climb
   await expect(tempo).toHaveText('156 bpm');
 
   // Eighths haven't moved; the note value picked is kept.
-  await notes.getByRole('button', { name: 'Eighths' }).click();
+  await notes.selectOption('eighths');
   await expect(tempo).toHaveText('100 bpm');
-  await notes.getByRole('button', { name: 'Quarters' }).click();
+  await notes.selectOption('quarters');
   await page.reload();
   await expect(page.locator('#micBadge')).toHaveText('Listening');
-  await expect(notes.getByRole('button', { name: 'Quarters' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(notes).toHaveValue('quarters');
   await expect(tempo).toHaveText('156 bpm');
 });

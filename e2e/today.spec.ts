@@ -37,7 +37,7 @@ test('today (dev only): the Drills block plays the spider walk in Drills, climbi
   await expect(banner).toContainText('Drills');
   await expect(page.locator('#drillsPattern button[aria-pressed="true"]')).toHaveText([...pattern].join(' '));
   await expect(page.locator('#drillsFret button[aria-pressed="true"]')).toHaveAccessibleName('Fret 5');
-  await expect(page.locator('#drillsNotes button[aria-pressed="true"]'), "Today's walk is in eighths").toHaveText('Eighths');
+  await expect(page.locator('#drillsNotes'), "Today's walk is in eighths").toHaveValue('eighths');
   await expect(page.locator('#drillsTempo')).toHaveText('120 bpm');
   // On the neck: every note is played on the way up and again, on the same fret, on the way back, the second waiting behind the first.
   await expect(page.locator('#drillsNeck .walk-dot')).toHaveCount(48);

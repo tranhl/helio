@@ -16,7 +16,7 @@
   import Segmented from '../common/Segmented.svelte';
   import StartIcon from '../common/StartIcon.svelte';
   import WalkNeck from '../today/WalkNeck.svelte';
-  import type { SpiderPattern } from '../today/today.types.ts';
+  import type { NoteValue, SpiderPattern } from '../today/today.types.ts';
 
   const runner = drills.runner;
   const run = $derived(drills.run);
@@ -78,15 +78,12 @@
         />
       </div>
       <div class="control">
-        <span class="field-label" id="drillsNotesLabel">Notes to a click</span>
-        <Segmented
-          id="drillsNotes"
-          aria-labelledby="drillsNotesLabel"
-          options={NOTE_VALUES.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))}
-          value={drills.picks.notes}
-          disabled={running}
-          onpick={(notes) => drills.set({ notes })}
-        />
+        <label class="field-label" for="drillsNotes">Notes to a click</label>
+        <select id="drillsNotes" value={drills.picks.notes} disabled={running} onchange={(e) => drills.set({ notes: e.currentTarget.value as NoteValue })}>
+          {#each NOTE_VALUES as value (value)}
+            <option {value}>{value[0].toUpperCase() + value.slice(1)}</option>
+          {/each}
+        </select>
       </div>
       <div class="control">
         <span class="field-label" id="drillsTempoLabel">Tempo</span>

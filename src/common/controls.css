@@ -101,7 +101,8 @@ select {
 }
 
 .control .segmented,
-.control .stepper {
+.control .stepper,
+.control select {
   height: 40px;
 }
 
