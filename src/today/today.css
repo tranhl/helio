@@ -424,30 +424,30 @@
   color: var(--bad);
 }
 
-/* Graded as the strip is, and the legend's swatches with them. */
-:is(.walk-dot, .key-swatch).tight {
+/* Graded as the strip is (and the legend's swatches, in common/key.css). */
+.walk-dot.tight {
   --grade: var(--good);
 }
 
-:is(.walk-dot, .key-swatch).close {
+.walk-dot.close {
   --grade: var(--info);
 }
 
-:is(.walk-dot, .key-swatch):is(.early, .late) {
+.walk-dot:is(.early, .late) {
   --grade: var(--accent);
 }
 
-:is(.walk-dot, .key-swatch):is(.wrong, .missed) {
+.walk-dot:is(.wrong, .missed) {
   --grade: var(--bad);
 }
 
-:is(.walk-dot, .key-swatch):is(.tight, .close, .early, .late, .wrong) {
+.walk-dot:is(.tight, .close, .early, .late, .wrong) {
   background: var(--grade);
   border-color: var(--grade);
   color: var(--accent-ink);
 }
 
-:is(.walk-dot, .key-swatch).missed {
+.walk-dot.missed {
   border-color: var(--grade);
   color: var(--grade);
 }
@@ -469,40 +469,11 @@
   color: color-mix(in oklab, var(--grade) 60%, var(--surface));
 }
 
-/* The legend under a timed exercise (RunKey.svelte): a swatch drawn as the note is, and what it means. */
+/* The legend under a timed exercise (RunKey.svelte): a swatch drawn as the note is, and what it means (see common/key.css). */
 .run-key {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.key-row {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.key-row li {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.key-swatch {
-  width: 18px;
-  height: 18px;
-  display: grid;
-  place-items: center;
-  background: var(--surface);
-  border: 2px solid var(--text);
-  color: var(--text);
-  font-size: 10px;
-  font-weight: 800;
 }
 
 .key-swatch.now {

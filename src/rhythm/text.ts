@@ -1,7 +1,7 @@
-/** The Rhythm view's words: what went wrong in a bar, and which way the timing leaned. */
+/** The Rhythm view's words: what went wrong in a bar, how a strum went, and which way the timing leaned. */
 import { describeStrings } from '../common/audio/chroma.ts';
 import { CHORD_MAP, PITCH_NAMES } from '../common/chords/chords.ts';
-import { BEATS_PER_BAR } from './rhythm.ts';
+import { BEATS_PER_BAR, gradeStrum } from './rhythm.ts';
 import type { BarVerdict, Slot, Stroke } from './rhythm.types.ts';
 import type { SlotCount, StatText } from './text.types.ts';
 
@@ -25,6 +25,10 @@ export const DIRECTIONS: Record<Stroke, string> = { D: 'down', U: 'up' };
 
 /** A time offset in ms, without its sign. */
 export const ms = (seconds: number): string => `${Math.round(Math.abs(seconds) * 1000)} ms`;
+
+/** How a strum went, for its dot's title: 'tight: 12 ms late', or 'missed'. @param offset seconds (+ = late), null if missed */
+export const strumTitle = (offset: number | null): string =>
+  offset === null ? 'missed' : `${gradeStrum(offset)}: ${ms(offset)} ${offset < 0 ? 'early' : 'late'}`;
 
 /** A slot's name for screen readers: "2 and: up". @param count one of counts() */
 export const slotLabel = (count: SlotCount, dir: Slot): string => `${count.spoken}: ${dir ? DIRECTIONS[dir] : 'rest'}`;

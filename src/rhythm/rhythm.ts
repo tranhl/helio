@@ -170,23 +170,24 @@ export function gradeStrum(offset: number | null): StrumGrade {
 }
 
 /**
- * How the timing went: `onBeat` share of planned strums within CLOSE of the beat, `lean`
- * the mean offset of the strums heard (+ = behind the beat), `spread` their standard
- * deviation (how steady), all in seconds.
+ * How the timing went, from each planned strum's offset (see matchStrums; null if missed) and
+ * how many strums were heard but not asked for: `onBeat` share of planned strums within CLOSE
+ * of the beat, `lean` the mean offset of the strums heard (+ = behind the beat), `spread` their
+ * standard deviation (how steady), all in seconds.
  */
-export function timingSummary({ strums, extras }: Matched<{ at: number }>): TimingSummary {
-  const hit = strums.map((s) => s.offset).filter((offset) => offset !== null);
+export function timingSummary(offsets: (number | null)[], extra: number): TimingSummary {
+  const hit = offsets.filter((offset) => offset !== null);
   const mean = hit.length ? hit.reduce((a, b) => a + b, 0) / hit.length : null;
   const spread = mean !== null && hit.length > 1 ? Math.sqrt(hit.reduce((a, b) => a + (b - mean) ** 2, 0) / (hit.length - 1)) : null;
-  const count = (grade: StrumGrade) => strums.filter((s) => gradeStrum(s.offset) === grade).length;
+  const count = (grade: StrumGrade) => offsets.filter((offset) => gradeStrum(offset) === grade).length;
   return {
-    planned: strums.length,
+    planned: offsets.length,
     heard: hit.length,
-    missed: strums.length - hit.length,
-    extra: extras.length,
+    missed: offsets.length - hit.length,
+    extra,
     tight: count('tight'),
     close: count('close'),
-    onBeat: strums.length ? (count('tight') + count('close')) / strums.length : null,
+    onBeat: offsets.length ? (count('tight') + count('close')) / offsets.length : null,
     lean: mean,
     spread,
   };

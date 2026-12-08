@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import type { Settings } from '../src/settings/settings.types.ts';
 import type { Slot } from '../src/rhythm/rhythm.types.ts';
@@ -53,7 +54,7 @@ async function openRhythm(page: Page) {
 const seed = (settings: Partial<Settings>) =>
   localStorage.setItem('helio:settings:v1', JSON.stringify({ volume: 0, ...settings }));
 
-test('rhythm: a progression strummed in time scores every strum and every bar', async ({ page }) => {
+test('rhythm: a progression strummed in time scores every strum and every bar, and is kept in History', async ({ page }) => {
   await page.addInitScript(seed, { progression: 'pop', pattern: 'quarters', bpm: 120, repeats: 1 });
   await openRhythm(page);
   const shapes = await page.evaluate(async () => {
@@ -71,6 +72,111 @@ test('rhythm: a progression strummed in time scores every strum and every bar', 
   await expect(results).toContainText('4/4');
   await expect(results.locator('.bar-results .dot.missed')).toHaveCount(0);
   console.info(`rhythm e2e: ${await results.locator('.results-hero').innerText()}`.replace(/\n/g, ' '));
+
+  // History keeps it, with the score the results gave it, a dot for each strum, and the
+  // progression's chords as they're written; and still has it after a reload.
+  const score = await results.locator('.hero-value').first().innerText();
+  const runs = page.locator('#rhythmHistoryList .run-item');
+  await expect(runs).toHaveCount(1);
+  await expect(runs).toContainText('G – D – Em – C, Quarter notes, 120 bpm', { useInnerText: true });
+  await expect(runs).not.toContainText('stopped early');
+  await expect(runs.locator('.run-score')).toHaveText(score);
+  await expect(runs.locator('.dot')).toHaveCount(16);
+  await page.reload();
+  await expect(runs).toHaveCount(1);
+  await expect(runs.locator('.run-score')).toHaveText(score);
+  await expect(page.locator('#rhythmHistoryRuns')).toHaveText('1');
+});
+
+test('rhythm: a run stopped after a bar is kept in History as stopped early', async ({ page }) => {
+  await page.addInitScript(seed, { progression: 'pop', pattern: 'whole', bpm: 120, repeats: 1 });
+  await openRhythm(page);
+  const shapes = await page.evaluate(async () => {
+    const { chordOf } = await import('/src/common/chords/chords.ts');
+    return ['G', 'D', 'Em', 'C'].map((id) => chordOf(id).frets);
+  });
+  await prepareRun(page, shapes);
+  await page.locator('#rhythmStart').click();
+  await playRun(page);
+  await expect(page.locator('#rhythmLast'), 'the first bar judged').not.toBeEmpty({ timeout: 10_000 });
+  await page.locator('#rhythmStart').click();
+
+  const results = page.locator('#rhythmResults');
+  await expect(results).toContainText('Run stopped');
+  const bars = await results.locator('.bar-results li').count();
+  const runs = page.locator('#rhythmHistoryList .run-item');
+  await expect(runs).toHaveCount(1);
+  await expect(runs).toContainText('stopped early');
+  await expect(runs.locator('.rhythm-strip > li'), 'the bars played, a strum each').toHaveCount(bars);
+  await expect(runs.locator('.dot')).toHaveCount(bars);
+});
+
+test('rhythm: History exports everything kept, and Clear deletes only the Rhythm runs', async ({ page }) => {
+  const bar = (chordId: string, offsets: (number | null)[]) => ({ chordId, result: 'clean', offsets });
+  const rhythm = [
+    { started: Date.now() - 120_000, seconds: 8, complete: true, progression: 'G – D – Em – C', pattern: 'Quarter notes', bpm: 120, extra: 0, bars: ['G', 'D', 'Em', 'C'].map((id) => bar(id, [0, 0.01, 0.02, 0.1])) },
+    { started: Date.now() - 60_000, seconds: 3, complete: false, progression: 'Am – G – C – E', pattern: 'Whole notes', bpm: 90, extra: 0, bars: [bar('Am', [null])] },
+  ];
+  const chords = [{ started: Date.now() - 180_000, seconds: 30, mode: 'challenge', limit: 3, order: 'random', hard: false, planned: 2, complete: true, chords: ['C', 'G'], results: ['correct', 'correct'], times: [1.2, 1.4] }];
+  await page.addInitScript(
+    ([r, c]) => {
+      if (sessionStorage.getItem('seeded')) return;
+      localStorage.setItem('helio:rhythm:v1', JSON.stringify(r));
+      localStorage.setItem('helio:runs:v1', JSON.stringify(c));
+      sessionStorage.setItem('seeded', '1');
+    },
+    [rhythm, chords],
+  );
+  await page.goto('/#rhythm');
+  const runs = page.locator('#rhythmHistoryList .run-item');
+  await expect(runs).toHaveCount(2);
+  await expect(runs.first(), 'newest first').toContainText('Am – G – C – E, Whole notes, 90 bpm, stopped early');
+  await expect(runs.nth(1).locator('.run-score'), 'three strums in four on the beat').toHaveText('75%');
+  await expect(page.locator('#rhythmHistoryRuns')).toHaveText('2');
+  await expect(page.locator('#rhythmHistoryKey li')).toHaveText(['Within 30 ms', 'Within 60 ms', 'Early or late', 'Missed']);
+
+  const download = page.waitForEvent('download');
+  await page.locator('#rhythmHistoryExport').click();
+  const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  expect(data.rhythm, 'the Rhythm runs').toEqual(rhythm);
+  expect(data.runs, 'and the Chords runs').toEqual(chords);
+
+  let asked = '';
+  page.once('dialog', (dialog) => {
+    asked = dialog.message();
+    void dialog.accept();
+  });
+  await page.locator('#rhythmHistoryClear').click();
+  await expect(page.locator('#rhythmHistoryEmpty')).toHaveText('No runs yet.');
+  await expect(page.locator('#rhythmHistoryBody')).toBeHidden();
+  await expect(page.locator('#rhythmHistoryActions')).toBeHidden();
+  expect(asked).toContain('Delete all saved Rhythm runs');
+  expect(asked).toContain('Your Chords history and your settings are kept');
+
+  await page.reload();
+  await expect(page.locator('#rhythmHistoryEmpty')).toBeVisible();
+  await page.goto('/#trainer');
+  await expect(page.locator('#historyBody'), 'the Chords history is kept').toBeVisible();
+  await expect(page.locator('#totalRuns')).toHaveText('1');
+});
+
+test('rhythm: the lane’s colours are explained under it, before and during a run', async ({ page }) => {
+  await page.addInitScript(seed, { progression: 'pop', pattern: 'quarters', repeats: 1 });
+  await page.goto('/#rhythm');
+  const key = page.locator('#rhythmStage #rhythmKey');
+  await expect(key.locator('li')).toHaveText(['Within 30 ms', 'Within 60 ms', 'Early or late', 'Missed']);
+  await expect(key).toBeVisible();
+  await expect(page.locator('#rhythmWhere'), 'the chords as they’re written').toHaveText('G – D – Em – C, 1× through', { useInnerText: true });
+
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#rhythmWhere')).toHaveText('Count-in');
+  await expect(key).toBeVisible();
+
+  // Stopped before a bar is played: nothing to keep.
+  await page.keyboard.press('Space');
+  await expect(page.locator('#rhythmStart')).toContainText('Start');
+  await expect(page.locator('#rhythmHistoryEmpty')).toBeVisible();
 });
 
 test('rhythm: a bar with a wrong note is called out', async ({ page }) => {

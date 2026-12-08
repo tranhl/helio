@@ -133,12 +133,14 @@ src/app/                    the shell around the views
   navigation.svelte.ts      which view is showing, and the address
   frames.ts                 where each frame the microphone hears goes
   dialogs.svelte.ts         which dialogs are open
+  export.svelte.ts          Export: everything the browser keeps, as one JSON file
 src/common/                 what every feature uses
   base.css                  colours, resets and type
   cards.css, controls.css   cards; buttons, switches, steppers and selects
   Segmented.svelte          a row of options, one picked
   Check.svelte, Logo.svelte the check mark and the logo
   Countdown.svelte          counting down, the same way in every tool
+  key.css                   the legends' rows of colour swatches
   confetti.ts               a burst of confetti for something finished
   format.ts                 times, dates and percentages for display
   storage.ts                localStorage keys, and moving data saved under the old app names
@@ -176,6 +178,7 @@ src/rhythm/                 Rhythm: the stage, results, progression and pattern 
   rhythm.ts                 patterns, progressions (presets and your own), strum timing and grading, bar-by-bar chord judging
   metronome.ts              the metronome and its click, a short woody tick, as samples
   rhythm.svelte.ts          a run in the Rhythm view
+  history/                  saved Rhythm runs (localStorage), and the History card
 src/tuner/                  Tuner
   tuner.ts                  readings: notes, cents, target string, tuned marks
   tuner.svelte.ts           the tuner's reading

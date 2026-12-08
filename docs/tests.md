@@ -85,6 +85,8 @@ Strums with simulated fret buzz run alongside clean ones and pick scrapes. Buzzi
 - Synthesized strums are timed to a median error under 8 ms. They cover down strums and up strums over a ringing chord: slow, soft, noisy, on a thin or quiet mic, and electric with crunch or high gain.
 - A metronome click as loud as the pick's attack, heard back through the speakers, is taken out before it can be taken for a strum or for when one began. Left in, each strum just behind a click is timed to the click.
 - Each bar's chord is judged on its own. A stray note in the last bar of G–D–Em–C flags that bar alone.
+- A saved run gives the same figures the results showed: strums on the beat, clean bars and lean.
+- Saved runs are read back safely, the newest 200 are kept, the totals cover the last 10 runs, and the export includes them.
 
 ### Note timing
 
@@ -200,6 +202,10 @@ The tests drive the real app in Chromium. `e2e/fake-mic.ts` replaces the microph
 - A bar with a wrong note is called out.
 - A progression and pattern of your own are kept and played, in eighths or sixteenths.
 - A pattern of only rests asks for a strum.
+- A run played shows in History with the score the results gave, and is still there after a reload.
+- A run stopped after a bar is saved as stopped early.
+- Export holds every run. Clear deletes only the Rhythm runs, and a Chords run survives.
+- The legend shows under the lane before and during a run, and the progression's chord names keep their case.
 - The count-in counts down its clicks.
 - Switching views stops a run. The view menu works by mouse and keyboard. The tuner button opens the tuner and closes it back to that view.
 

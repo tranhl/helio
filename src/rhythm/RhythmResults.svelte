@@ -2,8 +2,9 @@
 <script lang="ts">
   import { chordOf } from '../common/chords/chords.ts';
   import { gradeStrum } from './rhythm.ts';
-  import { barText, leanText, ms } from './text.ts';
-  import type { MatchedStrum, RunResult } from './rhythm.types.ts';
+  import { barText, leanText, ms, strumTitle } from './text.ts';
+  import RhythmKey from './RhythmKey.svelte';
+  import type { RunResult } from './rhythm.types.ts';
 
   interface Props {
     result: RunResult;
@@ -18,10 +19,6 @@
       .filter(Boolean)
       .join(', '),
   );
-  const dot = (strum: MatchedStrum) => {
-    const grade = gradeStrum(strum.offset);
-    return { grade, title: strum.offset === null ? 'missed' : `${grade}: ${ms(strum.offset)} ${strum.offset < 0 ? 'early' : 'late'}` };
-  };
 </script>
 
 <p class="results-head"><strong>{complete ? 'Run complete' : 'Run stopped'}</strong>{` · ${progression.label} · ${pattern.label} · ${bpm} bpm`}</p>
@@ -43,12 +40,9 @@
   {#each verdicts as verdict, i (i)}
     <li class={verdict.result === 'clean' ? 'clean' : 'issue'}>
       <span class="bar-num">{i + 1}</span><span class="bar-chord">{chordOf(verdict.chordId).name}</span><span class="bar-strums"
-        >{#each strums[i] as strum, j (j)}{@const d = dot(strum)}<span class="dot {d.grade}" title={d.title}></span>{/each}</span
+        >{#each strums[i] as strum, j (j)}<span class="dot {gradeStrum(strum.offset)}" title={strumTitle(strum.offset)}></span>{/each}</span
       ><span class="bar-verdict">{barText(verdict)}</span>
     </li>
   {/each}
 </ol>
-<p class="hint rhythm-legend">
-  <span class="dot tight"></span>within 30 ms <span class="dot close"></span>within 60 ms <span class="dot late"></span>early or late
-  <span class="dot missed"></span>missed
-</p>
+<RhythmKey />

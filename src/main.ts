@@ -12,6 +12,7 @@ import './common/chords/chord-diagram.css';
 import './common/controls.css';
 import './common/countdown.css';
 import './common/confetti.css';
+import './common/key.css';
 import './trainer/setup/chord-pool.css';
 import './settings/microphone/microphone.css';
 import './trainer/score/score.css';

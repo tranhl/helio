@@ -131,7 +131,7 @@ Every run you finish or stop is saved in this browser, together with your settin
 - a chord-by-chord strip for each run
 - where each chord stands (needs work, learning or solid), with its average change time
 
-**Export** downloads it all as JSON. **Clear** deletes the runs and chord progress but keeps your settings.
+**Export** downloads everything the app keeps, the Rhythm runs included, as JSON. **Clear** deletes the Chords runs and chord progress. It keeps your settings and your Rhythm runs.
 
 ### Practice order
 
@@ -156,8 +156,6 @@ Challenge runs update the cards too, so Practice already knows your weak chords.
 
 Strum a chord progression to a metronome, one chord a bar. `#rhythm` opens the view directly.
 
-This is an early version. Rhythm runs aren't saved to History yet.
-
 ### Set up a run
 
 | Setting | Choices |
@@ -179,7 +177,7 @@ A preset you change becomes *Custom*. Choosing *Custom* again after trying a pre
 
 A metronome counts in one bar, counting down as the Chords view does. Then you play.
 
-Every strum is timed against its slot in the pattern. The lane under the chord lights each one:
+Every strum is timed against its slot in the pattern. The lane under the chord lights each one, and a legend under the lane says what the colours mean:
 
 | Colour | The strum was |
 | --- | --- |
@@ -198,6 +196,19 @@ The app hears when you strum but not which way. The up and down arrows are a gui
 - clean bars
 - whether you lean ahead of or behind the beat, and how steady you are
 - each bar with what went wrong (*stray C♯ ringing*, *the B string not sounding*)
+
+### Rhythm history
+
+Every run that shows a result is saved in this browser: a run played to the end, and a run stopped after at least one bar. The History card, under the controls, shows:
+
+- the number of runs and the time practised
+- the share of strums on the beat, and of clean bars, over the last 10 runs
+- a chart of the strums on the beat in recent runs
+- the last 8 runs, each with its progression, pattern and tempo, and a dot for every strum in the legend's colours
+
+Hover a dot to see its bar, its chord and how far off the strum was.
+
+**Export** downloads everything the app keeps, the Chords history included, as JSON. **Clear** deletes the Rhythm runs only.
 
 ### The click
 
@@ -506,6 +517,7 @@ Everything is kept in `localStorage`. It stays on this device, in this browser. 
 | --- | --- |
 | `helio:runs:v1` | Chords runs, the newest 500 |
 | `helio:chords:v1` | The chord cards behind spaced repetition |
+| `helio:rhythm:v1` | Rhythm runs, the newest 200 |
 | `helio:settings:v1` | Settings |
 | `helio:practice:v1` | The practice log behind the contributions grid |
 | `helio:today:v1` | Today's plan |

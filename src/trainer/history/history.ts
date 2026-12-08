@@ -5,6 +5,7 @@ import type { Result } from '../attempt.types.ts';
 import type { RunRecord, RunSummary } from './history.types.ts';
 import type { Card, Cards } from './spaced.types.ts';
 import type { Settings } from '../../settings/settings.types.ts';
+import type { RhythmRecord } from '../../rhythm/history/history.types.ts';
 
 /**
  * Practice history, kept in this browser's localStorage next to the settings:
@@ -171,7 +172,7 @@ export function historyTotals(runs: RunRecord[]) {
   return { runs: runs.length, seconds, chords, recentAccuracy: scored ? correct / scored : null };
 }
 
-/** Everything stored, as one JSON-ready object. */
-export function exportData(settings: Settings, runs: RunRecord[], cards: Cards) {
-  return { app: 'helio', version: 1, exported: new Date().toISOString(), settings, runs, cards };
+/** Everything stored, as one JSON-ready object: the settings, the Chords runs and cards, and the Rhythm runs. */
+export function exportData(settings: Settings, runs: RunRecord[], cards: Cards, rhythm: RhythmRecord[]) {
+  return { app: 'helio', version: 1, exported: new Date().toISOString(), settings, runs, cards, rhythm };
 }

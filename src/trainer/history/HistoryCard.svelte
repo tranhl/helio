@@ -8,13 +8,15 @@
   import { historyTotals, runSummary } from './history.ts';
   import { averageTime, cardStatus } from './spaced.ts';
   import { history } from './history.svelte.ts';
-  import { runChordIds, settings } from '../../settings/settings.svelte.ts';
+  import { downloadEverything } from '../../app/export.svelte.ts';
+  import { runChordIds } from '../../settings/settings.svelte.ts';
   import TrendChart from './TrendChart.svelte';
   import type { Result } from '../attempt.types.ts';
   import type { RunRecord } from './history.types.ts';
   import type { CardStatus } from './spaced.types.ts';
 
   const RECENT_RUNS = 8;
+  const TREND_RUNS = 30;
   const RESULT_LABEL: Record<Result, string> = { correct: 'right', slow: 'too slow', wrong: 'wrong', buzz: 'buzzing', silent: 'nothing heard', skipped: 'skipped' };
   const STATUS_LABEL: Record<CardStatus, string> = { missed: 'Needs work', learning: 'Learning', solid: 'Solid', new: 'Not scored yet' };
   const ORDER_LABEL: Record<string, string | undefined> = { random: 'Shuffle', sequential: 'In order', focus: 'Focus' };
@@ -39,6 +41,21 @@
         if (!record.complete && record.planned) bits.push('stopped early');
         return { record, summary, meta: bits.join(' · ') };
       }),
+  );
+
+  // The trend: each timed run's average change time, against whole seconds, at least 2.
+  const timed = $derived(runs.filter((r) => runSummary(r).averageTime !== null).slice(-TREND_RUNS));
+  const top = $derived(timed.length < 2 ? 2 : Math.max(2, Math.ceil(Math.max(...timed.map((r) => runSummary(r).averageTime ?? 0)))));
+  const trend = $derived(
+    timed.map((record) => {
+      const summary = runSummary(record);
+      const value = summary.averageTime ?? 0; // every run here has one (see timed)
+      return {
+        value: formatSeconds(value),
+        height: value / top,
+        detail: `per change · ${summary.correct}/${summary.scored} right · ${formatWhen(record.started)} · ${runSetup(record)}`,
+      };
+    }),
   );
 
   const inRun = $derived(new Set(runChordIds()));
@@ -67,19 +84,8 @@
     return { result, title: `${chordLabel(chordOf(record.chords[i]))}: ${result ? RESULT_LABEL[result] : 'not scored'}${time}` };
   };
 
-  function exportHistory() {
-    const data = history.export($state.snapshot(settings));
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `helio-history-${new Date().toISOString().slice(0, 10)}.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
   function clearHistory() {
-    const ok = window.confirm('Delete all saved runs and chord progress from this browser? Your settings are kept. This can’t be undone.');
+    const ok = window.confirm('Delete all saved Chords runs and chord progress from this browser? Your settings and your Rhythm runs are kept. This can’t be undone.');
     if (ok) history.clear();
   }
 </script>
@@ -88,7 +94,7 @@
   <div class="card-head">
     <h2 id="runsHeading">History</h2>
     <div class="card-actions" id="historyActions" hidden={!hasRuns && !hasCards}>
-      <button type="button" class="btn ghost small" id="exportHistory" onclick={exportHistory}>Export</button>
+      <button type="button" class="btn ghost small" id="exportHistory" onclick={downloadEverything}>Export</button>
       <button type="button" class="btn ghost small" id="clearHistory" onclick={clearHistory}>Clear</button>
     </div>
   </div>
@@ -103,7 +109,7 @@
         </div>
       </div>
 
-      <TrendChart {runs} />
+      <TrendChart id="trend" caption="Average change time per run" axis={[`${top} s`, `${top / 2} s`, '0 s']} columns={trend} />
 
       <div>
         <h3 class="sub-head">Recent runs</h3>

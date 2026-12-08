@@ -1,0 +1,60 @@
+/*
+ * A legend: a row of swatches, each drawn as what it stands for is, beside what it means (see
+ * today/RunKey.svelte and rhythm/RhythmKey.svelte).
+ */
+.key-row {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.key-row li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key-swatch {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 2px solid var(--text);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Graded as a strum or a note is: on Rhythm's lane and in its dots, and on Today's strips. */
+.key-swatch.tight {
+  --grade: var(--good);
+}
+
+.key-swatch.close {
+  --grade: var(--info);
+}
+
+.key-swatch:is(.early, .late) {
+  --grade: var(--accent);
+}
+
+.key-swatch:is(.wrong, .missed) {
+  --grade: var(--bad);
+}
+
+.key-swatch:is(.tight, .close, .early, .late, .wrong) {
+  background: var(--grade);
+  border-color: var(--grade);
+  color: var(--accent-ink);
+}
+
+.key-swatch.missed {
+  border-color: var(--grade);
+  color: var(--grade);
+}

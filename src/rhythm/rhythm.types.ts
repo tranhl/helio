@@ -156,6 +156,8 @@ export interface RunResult {
 
 /** A run under way (see Rhythm.start). Times in seconds: `t0` on the audio clock, the rest in plan time. */
 export interface Run {
+  /** When it started, ms since epoch. */
+  started: number;
   ctx: AudioContext;
   plan: RunPlan;
   pattern: Pattern;

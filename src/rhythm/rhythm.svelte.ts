@@ -32,6 +32,8 @@ import {
 import { ensureAudio, play } from '../common/audio/audio.svelte.ts';
 import { mic } from '../common/audio/mic.svelte.ts';
 import { practice } from '../today/log/log.svelte.ts';
+import { rhythmHistory } from './history/history.svelte.ts';
+import { runRecord } from './history/history.ts';
 import { judgeLevel, settings, templates, updateSettings } from '../settings/settings.svelte.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
 import type { Settings } from '../settings/settings.types.ts';
@@ -146,6 +148,7 @@ class Rhythm {
     this.#metronome.schedule(clicks, settings.volume);
 
     this.#run = {
+      started: Date.now(),
       ctx,
       plan,
       pattern,
@@ -167,12 +170,12 @@ class Rhythm {
     this.status = settings.volume > 0 ? '' : 'The metronome is muted (Settings › Sound cues).';
   }
 
-  /** Stops the run; a run stopped partway still shows how its finished bars went. */
+  /** Stops the run; a run stopped partway still shows how its finished bars went, and is saved. */
   stop(message = '') {
     const run = this.#run;
     if (!run) return;
     this.#close();
-    if (run.verdicts.length) this.result = this.#results(run, false);
+    if (run.verdicts.length) this.#end(run, false);
     else this.progress = 0;
     this.status = message;
   }
@@ -181,9 +184,16 @@ class Rhythm {
     const run = this.#run;
     if (!run) return;
     this.#close();
-    this.result = this.#results(run, true);
+    this.#end(run, true);
     this.status = '';
     practice.record('rhythm', run.plan.length);
+  }
+
+  /** Shows how the run went, and saves it with the time played (the count-in left out). */
+  #end(run: Run, complete: boolean) {
+    this.result = this.#results(run, complete);
+    const seconds = Math.min(run.plan.length, Math.max(0, run.ctx.currentTime - run.t0));
+    rhythmHistory.record(runRecord(this.result, run.started, seconds));
   }
 
   #close() {
@@ -283,7 +293,7 @@ class Rhythm {
       progression: run.progression,
       pattern: run.pattern,
       bpm: run.bpm,
-      summary: timingSummary(matched),
+      summary: timingSummary(matched.strums.map((s) => s.offset), matched.extras.length),
       verdicts: run.verdicts,
       strums: run.verdicts.map((_, i) => matched.strums.filter((s) => s.bar === i)),
     };

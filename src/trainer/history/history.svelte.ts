@@ -1,8 +1,7 @@
 /** The player's saved runs and each chord's spaced-repetition card, kept in this browser. */
-import { addRun, clearHistory, exportData, loadCards, loadRuns, saveCards } from './history.ts';
+import { addRun, clearHistory, loadCards, loadRuns, saveCards } from './history.ts';
 import { review } from './spaced.ts';
 import type { RunRecord } from './history.types.ts';
-import type { Settings } from '../../settings/settings.types.ts';
 import type { Verdict } from '../attempt.types.ts';
 
 class History {
@@ -24,16 +23,11 @@ class History {
     saveCards(this.cards);
   }
 
-  /** Deletes every saved run and card (the settings are kept). */
+  /** Deletes every saved Chords run and card (the settings and the Rhythm runs are kept). */
   clear() {
     clearHistory();
     this.runs = [];
     this.cards = {};
-  }
-
-  /** Everything saved, with the settings, for downloading. */
-  export(settings: Settings) {
-    return exportData(settings, this.runs, this.cards);
   }
 }
 

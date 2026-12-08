@@ -113,7 +113,7 @@ test('heard strums are paired with the nearest slot, once each', () => {
   expect(extras.map((t) => Math.round(t * 1000))).toEqual([200, 700]);
   expect([0, 0.02, -0.05, 0.08, -0.1, null].map(gradeStrum)).toEqual(['tight', 'tight', 'close', 'late', 'early', 'missed']);
 
-  const summary = timingSummary({ strums, extras });
+  const summary = timingSummary(strums.map((s) => s.offset), extras.length);
   expect(summary).toMatchObject({ planned: 4, heard: 3, missed: 1, extra: 2, tight: 2, close: 0, onBeat: 0.5 });
   expect(summary.lean).toBeCloseTo(0.05, 5);
 });
