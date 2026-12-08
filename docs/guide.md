@@ -367,7 +367,7 @@ Once the block you're on is done or skipped, the plan moves on by itself five se
 - Today isn't missed until it's over.
 - The streak lights up once today counts.
 
-**The contributions grid** has a square for each day of the last year, darker the more you finished that day. Each of these is a contribution:
+**The activity grid** has a square for each day of the last year, darker the more you finished that day. Each of these is an activity:
 
 - a Chords run
 - a Rhythm run played to the end
@@ -519,7 +519,7 @@ Everything is kept in `localStorage`. It stays on this device, in this browser. 
 | `helio:chords:v1` | The chord cards behind spaced repetition |
 | `helio:rhythm:v1` | Rhythm runs, the newest 200 |
 | `helio:settings:v1` | Settings |
-| `helio:practice:v1` | The practice log behind the contributions grid |
+| `helio:practice:v1` | The practice log behind the activity grid |
 | `helio:today:v1` | Today's plan |
 | `helio:ladder:v1` | The tempo ladder |
 | `helio:drills:v1` | The picks in Drills |

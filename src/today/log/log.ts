@@ -1,13 +1,13 @@
 /**
  * The practice log, kept in this browser: for each day, how many things were finished (see
- * Activity) and how long they took. Each counts as a contribution on Today's grid, a square a
+ * Activity) and how long they took. Each counts as an activity on Today's grid, a square a
  * day for the last year, darker the more was done.
  */
 import { storageKey } from '../../common/storage.ts';
 import type { Activity, Cell, DayKey, DayLog, Grid, Level, PracticeLog, Streak, Totals } from './log.types.ts';
 
 export const LOG_KEY = storageKey('practice:v1');
-/** The contributions a day needs for each shade darker than none. */
+/** The activities a day needs for each shade darker than none. */
 export const LEVELS = [1, 3, 6, 10];
 /** Weeks on the grid: a year, and the week under way. */
 export const WEEKS = 53;
@@ -36,8 +36,8 @@ export function addDays(day: DayKey, days: number): DayKey {
 /** Days from one day to another: rounded, as a day a clock change touches is 23 or 25 hours long. */
 export const daysBetween = (from: DayKey, to: DayKey) => Math.round((dateOf(to).getTime() - dateOf(from).getTime()) / 86_400_000);
 
-/** A day's contributions. */
-export const contributions = (day: DayLog | undefined): number => Object.values(day?.counts ?? {}).reduce((sum, n) => sum + n, 0);
+/** A day's activities. */
+export const activities = (day: DayLog | undefined): number => Object.values(day?.counts ?? {}).reduce((sum, n) => sum + n, 0);
 
 export const levelOf = (count: number): Level => LEVELS.filter((least) => count >= least).length as Level;
 
@@ -90,7 +90,7 @@ export function gridOf(log: PracticeLog, today: DayKey, weeks = WEEKS): Grid {
     const column: Cell[] = [];
     for (let weekday = 0; weekday < 7; weekday++) {
       const day = addDays(first, week * 7 + weekday);
-      const count = contributions(log[day]);
+      const count = activities(log[day]);
       column.push({ day, count, seconds: log[day]?.seconds ?? 0, level: levelOf(count), future: day > today });
     }
     columns.push(column);
@@ -108,7 +108,7 @@ export function gridOf(log: PracticeLog, today: DayKey, weeks = WEEKS): Grid {
  * forgiven; two in a row end it. Today isn't missed until it's over.
  */
 export function streakOf(log: PracticeLog, today: DayKey): Streak {
-  const practised = (day: DayKey) => contributions(log[day]) > 0;
+  const practised = (day: DayKey) => activities(log[day]) > 0;
   const oldest = Object.keys(log).sort()[0] ?? today;
   let days = practised(today) ? 1 : 0;
   let missed = 0;
@@ -121,7 +121,7 @@ export function streakOf(log: PracticeLog, today: DayKey): Streak {
   return { days, today: practised(today) };
 }
 
-/** Contributions on the grid and today, and the days of the last seven with any. */
+/** Activities on the grid and today, and the days of the last seven with any. */
 export function totalsOf(grid: Grid, today: DayKey): Totals {
   const cells = grid.weeks.flat();
   const week = new Set(Array.from({ length: 7 }, (_, i) => addDays(today, -i)));

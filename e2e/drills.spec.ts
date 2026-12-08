@@ -67,7 +67,7 @@ test('drills: the spider walk in the order and from the fret picked climbs its o
   await expect(pattern.getByRole('button', { name: '1 4 2 3' })).toHaveAttribute('aria-pressed', 'true');
   await expect(fret.getByRole('button', { name: 'Fret 5' })).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/#today');
-  await expect(page.locator('#contribTitle')).toHaveText('1 contribution in the last year');
+  await expect(page.locator('#activityTitle')).toHaveText('1 activity in the last year');
 });
 
 test('drills: the tempo is set by hand; with the ladder off, runs are played at it and leave the ladder as it was', async ({ page }) => {

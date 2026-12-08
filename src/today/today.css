@@ -1,5 +1,5 @@
 /*
- * The Today view: the contributions grid, the day's plan block by block, the
+ * The Today view: the activity grid, the day's plan block by block, the
  * exercise played here, the bar shown while a block is played elsewhere; and a run's notes as
  * a strip of boxes (NoteStrip.svelte).
  */
@@ -9,9 +9,9 @@
   flex-wrap: nowrap;
 }
 
-/* The contributions grid: one hue, the accent, brighter the more was done. */
+/* The activity grid: one hue, the accent, brighter the more was done. */
 /* Squares as big as the card's width allows, between 10 and 16 px: a narrow screen scrolls. */
-.contrib {
+.activity {
   container-type: inline-size;
   --gap: 3px;
   --cell: clamp(10px, calc((100cqi - 40px) / 53 - var(--gap)), 16px);
@@ -21,7 +21,7 @@
   gap: 12px;
 }
 
-.contrib-head {
+.activity-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -29,17 +29,17 @@
   gap: 4px 16px;
 }
 
-.contrib-week {
+.activity-week {
   color: var(--muted);
   font-size: 13px;
 }
 
-.contrib-scroll {
+.activity-scroll {
   overflow-x: auto;
   padding-bottom: 4px;
 }
 
-.contrib-plot {
+.activity-plot {
   display: grid;
   grid-template-columns: auto max-content;
   grid-template-rows: auto auto;
@@ -48,7 +48,7 @@
   width: max-content;
 }
 
-.contrib-months {
+.activity-months {
   grid-column: 2;
   display: grid;
   grid-template-columns: repeat(var(--weeks), var(--cell));
@@ -58,7 +58,7 @@
   white-space: nowrap;
 }
 
-.contrib-days {
+.activity-days {
   grid-column: 1;
   grid-row: 2;
   display: grid;
@@ -69,7 +69,7 @@
   line-height: var(--cell);
 }
 
-.contrib-cells {
+.activity-cells {
   grid-column: 2;
   grid-row: 2;
   display: grid;
@@ -111,7 +111,7 @@
   outline-offset: -1px;
 }
 
-.contrib-tip {
+.activity-tip {
   position: absolute;
   z-index: 2;
   display: flex;
@@ -126,11 +126,11 @@
   pointer-events: none;
 }
 
-.contrib-tip.left {
+.activity-tip.left {
   transform: translate(-12px, calc(-100% - 8px));
 }
 
-.contrib-tip.right {
+.activity-tip.right {
   transform: translate(calc(-100% + 12px), calc(-100% - 8px));
 }
 

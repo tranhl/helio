@@ -82,7 +82,7 @@ class Drills {
     this.runner.frame(frame);
   }
 
-  /** A run played to the end: how it went (on the ladder, its next rung), and a contribution. */
+  /** A run played to the end: how it went (on the ladder, its next rung), and an activity. */
   #ran({ plan, results }: FinishedRun) {
     this.verdict = this.picks.ladder ? ladder.step(this.exercise, results) : judgeRun(results);
     this.runs += 1;

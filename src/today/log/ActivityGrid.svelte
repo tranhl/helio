@@ -1,5 +1,5 @@
 <!--
-  The contributions grid: a square for each day of the last year, a column a week, darker the
+  The activity grid: a square for each day of the last year, a column a week, darker the
   more was finished that day (see log.ts), and the streak of days practised. Hovering a day says
   what was done.
 -->
@@ -32,12 +32,12 @@
   const plural = (n: number, [one, many]: [string, string]) => `${n} ${n === 1 ? one : many}`;
   const dateLabel = (key: string) => dateOf(key).toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
-  /** What a day's square says on hover: its contributions, what they were, and the time they took. */
+  /** What a day's square says on hover: its activities, what they were, and the time they took. */
   function describe(cell: Cell): { head: string; detail: string } {
     const counts = practice.log[cell.day]?.counts ?? {};
     const parts = (Object.keys(NAMES) as Activity[]).filter((a) => counts[a]).map((a) => plural(counts[a] ?? 0, NAMES[a]));
     const minutes = Math.round(cell.seconds / 60);
-    const head = `${cell.count ? plural(cell.count, ['contribution', 'contributions']) : 'No contributions'} on ${dateLabel(cell.day)}`;
+    const head = `${cell.count ? plural(cell.count, ['activity', 'activities']) : 'No activities'} on ${dateLabel(cell.day)}`;
     return { head, detail: [parts.join(', '), minutes ? `${minutes} min` : ''].filter(Boolean).join(' · ') };
   }
 
@@ -62,32 +62,32 @@
   });
 </script>
 
-<div class="contrib" bind:this={root}>
-  <div class="contrib-head">
-    <h2 id="contribTitle">{plural(totals.year, ['contribution', 'contributions'])} in the last year</h2>
-    <span class="contrib-week" id="contribWeek">Practised {totals.week} of the last 7 days · {totals.today} today</span>
-    <span class="streak" class:lit={streak.today} id="contribStreak" title="Days you practised, in a row. A day off between two doesn't break it.">
+<div class="activity" bind:this={root}>
+  <div class="activity-head">
+    <h2 id="activityTitle">{plural(totals.year, ['activity', 'activities'])} in the last year</h2>
+    <span class="activity-week" id="activityWeek">Practised {totals.week} of the last 7 days · {totals.today} today</span>
+    <span class="streak" class:lit={streak.today} id="activityStreak" title="Days you practised, in a row. A day off between two doesn't break it.">
       <strong>{streak.days}</strong> day streak
     </span>
   </div>
-  <p class="hint streak-note" id="contribStreakNote">
+  <p class="hint streak-note" id="activityStreakNote">
     {#if streak.today}Today counts. A day off won't break it.
     {:else if streak.days}Anything you play today adds to it. A day off won't break it.
     {:else}Play anything to start a streak. A day off won't break it.{/if}
   </p>
-  <div class="contrib-scroll" bind:this={scroller}>
-    <div class="contrib-plot" style:--weeks={grid.weeks.length}>
-      <div class="contrib-months" aria-hidden="true">
+  <div class="activity-scroll" bind:this={scroller}>
+    <div class="activity-plot" style:--weeks={grid.weeks.length}>
+      <div class="activity-months" aria-hidden="true">
         {#each grid.months as month (month.week)}<span style:grid-column={month.week + 1}>{month.label}</span>{/each}
       </div>
-      <div class="contrib-days" aria-hidden="true">
+      <div class="activity-days" aria-hidden="true">
         {#each WEEKDAYS as name, i (i)}<span>{name}</span>{/each}
       </div>
       <div
-        class="contrib-cells"
-        id="contribGrid"
+        class="activity-cells"
+        id="activityGrid"
         role="img"
-        aria-label="{plural(totals.year, ['contribution', 'contributions'])} in the last year, {totals.today} today."
+        aria-label="{plural(totals.year, ['activity', 'activities'])} in the last year, {totals.today} today."
         {onpointerover}
         onpointerleave={() => (hover = null)}
       >
@@ -101,7 +101,7 @@
   </div>
   {#if hover}
     {@const text = describe(hover.cell)}
-    <div class="contrib-tip {hover.side}" id="contribTip" style:left="{hover.x}px" style:top="{hover.y}px">
+    <div class="activity-tip {hover.side}" id="activityTip" style:left="{hover.x}px" style:top="{hover.y}px">
       <strong>{text.head}</strong>
       {#if text.detail}<span>{text.detail}</span>{/if}
     </div>

@@ -203,7 +203,7 @@ src/settings/               Settings, and the settings every feature reads (defa
 src/tone/                   how distorted the guitar sounds; the offer to switch tone, and the heavy-distortion warning
 src/intro/                  the first-visit intro
 src/today/                  Today: the day's plan, the tempo ladder (shared with Drills), the exercises' notes, timing single notes against a click, the runner
-  log/                      the practice log every feature adds to, and the contributions grid
+  log/                      the practice log every feature adds to, and the activity grid
 src/drills/                 Drills: the spider walk on its own, on Today's tempo ladder or at a tempo set
 e2e/                        end-to-end tests (Playwright), fake microphone
 docs/                       the guide, and how the listening, timing and tests work

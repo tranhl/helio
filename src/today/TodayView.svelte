@@ -1,5 +1,5 @@
 <!--
-  The Today view: the contributions grid, and the day's plan, block by block (see
+  The Today view: the activity grid, and the day's plan, block by block (see
   today.svelte.ts). The scale is played here; each other block opens its own view (the spider
   walk, Drills), with a bar there leading back. Once the block under way is done, the next
   comes up by itself.
@@ -11,7 +11,7 @@
   import { navigation } from '../app/navigation.svelte.ts';
   import { openBlock } from './open.ts';
   import Check from '../common/Check.svelte';
-  import ContributionGrid from './log/ContributionGrid.svelte';
+  import ActivityGrid from './log/ActivityGrid.svelte';
   import ExerciseRun from './ExerciseRun.svelte';
   import MoveOn from './MoveOn.svelte';
   import Segmented from '../common/Segmented.svelte';
@@ -33,8 +33,8 @@
     </p>
   </div>
 
-  <section class="lesson-part today-part" aria-labelledby="contribTitle">
-    <ContributionGrid />
+  <section class="lesson-part today-part" aria-labelledby="activityTitle">
+    <ActivityGrid />
   </section>
 
   <section class="lesson-part today-part" aria-labelledby="todayPlanTitle">

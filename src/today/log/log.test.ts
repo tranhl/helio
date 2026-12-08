@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addDays, backfill, contributions, dayKey, gridOf, levelOf, logActivity, sanitizeLog, streakOf, totalsOf } from './log.ts';
+import { addDays, backfill, activities, dayKey, gridOf, levelOf, logActivity, sanitizeLog, streakOf, totalsOf } from './log.ts';
 import type { PracticeLog } from './log.types.ts';
 
 test('a day is the date where the player is, and days add across months and years', () => {
@@ -8,14 +8,14 @@ test('a day is the date where the player is, and days add across months and year
   expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
 });
 
-test('each thing finished adds a contribution to its day, and the seconds it took', () => {
+test('each thing finished adds an activity to its day, and the seconds it took', () => {
   let log: PracticeLog = {};
   log = logActivity(log, '2026-12-07', 'chords', 95.4);
   log = logActivity(log, '2026-12-07', 'chords', 60);
   log = logActivity(log, '2026-12-07', 'exercise');
   expect(log['2026-12-07']).toEqual({ counts: { chords: 2, exercise: 1 }, seconds: 155 });
-  expect(contributions(log['2026-12-07'])).toBe(3);
-  expect(contributions(log['2026-12-08'])).toBe(0);
+  expect(activities(log['2026-12-07'])).toBe(3);
+  expect(activities(log['2026-12-08'])).toBe(0);
 });
 
 test('a day is shaded by how much was done', () => {

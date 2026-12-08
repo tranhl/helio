@@ -4,7 +4,7 @@
 export type DayKey = string;
 
 /**
- * Something finished, which counts as a contribution on the grid: a Chords run, a Rhythm run
+ * Something finished, which counts as an activity on the grid: a Chords run, a Rhythm run
  * played to the end, a run of a scale box in a lesson, a lesson finished, a run of an exercise
  * in Today, and the day's whole plan.
  */
@@ -37,7 +37,7 @@ export interface Grid {
   months: { label: string; week: number }[];
 }
 
-/** The grid's numbers: contributions in the whole grid and today, and the days practised in the last seven. */
+/** The grid's numbers: activities in the whole grid and today, and the days practised in the last seven. */
 export interface Totals {
   year: number;
   today: number;
