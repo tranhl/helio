@@ -210,6 +210,8 @@ export class MicListener {
   frameSpan = 0.34;
   /** The device in use, once started. */
   deviceId: string | null = null;
+  /** Told when it starts and stops listening, for diagnostics: null unless they're on. */
+  watch: ((listening: boolean) => void) | null = null;
   stream: MediaStream | null = null;
   source: MediaStreamAudioSourceNode | null = null;
   analyser: AnalyserNode | null = null;
@@ -270,9 +272,11 @@ export class MicListener {
     this.onsets = new OnsetDetector(ctx.sampleRate, { threshold: this.onsetThreshold });
     this.active = true;
     this.timer = window.setInterval(() => this.process(), FRAME_MS);
+    this.watch?.(true);
   }
 
   stop() {
+    if (this.active) this.watch?.(false);
     clearInterval(this.timer);
     this.timer = undefined;
     this.source?.disconnect();

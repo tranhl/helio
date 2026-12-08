@@ -63,6 +63,7 @@ npx playwright install chromium
 | `npm test` | Runs the unit tests (Vitest) |
 | `npm run test:watch` | Reruns the unit tests on every change |
 | `npm run test:e2e` | Runs the end-to-end tests (Playwright, headless Chromium) |
+| `npm run replay -- <report> <capture>` | Replays a capture from `helioDiagnose()` through the echo canceller as the code has it now (see [Checking it yourself](docs/timing.md#checking-it-yourself)) |
 | `npm run build` | Builds the GitHub Pages site into `_site/` |
 | `npm run preview` | Serves the built site on <http://localhost:8765> |
 
@@ -83,7 +84,7 @@ A feature still being tried out gets a flag in `env.ts` that lists the environme
 
 | Flag | On in | What it is |
 | --- | --- | --- |
-| `audioDiagnostics` | dev | Logs audio problems to the console, and records what the page plays and how each of its sounds was heard back (`helioRecording()`, `helioUnderruns()`, `helioEchoes()`) |
+| `audioDiagnostics` | dev | Logs audio problems to the console, and records what the page plays and how each of its sounds was heard back (`helioRecording()`, `helioUnderruns()`, `helioEchoes()`). `helioDiagnose()` downloads a report and a capture of the last 30 s the echo canceller was given, to replay offline. All of it is kept in memory and only ever downloaded: nothing is sent anywhere. |
 
 ### Tests
 
@@ -156,6 +157,9 @@ src/common/                 what every feature uses
     notes.ts                the plucked notes a lesson plays
     sync.ts                 the frame loop: drawing in time with what's heard
     echo.ts                 takes the app's own sounds out of what the microphone hears
+    capture.ts              dev only: keeps what the echo canceller is given and does, for helioDiagnose()
+    replay.ts               gives a fresh echo canceller what a capture says the app's was given
+    wav.ts                  WAV files of 32-bit floats, written and read
     mic.svelte.ts           the microphone: asking for it, letting it go while the player is away, level, gate
     listener.ts             microphone capture, per-frame analysis, strum onsets
     fft.ts                  radix-2 FFT
@@ -164,7 +168,7 @@ src/common/                 what every feature uses
     note-ear.ts             hears single notes, for the lessons that ask for one at a time
     response.ts             how quickly the live feedback follows the sound
     buzz.ts                 fret-buzz measure
-    diagnostics.ts          dev only: logs audio problems, records what's played and heard back
+    diagnostics.ts          dev only: logs audio problems, records what's played and heard back, helioDiagnose()
     testing/                for the tests: a synthesized guitar, strums under twelve playing conditions, and a room the app's sounds come back through
 src/trainer/                Chords
   trainer.svelte.ts         a run, from Start to the saved result
@@ -208,6 +212,7 @@ src/today/                  Today: the day's plan, the tempo ladder (shared with
   log/                      the practice log every feature adds to, and the activity grid
 src/drills/                 Drills: the spider walk on its own, on Today's tempo ladder or at a tempo set
 e2e/                        end-to-end tests (Playwright), fake microphone
+scripts/replay-echo.ts      npm run replay: replays a capture from helioDiagnose() through the echo canceller
 docs/                       the guide, and how the listening, timing and tests work
 .github/                    CI: unit and end-to-end tests, then deploy to GitHub Pages
 ```

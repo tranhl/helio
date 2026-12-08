@@ -10,7 +10,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "replay": "node scripts/replay-echo.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

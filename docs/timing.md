@@ -108,4 +108,54 @@ With headphones on no click comes back, and there's nothing to take out.
 
 ### Checking it yourself
 
-In dev, run `helioEchoes()` in the console. It lists how each of the last 200 sounds was heard: how much of the audio its echo explained, the delay, the drift, and how much the guitar has been in its way.
+In dev (`npm run dev`), the console has two helpers for the canceller:
+
+- `helioEchoes()` lists how each sound in the log was heard: how much of the audio its echo explained, the delay, the drift, and how much the guitar has been in its way.
+- `helioDiagnose()` downloads a report and a capture of what the canceller was given, and prints a summary. One capture from a machine where the canceller fails shows why each sound was or wasn't taken out, and replays offline.
+
+**Capture a problem.**
+
+1. Reload the page.
+2. Start a run within a few seconds, and play.
+3. Run `helioDiagnose()` in the console before 30 seconds have passed since the reload.
+
+The capture then holds everything the canceller was given, and a replay hears it as the app did. A later capture holds the last 30 seconds only, and a replay of it starts afresh where it starts. Chrome may ask to allow the second download.
+
+**The report**, `helio-diagnosis-<time>.json`, holds:
+
+- Where it ran: the user agent, the platform, the environment and the time.
+- The audio context: its sample rate, base and output latency, state, current time, output device (`sinkId`), output timestamp, and Chrome's playback stats.
+- The microphone: whether it's on, and, as it is or as it was when it last started or stopped, the track's label, `getSettings()`, `getConstraints()` and `getCapabilities()`, the input latency handed to the canceller and whether it came from the track or is the default, the analyser's frame size, and each device listed (kind and label).
+- The canceller: its tuning constants, the delay it's told to expect and its parts, the drift, its counts, and what it knows of each sound (whether an echo is learned, its hearings, delay, loudness, noise, how much of it has been where expected, and the times it was missing).
+- A log of the last 1000 things that happened, on the audio clock. It has each sound played, and each search for a sound not yet heard, found or not, with the numbers that decided it. It has each hearing, each echo forgotten, and each reset. It also has the microphone starting and stopping, the context's state, underruns, gaps in the audio, frames that slipped, and changes to the delay the canceller is told to expect.
+- How the frames came: how many were cleaned, how far apart on average and at most, how long each is, how many left a gap in the audio, and how many slipped.
+- The capture's layout: its sample rate, the sample on the audio clock it starts at, what each channel holds, where gaps were filled with silence, whether it holds every frame, and every sound, frame and reset the canceller was given over it. A frame that slipped is kept whole, since it can't be cut from the audio as heard.
+
+**The capture**, `helio-capture-<time>.wav`, is the last 30 seconds the canceller was given, in 32-bit floats so that a quiet echo isn't lost. Any audio editor opens it.
+
+| Channel | What it holds |
+| --- | --- |
+| 1 | The microphone as heard, before the canceller. Frames overlap, so each one's new samples are placed by its end on the audio clock. |
+| 2 | The same, once the canceller has taken the app's sounds out. Each sample is as the canceller left it the first time it was given. |
+| 3 | The app's sounds as played, where they were played. |
+
+**Read the log.** A sound that was never taken out leaves one of these in the log:
+
+| Entry | What it means |
+| --- | --- |
+| `searched` with `found: false` | The sound as played explained too little of the audio where it was looked for (`explained` against `needed`), or the best match didn't stand out from the rest of the search (`standsOut` against `mustStandOut`). `window` is where it was looked for, in seconds after it was played, and `delay` is where the best match was. |
+| `late` | No frame came in time to look for it: by the time one held all of where it may start, that start had left the frame. |
+| `unseen` | It was found, but no frame held all of its echo at once. The frames came too far apart. |
+| `forgotten` | It was expected, and missing twice running. |
+
+A `slipped` entry is worth a look too. It marks a frame that doesn't match the audio before it where the two overlap, so the count of samples has slipped. The canceller then places each sound in that frame off by the slip. The end-to-end tests see it in a frame or two a run. There the microphone hears exact silence between clicks, and in silence the listener counts by the audio clock instead of by the audio.
+
+**Replay a capture.** Run:
+
+```bash
+npm run replay -- helio-diagnosis-<time>.json helio-capture-<time>.wav
+```
+
+It gives a fresh canceller the same sounds, frames and resets in the same order (`src/common/audio/replay.ts`), with the canceller as the code has it now. It prints a table of what the app and the replay made of each sound, and says whether the replay heard every sound as the app did. Use it to try a change to the canceller on the audio it failed on.
+
+**Privacy and cost.** Nothing is sent anywhere. The diagnostics are on in dev only, under the `audioDiagnostics` flag. With the flag off, nothing is recorded: the canceller's and the microphone's hooks stay empty, and the canceller runs as fast as without them. With it on, everything is kept in memory in fixed amounts: 30 seconds of audio, what the canceller was given over it, and 1000 log entries. It is written only when you run `helioDiagnose()`, as two downloads to your own machine.

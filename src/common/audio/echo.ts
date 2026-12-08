@@ -18,7 +18,7 @@
  * is forgotten.
  */
 import { fft } from './fft.ts';
-import type { Echo, EchoStats, Fit, Hearing, Sounding } from './echo.types.ts';
+import type { Echo, EchoState, EchoStats, EchoWatch, Fit, Sounding } from './echo.types.ts';
 
 const LEAD = 0.005; // seconds kept before a sound arrives: where it's first found is only close
 const TAIL = 0.1; // seconds of the room's answer kept after it ends
@@ -46,13 +46,16 @@ const THERE = 0.3; // how fast an echo's being where it's expected follows each 
 const LOST = 0.3;
 const TAPS = 8; // samples either side a shift by a fraction of a sample is worked out from
 
+/** The constants above, by name: for diagnostics. */
+export const TUNING = { LEAD, TAIL, HEAD, REACH, NEAR, SEARCH, AROUND, FOUND, STANDS_OUT, CLEAN, KEEP, CLEAR, FOLLOW, QUIET, NOISE, GAIN, DRIFT, LATE, GONE, TIE, TIES, ALIKE, THERE, LOST, TAPS };
+
 /** An echo not heard yet, or forgotten. */
 const UNHEARD: Omit<Echo, 'dry'> = { shape: null, heard: 0, rival: null, delay: null, gain: 1, noise: 0, there: 1, at: 0, missing: 0 };
 
 export class EchoCanceller {
   readonly stats: EchoStats = { learned: 0, settled: 0, missing: 0 };
-  /** Told of each sound once it's all been heard, for diagnostics. */
-  watch: ((hearing: Hearing) => void) | null = null;
+  /** Told of what it's given and what it does, for diagnostics: null, and nothing is, unless they're on. */
+  watch: EchoWatch | null = null;
   /** Seconds from a sound being played to it reaching the audio, as the browser reports it: where the first is looked for. */
   latency: number | null = null;
   #sampleRate: number;
@@ -85,7 +88,9 @@ export class EchoCanceller {
     if (!echo) this.#echoes.set(dry, (echo = { dry, ...UNHEARD }));
     const sounding: Sounding = { echo, at: at * this.#sampleRate, level, found: false, out: null, from: 0, settled: false };
     this.#sounding.push(sounding);
+    this.watch?.event({ kind: 'played', dry, at, level });
     return (now) => {
+      this.watch?.event({ kind: 'calledOff', dry, at, now });
       if (now * this.#sampleRate < sounding.at) this.#sounding = this.#sounding.filter((s) => s !== sounding);
     };
   }
@@ -99,6 +104,28 @@ export class EchoCanceller {
     for (const sounding of this.#sounding) Object.assign(sounding, { found: false, out: null, settled: false });
     this.#drift = 0;
     this.#drifts = 0;
+    this.watch?.event({ kind: 'reset' });
+  }
+
+  /** What it knows now: for diagnostics. */
+  state(): EchoState {
+    const sr = this.#sampleRate;
+    return {
+      latency: this.latency,
+      driftPpm: (this.#drift / sr) * 1e6,
+      stats: { ...this.stats },
+      sounds: [...this.#echoes.values()].map((e) => ({
+        dry: e.dry,
+        learned: e.shape !== null,
+        heard: e.heard,
+        delay: e.delay === null ? null : (e.delay + this.#lead) / sr,
+        gain: e.gain,
+        noise: e.noise,
+        there: e.there,
+        missing: e.missing,
+        lastHeard: e.at / sr,
+      })),
+    };
   }
 
   /**
@@ -108,7 +135,9 @@ export class EchoCanceller {
    */
   clean(samples: Float32Array, end: number): void {
     const start = end - samples.length;
+    this.watch?.given(samples, end, this.latency);
     this.#sounding = this.#sounding.filter((s) => this.#hear(samples, start, s));
+    this.watch?.cleaned(samples, end);
   }
 
   /** One sound in the newest audio; false once it's behind it. */
@@ -120,14 +149,22 @@ export class EchoCanceller {
       // Not heard yet. Once all of where it may start is in, it's found by the sound as played.
       const [lo, hi] = this.#search(e, s, samples.length);
       if (s.at + hi + e.dry.length > end) return true;
-      if (s.at + lo < start || !this.#find(samples, start, s, lo, hi)) return false;
+      if (s.at + lo < start) {
+        this.watch?.event({ kind: 'late', dry: e.dry, at: s.at / this.#sampleRate, window: [lo / this.#sampleRate, hi / this.#sampleRate] });
+        return false;
+      }
+      if (!this.#find(samples, start, s, lo, hi)) return false;
     }
     if (e.delay === null) return false;
     const from = s.at + e.delay + (this.#drift * (s.at - e.at)) / this.#sampleRate;
     const margin = this.#reach + TAPS + 2;
     if (from - margin >= end) return true; // still to come
     if (!s.settled && from + span + margin <= end) {
-      if (from - margin < start) return false; // never seen whole
+      if (from - margin < start) {
+        // Never seen whole.
+        this.watch?.event({ kind: 'unseen', dry: e.dry, at: s.at / this.#sampleRate });
+        return false;
+      }
       if (e.shape) this.#settle(samples, start, s, from);
       else this.#keep(samples, start, s, from);
     } else if (e.shape && e.there >= LOST && !s.out && !s.settled) {
@@ -201,7 +238,23 @@ export class EchoCanceller {
     const explained = energy > 0 ? match[best] ** 2 / (dryEnergy * energy) : 0;
     const rest = Float64Array.from(match).sort()[lags >> 1];
     const wide = hi - lo > 4 * NEAR * this.#sampleRate;
-    if (explained < FOUND || (wide && match[best] < STANDS_OUT * rest)) return false;
+    const missed = explained < FOUND || (wide && match[best] < STANDS_OUT * rest);
+    const sr = this.#sampleRate;
+    this.watch?.event({
+      kind: 'searched',
+      dry: e.dry,
+      at: s.at / sr,
+      search: {
+        window: [lo / sr, hi / sr],
+        delay: (start + first + best - s.at) / sr,
+        explained,
+        needed: FOUND,
+        standsOut: rest > 0 ? match[best] / rest : null,
+        mustStandOut: wide ? STANDS_OUT : null,
+        found: !missed,
+      },
+    });
+    if (missed) return false;
     e.delay = start + first + best - this.#lead - s.at;
     e.at = s.at;
     s.found = true;
@@ -223,6 +276,7 @@ export class EchoCanceller {
     e.missing = 0;
     s.settled = true;
     this.stats.learned++;
+    this.watch?.event({ kind: 'kept', dry: e.dry, at: s.at / this.#sampleRate, delay: (whole - s.at + this.#lead) / this.#sampleRate });
   }
 
   /** A sound heard whole: lined up with its echo, taken out as heard, and learned from if the echo all but explains it. */
@@ -239,6 +293,7 @@ export class EchoCanceller {
       Object.assign(e, UNHEARD);
       s.out = null;
       s.settled = true;
+      this.watch?.event({ kind: 'forgotten', dry: e.dry, at: s.at / this.#sampleRate });
       return;
     }
     const seconds = (s.at - e.at) / this.#sampleRate;
@@ -275,17 +330,21 @@ export class EchoCanceller {
     s.out = e.there < LOST ? null : scaled(delayed(shape, from + off - s.from), s.level * e.gain);
     s.settled = true;
     this.stats.settled++;
-    this.watch?.({
-      at: s.at / this.#sampleRate,
-      length: e.dry.length / this.#sampleRate,
-      explained: fit.explained,
-      clear: fit.gain > 0 && fit.explained >= CLEAR,
-      off,
-      loud: fit.gain / expected,
-      delay: (from + off - s.at + this.#lead) / this.#sampleRate,
-      driftPpm: (this.#drift / this.#sampleRate) * 1e6,
-      noise: e.noise,
-      there: e.there,
+    this.watch?.event({
+      kind: 'heard',
+      dry: e.dry,
+      hearing: {
+        at: s.at / this.#sampleRate,
+        length: e.dry.length / this.#sampleRate,
+        explained: fit.explained,
+        clear: fit.gain > 0 && fit.explained >= CLEAR,
+        off,
+        loud: fit.gain / expected,
+        delay: (from + off - s.at + this.#lead) / this.#sampleRate,
+        driftPpm: (this.#drift / this.#sampleRate) * 1e6,
+        noise: e.noise,
+        there: e.there,
+      },
     });
 
     if (fit.gain > 0 && 1 - fit.explained < CLEAN) {

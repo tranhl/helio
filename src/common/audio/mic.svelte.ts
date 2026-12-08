@@ -8,6 +8,8 @@
  */
 import { MicListener, ONSET_THRESHOLD } from './listener.ts';
 import { ensureAudio, forgetEchoes, unecho } from './audio.svelte.ts';
+import { watchMic } from './diagnostics.ts';
+import { enabled } from '../env.ts';
 import { settings, updateSettings } from '../../settings/settings.svelte.ts';
 import type { ToneName } from './chroma.types.ts';
 import type { Frame } from './listener.types.ts';
@@ -189,6 +191,7 @@ class Microphone {
         unecho(samples, end, listener.inputLatency);
       },
     }));
+    if (enabled('audioDiagnostics')) watchMic(listener);
     listener.gateDb = settings.gateDb;
     listener.onsetThreshold = ONSET_THRESHOLD[settings.tone];
     this.#setState('pending');

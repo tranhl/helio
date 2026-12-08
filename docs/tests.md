@@ -114,6 +114,16 @@ Why two misses are allowed: on the two lowest strings, a note that starts just a
 
 The frame tests check that frames are counted on by the audio they share, whatever the clock says, and not at all when they share none.
 
+### The echo canceller's diagnostics
+
+`src/common/audio/capture.test.ts`, `wav.test.ts` and `replay.test.ts` check what `helioDiagnose()` keeps and how it's replayed.
+
+- Overlapping frames are stitched into the audio as heard, and as cleaned. Audio never given between two frames is silence, and is noted. Only the last of the audio is kept, and a capture that has lost its first frames says so.
+- The app's sounds are placed where they were played, cut short where they were called off, and left out if called off before they began.
+- The log keeps its last entries, each sound by name. A click that never comes back leaves a search in the log each time it's played, with the numbers that decided it. A click whose frames came too late is noted as late, beside the gap they left.
+- A WAV file of three channels of 32-bit floats reads back sample for sample, the quietest included. A 16-bit one is refused.
+- A run with a gap, a reset, a frame counted a block late and clicks called off is captured, written to its two files, read back and replayed through a fresh canceller. The replay's log matches the app's, hearing for hearing. A capture of only the last of a run is replayed from where it starts, and finds the clicks afresh.
+
 ### Counting down and drawing in time
 
 - The countdown counts a count-in's four clicks 4 down to 1, from the first click, draining as they go. It counts seconds 3 2 1.
@@ -266,3 +276,4 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 
 - Each number of a count-in, in Chords, Rhythm and Drills, reaches the screen within a refresh of its click, as the browser says it's heard. So does each note lit as due in Drills.
 - With everything the app plays fed back into its microphone, each click of a Drills run is found, learned from, and explained by its echo, click after click, with the delay not moving.
+- The same way, `helioDiagnose()` during a bar of Rhythm downloads a report and a capture with the same time in their names. The report has the clicks played and heard, the microphone's settings and how the frames came. The capture has three channels, with the clicks on the microphone's and on the played one. Replayed, it is heard as the app heard it.

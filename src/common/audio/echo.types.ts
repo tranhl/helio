@@ -75,3 +75,75 @@ export interface Hearing {
   /** How much of it has been where it's expected, lately (1 = all of it). */
   there: number;
 }
+
+/** How a search for a sound not yet heard went: the numbers that decided it (times in seconds after it was played). */
+export interface Search {
+  /** Where it was looked for. */
+  window: [number, number];
+  /** Where the best match begins. */
+  delay: number;
+  /** The share of the audio there the sound as played explains, against the share it must. */
+  explained: number;
+  needed: number;
+  /**
+   * How many times over the rest of the search the best match stands out, against how many it
+   * must: `standsOut` is null where the rest is silent, `mustStandOut` where the search is
+   * narrow enough not to ask.
+   */
+  standsOut: number | null;
+  mustStandOut: number | null;
+  found: boolean;
+}
+
+/** What a canceller is told and does, as it happens, for diagnostics (see EchoWatch). `dry` is the sound, `at` when it's played (seconds on the audio clock). */
+export type EchoEvent =
+  | { kind: 'played'; dry: Float32Array; at: number; level: number }
+  | { kind: 'calledOff'; dry: Float32Array; at: number; now: number }
+  /** Every echo forgotten (see EchoCanceller.reset). */
+  | { kind: 'reset' }
+  /** A sound not yet heard, looked for by the sound as played. */
+  | { kind: 'searched'; dry: Float32Array; at: number; search: Search }
+  /** A sound not yet heard, never looked for: by the time a frame held all of where it may start, the start had left it. */
+  | { kind: 'late'; dry: Float32Array; at: number; window: [number, number] }
+  /** A sound's first hearing, kept as its echo (and not taken out itself), `delay` seconds after it was played. */
+  | { kind: 'kept'; dry: Float32Array; at: number; delay: number }
+  | { kind: 'heard'; dry: Float32Array; hearing: Hearing }
+  /** A sound due, but never in one frame whole: frames came too far apart. Nothing was taken out. */
+  | { kind: 'unseen'; dry: Float32Array; at: number }
+  /** A sound expected and missing too many times running: its echo forgotten. */
+  | { kind: 'forgotten'; dry: Float32Array; at: number };
+
+/** Set as a canceller's `watch`, to be told what it's given and what it does: for diagnostics. */
+export interface EchoWatch {
+  event(event: EchoEvent): void;
+  /** Each frame as it's given, with the delay the canceller was told to expect then (seconds)… */
+  given(samples: Float32Array, end: number, latency: number | null): void;
+  /** …and once the app's sounds are out of it. The samples are only valid during the call. */
+  cleaned(samples: Float32Array, end: number): void;
+}
+
+/** What a canceller knows of one sound, now (see EchoCanceller.state). */
+export interface SoundState {
+  dry: Float32Array;
+  /** Whether an echo has been learned, and how many hearings it's averaged over. */
+  learned: boolean;
+  heard: number;
+  /** Seconds from playing it to hearing it, as last heard; null until it's been found. */
+  delay: number | null;
+  /** How loud it arrives against its echo, how much else has been in its way, and how much of it has been where it's expected, lately (see Echo). */
+  gain: number;
+  noise: number;
+  there: number;
+  /** Times running it was expected and wasn't there, and when it was last heard (seconds on the audio clock). */
+  missing: number;
+  lastHeard: number;
+}
+
+/** What a canceller knows, now (see EchoCanceller.state). */
+export interface EchoState {
+  /** The delay it was last told to expect (seconds), and how fast the delay is drifting (parts per million). */
+  latency: number | null;
+  driftPpm: number;
+  stats: EchoStats;
+  sounds: SoundState[];
+}

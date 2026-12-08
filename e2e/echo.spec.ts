@@ -1,4 +1,9 @@
+import { readFile } from 'node:fs/promises';
+import type { Download } from '@playwright/test';
 import { test, expect } from './fixtures.ts';
+import { readWav } from '../src/common/audio/wav.ts';
+import { replay } from '../src/common/audio/replay.ts';
+import type { DiagnosticReport } from '../src/common/audio/diagnostics.types.ts';
 import './echo.spec.types.ts';
 
 const DELAY = 0.06; // seconds from the app playing a sound to the microphone hearing it
@@ -60,4 +65,56 @@ test("echo: the app's click, heard back by the microphone, is found, learned ove
     expect(Math.abs(hearing.off), 'samples the delay moved between hearings').toBeLessThan(1);
   }
   expect(stats.learned, 'hearings learned from').toBeGreaterThanOrEqual(hearings.length);
+});
+
+test('echo: helioDiagnose() downloads a report of a bar of Rhythm and a capture of what the microphone heard, which replays as it was heard', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('helio:settings:v1', JSON.stringify({ introDone: true, progression: 'pop', pattern: 'quarters', bpm: 120, repeats: 1 })),
+  );
+  await page.goto('/#rhythm');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  await page.locator('#rhythmStart').click();
+  const stage = page.locator('#rhythmStage');
+  await expect(stage).toHaveAttribute('data-downbeat', /\d/);
+  // The bar counted in, and the first bar.
+  const downbeat = Number(await stage.getAttribute('data-downbeat'));
+  await page.waitForFunction((at) => performance.now() > at + 2300, downbeat, { timeout: 10_000 });
+
+  const downloads: Download[] = [];
+  page.on('download', (download) => downloads.push(download));
+  await page.evaluate(() => window.helioDiagnose().then(() => {}));
+  await expect.poll(() => downloads.length).toBe(2);
+  const [json, wav] = [...downloads].sort((a, b) => a.suggestedFilename().localeCompare(b.suggestedFilename())).reverse();
+  expect(json.suggestedFilename()).toMatch(/^helio-diagnosis-\d{8}-\d{6}\.json$/);
+  expect(wav.suggestedFilename(), 'the same time in both names').toBe(json.suggestedFilename().replace('diagnosis', 'capture').replace('.json', '.wav'));
+  const report: DiagnosticReport = JSON.parse(await readFile(await json.path(), 'utf8'));
+  const capture = readWav(await readFile(await wav.path()));
+
+  const played = report.log.filter((entry) => entry.kind === 'played');
+  const hearings = report.log.flatMap((entry) => (entry.kind === 'heard' ? [entry.hearing] : []));
+  console.log(
+    `diagnose: ${played.length} sounds played, ${hearings.length} heard whole; frames ${(report.cadence.meanInterval * 1000).toFixed(1)} ms apart on average, ` +
+      `${(report.cadence.longestInterval * 1000).toFixed(1)} at most, ${report.cadence.slipped} slipped; mic settings ${JSON.stringify(report.microphone.track?.settings)}`,
+  );
+  expect(new Set(played.map((entry) => 'sound' in entry && entry.sound)), 'the clicks, by name').toEqual(new Set(['click (accent)', 'click']));
+  expect(hearings.length, 'clicks heard whole: the count-in and the first bar, but for the first of each').toBeGreaterThanOrEqual(4);
+  expect(report.canceller.sounds.map((sound) => sound.name).sort()).toEqual(['click', 'click (accent)']);
+  expect(report.canceller.sounds.every((sound) => sound.learned)).toBe(true);
+  expect(report.microphone.track?.settings, "the microphone's settings").toBeTruthy();
+  expect(report.microphone.track?.frame.samples).toBeGreaterThanOrEqual(16384);
+  expect(report.cadence.frames, 'frames cleaned').toBeGreaterThan(50);
+  expect(report.cadence.meanInterval, 'seconds between frames').toBeGreaterThan(0.02);
+  expect(report.cadence.meanInterval).toBeLessThan(0.1);
+  expect(report.cadence.frameLength).toBe(report.microphone.track!.frame.seconds);
+
+  expect(capture.channels, 'the mic as heard, once cleaned, and the sounds as played').toHaveLength(3);
+  expect(capture.sampleRate).toBe(report.capture.sampleRate);
+  expect(capture.channels[0].length).toBe(report.capture.length);
+  const loudest = (channel: Float32Array) => channel.reduce((most, v) => Math.max(most, Math.abs(v)), 0);
+  expect(loudest(capture.channels[0]), 'the clicks, heard back').toBeGreaterThan(0.01);
+  expect(loudest(capture.channels[2]), 'the clicks, as played').toBeGreaterThan(0.01);
+
+  // Played back through a fresh canceller, the capture is heard as the app heard it.
+  expect(report.capture.complete).toBe(true);
+  expect(replay(report, capture.channels).hearings).toEqual(hearings);
 });

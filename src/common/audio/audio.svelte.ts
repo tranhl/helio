@@ -8,7 +8,7 @@ import type { CueKind } from './cues.types.ts';
 import type { LastCue } from './diagnostics.types.ts';
 import type { Play } from './audio.types.ts';
 import { settings } from '../../settings/settings.svelte.ts';
-import { watchAudio, watchEchoes } from './diagnostics.ts';
+import { watchAudio } from './diagnostics.ts';
 import { enabled } from '../env.ts';
 
 let ctx: AudioContext | null = null;
@@ -28,10 +28,7 @@ export function ensureAudio(): AudioContext {
     audio.running = context.state === 'running';
     ctx = context;
     canceller = new EchoCanceller(context.sampleRate);
-    if (enabled('audioDiagnostics')) {
-      watchAudio(context, () => lastCue);
-      watchEchoes(canceller);
-    }
+    if (enabled('audioDiagnostics')) watchAudio(context, canceller, () => lastCue);
   }
   resumeAudio();
   return ctx;
