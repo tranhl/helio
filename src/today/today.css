@@ -111,23 +111,6 @@
   outline-offset: -1px;
 }
 
-.contrib-legend {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--gap);
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.contrib-legend span:first-child {
-  margin-right: 4px;
-}
-
-.contrib-legend span:last-child {
-  margin-left: 4px;
-}
-
 .contrib-tip {
   position: absolute;
   z-index: 2;
@@ -297,6 +280,11 @@
   gap: 12px;
 }
 
+/* The legend and Start stay at the right, on a line of their own if the tempo leaves no room. */
+.today-run .legend-btn {
+  margin-left: auto;
+}
+
 /* Along the block's foot, as the bar along each tool's card. */
 .today-run .progress {
   margin: 0 -16px -14px;
@@ -347,6 +335,13 @@
   color: var(--muted);
   font-size: 12px;
   font-weight: 800;
+}
+
+/* A note on the strip, in the legend. */
+.key-swatch.strip {
+  background: none;
+  border-color: var(--border);
+  color: var(--muted);
 }
 
 .timing-strip .now {
@@ -469,19 +464,13 @@
   color: color-mix(in oklab, var(--grade) 60%, var(--surface));
 }
 
-/* The legend under a timed exercise (RunKey.svelte): a swatch drawn as the note is, and what it means (see common/key.css). */
-.run-key {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
+/* A timed exercise's legend (RunKey.svelte): each swatch drawn as the note is (see common/key.css). */
 .key-swatch.now {
-  margin-inline: 2px;
+  margin-inline: 4px;
   background: var(--text);
   color: var(--bg);
   box-shadow:
-    0 0 0 2px var(--surface),
+    0 0 0 2px var(--surface-2),
     0 0 0 4px var(--accent);
 }
 
@@ -492,10 +481,6 @@
   background:
     linear-gradient(var(--faint), var(--faint)) center / 100% 2px no-repeat,
     var(--accent-soft);
-}
-
-.run-key .key-note {
-  margin: 0;
 }
 
 @media (max-width: 760px) {

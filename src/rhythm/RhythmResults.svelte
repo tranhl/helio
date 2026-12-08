@@ -3,7 +3,6 @@
   import { chordOf } from '../common/chords/chords.ts';
   import { gradeStrum } from './rhythm.ts';
   import { barText, leanText, ms, strumTitle } from './text.ts';
-  import RhythmKey from './RhythmKey.svelte';
   import type { RunResult } from './rhythm.types.ts';
 
   interface Props {
@@ -45,4 +44,3 @@
     </li>
   {/each}
 </ol>
-<RhythmKey />

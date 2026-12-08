@@ -131,7 +131,7 @@ Every run you finish or stop is saved in this browser, together with your settin
 - a chord-by-chord strip for each run
 - where each chord stands (needs work, learning or solid), with its average change time
 
-**Export** downloads everything the app keeps, the Rhythm runs included, as JSON. **Clear** deletes the Chords runs and chord progress. It keeps your settings and your Rhythm runs.
+**Legend**, beside **Export**, says what each colour in the run strips and on the chords means. **Export** downloads everything the app keeps, the Rhythm runs included, as JSON. **Clear** deletes the Chords runs and chord progress. It keeps your settings and your Rhythm runs.
 
 ### Practice order
 
@@ -177,7 +177,7 @@ A preset you change becomes *Custom*. Choosing *Custom* again after trying a pre
 
 A metronome counts in one bar, counting down as the Chords view does. Then you play.
 
-Every strum is timed against its slot in the pattern. The lane under the chord lights each one, and a legend under the lane says what the colours mean:
+Every strum is timed against its slot in the pattern. The lane under the chord lights each one. **Legend**, at the stage's top right, says what the colours mean, in the lane and in the results:
 
 | Colour | The strum was |
 | --- | --- |
@@ -206,7 +206,7 @@ Every run that shows a result is saved in this browser: a run played to the end,
 - a chart of the strums on the beat in recent runs
 - the last 8 runs, each with its progression, pattern and tempo, and a dot for every strum in the legend's colours
 
-Hover a dot to see its bar, its chord and how far off the strum was.
+Hover a dot to see its bar, its chord and how far off the strum was. **Legend**, beside **Export**, says what the colours mean.
 
 **Export** downloads everything the app keeps, the Chords history included, as JSON. **Clear** deletes the Rhythm runs only.
 
@@ -308,7 +308,7 @@ The best run played to its end is kept, and shown on the path. A clean run, with
 | 5 | Climb the neck | One long run from the bottom of the neck to the top, moving from each box into the next |
 | 6 | Any key | A key and a box number come up. Find the root and play the box. A round is 10 boxes, timed. |
 
-A box played up and back down with no wrong notes is a clean run. Three clean runs learn the box. The path draws the neck in G and fills it in as you learn the boxes. A box you've learned also joins [Today's plan](#today).
+A box played up and back down with no wrong notes is a clean run. Three clean runs learn the box. The path draws the neck in G and fills it in as you learn the boxes. **Legend**, beside it, says what each colour means. A box you've learned also joins [Today's plan](#today).
 
 ## Today
 
@@ -335,7 +335,7 @@ Some of it changes from day to day:
 
 **The spider walk** crosses the strings from the low E with the fingers in the day's order. It then bounces off the high e and goes straight back across from the B string, on the same frets, in the same order. So the high e is played once, and every other string twice.
 
-**The scale** is played in Today with a click, from a strip. Each note is timed and its pitch checked, as in the Rhythm view. Each note is coloured as it's heard, and a legend under the strip explains the colours.
+**The scale** is played in Today with a click, from a strip. Each note is timed and its pitch checked, as in the Rhythm view. Each note is coloured as it's heard. **Legend**, beside **Start**, explains the colours.
 
 Four clicks count a run in. They count down on the Start button, 4 to 1, and the bar along the block's foot drains as they go.
 
@@ -402,7 +402,7 @@ The walk is drawn on the neck as you look down at it, with the high e on top.
 - The string you're on is shaded.
 - Only the four notes on the string you're on and the four on the next stand out. The rest are drawn quieter until the run is over.
 - Where the walk comes back to a note on its way down, the second waits behind the first, offset up and to the right. It slides to the front as its string comes up.
-- Each note is coloured as it's heard. A legend under the run says what each colour and mark means.
+- Each note is coloured as it's heard. **Legend**, at the stage's top right, says what each colour and mark means.
 
 ### The tempo ladder in Drills
 

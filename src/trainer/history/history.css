@@ -1,8 +1,14 @@
 /* History: totals, the trend chart, recent runs and chord progress. */
 
+/* At the head's right, on a line of their own if the title leaves no room. */
+.runs-card .card-head {
+  flex-wrap: wrap;
+}
+
 .card-actions {
   display: flex;
   gap: 6px;
+  margin-left: auto;
 }
 
 .runs-card {
@@ -180,30 +186,28 @@
   gap: 2px;
 }
 
-.run-strip li {
+/* A tick a chord, coloured by how it went; the legend's ticks are drawn the same. */
+.run-strip li,
+.tick {
   width: 7px;
   height: 14px;
+  border: 0;
   background: var(--surface-3);
 }
 
-.run-strip .correct {
+:is(.run-strip li, .tick).correct {
   background: var(--good);
 }
 
-.run-strip .wrong {
+:is(.run-strip li, .tick).wrong {
   background: var(--bad);
 }
 
-.run-strip .buzz {
+:is(.run-strip li, .tick):is(.buzz, .slow) {
   background: var(--accent);
 }
 
-.run-strip .slow {
-  background: var(--accent);
-}
-
-.run-strip .silent,
-.run-strip .skipped {
+:is(.run-strip li, .tick):is(.silent, .skipped) {
   background: var(--border-strong);
 }
 
@@ -216,7 +220,7 @@
 
 .chord-progress {
   list-style: none;
-  margin: 0 0 10px;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
@@ -257,20 +261,11 @@
   background: var(--good);
 }
 
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 0;
-  font-size: 12px;
-}
-
-.legend .key {
-  margin: 0 5px 0 12px;
-}
-
-.legend .key:first-child {
-  margin-left: 0;
+/* A chip's square, in the legend. */
+.key-swatch.key {
+  width: 14px;
+  height: 14px;
+  border: 0;
 }
 
 @media (max-width: 600px) {

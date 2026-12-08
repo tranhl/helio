@@ -120,6 +120,15 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - The frame clock (`src/common/audio/sync.test.ts`) runs on a fake clock with a Mac's 32 ms output latency. It shows each click of a count-in on the refresh nearest when it's heard, at 120 and 60 Hz.
 - The frame clock also works before the output reports when it plays, waits while the audio is paused, and stops its loop once nothing draws.
 
+### The legend
+
+`src/common/legend.test.ts` places a legend's popover on a 375 px phone screen:
+
+- It opens under its button, right edges lined up.
+- With no room left of its button, it slides right. At the screen's edge, it slides left. Either way it stays 8 px clear of the edge.
+- With no room under its button, it opens over it.
+- With room on neither side, it takes the roomier side and scrolls inside.
+
 ### Learn
 
 **The barre shape.**
@@ -205,7 +214,7 @@ The tests drive the real app in Chromium. `e2e/fake-mic.ts` replaces the microph
 - A run played shows in History with the score the results gave, and is still there after a reload.
 - A run stopped after a bar is saved as stopped early.
 - Export holds every run. Clear deletes only the Rhythm runs, and a Chords run survives.
-- The legend shows under the lane before and during a run, and the progression's chord names keep their case.
+- **Legend** on the stage is hidden until pressed. Escape closes it and gives the button back its focus. Space on the button opens it without starting a run. A run goes on with it open. The progression's chord names keep their case.
 - The count-in counts down its clicks.
 - Switching views stops a run. The view menu works by mouse and keyboard. The tuner button opens the tuner and closes it back to that view.
 
@@ -243,6 +252,7 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 - The tempo set by hand is kept across a reload with the ladder off. Runs are played at it without moving the ladder.
 - With the ladder on, setting the tempo moves the rung and starts its clean runs over.
 - The walk is played in the note value picked. Quarters climb a rung of their own while eighths stay put. The note value is kept across a reload.
+- **Legend**, on the neck's card, opens its two groups, **Notes** and **Timing**, and what makes a run clean. A click elsewhere closes it.
 
 ### Timing (`sync.spec.ts`, `echo.spec.ts`)
 

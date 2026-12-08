@@ -13,10 +13,12 @@
   import { SCALE_BASICS } from '../scale/basics/scale-basics.svelte.ts';
   import { SCALE_HAND } from '../scale/hand/scale-hand.svelte.ts';
   import Check from '../../common/Check.svelte';
+  import Legend from '../../common/Legend.svelte';
   import LessonCards from './LessonCards.svelte';
   import PathTabs from './PathTabs.svelte';
   import ScaleNeck from '../scale/ScaleNeck.svelte';
   import type { BoxLessonId } from '../scale/box/box-drill.types.ts';
+  import type { LegendGroup } from '../../common/legend.types.ts';
   import type { LessonId } from '../learn.types.ts';
   import type { NeckDot } from '../scale/scale-neck.types.ts';
   import type { PathLesson } from './path.types.ts';
@@ -72,6 +74,17 @@
       started: anyKey.best !== null,
     },
   ]);
+
+  const LEGEND: LegendGroup[] = [
+    {
+      label: 'How each box is coming along',
+      items: [
+        { swatch: 'neck-dot done', digit: '1', text: 'Solid' },
+        { swatch: 'neck-dot note', digit: '1', text: 'Learning' },
+        { swatch: 'neck-dot dim', digit: '1', text: 'Not yet' },
+      ],
+    },
+  ];
 
   // The neck in G: each note of the scale, solid once a box it's in is learned, learning once one has a clean run.
   const learned = $derived(BOXES.filter((box) => boxDrill.cleanRuns(box.number) >= CLEAN_RUNS));
@@ -132,7 +145,7 @@
     <div class="play-row">
       <h2 class="run-title" id="yourNeck">Your neck, in G</h2>
       <span class="spacer"></span>
-      <span class="neck-legend"><span class="done"></span>Solid <span class="note"></span>Learning <span class="dim"></span>Not yet</span>
+      <Legend id="pathLegend" groups={LEGEND} />
     </div>
     <ScaleNeck
       from={0}

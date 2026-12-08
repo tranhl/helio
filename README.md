@@ -140,7 +140,8 @@ src/common/                 what every feature uses
   Segmented.svelte          a row of options, one picked
   Check.svelte, Logo.svelte the check mark and the logo
   Countdown.svelte          counting down, the same way in every tool
-  key.css                   the legends' rows of colour swatches
+  Legend.svelte, legend.ts  the Legend button, and its popover kept on screen
+  key.css                   the Legend button, its popover, and the swatches in it
   confetti.ts               a burst of confetti for something finished
   format.ts                 times, dates and percentages for display
   storage.ts                localStorage keys, and moving data saved under the old app names

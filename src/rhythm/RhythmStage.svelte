@@ -1,6 +1,7 @@
 <!--
   The Rhythm view's stage: the chord for this bar (and the next), the lane of strums with the
-  one being played and what its colours mean, Start, and after a run how it went.
+  one being played, Start, and after a run how it went; at its top right, the legend for the
+  colours of the lane and the results.
 -->
 <script lang="ts">
   import { CHORD_MAP, chordOf } from '../common/chords/chords.ts';
@@ -8,6 +9,7 @@
   import { SIXTEENTHS } from './rhythm.ts';
   import { rhythm } from './rhythm.svelte.ts';
   import { settings } from '../settings/settings.svelte.ts';
+  import Check from '../common/Check.svelte';
   import StartIcon from '../common/StartIcon.svelte';
   import RhythmKey from './RhythmKey.svelte';
   import RhythmResults from './RhythmResults.svelte';
@@ -57,8 +59,9 @@
   <div class="rhythm-top">
     <span class="rhythm-where" id="rhythmWhere">{where}</span>
     <span class="rhythm-last {last ? (last.result === 'clean' ? 'good' : 'bad') : ''}" id="rhythmLast" aria-live="polite"
-      >{last ? `${last.result === 'clean' ? '✓' : '✗'} ${chordOf(last.chordId).name}: ${barText(last)}` : ''}</span
+      >{#if last}{#if last.result === 'clean'}<Check />{/if}{chordOf(last.chordId).name}: {barText(last)}{/if}</span
     >
+    <RhythmKey id="rhythmLegend" />
   </div>
   <div class="rhythm-play" id="rhythmPlay" hidden={done}>
     <div class="rhythm-chords">
@@ -68,16 +71,13 @@
       </div>
       <span class="rhythm-next" id="rhythmNext">{next ? `then ${next.name}` : ''}</span>
     </div>
-    <div class="rhythm-lane">
-      <ol class="lane" class:sixteenths={pattern.slots.length === SIXTEENTHS} id="rhythmLane" aria-label="Strumming pattern, one bar">
-        {#each labels as label, i (i)}
-          <li class={slotClass(i)} aria-label={slotLabel(label, pattern.slots[i])}>
-            <span class="arrow">{pattern.slots[i] ? ARROWS[pattern.slots[i]] : '·'}</span><span class="count">{label.count}</span>
-          </li>
-        {/each}
-      </ol>
-      <RhythmKey id="rhythmKey" />
-    </div>
+    <ol class="lane" class:sixteenths={pattern.slots.length === SIXTEENTHS} id="rhythmLane" aria-label="Strumming pattern, one bar">
+      {#each labels as label, i (i)}
+        <li class={slotClass(i)} aria-label={slotLabel(label, pattern.slots[i])}>
+          <span class="arrow">{pattern.slots[i] ? ARROWS[pattern.slots[i]] : '·'}</span><span class="count">{label.count}</span>
+        </li>
+      {/each}
+    </ol>
   </div>
   <div class="results rhythm-results" id="rhythmResults" hidden={!done}>
     {#if done && rhythm.result}<RhythmResults result={rhythm.result} />{/if}

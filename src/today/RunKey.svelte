@@ -6,38 +6,46 @@
 <script lang="ts">
   import { CLEAN_SHARE } from './plan.ts';
   import { CLOSE, TIGHT } from '../rhythm/rhythm.ts';
+  import Legend from '../common/Legend.svelte';
   import type { Snippet } from 'svelte';
+  import type { LegendGroup } from '../common/legend.types.ts';
 
   interface Props {
+    id: string;
     /** On the neck (the spider walk), or as a strip. */
     neck: boolean;
     children?: Snippet;
   }
 
-  let { neck, children }: Props = $props();
+  let { id, neck, children }: Props = $props();
   const ms = (seconds: number) => Math.round(seconds * 1000);
+
+  const groups: LegendGroup[] = $derived([
+    {
+      label: 'Notes',
+      items: neck
+        ? [
+            { swatch: '', digit: '1', text: 'Order on its string' },
+            { swatch: 'now', digit: '1', text: 'Play now' },
+            { swatch: 'hand', text: "String you're on" },
+            { swatch: 'far', digit: '1', text: 'Other strings' },
+          ]
+        : [{ swatch: 'strip', digit: '5', text: 'Fret' }],
+    },
+    {
+      label: 'Timing',
+      items: [
+        { swatch: 'tight', text: `Within ${ms(TIGHT)} ms` },
+        { swatch: 'close', text: `Within ${ms(CLOSE)} ms` },
+        { swatch: 'late', text: 'Early or late' },
+        { swatch: 'wrong', text: 'Wrong note' },
+        { swatch: 'missed', text: 'Not heard' },
+      ],
+    },
+  ]);
 </script>
 
-<div class="run-key">
-  <ul class="key-row" aria-label="Reading the notes">
-    {#if neck}
-      <li><span class="key-swatch" aria-hidden="true">1</span>Order on its string</li>
-      <li><span class="key-swatch now" aria-hidden="true">1</span>Play now</li>
-      <li><span class="key-swatch hand" aria-hidden="true"></span>String you're on</li>
-      <li><span class="key-swatch far" aria-hidden="true">1</span>Other strings</li>
-    {:else}
-      <li><span class="key-swatch" aria-hidden="true">5</span>Fret</li>
-    {/if}
-  </ul>
-  <ul class="key-row" aria-label="How each note went">
-    <li><span class="key-swatch tight" aria-hidden="true"></span>Within {ms(TIGHT)} ms</li>
-    <li><span class="key-swatch close" aria-hidden="true"></span>Within {ms(CLOSE)} ms</li>
-    <li><span class="key-swatch late" aria-hidden="true"></span>Early or late</li>
-    <li><span class="key-swatch wrong" aria-hidden="true"></span>Wrong note</li>
-    <li><span class="key-swatch missed" aria-hidden="true"></span>Not heard</li>
-  </ul>
-  <p class="key-note">
-    A run is clean with {Math.round(CLEAN_SHARE * 100)}% of its notes right and within {ms(CLOSE)} ms.
-    {@render children?.()}
-  </p>
-</div>
+<Legend {id} {groups}>
+  A run is clean with {Math.round(CLEAN_SHARE * 100)}% of its notes right and within {ms(CLOSE)} ms.
+  {@render children?.()}
+</Legend>

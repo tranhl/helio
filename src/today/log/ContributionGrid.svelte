@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { dateOf, dayKey, gridOf, LEVELS, streakOf, totalsOf } from './log.ts';
+  import { dateOf, dayKey, gridOf, streakOf, totalsOf } from './log.ts';
   import { practice } from './log.svelte.ts';
   import type { Activity, Cell } from './log.types.ts';
 
@@ -18,8 +18,6 @@
     plan: ["day's plan finished", "day's plan finished"],
   };
   const WEEKDAYS = ['', 'Mon', '', 'Wed', '', 'Fri', ''];
-  /** What each shade stands for: none, then the contributions from each of LEVELS to the next. */
-  const SHADES = ['None', ...LEVELS.map((least, i) => (LEVELS[i + 1] ? (LEVELS[i + 1] - 1 === least ? `${least}` : `${least} to ${LEVELS[i + 1] - 1}`) : `${least} or more`))];
 
   // The day changes at midnight: read it afresh whenever the log does.
   const day = $derived((void practice.log, dayKey(new Date())));
@@ -108,9 +106,4 @@
       {#if text.detail}<span>{text.detail}</span>{/if}
     </div>
   {/if}
-  <div class="contrib-legend" aria-hidden="true">
-    <span>Less</span>
-    {#each SHADES as shade, level (level)}<span class="cell level-{level}" title={shade}></span>{/each}
-    <span>More</span>
-  </div>
 </div>

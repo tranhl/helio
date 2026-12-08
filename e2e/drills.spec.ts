@@ -189,3 +189,18 @@ test('drills: the walk is played in the note value picked, each climbing a rung 
   await expect(notes).toHaveValue('quarters');
   await expect(tempo).toHaveText('156 bpm');
 });
+
+test('drills: the Legend on the neck’s card opens what its notes and colours mean, and a click elsewhere closes it', async ({ page }) => {
+  await page.goto('/#drills');
+  const legend = page.locator('#drillsStage #drillsLegend');
+  const key = page.locator('#drillsLegendPopover');
+  await expect(key, 'hidden until the button is pressed').toBeHidden();
+  await legend.click();
+  await expect(key.locator('.legend-label'), 'two groups, each named').toHaveText(['Notes', 'Timing']);
+  await expect(key.getByRole('list', { name: 'Notes' }).locator('li')).toHaveCount(4);
+  await expect(key.getByRole('list', { name: 'Timing' }).locator('li')).toHaveText(['Within 30 ms', 'Within 60 ms', 'Early or late', 'Wrong note', 'Not heard']);
+  await expect(key).toContainText('A run is clean with 90% of its notes right');
+  await page.locator('#drillsLadderHeading').click();
+  await expect(key).toBeHidden();
+  await expect(legend).toHaveAttribute('aria-expanded', 'false');
+});

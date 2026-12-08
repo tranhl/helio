@@ -24,6 +24,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Where the run is, on the left; what it's played in and the legend, on the right. */
+.drills-top > :first-child {
+  margin-right: auto;
+}
+
 .drills-stage .neck-wrap,
 .drills-stage .say {
   align-self: stretch;

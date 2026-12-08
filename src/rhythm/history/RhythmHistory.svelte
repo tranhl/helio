@@ -57,6 +57,7 @@
   <div class="card-head">
     <h2 id="rhythmHistoryHeading">History</h2>
     <div class="card-actions" id="rhythmHistoryActions" hidden={!hasRuns}>
+      <RhythmKey id="rhythmHistoryLegend" />
       <button type="button" class="btn ghost small" id="rhythmHistoryExport" onclick={downloadEverything}>Export</button>
       <button type="button" class="btn ghost small" id="rhythmHistoryClear" onclick={clearRuns}>Clear</button>
     </div>
@@ -95,7 +96,6 @@
           </li>
         {/each}
       </ol>
-      <RhythmKey id="rhythmHistoryKey" />
     </div>
   </div>
 </section>

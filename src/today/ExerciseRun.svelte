@@ -1,7 +1,7 @@
 <!--
-  The scale under way, played in Today: its tempo on the ladder, Start, the notes graded as
-  they're played on a strip, the note to play now, how the last run went, and the bar along the
-  block's foot.
+  The scale under way, played in Today: its tempo on the ladder, the legend, Start, the notes
+  graded as they're played on a strip, the note to play now, how the last run went, and the bar
+  along the block's foot.
 -->
 <script lang="ts">
   import { ladder } from './ladder.svelte.ts';
@@ -27,6 +27,9 @@
   <div class="play-row">
     <span class="field-label" id="todayTempo">{rung.bpm} bpm · eighths · {run.notes.length} notes</span>
     <span class="spacer"></span>
+    <RunKey id="todayLegend" neck={false}>
+      The block is done once its {block.minutes} minutes are up and the run under way ends, or when you say.
+    </RunKey>
     <button type="button" class="btn primary start" class:running={runner.running} id="todayStart" onclick={() => today.toggle()}>
       <StartIcon countdown={runner.countdown} />
       <span>{runner.running ? 'Stop' : 'Start'}</span>
@@ -34,9 +37,6 @@
   </div>
   <NoteStrip {runner} plan={run} id="todayStrip" />
   <RunSay {runner} verdict={today.verdict} fingers={null} id="todaySay" />
-  <RunKey neck={false}>
-    The block is done once its {block.minutes} minutes are up and the run under way ends, or when you say.
-  </RunKey>
   <div class="progress" aria-hidden="true">
     <div class="progress-fill" style:transform="scaleX({runner.progress.toFixed(4)})"></div>
   </div>

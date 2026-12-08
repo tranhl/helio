@@ -10,7 +10,9 @@
   import { history } from './history.svelte.ts';
   import { downloadEverything } from '../../app/export.svelte.ts';
   import { runChordIds } from '../../settings/settings.svelte.ts';
+  import Legend from '../../common/Legend.svelte';
   import TrendChart from './TrendChart.svelte';
+  import type { LegendGroup } from '../../common/legend.types.ts';
   import type { Result } from '../attempt.types.ts';
   import type { RunRecord } from './history.types.ts';
   import type { CardStatus } from './spaced.types.ts';
@@ -21,6 +23,23 @@
   const STATUS_LABEL: Record<CardStatus, string> = { missed: 'Needs work', learning: 'Learning', solid: 'Solid', new: 'Not scored yet' };
   const ORDER_LABEL: Record<string, string | undefined> = { random: 'Shuffle', sequential: 'In order', focus: 'Focus' };
   const RANK: Record<CardStatus, number> = { missed: 0, learning: 1, new: 2, solid: 3 };
+  /** The ticks of a run's strip, then the squares of the chords' chips. */
+  const LEGEND: LegendGroup[] = [
+    {
+      label: 'Recent runs',
+      items: [
+        { swatch: 'tick correct', text: 'Right' },
+        { swatch: 'tick wrong', text: 'Wrong' },
+        { swatch: 'tick buzz', text: 'Buzzing or too slow' },
+        { swatch: 'tick silent', text: 'Nothing heard or skipped' },
+        { swatch: 'tick', text: 'Not scored' },
+      ],
+    },
+    {
+      label: 'Chords',
+      items: (['missed', 'learning', 'solid', 'new'] as const).map((status) => ({ swatch: `key ${status}`, text: STATUS_LABEL[status] })),
+    },
+  ];
 
   const runs = $derived(history.runs);
   const cards = $derived(history.cards);
@@ -94,6 +113,7 @@
   <div class="card-head">
     <h2 id="runsHeading">History</h2>
     <div class="card-actions" id="historyActions" hidden={!hasRuns && !hasCards}>
+      <Legend id="historyLegend" groups={LEGEND} />
       <button type="button" class="btn ghost small" id="exportHistory" onclick={downloadEverything}>Export</button>
       <button type="button" class="btn ghost small" id="clearHistory" onclick={clearHistory}>Clear</button>
     </div>
@@ -142,10 +162,6 @@
             </li>
           {/each}
         </ul>
-        <p class="hint legend">
-          <span class="key missed"></span>Needs work <span class="key learning"></span>Learning
-          <span class="key solid"></span>Solid <span class="key new"></span>Not scored yet
-        </p>
       </div>
   </div>
 </section>

@@ -1,34 +1,104 @@
 /*
- * A legend: a row of swatches, each drawn as what it stands for is, beside what it means (see
- * today/RunKey.svelte and rhythm/RhythmKey.svelte).
+ * A legend (Legend.svelte): the Legend button at the top right of a card's head, and the popover
+ * it opens next to it. In the popover, a list for each group of marks: each a swatch, drawn as the
+ * mark it stands for is, beside what that mark means.
  */
+.legend-btn {
+  flex: none;
+  color: var(--text);
+}
+
+.legend-btn[aria-expanded='true'] {
+  border-color: var(--text);
+}
+
+/* Two swatches beside two lines. */
+.legend-icon {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.legend-icon rect {
+  stroke: none;
+}
+
+.legend-icon .good {
+  fill: var(--good);
+}
+
+.legend-icon .accent {
+  fill: var(--accent);
+}
+
+/*
+ * In the top layer, placed by Legend.svelte (see legend.ts), 8 px clear of the screen's edges. It
+ * takes none of the type of the head it's written in.
+ */
+.legend-pop {
+  position: absolute;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: min(300px, 100% - 16px);
+  padding: 14px;
+  background: var(--surface-2);
+  border: 2px solid var(--faint);
+  color: var(--muted);
+  font: 11px/14px var(--font-ui);
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+
+.legend-pop:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.legend-label {
+  margin: 0 0 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.legend-note {
+  margin: 0;
+}
+
 .key-row {
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  color: var(--muted);
-  font-size: 12px;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .key-row li {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
+/* A note, as the spider walk draws one; the other marks restyle it as they're drawn. */
 .key-swatch {
-  width: 18px;
-  height: 18px;
+  flex: none;
+  width: 14px;
+  height: 14px;
   display: grid;
   place-items: center;
   background: var(--surface);
   border: 2px solid var(--text);
   color: var(--text);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 800;
+  line-height: 1;
 }
 
 /* Graded as a strum or a note is: on Rhythm's lane and in its dots, and on Today's strips. */

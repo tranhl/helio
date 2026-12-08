@@ -98,7 +98,10 @@ test('rhythm: a run stopped after a bar is kept in History as stopped early', as
   await prepareRun(page, shapes);
   await page.locator('#rhythmStart').click();
   await playRun(page);
-  await expect(page.locator('#rhythmLast'), 'the first bar judged').not.toBeEmpty({ timeout: 10_000 });
+  const last = page.locator('#rhythmLast');
+  await expect(last, 'the first bar judged').not.toBeEmpty({ timeout: 10_000 });
+  await expect(last, 'a clean bar: the check icon, then its chord').toHaveText('G: Clean');
+  await expect(last.locator('svg.check')).toBeVisible();
   await page.locator('#rhythmStart').click();
 
   const results = page.locator('#rhythmResults');
@@ -133,7 +136,9 @@ test('rhythm: History exports everything kept, and Clear deletes only the Rhythm
   await expect(runs.first(), 'newest first').toContainText('Am – G – C – E, Whole notes, 90 bpm, stopped early');
   await expect(runs.nth(1).locator('.run-score'), 'three strums in four on the beat').toHaveText('75%');
   await expect(page.locator('#rhythmHistoryRuns')).toHaveText('2');
-  await expect(page.locator('#rhythmHistoryKey li')).toHaveText(['Within 30 ms', 'Within 60 ms', 'Early or late', 'Missed']);
+  await page.locator('#rhythmHistoryLegend').click();
+  await expect(page.locator('#rhythmHistoryLegendPopover li'), 'its dots’ colours').toHaveText(['Within 30 ms', 'Within 60 ms', 'Early or late', 'Missed']);
+  await page.keyboard.press('Escape');
 
   const download = page.waitForEvent('download');
   await page.locator('#rhythmHistoryExport').click();
@@ -160,20 +165,38 @@ test('rhythm: History exports everything kept, and Clear deletes only the Rhythm
   await expect(page.locator('#totalRuns')).toHaveText('1');
 });
 
-test('rhythm: the lane’s colours are explained under it, before and during a run', async ({ page }) => {
+test('rhythm: the Legend button opens what the lane’s colours mean, Escape closes it, and a run goes on with it open', async ({ page }) => {
   await page.addInitScript(seed, { progression: 'pop', pattern: 'quarters', repeats: 1 });
   await page.goto('/#rhythm');
-  const key = page.locator('#rhythmStage #rhythmKey');
-  await expect(key.locator('li')).toHaveText(['Within 30 ms', 'Within 60 ms', 'Early or late', 'Missed']);
+  const legend = page.locator('#rhythmStage #rhythmLegend');
+  const key = page.locator('#rhythmLegendPopover');
+  await expect(key, 'hidden until the button is pressed').toBeHidden();
+  await expect(legend).toHaveAttribute('aria-expanded', 'false');
+  await legend.click();
   await expect(key).toBeVisible();
+  await expect(legend).toHaveAttribute('aria-expanded', 'true');
+  await expect(key.locator('li')).toHaveText(['Within 30 ms', 'Within 60 ms', 'Early or late', 'Missed']);
+  await page.keyboard.press('Escape');
+  await expect(key).toBeHidden();
+  await expect(legend, 'Escape gives the button back its focus').toBeFocused();
   await expect(page.locator('#rhythmWhere'), 'the chords as they’re written').toHaveText('G – D – Em – C, 1× through', { useInnerText: true });
 
+  // Space on the button opens the legend, and starts no run.
   await expect(page.locator('#micBadge')).toHaveText('Listening');
   await page.keyboard.press('Space');
+  await expect(key).toBeVisible();
+  await expect(page.locator('#rhythmStart')).toContainText('Start');
+  await page.keyboard.press('Escape');
+
+  // Opened during the count-in, it stays open, and the run carries on into its first bar.
+  await page.locator('#rhythmStart').click();
   await expect(page.locator('#rhythmWhere')).toHaveText('Count-in');
+  await legend.click();
+  await expect(key).toBeVisible();
+  await expect(page.locator('#rhythmWhere')).toHaveText('Bar 1 of 4', { timeout: 10_000 });
   await expect(key).toBeVisible();
 
-  // Stopped before a bar is played: nothing to keep.
+  // Stopped before a bar is played to its end: nothing to keep.
   await page.keyboard.press('Space');
   await expect(page.locator('#rhythmStart')).toContainText('Start');
   await expect(page.locator('#rhythmHistoryEmpty')).toBeVisible();

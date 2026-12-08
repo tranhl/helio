@@ -1,8 +1,9 @@
 <!--
-  The Drills view, laid out as the Chords view is: the spider walk on the stage with
-  Start, what it's played in under it (the finger order, the fret, the note value, the tempo set
-  by hand, and the ladder on or off), and how the run is going; beside them, the tempo ladder for
-  each finger order from each fret, in the note value picked (see drills.svelte.ts).
+  The Drills view, laid out as the Chords view is: the spider walk on the stage with Start, and
+  the legend for the neck at its top right; what it's played in under it (the finger order, the
+  fret, the note value, the tempo set by hand, and the ladder on or off), and how the run is going;
+  beside them, the tempo ladder for each finger order from each fret, in the note value picked (see
+  drills.svelte.ts).
 -->
 <script lang="ts">
   import { BPM_STEP, CLEAN_TO_CLIMB, goodNotes, MAX_BPM, MIN_BPM, NOTE_VALUES, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
@@ -41,6 +42,7 @@
       <div class="drills-top">
         <span id="drillsWhere">{where}</span>
         <span id="drillsMeter">{bpm} bpm · {drills.picks.notes} · {run.notes.length} notes</span>
+        <RunKey id="drillsLegend" neck />
       </div>
       <WalkNeck {runner} plan={run} {fingers} id="drillsNeck" />
       <RunSay {runner} verdict={drills.verdict} {fingers} id="drillsSay" />
@@ -141,7 +143,6 @@
         </div>
         <div class="stat"><span class="stat-value" id="drillsRuns">{drills.runs}</span><span class="stat-label">Runs</span></div>
       </div>
-      <RunKey neck />
     </section>
   </div>
 

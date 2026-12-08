@@ -22,7 +22,9 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Where the run is, on the left; how the last bar went and the legend, on the right. */
 .rhythm-where {
+  margin-right: auto;
   color: var(--muted);
   font-size: 12px;
   letter-spacing: 0.12em;
@@ -33,12 +35,20 @@
   text-transform: uppercase;
 }
 
-.rhythm-stage.done .rhythm-top {
-  display: none;
-}
-
 .rhythm-stage.counting .rhythm-where {
   color: var(--accent);
+}
+
+/* How the bar just played went: a check for a clean one (Check.svelte), then its chord and what was heard. */
+.rhythm-last {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rhythm-last .check {
+  width: 14px;
+  height: 14px;
 }
 
 .rhythm-last.good {
@@ -91,26 +101,6 @@
 
 .rhythm-stage.counting .rhythm-now {
   opacity: 0.6;
-}
-
-/* The lane, and under it what its colours mean: small and quiet, so the lane leads. */
-.rhythm-lane {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-}
-
-.rhythm-lane .rhythm-key {
-  justify-content: center;
-  gap: 6px 14px;
-  font-size: 11px;
-}
-
-.rhythm-lane .key-swatch {
-  width: 12px;
-  height: 12px;
 }
 
 .lane {
@@ -338,10 +328,6 @@
 .rhythm-strip .dot {
   width: 7px;
   height: 7px;
-}
-
-.rhythm-history .rhythm-key {
-  margin-top: 12px;
 }
 
 .rhythm-build {
