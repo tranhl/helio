@@ -52,6 +52,26 @@ test('overlapping frames are stitched into the audio heard, and the audio betwee
   expect(cadence.frameLength).toBe(SIZE / SR);
 });
 
+test('frames a browser changed a little in the reading are counted as changed, not as slipped, and still cut from the audio heard', () => {
+  const signal = noise(SR * 2);
+  const off = mulberry32(3);
+  const capture = new EchoCapture(SR);
+  const ends: number[] = [];
+  for (let end = SIZE; end <= SR; end += 2 * BLOCK) ends.push(end);
+  // Each reading of the same audio differs by parts in a hundred thousand.
+  for (const end of ends) capture.given(signal.slice(end - SIZE, end).map((v) => v * (1 + (2 * off() - 1) * 1e-5)), end, 0.05);
+
+  const cadence = capture.cadence;
+  expect(cadence.slipped).toBe(0);
+  expect(cadence.changed, 'every frame but the first').toBe(ends.length - 1);
+  expect(cadence.changedBy).toBeGreaterThan(0);
+  expect(cadence.changedBy, 'a share of the audio’s energy').toBeLessThan(1e-9);
+  expect(capture.log.filter((entry) => entry.kind === 'changed'), 'noted once, at the first of them').toHaveLength(1);
+  expect(capture.log.some((entry) => entry.kind === 'slipped')).toBe(false);
+  const frames = capture.take().layout.inputs.filter((input) => input.kind === 'frame');
+  expect(frames.some((frame) => 'samples' in frame), 'no frame is kept whole').toBe(false);
+});
+
 test('only the last of the audio is kept, and a capture missing its first frames says so', () => {
   const signal = noise(SR * 3);
   const capture = new EchoCapture(SR, { seconds: 1 });

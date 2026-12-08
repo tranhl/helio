@@ -112,13 +112,13 @@ Why two misses are allowed: on the two lowest strings, a note that starts just a
 - An echo that stops is forgotten.
 - After a gap in the audio, the echoes are learned afresh.
 
-The frame tests check that frames are counted on by the audio they share, whatever the clock says, and not at all when they share none.
+The frame tests check that frames are counted on by the audio they share, whatever the clock says, and not at all when they share none. Audio that a browser changes a little on each reading is counted on the same way, by where it's closest, a held note included. It still isn't counted on when it shares nothing, or matches only somewhere the audio's blocks can't put it.
 
 ### The echo canceller's diagnostics
 
 `src/common/audio/capture.test.ts`, `wav.test.ts` and `replay.test.ts` check what `helioDiagnose()` keeps and how it's replayed.
 
-- Overlapping frames are stitched into the audio as heard, and as cleaned. Audio never given between two frames is silence, and is noted. Only the last of the audio is kept, and a capture that has lost its first frames says so.
+- Overlapping frames are stitched into the audio as heard, and as cleaned. Audio never given between two frames is silence, and is noted. Only the last of the audio is kept, and a capture that has lost its first frames says so. Frames a browser changed a little in the reading are counted as changed, not as slipped, and aren't kept whole.
 - The app's sounds are placed where they were played, cut short where they were called off, and left out if called off before they began.
 - The log keeps its last entries, each sound by name. A click that never comes back leaves a search in the log each time it's played, with the numbers that decided it. A click whose frames came too late is noted as late, beside the gap they left.
 - A WAV file of three channels of 32-bit floats reads back sample for sample, the quietest included. A 16-bit one is refused.
@@ -275,5 +275,6 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 ### Timing (`sync.spec.ts`, `echo.spec.ts`)
 
 - Each number of a count-in, in Chords, Rhythm and Drills, reaches the screen within a refresh of its click, as the browser says it's heard. So does each note lit as due in Drills.
-- With everything the app plays fed back into its microphone, each click of a Drills run is found, learned from, and explained by its echo, click after click, with the delay not moving.
-- The same way, `helioDiagnose()` during a bar of Rhythm downloads a report and a capture with the same time in their names. The report has the clicks played and heard, the microphone's settings and how the frames came. The capture has three channels, with the clicks on the microphone's and on the played one. Replayed, it is heard as the app heard it.
+- With everything the app plays fed back into its microphone, over the hiss of a quiet room, each click of a Drills run is found, learned from, and explained by its echo, click after click, with the delay not moving.
+- The same holds in a browser that changes the audio a little each time it's read, so that no two readings of the same audio agree.
+- The same way, `helioDiagnose()` during a bar of Rhythm downloads a report and a capture with the same time in their names. The report has the clicks played and heard, the microphone's settings and how the frames came. The capture has three channels, with the clicks on the microphone's and on the played one. No frame slipped. Replayed, it is heard as the app heard it.

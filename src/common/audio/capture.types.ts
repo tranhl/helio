@@ -20,7 +20,12 @@ type Seen =
   /** Audio never given to the canceller, between two frames: `seconds` of it, filled with silence in the capture. */
   | { kind: 'gap'; seconds: number }
   /** A frame that doesn't match the audio before it where they overlap: the count of samples has slipped. Noted at the first of a run of them. */
-  | { kind: 'slipped' };
+  | { kind: 'slipped' }
+  /**
+   * A frame that all but matches the audio before it where they overlap: the browser changed the
+   * audio a little in the reading, by `share` of its energy. Noted at the first of a run of them.
+   */
+  | { kind: 'changed'; share: number };
 
 /** Something that happened, as the log keeps it… */
 export type Logged = Named<EchoEvent> | Seen | Note;
@@ -80,6 +85,9 @@ export interface Cadence {
   /** Frames that ended before the one before did, and frames that don't match the audio before them where they overlap: the count of samples slipped. */
   backwards: number;
   slipped: number;
+  /** Frames that all but match the audio before them, changed a little in the reading; and the most any was, as a share of the audio's energy. */
+  changed: number;
+  changedBy: number;
 }
 
 export interface CaptureOptions {

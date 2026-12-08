@@ -73,6 +73,8 @@ The mic never hears a sound as it was played. The speakers, the room and the mic
 
 **Counting samples.** The canceller has to know which sample each sound falls on, and the audio clock alone can be a block off. So the listener counts the audio sample by sample from frame to frame, by where two frames overlap (`samplesOn` in `src/common/audio/listener.ts`). If some audio is missed, the echoes are learned afresh from the sounds still to come.
 
+Some browsers hand the same audio back a little changed each time a page reads it, so that a page can't tell one machine from another by its audio. Two frames then share no sample exactly. So where nothing matches exactly, the listener takes the closest of the places a whole number of audio blocks from where the clock puts the overlap, as long as it's close. Without that, every frame would look like missed audio, and the echoes would be forgotten 25 times a second.
+
 ### How well it works
 
 **In a real browser.** An end-to-end test feeds everything the app plays back into its microphone 60 ms later, in Chromium. Each click of a Drills run is found 82 ms after it's played. What was kept of the first explains all of every later one, and the delay is steady to a hundredth of a sample.
@@ -127,8 +129,8 @@ The capture then holds everything the canceller was given, and a replay hears it
 - The audio context: its sample rate, base and output latency, state, current time, output device (`sinkId`), output timestamp, and Chrome's playback stats.
 - The microphone: whether it's on, and, as it is or as it was when it last started or stopped, the track's label, `getSettings()`, `getConstraints()` and `getCapabilities()`, the input latency handed to the canceller and whether it came from the track or is the default, the analyser's frame size, and each device listed (kind and label).
 - The canceller: its tuning constants, the delay it's told to expect and its parts, the drift, its counts, and what it knows of each sound (whether an echo is learned, its hearings, delay, loudness, noise, how much of it has been where expected, and the times it was missing).
-- A log of the last 1000 things that happened, on the audio clock. It has each sound played, and each search for a sound not yet heard, found or not, with the numbers that decided it. It has each hearing, each echo forgotten, and each reset. It also has the microphone starting and stopping, the context's state, underruns, gaps in the audio, frames that slipped, and changes to the delay the canceller is told to expect.
-- How the frames came: how many were cleaned, how far apart on average and at most, how long each is, how many left a gap in the audio, and how many slipped.
+- A log of the last 1000 things that happened, on the audio clock. It has each sound played, and each search for a sound not yet heard, found or not, with the numbers that decided it. It has each hearing, each echo forgotten, and each reset. It also has the microphone starting and stopping, the context's state, underruns, gaps in the audio, frames that slipped, frames the browser changed in the reading, and changes to the delay the canceller is told to expect.
+- How the frames came: how many were cleaned, how far apart on average and at most, how long each is, how many left a gap in the audio, how many slipped, and how many matched the audio before them but for what the browser changed in the reading (and by how much at most, as a share of the audio's energy).
 - The capture's layout: its sample rate, the sample on the audio clock it starts at, what each channel holds, where gaps were filled with silence, whether it holds every frame, and every sound, frame and reset the canceller was given over it. A frame that slipped is kept whole, since it can't be cut from the audio as heard.
 
 **The capture**, `helio-capture-<time>.wav`, is the last 30 seconds the canceller was given, in 32-bit floats so that a quiet echo isn't lost. Any audio editor opens it.
@@ -148,7 +150,9 @@ The capture then holds everything the canceller was given, and a replay hears it
 | `unseen` | It was found, but no frame held all of its echo at once. The frames came too far apart. |
 | `forgotten` | It was expected, and missing twice running. |
 
-A `slipped` entry is worth a look too. It marks a frame that doesn't match the audio before it where the two overlap, so the count of samples has slipped. The canceller then places each sound in that frame off by the slip. The end-to-end tests see it in a frame or two a run. There the microphone hears exact silence between clicks, and in silence the listener counts by the audio clock instead of by the audio.
+A `slipped` entry is worth a look too. It marks a frame that doesn't match the audio before it where the two overlap, so the count of samples has slipped. The canceller then places each sound in that frame off by the slip. It can happen where the microphone hears exact silence, as a muted input or one looped back from the output gives. In silence the listener counts by the audio clock instead of by the audio, and the clock can be a block off. A real microphone in a room is never that quiet, and the end-to-end tests give theirs a room's hiss for the same reason.
+
+A `changed` entry marks the first of a run of frames that all but match the audio before them: the browser changes the audio a little each time it's read. `share` is how much of the audio's energy the two differ by. That alone is harmless, and the frames are still counted by the audio. If the log is full of `reset` entries as well, one every frame, the frames aren't being joined, and nothing the canceller learns lasts.
 
 **Replay a capture.** Run:
 

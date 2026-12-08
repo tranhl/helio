@@ -203,7 +203,8 @@ function summary(report: DiagnosticReport, files: string[]): string {
     track
       ? `Microphone${microphone.listening ? '' : ' (off now; as it last was)'}: ${track.label || 'no label'}, ${track.settings.sampleRate ?? '?'} Hz; echo cancellation ${switched(track.settings.echoCancellation)}, noise suppression ${switched(track.settings.noiseSuppression)}, auto gain ${switched(track.settings.autoGainControl)}; input latency ${ms(track.inputLatency.seconds)}, ${latency}.`
       : 'Microphone: never on.',
-    `Frames: ${cadence.frames} cleaned, ${ms(cadence.meanInterval)} apart on average and ${ms(cadence.longestInterval)} at most, ${ms(cadence.frameLength)} long; ${cadence.gaps} left a gap in the audio, and ${cadence.slipped} didn't match the audio before them.`,
+    `Frames: ${cadence.frames} cleaned, ${ms(cadence.meanInterval)} apart on average and ${ms(cadence.longestInterval)} at most, ${ms(cadence.frameLength)} long; ${cadence.gaps} left a gap in the audio, and ${cadence.slipped} didn't match the audio before them.` +
+      (cadence.changed ? ` ${cadence.changed} matched it but for what the browser changed in the reading: ${cadence.changedBy.toExponential(1)} of its energy at most.` : ''),
     ...tally(report.log).map(soundLine),
     `Echoes: ${learned} hearings learned from, ${settled} taken out as heard, ${missing} forgotten for not arriving.`,
   ]

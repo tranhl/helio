@@ -21,6 +21,7 @@ const SECONDS = 30;
 const ENTRIES = 1000;
 const AROUND = 1; // seconds after a sound ends that it may still be heard, and is kept for a replay
 const PRUNE = 256; // frames between letting go of inputs older than the audio kept
+const CHANGED = 1e-6; // share of the audio's energy a frame may differ by, where it overlaps the audio kept, and still be that audio
 
 export const CHANNELS = ['the microphone as heard', 'the microphone once the app’s sounds are taken out', 'the app’s sounds as played'];
 
@@ -47,8 +48,9 @@ export class EchoCapture implements EchoWatch {
   #frames = 0;
   #lastEnd: number | null = null;
   #frameLength = 0;
-  #counts = { total: 0, longest: 0, gaps: 0, backwards: 0, slipped: 0 };
+  #counts = { total: 0, longest: 0, gaps: 0, backwards: 0, slipped: 0, changed: 0, changedBy: 0 };
   #slipping = false;
+  #changing = false;
 
   constructor(sampleRate: number, { seconds = SECONDS, entries = ENTRIES, name = () => null, clock }: CaptureOptions = {}) {
     this.#sampleRate = sampleRate;
@@ -82,10 +84,18 @@ export class EchoCapture implements EchoWatch {
     this.#latency = latency;
     this.#count(samples.length, end);
     // A frame that doesn't match the audio kept where they overlap can't be cut from it: it's kept whole.
-    const slipped = this.#first !== null && !this.#matches(samples, from);
+    // One that all but matches is the same audio, changed a little in the reading (see samplesOn in listener.ts): far
+    // less than a slip changes it, even one that only a few of its samples show.
+    const apart = this.#first === null ? 0 : this.#apart(samples, from);
+    const slipped = apart > CHANGED;
+    const changed = apart > 0 && !slipped;
     if (slipped && !this.#slipping) this.#note({ kind: 'slipped' });
+    if (changed && !this.#changing) this.#note({ kind: 'changed', share: apart });
     if (slipped) this.#counts.slipped++;
+    if (changed) this.#counts.changed++;
+    if (changed) this.#counts.changedBy = Math.max(this.#counts.changedBy, apart);
     this.#slipping = slipped;
+    this.#changing = changed;
     this.#inputs.push({ kind: 'frame', end, length: samples.length, latency, ...(slipped && { samples: toBase64(samples) }) });
 
     if (this.#first === null) {
@@ -131,6 +141,8 @@ export class EchoCapture implements EchoWatch {
       gaps: this.#counts.gaps,
       backwards: this.#counts.backwards,
       slipped: this.#counts.slipped,
+      changed: this.#counts.changed,
+      changedBy: this.#counts.changedBy,
     };
   }
 
@@ -199,12 +211,18 @@ export class EchoCapture implements EchoWatch {
     this.#lastEnd = end;
   }
 
-  /** Whether a frame from sample `from` on matches the audio kept, where they overlap. */
-  #matches(samples: Float32Array, from: number): boolean {
+  /** How far a frame from sample `from` on is from the audio kept, where they overlap: the share of that audio's energy the two differ by. */
+  #apart(samples: Float32Array, from: number): number {
     const start = Math.max(from, this.#first ?? from, this.#written - this.#heard.length);
     const end = Math.min(from + samples.length, this.#written);
-    for (let i = start; i < end; i++) if (samples[i - from] !== this.#heard[place(i, this.#heard.length)]) return false;
-    return true;
+    let energy = 0;
+    let apart = 0;
+    for (let i = start; i < end; i++) {
+      const kept = this.#heard[place(i, this.#heard.length)];
+      energy += kept * kept;
+      apart += (samples[i - from] - kept) ** 2;
+    }
+    return apart === 0 ? 0 : apart / energy;
   }
 
   /** `count` samples into a ring from sample `at` on the audio clock: from `samples` at `offset`, or silence. */

@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import type { Download } from '@playwright/test';
+import type { Download, Page } from '@playwright/test';
 import { test, expect } from './fixtures.ts';
 import { readWav } from '../src/common/audio/wav.ts';
 import { replay } from '../src/common/audio/replay.ts';
@@ -7,14 +7,16 @@ import type { DiagnosticReport } from '../src/common/audio/diagnostics.types.ts'
 import './echo.spec.types.ts';
 
 const DELAY = 0.06; // seconds from the app playing a sound to the microphone hearing it
+const ROOM = 0.001; // how loud the room is, of full scale: its hiss, under everything the microphone hears
 
 /**
  * The microphone hears what the app plays, as it does through speakers: everything the app
- * sends to its output comes back into its microphone a little later. So the canceller has the
- * real thing to work on: the browser's own audio clock, frames and latency.
+ * sends to its output comes back into its microphone a little later, over the hiss of a quiet
+ * room. So the canceller has the real thing to work on: the browser's own audio clock, frames
+ * and latency.
  */
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript((delaySeconds) => {
+  await page.addInitScript(([delaySeconds, ROOM]) => {
     const contexts: AudioContext[] = [];
     window.AudioContext = class extends AudioContext {
       constructor(options?: AudioContextOptions) {
@@ -36,18 +38,30 @@ test.beforeEach(async ({ page }) => {
       delay.delayTime.value = delaySeconds;
       const microphone = context.createMediaStreamDestination();
       connect.call(delay, microphone);
+      // A room is never silent, and the app counts the audio on by the audio itself: in exact silence it has only the clock.
+      const hiss = context.createBuffer(1, 4 * context.sampleRate, context.sampleRate);
+      let seed = 7;
+      hiss.getChannelData(0).forEach((_, i, samples) => (samples[i] = ROOM * (((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 31) - 1)));
+      const room = context.createBufferSource();
+      room.buffer = hiss;
+      room.loop = true;
+      connect.call(room, microphone);
+      room.start();
       loop = delay;
       return microphone.stream;
     };
-  }, DELAY);
+  }, [DELAY, ROOM]);
 });
 
-test("echo: the app's click, heard back by the microphone, is found, learned over the count-in, and matched click after click", async ({ page }) => {
+/** Plays twelve notes of a drill to the click, and checks each click heard back was matched against its echo. */
+async function clicksAreMatched(page: Page) {
   await page.addInitScript(() => localStorage.setItem('helio:drills:v1', JSON.stringify({ pattern: '1234', fret: 1, notes: 'quarters', ladder: false, bpm: 120 })));
   await page.goto('/#drills');
   await expect(page.locator('#micBadge')).toHaveText('Listening');
   await page.keyboard.press('Space');
   await expect(page.locator('#drillsWhere')).toHaveText(/^Note 12 /, { timeout: 12_000 });
+  // Stopping cuts a click that's sounding short, and what comes back of it isn't the click: so that note's click is let end.
+  await page.waitForTimeout(200);
   await page.keyboard.press('Space');
 
   const { hearings, stats } = await page.evaluate(() => window.helioEchoes());
@@ -65,6 +79,22 @@ test("echo: the app's click, heard back by the microphone, is found, learned ove
     expect(Math.abs(hearing.off), 'samples the delay moved between hearings').toBeLessThan(1);
   }
   expect(stats.learned, 'hearings learned from').toBeGreaterThanOrEqual(hearings.length);
+}
+
+test("echo: the app's click, heard back by the microphone, is found, learned over the count-in, and matched click after click", async ({ page }) => {
+  await clicksAreMatched(page);
+});
+
+test('echo: in a browser that changes the audio a little each time it is read, the click is matched all the same', async ({ page }) => {
+  // As a browser does to keep a page from telling machines apart by their audio: no two readings of the same audio agree, to parts in a million.
+  await page.addInitScript(() => {
+    const read = AnalyserNode.prototype.getFloatTimeDomainData;
+    AnalyserNode.prototype.getFloatTimeDomainData = function (samples) {
+      read.call(this, samples);
+      for (let i = 0; i < samples.length; i++) samples[i] *= 1 + (Math.random() - 0.5) * 2e-5;
+    };
+  });
+  await clicksAreMatched(page);
 });
 
 test('echo: helioDiagnose() downloads a report of a bar of Rhythm and a capture of what the microphone heard, which replays as it was heard', async ({ page }) => {
@@ -106,6 +136,7 @@ test('echo: helioDiagnose() downloads a report of a bar of Rhythm and a capture 
   expect(report.cadence.meanInterval, 'seconds between frames').toBeGreaterThan(0.02);
   expect(report.cadence.meanInterval).toBeLessThan(0.1);
   expect(report.cadence.frameLength).toBe(report.microphone.track!.frame.seconds);
+  expect(report.cadence.slipped, 'frames that weren’t counted on by the audio they share with the last').toBe(0);
 
   expect(capture.channels, 'the mic as heard, once cleaned, and the sounds as played').toHaveLength(3);
   expect(capture.sampleRate).toBe(report.capture.sampleRate);

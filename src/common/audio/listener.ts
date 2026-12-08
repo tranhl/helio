@@ -163,6 +163,9 @@ export function locateOnset(samples: Float32Array, sampleRate: number, search = 
 
 const JOIN = 64; // samples two frames are matched by where they overlap
 const JOIN_REACH = 1024; // samples either side of where it's expected that the overlap is looked for
+const BLOCK = 128; // samples the audio, and its clock, move on by at a time
+/** The share of its energy that audio read twice may differ by and still be the same audio. */
+export const SAME = 0.1;
 
 /**
  * How many samples newer `newest` is than the audio that ended with `last` (its final samples,
@@ -170,21 +173,33 @@ const JOIN_REACH = 1024; // samples either side of where it's expected that the 
  * every 40 ms or so but the audio moves on in blocks, so only the audio itself says exactly how
  * far. Null if they overlap nowhere near: some audio was missed. In silence nothing tells
  * samples apart, and `expected` is taken.
+ *
+ * Some browsers hand the same audio back a little changed each time it's read (to keep a page
+ * from telling one machine from another by it). So where no samples are the same, the closest
+ * of the places a whole number of blocks from `expected` is taken, if it's close (see SAME).
  */
 export function samplesOn(last: Float32Array, newest: Float32Array, expected: number): number | null {
   if (last.every((v) => v === last[0])) return Math.max(0, expected);
   const most = newest.length - last.length;
+  let closest: number | null = null;
+  let least = SAME * last.reduce((sum, v) => sum + v * v, 0);
+  /** Whether the two are the same, sample for sample, `on` samples on; the closest so far is kept. */
   const joins = (on: number) => {
     if (on < 0 || on > most) return false;
+    // Only a whole number of blocks on may the two differ at all, and then by less than the closest so far.
+    const whole = (on - expected) % BLOCK === 0;
+    const allowed = whole ? least : 0;
     const from = most - on;
-    for (let i = 0; i < last.length; i++) if (newest[from + i] !== last[i]) return false;
-    return true;
+    let apart = 0;
+    for (let i = 0; i < last.length && apart <= allowed; i++) apart += (newest[from + i] - last[i]) ** 2;
+    if (whole && apart < least) [closest, least] = [on, apart];
+    return apart === 0;
   };
   for (let away = 0; away <= JOIN_REACH; away++) {
     if (joins(expected + away)) return expected + away;
     if (away && joins(expected - away)) return expected - away;
   }
-  return null;
+  return closest;
 }
 
 /**
