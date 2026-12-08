@@ -1,0 +1,111 @@
+# How Helio keeps time
+
+Three things make timing against a click work: finding when a strum began, drawing in time with the sound, and keeping the app's own click out of what the microphone hears.
+
+- [Timing a strum](#timing-a-strum)
+- [Drawing in time with what's heard](#drawing-in-time-with-whats-heard)
+- [Taking the app's own sounds out of what's heard](#taking-the-apps-own-sounds-out-of-whats-heard)
+
+## Timing a strum
+
+Frames come every 40 ms, which is too coarse to time a strum. So on the frame that spots a strum (spectral flux, up to 3 kHz), `locateOnset` in `src/common/audio/listener.ts` pins it down:
+
+1. It band-passes the last 0.1 s of audio to the pick-attack band, 1.5 to 6 kHz.
+2. It measures the energy in 1 ms blocks.
+3. It finds the step up: the next 10 ms against the 20 ms before.
+4. It takes the strum to begin at the first step nearly as big as the biggest. A louder string later in the strum then doesn't pull the time late.
+
+On synthesized strums the median error is about 5 ms.
+
+Two things to know:
+
+- **The click sounds like a pick.** The metronome's click is in the same band as a pick's attack, so nothing here tells them apart. A click heard back through the speakers is [taken out of the audio first](#taking-the-apps-own-sounds-out-of-whats-heard).
+- **Latency is the browser's estimate.** Expected strum times allow for the audio output and input latency the browser reports. If every strum leans the same way by a similar amount, that estimate may be off for your setup.
+
+## Drawing in time with what's heard
+
+**Sounds play on the audio clock.** The metronome's clicks and the Chords countdown's ticks are all scheduled on it, so they play on time to the sample.
+
+**What's drawn follows the sounds.** `eachFrame` in `src/common/audio/sync.ts` is the app's one animation loop. Each frame is drawn for the sound heard halfway through that frame's time on screen. To work that out it uses:
+
+- the output's own timestamp (`getOutputTimestamp`), which allows for the output latency
+- the screen's refresh rate, measured from the frames
+
+The result:
+
+- A count-in's number changes on the refresh nearest its click, within half a refresh of it. That is 4 ms at 120 Hz and 8 ms at 60 Hz.
+- A note lights up as due on its own click, not halfway to it.
+- The lane and the bars move with the beat as it's heard.
+
+**The limit.** The loop can only go by what the browser reports. Bluetooth headphones can report their delay tens of milliseconds off, and an external screen or TV adds a delay of its own.
+
+## Taking the app's own sounds out of what's heard
+
+### The problem
+
+Through speakers, the mic hears the app's clicks and cues along with the guitar.
+
+- **The cues** are pitched out of the detectors' way.
+- **The metronome's click** isn't. It's a short tick, right where a pick's attack is listened for.
+
+| The click (`clickSound` in `src/rhythm/metronome.ts`) | |
+| --- | --- |
+| Made of | The knock of a strike, and two notes |
+| A beat | 1.6 and 4.4 kHz |
+| A bar's first beat | 2.4 and 6.6 kHz |
+| Length | Gone in 40 ms |
+
+So `EchoCanceller` in `src/common/audio/echo.ts` takes the app's sounds out of the audio before anything listens to it.
+
+### One way to play a sound
+
+Every sound the app makes is played by `play` in `src/common/audio/audio.svelte.ts`. The clicks, ticks and cues are all rendered to samples first. `play` plays the samples from a buffer on the audio clock, and tells the canceller what was played, when and how loud.
+
+### Learning the echo
+
+The mic never hears a sound as it was played. The speakers, the room and the mic reshape it, and it arrives late by an amount the browser only roughly knows. So the canceller learns what the mic hears of each sound, its **echo**, from the mic itself.
+
+1. **Find it.** The first time a sound is played, the canceller finds it in the audio by the sound as played. It keeps what the mic heard there as the echo.
+2. **Subtract it.** Each time the sound is played again, the echo is subtracted where it's expected, as it arrives. Once all of it is in, the echo is lined up with what was heard, to a fraction of a sample and in loudness, and subtracted as heard.
+3. **Follow the drift.** The delay drifts when the mic and the speakers keep their own clocks. Heard on its own, a sound is where it's found. Under the guitar it isn't searched for, because the best match there may be the guitar. It's nudged the way its own slope says it's off, and nudged less the more the guitar has been in its way.
+4. **Learn only from clear hearings.** An echo is learned only from a hearing it explains all but 5% of. So a note played over a click isn't learned as part of the click. A count-in's clicks, heard on their own, are what teach it.
+5. **Forget what's gone.** An echo that isn't where it's expected two times running is forgotten. That happens when headphones are plugged in. With headphones on from the start, nothing is found, nothing is learned, and the audio is left as it was.
+
+**Counting samples.** The canceller has to know which sample each sound falls on, and the audio clock alone can be a block off. So the listener counts the audio sample by sample from frame to frame, by where two frames overlap (`samplesOn` in `src/common/audio/listener.ts`). If some audio is missed, the echoes are learned afresh from the sounds still to come.
+
+### How well it works
+
+**In a real browser.** An end-to-end test feeds everything the app plays back into its microphone 60 ms later, in Chromium. Each click of a Drills run is found 82 ms after it's played. What was kept of the first explains all of every later one, and the delay is steady to a hundredth of a sample.
+
+**In the unit tests.** A synthesized guitar plays a note on every click and between, and the click comes back through a simulated room. Nothing has been measured yet with a real guitar in a real room.
+
+| The click heard back | Taken out |
+| --- | --- |
+| The app's click, as loud as the pick | 18 dB |
+| The app's click, three times as loud | 25 dB |
+| The app's click, the clocks drifting apart by 20 parts per million | 18 dB |
+| The app's click, the clocks drifting apart by 100 parts per million | 20 dB |
+| The app's click, 40% of the room's reflections moved once the playing starts | 15 dB |
+| A pure tone at 7 or 8.4 kHz (the cues are pure tones too) | 23 dB |
+| A pure tone, the clocks drifting apart by 100 parts per million | 23 dB |
+
+**What that's worth to the timers.**
+
+| Case | Click left in | Click taken out |
+| --- | --- | --- |
+| Note timing. The click is three times as loud as the pick, and the player is 40 ms behind it. | Median error 24 ms. The timer times the click. | Median error 7 ms |
+| Rhythm. The click is as loud as the pick's attack, and each strum is 20 to 40 ms behind a click. | Each strum is timed at least 15 ms early | Each strum is timed within 12 ms |
+
+### What it doesn't do
+
+- **A note over the count-in's first click.** A sound is learned from the first time it's heard on its own. The accent click sounds once in a count-in. A note played over that click leaves the accent in until it's next heard on its own. The other click is still taken out.
+- **A click that arrives very late.** A sound is looked for up to 0.25 s after it's played, or from 30 ms before to 120 ms after the delay the browser reports. Some Bluetooth speakers are later than that. The sound then isn't found, and nothing is taken out.
+- **The notes the lessons play** (`src/common/audio/notes.ts`) don't go through it.
+
+A click left in, for either of the first two reasons, can be taken for the pick. A strum or a note played just after it is then timed to the click.
+
+With headphones on no click comes back, and there's nothing to take out.
+
+### Checking it yourself
+
+In dev, run `helioEchoes()` in the console. It lists how each of the last 200 sounds was heard: how much of the audio its echo explained, the delay, the drift, and how much the guitar has been in its way.

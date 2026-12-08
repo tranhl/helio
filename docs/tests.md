@@ -1,0 +1,244 @@
+# What the tests check
+
+There are two kinds of test. Neither needs a guitar: both play a synthesized one.
+
+| Kind | Where | Runs | Command |
+| --- | --- | --- | --- |
+| [Unit tests](#unit-tests) | `*.test.ts`, beside the code each one tests | The listening, judging and timing modules, directly (Vitest) | `npm test` |
+| [End-to-end tests](#end-to-end-tests) | `e2e/*.spec.ts` | The real app in Chromium, with a fake microphone (Playwright) | `npm run test:e2e` |
+
+## Unit tests
+
+The detectors are tested on synthesized strums from `src/common/audio/testing/`: a synthesized guitar, strums under twelve playing conditions, and a room the app's sounds come back through.
+
+The twelve conditions include out of tune, a thin laptop mic, a noisy room, a chord ringing out, a slow strum, and an electric through a clean or crunchy amp.
+
+### The chord library
+
+- Every voicing, open and barre, matches its chord formula and the root its name says.
+- The barre chords have the right names, spellings (B♭, G♯m), ids and barres.
+- A selection on the Barre chords card picks the right chords.
+- The shuffle never repeats a chord back to back, and covers every chord each round.
+
+### Chord detection
+
+Every detection test judges against all 174 templates, open and barre. The tests run at 48 kHz. A sample-rate test repeats the core checks at 44.1 kHz, which many devices record at.
+
+All 30 open chords are strummed under the twelve conditions, over 2,500 strums in all.
+
+- Each chord is recognised as itself and passes the string-by-string check.
+- Wrong chords are rejected.
+- Every chord with a string left out, an extra open string, or one string a fret off is rejected.
+
+All 144 barre chords are played clean, and sharp on a thin laptop mic, at Normal and Strict.
+
+- Each one played right is accepted.
+- The open chord of the same name, and the other shape's voicing, are rejected. The exceptions are [the pairs that make the same notes](listening.md#what-the-sound-cant-tell).
+
+The detection tests are split across several files (`src/common/audio/strings-*.test.ts`, with shared strums in `src/common/audio/testing/strums.ts`) so that Vitest can run them in parallel.
+
+### Strums and chord changes
+
+**Onsets.**
+
+- Each strum is found once, soft strums over a ringing chord included.
+- A chord ringing out in a noisy room sets none off.
+
+**Attempts.**
+
+- A chord change is timed from the strum.
+- The previous chord ringing on never counts, even a Dm that sounds like D as the fingers lift.
+- A chord already ringing has to be strummed again.
+- A slow strum with a wrong top string is never accepted on its first, low strings.
+- Time-outs report what was heard.
+
+### Distortion
+
+Every chord is run through a simulated overdriven amp.
+
+- On a clean tone, distortion's own notes count as mistakes.
+- On the distorted tone, every chord played right is accepted, and most mistakes are still caught.
+- The distortion meter tells clean, distorted and heavy apart.
+- The meter tells a wrong note from distortion, even a string a fret off on a note distortion would make.
+- The meter never takes an acoustic's body booming as a strum lands, or an open string ringing along, for distortion.
+
+### Buzz
+
+Strums with simulated fret buzz run alongside clean ones and pick scrapes. Buzzing chords are flagged, and clean ones pass.
+
+### The tuner
+
+- Pure tones read to within half a cent.
+- Every open string reads to within 1.5 cents: in tune or out, on a thin mic, in a noisy room, and just after the pluck.
+- A pitch wavering ±8 cents wavers under ±2 on the needle, and a new string still takes over within 0.12 s.
+- The smoothing and the tuned marks work.
+
+### Scores, practice order and storage
+
+- Timed-out Challenge chords count at the time limit in the averages.
+- In the spaced-repetition schedule, a chord that is always missed comes up far more often, and never back to back.
+- Runs, chord cards and settings are saved and read back safely. That includes runs saved by older versions, and the barre chords picked.
+
+### Rhythm
+
+- A run is laid out right, and strums are paired with their slots and graded.
+- Synthesized strums are timed to a median error under 8 ms. They cover down strums and up strums over a ringing chord: slow, soft, noisy, on a thin or quiet mic, and electric with crunch or high gain.
+- A metronome click as loud as the pick's attack, heard back through the speakers, is taken out before it can be taken for a strum or for when one began. Left in, each strum just behind a click is timed to the click.
+- Each bar's chord is judged on its own. A stray note in the last bar of G–D–Em–C flags that bar alone.
+
+### Note timing
+
+`src/today/timing.test.ts` plays the exercises, synthesized. In every test the click comes back through a simulated room and is taken out first, as in the app.
+
+| What's played | How | What must hold |
+| --- | --- | --- |
+| The spider walk | 60 to 120 bpm, in quarters, eighths and sixteenths. With fingers lifting, with each string ringing on into the next, and through a laptop mic. | Every note but at most one is heard right, within 10 ms of when it was played |
+| All five scale boxes, in all four patterns | 60 and 100 bpm, the same way | The same, with up to two notes missed when each string rings on |
+| A click three times as loud as the pick, with the player 40 ms behind it | Heard back through the speakers | The click is taken for the pick when left in, and isn't once the canceller has taken it out |
+
+Why two misses are allowed: on the two lowest strings, a note that starts just as one a step away stops ringing brings too little that's new to stand out.
+
+### The echo canceller
+
+`src/common/audio/echo.test.ts` plays a note on every click and between, with the click coming back through a simulated room (`src/common/audio/testing/room.ts`). The figures are in [How well it works](timing.md#how-well-it-works).
+
+- The app's click, louder or not, is taken out. So is a pure tone, as the cues are.
+- The click is found whatever the delay, and whether or not the browser reports it.
+- The click is followed as it drifts, and with part of the room moved.
+- With headphones on, nothing is learned and no sample is changed.
+- A click with a note over it isn't learned from.
+- An echo that stops is forgotten.
+- After a gap in the audio, the echoes are learned afresh.
+
+The frame tests check that frames are counted on by the audio they share, whatever the clock says, and not at all when they share none.
+
+### Counting down and drawing in time
+
+- The countdown counts a count-in's four clicks 4 down to 1, from the first click, draining as they go. It counts seconds 3 2 1.
+- The frame clock (`src/common/audio/sync.test.ts`) runs on a fake clock with a Mac's 32 ms output latency. It shows each click of a count-in on the refresh nearest when it's heard, at 120 and 60 Hz.
+- The frame clock also works before the output reports when it plays, waits while the audio is paused, and stops its loop once nothing draws.
+
+### Learn
+
+**The barre shape.**
+
+- The E shape is heard at the right fret, 0 to 12, under all twelve playing conditions.
+- The open E and the shape at fret 12 are told apart at every strictness.
+- An open G or C isn't taken for the shape, and a minor chord isn't heard as it.
+- A barre with a string that doesn't ring still counts, and names the string.
+
+**Notes on two strings.**
+
+- The 24 notes have the right names.
+- A note heard is judged right on its string to fret 12. A wrong one says which way to go: to the nearer fret, for the open string's note.
+- A note becomes solid when it should.
+- The next note is never the last one, and notes not yet solid come up more.
+- Every note on both strings, plucked alone, in tune or up to 30 cents off, is heard as itself.
+
+### Today and Drills
+
+**The exercises.**
+
+- The spider walk has its three finger orders, bounces off the high e back on the same frets, and names the finger for each note.
+- The right notes are in view, and the right note is in front where the walk comes back to one.
+- Every scale pattern stays in its box, starts and ends on its lowest note, and never plays a note twice running.
+
+**The plan.**
+
+- Each plan fills its minutes exactly.
+- It brings in the scale once a box is learned.
+- It turns its patterns, boxes and alternate blocks from day to day.
+- The right lesson is next.
+
+**The tempo ladder.**
+
+- It climbs and drops as it should, and a clean run is judged right.
+- Each pattern, each fret but 5, and each note value but eighths climbs a ladder of its own.
+- Drills' picks are read back safely.
+
+**The streak and the practice log.**
+
+- The streak counts any practice, forgives a day off between two, ends on two in a row, and doesn't miss today until it's over.
+- The log counts each day, fills in from runs and lessons saved before it existed, and is read back safely.
+- The grid is laid out by week, with each month named.
+
+## End-to-end tests
+
+The tests drive the real app in Chromium. `e2e/fake-mic.ts` replaces the microphone: `getUserMedia` returns a stream that the test plays synthesized strums into.
+
+### The intro and the microphone (`intro.spec.ts`)
+
+- A first visit opens the intro, and asks for the microphone only when told to.
+- The intro hears a strum. The noise gate set there is the one in Settings, and the tone chosen is kept.
+- Skipping the intro leaves the microphone off until Start.
+- A later visit the browser would ask about waits for Start.
+- The microphone is let go while another window or tab has the player's attention, and comes back with them.
+
+### Chords (`trainer.spec.ts`, `barre.spec.ts`)
+
+- The app loads with the microphone on.
+- In Practice mode, a wrong note on the top string is called out (*a stray F is ringing*), is never shown as ✓ and doesn't move on. The right chord does.
+- A string left out is called out.
+- A run counts down 3 seconds before the first chord, with the seconds left on the Start button and the bar along the stage draining.
+- In Challenge mode, chords played in time are scored right. Chords that time out count as the whole limit (*misses count as 1.0 s*).
+- `Space` starts and stops a run, and `T` opens and closes the tuner, but not while Settings is open.
+- Challenges are shuffled or in the order picked.
+- The side panels fold away, and stay folded after a reload.
+- History saved under the old app name carries over.
+- A run of barre chords alone shows the chord's name, where it is played and its chart. It counts the barre G (E shape, fret 3) and not the open G, and keeps the name and place when `H` hides the chart.
+- The barre chords picked survive a reload.
+
+### Guitar tone (`tone.spec.ts`)
+
+- A distorted guitar on the clean tone brings up the offer to switch. Switching lets it be judged right.
+- The acoustic tone never offers it.
+- Very heavy distortion on the distorted tone brings up a warning that can be dismissed.
+
+### Rhythm (`rhythm.spec.ts`)
+
+- A progression strummed in time scores every strum and every bar.
+- A bar with a wrong note is called out.
+- A progression and pattern of your own are kept and played, in eighths or sixteenths.
+- A pattern of only rests asks for a strum.
+- The count-in counts down its clicks.
+- Switching views stops a run. The view menu works by mouse and keyboard. The tuner button opens the tuner and closes it back to that view.
+
+### Learn (`learn.spec.ts`, `scale.spec.ts`)
+
+| Lesson | What's checked |
+| --- | --- |
+| Barre chords, lesson 0 | It hears the open E, follows the shape up the neck, and can be moved by hand. Part 3 sums up the shape where it was last picked or played. The lesson is done once finished there, and stays done. |
+| Barre chords, lesson 1 | It asks for a note on a string, says where a wrong one is and which way to go, and counts the right one. It shows where a note not found in time was. The path shows that it's under way. |
+| Barre chords, lesson 2 | It asks for each shape in turn and hears it anywhere on the neck. The E shape at fret 8 counts for the A shape at fret 3 it sounds like. It keeps the shapes played, and is done once all eight are. |
+| Barre chords, lesson 3 | It gives its hints one at a time, doesn't take the major chord for the minor, and counts the chord in either shape. A clean run finishes it. |
+| The major scale, lesson 0 | It follows one octave up the low E string, and says how far off a wrong note is. |
+| The major scale, lesson 1 | Each circled note played builds box 1 a note further, crossing strings past the pinky. |
+| The major scale, box 1 | Played up and back down with no wrong notes, it is a clean run. A wrong note spoils the next. |
+
+The tuner also opens over a lesson and closes back to it, where the player was, and the lesson leads back to the path.
+
+### Today (`today.spec.ts`)
+
+- The Drills block opens Drills on the day's spider walk in eighths. The walk is drawn on the neck, with its first two strings standing out and the notes it comes back to piled behind.
+- Played clean, the walk climbs the tempo ladder and adds to the grid.
+- The Chords block is played in its own view, with the bar there, and is done by a Chords run.
+- The day is kept across a reload.
+- A block skipped can be taken back.
+- A block done sets off confetti that's gone in a few seconds. A block skipped, or one done with reduced motion asked for, sets off none.
+- The plan moves on by itself to the next block unless the player stays, and goes back to Today once it's all done.
+- The plan is done, counts, and starts a streak once every block is done or skipped.
+- The streak counts any practice, and carries on over a day off.
+
+### Drills (`drills.spec.ts`)
+
+- The spider walk, in the order and from the fret picked, is played at its own rung and climbs it when played clean. The same order from fret 5 shares Today's rung.
+- The picks can't change during a run, and are kept across a reload.
+- The run counts on the grid, and the count-in counts down its clicks.
+- The tempo set by hand is kept across a reload with the ladder off. Runs are played at it without moving the ladder.
+- With the ladder on, setting the tempo moves the rung and starts its clean runs over.
+- The walk is played in the note value picked. Quarters climb a rung of their own while eighths stay put. The note value is kept across a reload.
+
+### Timing (`sync.spec.ts`, `echo.spec.ts`)
+
+- Each number of a count-in, in Chords, Rhythm and Drills, reaches the screen within a refresh of its click, as the browser says it's heard. So does each note lit as due in Drills.
+- With everything the app plays fed back into its microphone, each click of a Drills run is found, learned from, and explained by its echo, click after click, with the delay not moving.

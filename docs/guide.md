@@ -1,0 +1,516 @@
+# Using Helio
+
+What each view does and how to read what it tells you. For what happens underneath, see [How Helio hears what you play](listening.md) and [How Helio keeps time](timing.md).
+
+- [Getting started](#getting-started)
+- [Chords](#chords)
+- [Rhythm](#rhythm)
+- [Learn](#learn)
+- [Today](#today)
+- [Drills](#drills)
+- [Tuner](#tuner)
+- [Settings](#settings)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [Your data](#your-data)
+
+## Getting started
+
+### The intro
+
+A first visit opens a short intro instead of a permission prompt. The intro does four things:
+
+1. It explains the views and how the app listens.
+2. It says why the app needs the microphone, and turns the microphone on only when you press the button.
+3. It checks that it hears a strum. While it does, it shows the same microphone controls as Settings: input, level meter, noise gate and **Calibrate**.
+4. It asks whether the guitar is acoustic, clean electric or distorted.
+
+Skip the intro with `Escape` or **Skip intro**. You can see it again from Settings. Anyone who used the app before the intro existed doesn't see it.
+
+### The microphone
+
+The views share one microphone. The sound is analysed on your device, and is never recorded or uploaded.
+
+| When | What happens |
+| --- | --- |
+| You come back and the browser already allows the microphone | It turns on by itself. |
+| The browser would ask again | Nothing pops up as the page loads. The microphone turns on when you press **Start**, or the button in Settings or the Tuner. |
+| You refuse permission | A **Try again** button appears on the stage, in Settings and in the Tuner. |
+| You're elsewhere: another window has focus, another tab or app, the screen locked | The app lets the microphone go, so the browser and the phone stop showing it in use. A run in progress stops. The microphone comes back when you return, if the browser still allows it. |
+| The badge says *Paused* | Click anywhere. Browsers only start audio after a click or key press. |
+
+A red dot on the Settings button means the microphone is off.
+
+Tip: press **Calibrate** (in Settings or the intro) while the room is quiet. It sets the noise gate.
+
+## Chords
+
+The stage shows a chord and its chart. Play the chord, and the next one comes up at once.
+
+### The two modes
+
+| | Challenge | Practice |
+| --- | --- | --- |
+| Time per chord | 1 to 10 s, in half-second steps. The clock counts down. | No limit. A clock counts up. |
+| A chord you don't play | When time runs out it is marked wrong (with what it sounded like) or "nothing heard", and the run moves on. | It waits until you play it. `→` or **Skip** moves on. |
+| Order | Shuffled, or in the order you selected the chords | Spaced repetition: the chords you miss or skip come back within a few changes |
+
+In Challenge mode, the bar under the clock shrinks and turns red in the last quarter. Shuffled means each chord comes once per round, and never twice in a row. The order you selected is handy for a fixed progression.
+
+### A run
+
+- A run is 8, 16, 24 or 32 chords, or endless.
+- No chord shows until you press **Start** (or `Space`). Between runs the stage shows what the next run will be.
+- A 3-second countdown gives you time to get your hand in place. Strum the first chord once the countdown ends.
+- The stage shows how far through the run you are.
+- A run stops by itself after its last chord.
+
+Every tool counts in the same way. The seconds or clicks left show as a number on the Start button, and the bar along the foot of the stage drains to nothing. Each number shows as its tick or click is heard (see [Drawing in time with what's heard](timing.md#drawing-in-time-with-whats-heard)).
+
+When a run ends, the stage shows how it went at a glance:
+
+- accuracy
+- average change time, and whether it beat your last run
+- best streak
+- a bar for each chord's change time, slowest first, with its mark
+
+### Results
+
+| Mark | Meaning |
+| --- | --- |
+| ✓ | Right, in time |
+| ◷ *slow* | Right, but after the time ran out |
+| ✗ | Wrong chord |
+| *nothing heard* | No strum in time |
+| *skipped* | Skipped, in Practice mode |
+| ≈ *buzzing* | The right chord, but with fret buzz |
+
+Only ✓ counts towards accuracy and streaks.
+
+### Change time
+
+Every chord you play is timed from when it appeared to the strum that played it. The time the app takes to recognise the chord doesn't count against you.
+
+- The score card shows the average. So do each run, each chord and the history chart.
+- In Challenge mode, a chord whose time runs out (wrong, nothing heard or buzzing) counts as the whole time limit. That is the least it would have taken, so misses can't make the average look faster. The run results say so when it happens.
+- A skip in Practice mode adds nothing to the average. The chord cards behind spaced repetition also count only chords actually played.
+
+### Which chords
+
+**Open chords.** There are 30, with finger numbers and highlighted root notes: major, minor, 7, m7, maj7, sus2, sus4 and add9. The presets are Beginner 8, CAGED, G·C·D·Em, 7ths and All.
+
+**Barre chords.** The **Barre chords** card adds them to a run, beside the open chords picked in the Chords card or instead of them. You pick three things, and the app makes every chord that matches, up to 144.
+
+| Pick | Choices |
+| --- | --- |
+| Shape | The **E shape**, with its root on the low E string. The **A shape**, with its root on the A string. |
+| Quality | Major, minor, 7, m7, maj7, sus4 |
+| Fret the barre lies across | 1 to 12 |
+
+How a barre chord is shown and judged:
+
+- On the stage it shows its name, where it is played (*E shape · fret 3*) and its chart. Up the neck, the chart names its top fret.
+- Everywhere else it is named with its place, *G (E shape, fret 3)*, so it isn't taken for the open G.
+- Only that voicing counts. An open G played for it is heard as a stray B ringing.
+- History and spaced repetition keep each barre chord apart from the open chord of the same name.
+
+### On the stage
+
+- **Start / Stop** sits under the chord. What the run will be is shown there before you start.
+- **Live feedback.** An indicator shows whether what you're playing right now matches.
+- **Next chord.** The next chord waits, faded, to the right of the current one. At each change the chords slide along like a carousel. **Show → Next** turns it off.
+- **Hide the chart** with `H` or **Show → Chart**, to practise from chord names only.
+- **Controls.** The bar under the stage holds the mode, the chords per run and what to show (chart, next chord). In Challenge mode it also holds the time per chord and the order.
+- **Side panels.** Click the title of the Chords or Barre chords card to fold it away to its title and count. The cards stay as you left them.
+
+### History
+
+Every run you finish or stop is saved in this browser, together with your settings. The History card shows:
+
+- totals
+- a chart of the average change time for recent runs
+- a chord-by-chord strip for each run
+- where each chord stands (needs work, learning or solid), with its average change time
+
+**Export** downloads it all as JSON. **Clear** deletes the runs and chord progress but keeps your settings.
+
+### Practice order
+
+Practice mode keeps a card per chord, in the style of SM-2, the SuperMemo and Anki scheduler (`src/trainer/history/spaced.ts`). The intervals are in seconds, so the schedule works within a run as well as across days.
+
+| What you did | What the card does |
+| --- | --- |
+| Played the chord right | The interval grows: 30 s, then 2 min, then the last interval × the chord's *ease*. Ease starts at 2.5 and rises a little with each success. |
+| Missed it | The interval drops to 10 s and the ease falls, so the chord also grows back more slowly. |
+
+A miss is a wrong chord, nothing heard, a skip, a chord slower than the time in Challenge mode, or a buzzing chord. Slow and buzzing lower the ease less than a wrong chord does.
+
+To pick the next chord, Practice weights each chord by how overdue it is: the time since its last attempt ÷ its interval, squared. It never repeats the last chord, or the last two in pools of 5 or more. In practice:
+
+- A chord you keep missing comes back about every third change.
+- Chords you've nailed are rested, but still turn up now and then.
+- Chords never scored count as due.
+
+Challenge runs update the cards too, so Practice already knows your weak chords. Each card also keeps the chord's average change time.
+
+## Rhythm
+
+Strum a chord progression to a metronome, one chord a bar. `#rhythm` opens the view directly.
+
+This is an early version. Rhythm runs aren't saved to History yet.
+
+### Set up a run
+
+| Setting | Choices |
+| --- | --- |
+| Progression | G–D–Em–C, a 12-bar blues and others |
+| Strumming pattern | Whole notes, quarter notes, eighth notes, D · DU · UDU, D · D · DU · D |
+| Tempo | 40 to 140 bpm |
+| Times through | How many times to play the progression |
+
+Under **Make it your own**, beside the stage, you can:
+
+- change the chord of any bar
+- add bars (up to 16) or take them out
+- write a pattern in eighths or sixteenths: tap each slot through down, up and rest
+
+A preset you change becomes *Custom*. Choosing *Custom* again after trying a preset brings yours back.
+
+### Play it
+
+A metronome counts in one bar, counting down as the Chords view does. Then you play.
+
+Every strum is timed against its slot in the pattern. The lane under the chord lights each one:
+
+| Colour | The strum was |
+| --- | --- |
+| Green | Within 30 ms |
+| Blue | Within 60 ms |
+| Amber | Early or late |
+| Red | Missed |
+
+Every bar's chord is also checked string by string, as in the Chords view.
+
+The app hears when you strum but not which way. The up and down arrows are a guide.
+
+### Results
+
+- the share of strums on the beat
+- clean bars
+- whether you lean ahead of or behind the beat, and how steady you are
+- each bar with what went wrong (*stray C♯ ringing*, *the B string not sounding*)
+
+### The click
+
+The click is a short, dry, woody tick, like a studio click track's. It's higher on each bar's first beat.
+
+Through speakers, the click is taken out of what the mic hears before strums are timed (see [Taking the app's own sounds out of what's heard](timing.md#taking-the-apps-own-sounds-out-of-whats-heard)). Its notes are above where the chord detector listens.
+
+## Learn
+
+Lessons that listen as you play, on two paths.
+
+| Path | Address |
+| --- | --- |
+| Barre chords | `#learn` |
+| The major scale | `#learn/major-scale` |
+
+On a path, the first lesson not yet done stands out. Progress is kept in this browser.
+
+Every lesson has two things:
+
+- **All lessons**, at the top, leads back to the path.
+- A bar floats at the foot of the lesson. It shows that the app is listening, how loud, and what it heard (*Heard G · E shape, fret 3*, or which string isn't ringing). It also leads back or on to each part.
+
+### The barre chords path
+
+| # | Lesson | What you do | Done when |
+| --- | --- | --- | --- |
+| 0 | [How barre chords work](#lesson-0-how-barre-chords-work) | Play the open E, then slide the shape up the neck | You finish the last part |
+| 1 | [Notes on two strings](#lesson-1-notes-on-two-strings) | Find notes on the low E and A strings, against the clock | All 24 notes are solid |
+| 2 | [The two shapes](#lesson-2-the-two-shapes) | Play the E shape and the A shape in four qualities | All eight are played |
+| 3 | [Find it](#lesson-3-find-it) | Play chords from their names alone | You play a clean run |
+
+#### Lesson 0: How barre chords work
+
+`#learn/barre-basics`. The lesson is interactive, in three parts.
+
+1. Play the open E, fingered 2 3 4. Your index finger becomes the nut.
+2. Slide the shape up the neck. A chart follows the fret the app hears the shape at. The chart names the chord after the note under your index finger: the root.
+3. See the root on two charts that label each string with the note it plays. The lesson sums up every barre chord as two questions: which shape, and where is its root? It answers them for the shape where you last played or picked it.
+
+Finishing the last part marks the lesson done on the path.
+
+#### Lesson 1: Notes on two strings
+
+`#learn/two-strings`. Drills the notes on the low E and A strings to the 12th fret, where every barre chord's root sits.
+
+- A run is 20 notes. Each is named with its string (*C, on the A string*) and timed, 2 to 8 s. Press **Start** or `Space`.
+- You can drill one string or both, and the natural notes or all twelve.
+- A wrong note shows on a fretboard of the two strings, with which way to go (*B: that's fret 2. Go one fret higher.*).
+- A note not found in time shows where it was.
+- A note is **solid** once you find it first time in under 3 seconds, three times running.
+
+Between runs the fretboard maps every note, with the solid ones filled. The path shows how many of the 24 are solid.
+
+The app hears the note as the tuner does, so it can't tell the strings apart. The same pitch on the other string counts.
+
+#### Lesson 2: The two shapes
+
+`#learn/two-shapes`. A board of eight charts: the E shape (root on the low E string) and the A shape (root on the A string), each as a major, minor, 7 and m7 chord.
+
+- Each chart is the chord at its row's fret. − and + move it.
+- Every string is labelled by the part it plays: R, 3 or ♭3, 5, ♭7.
+- A dashed ring marks where a finger sat in the major shape before minor or 7 moved it.
+- The board asks for one shape at a time (*Play this*). Click another shape to pick it.
+- The board ticks a shape off when it hears it with the barre at any fret. The row's charts follow to that fret.
+
+The shapes played are kept in this browser.
+
+The sound can't always tell the shapes apart. The E shape at fret 6 and up plays the A shape five frets down with one more root on top, and the strings below make that root as a harmonic. The open A chords are the E shape at fret 5 without it. So the lesson judges this way:
+
+- The shape asked for counts whenever the sound fits it.
+- Another shape counts only when the sound fits nothing else.
+- The listening bar names both when it can't tell (*E shape, fret 8 or A shape, fret 3*).
+
+#### Lesson 3: Find it
+
+`#learn/find-it`. A run of 10 chord names with no chart, each up for 20 seconds. Play each one as a barre chord in either shape, anywhere on the neck.
+
+- Press **Start** or `Space`.
+- You pick the qualities (major, minor, 7, m7) and the roots (natural notes or all twelve).
+- If you're stuck, take one hint at a time with the hint button or `H`. *Where's the root?* shows the root on the fretboard of the low E and A strings. *Which shape?* then shows both charts.
+- A chord not found in time shows both before the next chord comes up.
+
+The best run played to its end is kept, and shown on the path. A clean run, with every chord found without a hint, finishes the lesson.
+
+### The major scale path
+
+`#learn/major-scale`. The lessons are worked out in G major, until the last one asks for any key. The path teaches the scale as five **boxes**: the notes one hand reaches without moving, one finger per fret. The five boxes, numbered up the neck, cover every fret.
+
+| # | Lesson | What you do |
+| --- | --- | --- |
+| 0 | What a scale is | Hear do-re-mi, and the steps it's made of, on one string |
+| 1 | The scale under one hand | Build a box one note at a time, then slide your hand and find the other four |
+| 2 | Box 1 | Play the box up and back down while the app follows every note |
+| 3 | Box 2 | The same, one step up the neck |
+| 4 | Boxes 3 to 5 | Three more boxes, to the top of the neck |
+| 5 | Climb the neck | One long run from the bottom of the neck to the top, moving from each box into the next |
+| 6 | Any key | A key and a box number come up. Find the root and play the box. A round is 10 boxes, timed. |
+
+A box played up and back down with no wrong notes is a clean run. Three clean runs learn the box. The path draws the neck in G and fills it in as you learn the boxes. A box you've learned also joins [Today's plan](#today).
+
+## Today
+
+A plan for the day's practice, built from what you've learned. `#today` opens it.
+
+### The plan
+
+Pick 10, 20 or 30 minutes. The plan is a list of blocks.
+
+| Block | What you do | Done when |
+| --- | --- | --- |
+| Tune | Tune up in the Tuner | All six strings are in tune |
+| Drills | The spider walk in the [Drills](#drills) view, in the day's finger order, from fret 5 | A run is played to the end once the block's minutes are up |
+| Scale | A scale box you've learned, played in Today. The block appears once you've learned a box. | A run is played to the end once the block's minutes are up |
+| Chords | A run in the Chords view | A Chords run is played |
+| Rhythm or a lesson, on alternate days | A run in the Rhythm view, or the next lesson on your path | The Rhythm run is played to the end, or the lesson's minutes are up |
+
+Some of it changes from day to day:
+
+- the spider walk's finger order: 1 2 3 4, 1 3 2 4 or 1 4 2 3
+- the scale box, and its pattern: up and back down, in threes, in fours or in thirds
+
+### The exercises
+
+**The spider walk** crosses the strings from the low E with the fingers in the day's order. It then bounces off the high e and goes straight back across from the B string, on the same frets, in the same order. So the high e is played once, and every other string twice.
+
+**The scale** is played in Today with a click, from a strip. Each note is timed and its pitch checked, as in the Rhythm view. Each note is coloured as it's heard, and a legend under the strip explains the colours.
+
+Four clicks count a run in. They count down on the Start button, 4 to 1, and the bar along the block's foot drains as they go.
+
+### The tempo ladder
+
+The scale and the spider walk each climb their own tempo ladder.
+
+| Rule | How it works |
+| --- | --- |
+| Start | 60 bpm, in eighths |
+| A clean run | Nine notes in ten right, and within 60 ms of the click |
+| Two clean runs in a row | Up 4 bpm |
+| A run that isn't clean | Down 4 bpm |
+
+### Working through the plan
+
+- Every block but the scale opens its own view. A bar at the top says what the block asks for, shows its clock, and leads back to Today.
+- A block is done once its goal is met in that view, whether you got there from Today or not.
+- You can mark any block done, or skip it and take that back.
+- A block done sets off a burst of confetti, and a bigger one when it finishes the day's plan. There's none for a block skipped, or with reduced motion turned on.
+
+Once the block you're on is done or skipped, the plan moves on by itself five seconds later. A countdown shows where you are: the seconds left as a number, and a bar under it draining to nothing. **Go now** doesn't wait, and **Stay here** stays. The plan moves to the next block still to do, opened in Today or in its own view. Once every block is done, it goes back to Today.
+
+### The streak and the grid
+
+**The streak** counts the days you practised anything at all, meaning anything that adds to the grid. It's forgiving:
+
+- A day off between two practice days doesn't break it. Two days off in a row do.
+- Today isn't missed until it's over.
+- The streak lights up once today counts.
+
+**The contributions grid** has a square for each day of the last year, darker the more you finished that day. Each of these is a contribution:
+
+- a Chords run
+- a Rhythm run played to the end
+- a box run in a lesson
+- a lesson finished
+- an exercise run in Today or Drills
+- finishing the day's plan
+
+Hover a square to see what was done and for how long. The first time the grid loads, the Chords runs and lessons finished before it existed fill it in.
+
+## Drills
+
+The spider walk on its own, with the click, for as long as you like. `#drills` opens it.
+
+### Set up a run
+
+| Setting | Choices |
+| --- | --- |
+| Finger order | 1 2 3 4, 1 3 2 4 or 1 4 2 3 |
+| Fret the index finger starts on | 1, 3, 5, 7 or 9 |
+| Notes to a click | Quarters, eighths or sixteenths |
+| Tempo | − and + move it by 4 bpm |
+| Tempo ladder | On or off |
+
+The view is laid out as the Chords view is. The stage holds the walk on the neck, with **Start**. The settings are under it, then how the run went. Beside them is the tempo ladder: a tempo for each order from each fret, in the note value picked. Pick any of them to play it.
+
+### Reading the neck
+
+The walk is drawn on the neck as you look down at it, with the high e on top.
+
+- A square marks each note's string and fret. It's numbered by when it's played on its string, so 1 3 2 4 reads 1 3 2 4 across the frets. The **Now** line under the neck names the finger.
+- The string you're on is shaded.
+- Only the four notes on the string you're on and the four on the next stand out. The rest are drawn quieter until the run is over.
+- Where the walk comes back to a note on its way down, the second waits behind the first, offset up and to the right. It slides to the front as its string comes up.
+- Each note is coloured as it's heard. A legend under the run says what each colour and mark means.
+
+### The tempo ladder in Drills
+
+Each order, from each fret, in each note value, climbs its own ladder. The ladder from fret 5 in eighths is the one Today's Drills block climbs, so practice here counts there.
+
+| Ladder | What − and + do | What a run does |
+| --- | --- | --- |
+| On | They move the rung, and its clean runs start over. | It climbs or drops the rung, as in [Today](#the-tempo-ladder). |
+| Off | They set the tempo that runs are played at. It starts where the rung was. | It leaves the ladder as it is. |
+
+Each run played to the end adds to the grid.
+
+## Tuner
+
+The tuning-fork button beside Settings, top right, opens the tuner. Press it again to close the tuner and go back to the view you were in. `T` does the same from any view, and `#tuner` opens the tuner directly. Switching views stops a run.
+
+- Play one string. The tuner shows the note, how many cents off it is on a needle, and whether to tighten or loosen the string.
+- The tuner picks the nearest string by itself. To tune a string that is far off, choose the string yourself.
+- A string held in tune for half a second gets a ✓.
+- The reference pitch is adjustable: A4 = 430 to 450 Hz.
+
+## Settings
+
+The ⚙ button, top right, in every view.
+
+| Section | What's in it |
+| --- | --- |
+| Microphone | Input, level meter, noise gate |
+| Sound cues | Their volume |
+| Chord detection | What the mic is hearing, note by note. Then strictness, responsiveness and guitar tone. |
+| Buzz detection | Sensitivity, the buzz meter, **Re-learn clean sound** |
+
+### Strictness
+
+How close a match must be, and how loud a string must be to count as sounding, or as ringing when it shouldn't.
+
+| Setting | What it rejects |
+| --- | --- |
+| Lenient | It doesn't check for missing strings, and lets quieter extra and stray notes through. |
+| Normal | A missing string, an extra open string and a stray note. |
+| Strict | The same three, each held tighter. |
+
+### Responsiveness
+
+How quickly the live feedback in the Chords view follows the sound. A ringing chord's readings waver: a string fades before the rest, or two close chords trade places. Showing each reading at once flickers.
+
+| Setting | A new reading shows |
+| --- | --- |
+| Fast | At once |
+| Balanced, the default | Once it has lasted 0.2 s |
+| Steady | Once it has lasted 0.4 s |
+
+The first word on a strum still comes at once. Scoring and the tuner don't depend on this setting.
+
+### Guitar tone
+
+| Tone | For |
+| --- | --- |
+| Acoustic | An acoustic guitar |
+| Clean | An electric through a clean or lightly crunchy amp |
+| Distorted | An electric through an overdriven amp |
+
+Distortion mixes a chord's notes into new ones. On a clean tone those would count as stray notes. On *Distorted*, the app works out which notes each chord makes through distortion, and looks for mistakes only among the rest.
+
+What you give up on *Distorted*:
+
+- Fewer mistakes can be heard. Right chords still pass. On synthesized high-gain strums the app still catches about 70% of strings left out, 80% of strings a fret off and 65% of muted strings ringing. On a clean tone it catches all of them.
+- Very heavy distortion can make the app reject chords played right.
+- Buzz detection is off, since distortion reads as fret buzz.
+
+The app listens for distortion as you play:
+
+- On *Clean*, it offers to switch the tone if your guitar sounds distorted. It never offers on *Acoustic*, which can't be distorted.
+- On *Distorted*, it warns when the distortion is heavy enough to make judging unreliable. It suggests you turn the gain down, or give the app your guitar's dry signal (DI) and choose *Clean*.
+
+### Buzz detection
+
+Buzz detection is always on with an acoustic or clean tone. The right chord also has to ring clean before it counts.
+
+- A chord still buzzing when time runs out scores as ≈ *buzzing*.
+- The live indicator tells you while it's happening.
+- A buzz meter shows the level against the line where it starts counting.
+- **Sensitivity** (Relaxed, Normal or Picky) sets how far above your clean playing the line sits.
+- Use **Re-learn clean sound** after changing guitar, strings or mic.
+
+Buzz detection needs a mic that captures up to about 7 kHz. Bluetooth headset mics usually don't, so use the laptop's built-in mic or a USB mic. On a mic that doesn't, chords are still judged, but not for buzz. [How the line is learned](listening.md#buzz-detection).
+
+### Sound cues
+
+A short tone for a right chord, a lower one for a miss, and ticks for the countdown. The cues are pitched outside the range the mic listens to, and are taken out of what the mic hears, so they can play through speakers.
+
+## Keyboard shortcuts
+
+| Key | What it does | Where |
+| --- | --- | --- |
+| `Space` | Start or stop a run | Chords, Rhythm, Today's exercises, Drills, and the lessons with a run |
+| `T` | Open or close the tuner | Any view |
+| `H` | Show or hide the chart | Chords |
+| `H` | Take a hint | Learn: Find it |
+| `→` | Skip the chord | Chords, in Practice mode |
+| `↑` `↓` | Time per chord, ±0.5 s. Hold `Shift` for ±1 s. | Chords, in Challenge mode |
+| `↓` on the view menu, then `↑` `↓` and `Enter` | Open the menu and pick a view | The view menu |
+| `Escape` | Skip the intro | The intro |
+
+`Space` and `T` do nothing while Settings is open.
+
+## Your data
+
+Everything is kept in `localStorage`. It stays on this device, in this browser. Clearing the site's data deletes it, so use **Export** to keep a copy.
+
+| Key | What it holds |
+| --- | --- |
+| `helio:runs:v1` | Chords runs, the newest 500 |
+| `helio:chords:v1` | The chord cards behind spaced repetition |
+| `helio:settings:v1` | Settings |
+| `helio:practice:v1` | The practice log behind the contributions grid |
+| `helio:today:v1` | Today's plan |
+| `helio:ladder:v1` | The tempo ladder |
+| `helio:drills:v1` | The picks in Drills |
+| `helio:learn:v1` and `helio:learn:…:v1` | Which lessons are done, and each lesson's own progress |
+
+The app was renamed twice. Data saved under `chord-dojo:…` or `open-chord-trainer:…` moves to the new keys on the first visit (`src/common/storage.ts`).
