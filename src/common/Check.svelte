@@ -1,4 +1,6 @@
-<!-- A heavy check mark, for something played or done. -->
-<script lang="ts"></script>
+<!-- A heavy check mark, for something played or done: the check icon, at the size most of the app draws it. -->
+<script lang="ts">
+  import Icon from './Icon.svelte';
+</script>
 
-<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
+<Icon name="check" class="check" />

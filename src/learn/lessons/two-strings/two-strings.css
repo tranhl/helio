@@ -156,9 +156,16 @@
   color: var(--muted);
 }
 
+/* The inlay dots: one a fret, two at the 12th, a dot's width apart. */
 .fb-dot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   font-size: 12px;
-  letter-spacing: 2px;
+}
+
+.fb-dot .icon {
+  margin-inline: -2px;
 }
 
 .fb-string-name {

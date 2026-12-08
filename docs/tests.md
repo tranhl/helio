@@ -129,6 +129,13 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - With no room under its button, it opens over it.
 - With room on neither side, it takes the roomier side and scrolls inside.
 
+### Icons in a line of text
+
+`src/common/icons.test.ts` reads a line that names an icon in braces, as the status lines do (*Try again from {gear} Settings.*):
+
+- The icon is drawn where it is named, held to the word after it so a line never breaks between them.
+- A line with no icons is its words. A name in braces that is no icon stays as written.
+
 ### Learn
 
 **The barre shape.**
@@ -188,7 +195,8 @@ The tests drive the real app in Chromium. `e2e/fake-mic.ts` replaces the microph
 ### Chords (`trainer.spec.ts`, `barre.spec.ts`)
 
 - The app loads with the microphone on.
-- In Practice mode, a wrong note on the top string is called out (*a stray F is ringing*), is never shown as ✓ and doesn't move on. The right chord does.
+- Without a microphone, Start says to try again from Settings, with the Settings button's gear drawn in the line.
+- In Practice mode, a wrong note on the top string is called out (*a stray F is ringing*), is never shown as right (no check) and doesn't move on. The right chord does.
 - A string left out is called out.
 - A run counts down 3 seconds before the first chord, with the seconds left on the Start button and the bar along the stage draining.
 - In Challenge mode, chords played in time are scored right. Chords that time out count as the whole limit (*misses count as 1.0 s*).
@@ -196,7 +204,7 @@ The tests drive the real app in Chromium. `e2e/fake-mic.ts` replaces the microph
 - Challenges are shuffled or in the order picked.
 - The side panels fold away, and stay folded after a reload.
 - History saved under the old app name carries over.
-- A run of barre chords alone shows the chord's name, where it is played and its chart. It counts the barre G (E shape, fret 3) and not the open G, and keeps the name and place when `H` hides the chart.
+- A run of barre chords alone shows the chord's name, where it is played and its chart. It counts the barre G (E shape, fret 3), with a check, and not the open G, and keeps the name and place when `H` hides the chart.
 - The barre chords picked survive a reload.
 
 ### Guitar tone (`tone.spec.ts`)
@@ -209,7 +217,7 @@ The tests drive the real app in Chromium. `e2e/fake-mic.ts` replaces the microph
 
 - A progression strummed in time scores every strum and every bar.
 - A bar with a wrong note is called out.
-- A progression and pattern of your own are kept and played, in eighths or sixteenths.
+- A progression and pattern of your own are kept and played, in eighths or sixteenths. Each slot is drawn the same in the editor and the lane: a dot for a rest, an arrow the way it's strummed.
 - A pattern of only rests asks for a strum.
 - A run played shows in History with the score the results gave, and is still there after a reload.
 - A run stopped after a bar is saved as stopped early.

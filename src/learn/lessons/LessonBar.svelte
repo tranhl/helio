@@ -6,6 +6,7 @@
 <script lang="ts">
   import { audio } from '../../common/audio/audio.svelte.ts';
   import { mic } from '../../common/audio/mic.svelte.ts';
+  import Icon from '../../common/Icon.svelte';
 
   interface Props {
     heard: string;
@@ -50,7 +51,7 @@
   </div>
   {#if played}
   <nav class="lb-parts" aria-label="Lesson parts">
-    <button type="button" aria-label="Previous part" disabled={part === 1} onclick={() => onGo(part - 1)}>‹</button>
+    <button type="button" aria-label="Previous part" disabled={part === 1} onclick={() => onGo(part - 1)}><Icon name="chevron-left" /></button>
     {#each played as done, i (i)}
       <button
         type="button"
@@ -60,7 +61,7 @@
         onclick={() => onGo(i + 1)}>{i + 1}</button
       >
     {/each}
-    <button type="button" aria-label="Next part" disabled={part === played.length} onclick={() => onGo(part + 1)}>›</button>
+    <button type="button" aria-label="Next part" disabled={part === played.length} onclick={() => onGo(part + 1)}><Icon name="chevron-right" /></button>
   </nav>
   {/if}
 </div>

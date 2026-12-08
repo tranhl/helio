@@ -9,6 +9,7 @@
   import { twoStrings as drill } from './two-strings.svelte.ts';
   import Segmented from '../../../common/Segmented.svelte';
   import Check from '../../../common/Check.svelte';
+  import IconText from '../../../common/IconText.svelte';
   import Fretboard from './Fretboard.svelte';
   import LessonBar from '../LessonBar.svelte';
   import type { NotesOption, StringsOption } from './two-strings.types.ts';
@@ -136,7 +137,7 @@
 
 <div class="drill-foot">
   <span class="drill-solid" id="drillSolid"><strong>{drill.solid}</strong> of {TARGETS.length} notes solid</span>
-  {#if drill.status}<span class="hint" id="drillStatus" role="status">{drill.status}</span>{/if}
+  {#if drill.status}<span class="hint" id="drillStatus" role="status"><IconText text={drill.status} /></span>{/if}
 </div>
 <p class="hint">Pick the note on its own, as the tuner hears it. The app hears the note, not the string, so the same pitch played on another string counts too.</p>
 

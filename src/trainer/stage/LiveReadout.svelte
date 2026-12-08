@@ -1,11 +1,16 @@
-<!-- What the microphone hears right now, in words under the chord: "✓ Sounds right", "Almost: mute the low E string". -->
+<!-- What the microphone hears right now, in words under the chord ("Sounds right", "Almost: mute the low E string"), after a mark for right or buzzing. -->
 <script lang="ts">
   import { describeNotes, describeStrings } from '../../common/audio/chroma.ts';
   import { chordLabel, chordOf } from '../../common/chords/chords.ts';
   import { live } from '../live.svelte.ts';
   import { mic } from '../../common/audio/mic.svelte.ts';
+  import Icon from '../../common/Icon.svelte';
   import type { Ranked } from '../../common/audio/chroma.types.ts';
-  import type { Reading } from '../live.types.ts';
+  import type { IconName } from '../../common/icons.types.ts';
+  import type { Reading, ReadingVerdict } from '../live.types.ts';
+
+  const MARK: Partial<Record<ReadingVerdict, IconName>> = { right: 'check', buzz: 'zigzag' };
+  const mark = $derived(MARK[live.reading.verdict]);
 
   // `strings` come with 'missing' and 'extra', `notes` with 'stray' (see Reading).
   function message({ verdict, strings = [], notes = [] }: Reading, heard: Ranked | null): string {
@@ -23,9 +28,9 @@
       case 'other':
         return `Sounds like ${name}`;
       case 'buzz':
-        return '≈ Buzzing: press right behind the fret';
+        return 'Buzzing: press right behind the fret';
       case 'right':
-        return '✓ Sounds right';
+        return 'Sounds right';
       case 'missing':
         return `Almost: ${describeStrings(strings)} ${strings.length > 1 ? "aren't" : "isn't"} sounding`;
       case 'extra':
@@ -38,4 +43,6 @@
   }
 </script>
 
-<div class="live {live.reading.kind}" id="live" hidden={mic.state !== 'on'}>{message(live.reading, live.heard)}</div>
+<div class="live {live.reading.kind}" id="live" hidden={mic.state !== 'on'}>
+  {#if mark}<Icon name={mark} />{/if}{message(live.reading, live.heard)}
+</div>

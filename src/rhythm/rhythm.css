@@ -141,6 +141,17 @@
   color: var(--text);
 }
 
+/* A slot's icon (see slotIcon): an arrow, or for a rest a dot half its size. */
+.lane .arrow .icon,
+.strum-slot .arrow .icon {
+  display: block;
+}
+
+.lane .arrow .icon-dot,
+.strum-slot .arrow .icon-dot {
+  width: 0.5em;
+}
+
 .lane.sixteenths .arrow {
   font-size: 24px;
 }

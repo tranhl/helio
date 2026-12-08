@@ -2,6 +2,7 @@
 <script lang="ts">
   import { chordLabel, chordOf } from '../../common/chords/chords.ts';
   import { formatSeconds, percent, runSetup } from '../../common/format.ts';
+  import Icon from '../../common/Icon.svelte';
   import type { ChordBreakdown, RunReport } from '../run-report.types.ts';
 
   let { report }: { report: RunReport } = $props();
@@ -21,7 +22,8 @@
     return challenge ? Math.max(challenge, slowest) : Math.max(1, slowest);
   });
   const status = (row: ChordBreakdown) => (row.missed ? 'bad' : row.slow ? 'slow' : 'good');
-  const MARK = { bad: '✗', slow: '◷', good: '✓' };
+  // The only mark of how a chord went that isn't a colour, so it's named.
+  const MARK = { bad: { icon: 'cross', label: 'Missed' }, slow: { icon: 'clock', label: 'Too slow' }, good: { icon: 'check', label: 'Right' } } as const;
   const detail = (row: ChordBreakdown) =>
     [`${row.correct} of ${row.attempts} right`, row.slow && `${row.slow} too slow`, row.missed && `${row.missed} missed`]
       .filter(Boolean)
@@ -54,7 +56,7 @@
             ><span class="cb-bar" style:width="{row.average === null ? 0 : Math.max(2, (100 * row.average) / scale).toFixed(1)}%"></span></span
           ><span class="cb-time">{row.average === null ? '–' : formatSeconds(row.average)}</span><span
             class="cb-score {status(row)}"
-            aria-label={detail(row)}>{MARK[status(row)]} {row.correct}/{row.attempts}</span
+            aria-label={detail(row)}><Icon name={MARK[status(row)].icon} label={MARK[status(row)].label} />{row.correct}/{row.attempts}</span
           >
         </li>
       {/each}

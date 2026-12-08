@@ -1,9 +1,14 @@
-<!-- A row of buttons, one per option ({ value, label, ariaLabel? }), with the one picked pressed. -->
+<!--
+  A row of buttons, one per option ({ value, label, ariaLabel?, icon? }), with the one picked
+  pressed. An option with an icon shows it in place of its label, which names the button.
+-->
 <script lang="ts" generics="T">
+  import Icon from './Icon.svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import type { IconName } from './icons.types.ts';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
-    options: { value: T; label: string; ariaLabel?: string }[];
+    options: { value: T; label: string; ariaLabel?: string; icon?: IconName }[];
     value: T;
     onpick: (value: T) => void;
     disabled?: boolean;
@@ -19,9 +24,9 @@
       type="button"
       data-value={String(option.value)}
       aria-pressed={String(option.value) === String(value) ? 'true' : 'false'}
-      aria-label={option.ariaLabel}
+      aria-label={option.icon ? option.label : option.ariaLabel}
       {disabled}
-      onclick={() => onpick(option.value)}>{option.label}</button
+      onclick={() => onpick(option.value)}>{#if option.icon}<Icon name={option.icon} />{:else}{option.label}{/if}</button
     >
   {/each}
 </div>

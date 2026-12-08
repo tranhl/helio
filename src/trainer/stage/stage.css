@@ -45,7 +45,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The chord just judged: its mark (see VERDICT_MARK), then what happened. */
 .last-verdict {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
   font-weight: 800;
   padding: 4px 10px;
@@ -261,6 +265,14 @@
   font-size: 13px;
 }
 
+/* Its mark (see ResultsPanel's MARK), then how many were right. */
+.cb-score {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
+}
+
 .cb-score.good {
   color: var(--good);
 }
@@ -438,6 +450,9 @@
 }
 
 .live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
   font-weight: 700;
   padding: 7px 14px;

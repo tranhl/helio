@@ -1,5 +1,5 @@
 <!--
-  The Settings dialog (⚙, top right): the microphone (its input, level and noise gate); the sound
+  The Settings dialog (the gear, top right): the microphone (its input, level and noise gate); the sound
   cues' volume; chord detection (what it hears, then how strictly it judges, how quickly readings
   follow the sound, and the guitar's tone); buzz detection; and the intro again.
 -->
@@ -14,6 +14,7 @@
   import { mic } from '../common/audio/mic.svelte.ts';
   import { settings, updateSettings } from './settings.svelte.ts';
   import { tone } from '../tone/tone.svelte.ts';
+  import Icon from '../common/Icon.svelte';
   import Segmented from '../common/Segmented.svelte';
   import BuzzSection from './microphone/BuzzSection.svelte';
   import ChromaBars from './microphone/ChromaBars.svelte';
@@ -62,7 +63,7 @@
 <dialog class="modal" id="settingsDialog" aria-labelledby="settingsHeading" bind:this={dialog} onclose={close} {onclick}>
   <div class="modal-head">
     <h2 id="settingsHeading">Settings</h2>
-    <button type="button" class="btn icon ghost" id="settingsClose" aria-label="Close settings" onclick={close}>×</button>
+    <button type="button" class="btn icon ghost" id="settingsClose" aria-label="Close settings" onclick={close}><Icon name="cross" /></button>
   </div>
   <div class="modal-body">
     <section class="modal-section" aria-labelledby="micHeading">

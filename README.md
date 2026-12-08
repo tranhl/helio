@@ -138,6 +138,8 @@ src/common/                 what every feature uses
   base.css                  colours, resets and type
   cards.css, controls.css   cards; buttons, switches, steppers and selects
   Segmented.svelte          a row of options, one picked
+  Icon.svelte, icons.ts      the icons drawn in or beside text (check, cross, gear, arrows…), by name
+  IconText.svelte           a line of text with the icons it names in braces drawn in place
   Check.svelte, Logo.svelte the check mark and the logo
   Countdown.svelte          counting down, the same way in every tool
   Legend.svelte, legend.ts  the Legend button, and its popover kept on screen

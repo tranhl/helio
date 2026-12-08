@@ -22,7 +22,7 @@ import {
 } from './two-strings.ts';
 import { audioContext, cue, ensureAudio } from '../../../common/audio/audio.svelte.ts';
 import { progress } from '../../learn.svelte.ts';
-import { mic } from '../../../common/audio/mic.svelte.ts';
+import { mic, NO_MIC } from '../../../common/audio/mic.svelte.ts';
 import { NoteEar } from '../../../common/audio/note-ear.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
 import type { LessonId } from '../../learn.types.ts';
@@ -95,7 +95,7 @@ class TwoStringsDrill {
       this.phase = 'idle';
     }
     if (!mic.active) {
-      this.status = 'No microphone. Try again from Settings (⚙).';
+      this.status = NO_MIC;
       return;
     }
     this.status = '';

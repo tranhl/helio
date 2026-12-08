@@ -13,7 +13,7 @@ import { COUNT_IN, matchNotes, NoteTimer, PITCH_READY } from './timing.ts';
 import { countdownAt } from '../common/countdown.ts';
 import { eachFrame } from '../common/audio/sync.ts';
 import { Metronome } from '../rhythm/metronome.ts';
-import { mic } from '../common/audio/mic.svelte.ts';
+import { mic, NO_MIC } from '../common/audio/mic.svelte.ts';
 import { ONSET_THRESHOLD } from '../common/audio/listener.ts';
 import { settings } from '../settings/settings.svelte.ts';
 import type { Click } from '../rhythm/metronome.types.ts';
@@ -68,7 +68,7 @@ export class NoteRunner {
     const listening = await mic.forRun();
     this.#starting = false;
     if (!listening) {
-      this.status = 'No microphone. Try again from Settings (⚙).';
+      this.status = NO_MIC;
       return;
     }
     const t0 = ctx.currentTime + LEAD_IN + COUNT_IN * plan.beat;
@@ -83,7 +83,7 @@ export class NoteRunner {
     this.results = matchNotes(plan, []).results;
     this.downbeat = performance.now() + (t0 + latency - ctx.currentTime) * 1000;
     this.running = true;
-    this.status = settings.volume > 0 ? '' : 'The click is muted (Settings › Sound cues).';
+    this.status = settings.volume > 0 ? '' : 'The click is muted. Turn it up in {gear} Settings, under Sound cues.';
   }
 
   /** Stops the run; a run stopped partway isn't kept. */

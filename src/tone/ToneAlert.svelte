@@ -2,6 +2,7 @@
 <script lang="ts">
   import { navigation } from '../app/navigation.svelte.ts';
   import { tone } from './tone.svelte.ts';
+  import Icon from '../common/Icon.svelte';
   import type { ToneAlertKey } from './tone.types.ts';
 
   const ALERTS: Record<ToneAlertKey, { text: string; action: string | null }> = {
@@ -25,5 +26,5 @@
   <button type="button" class="btn small" id="toneAlertAction" hidden={!alert?.action} onclick={() => tone.set('distorted')}
     >{alert?.action ?? ''}</button
   >
-  <button type="button" class="btn icon ghost small" id="toneAlertClose" aria-label="Dismiss" onclick={() => key && tone.dismiss(key)}>×</button>
+  <button type="button" class="btn icon ghost small" id="toneAlertClose" aria-label="Dismiss" onclick={() => key && tone.dismiss(key)}><Icon name="cross" /></button>
 </div>

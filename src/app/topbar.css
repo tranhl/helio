@@ -47,6 +47,13 @@ kbd {
   padding: 2px 5px;
 }
 
+/* An arrow key: its arrow, as tall as a letter key's line. */
+kbd .icon {
+  display: block;
+  width: 11px;
+  height: 11px;
+}
+
 body[data-view='tuner'] .keys,
 body[data-view='rhythm'] .keys,
 body[data-view='learn'] .keys,

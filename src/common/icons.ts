@@ -1,0 +1,50 @@
+/**
+ * The icons the app draws in or beside its text (see Icon.svelte): each one's drawing, on a
+ * 24 x 24 grid, stroked in the text's colour with square caps unless it says otherwise.
+ */
+import type { IconName, IconRun } from './icons.types.ts';
+
+export const ICONS: Record<IconName, string> = {
+  check: '<path d="M4 12.5l5 5L20 6.5" stroke-width="3.5" />',
+  cross: '<path d="M6 6l12 12M18 6L6 18" stroke-width="3.5" />',
+  zigzag: '<path d="M3 12l3-5 4 10 4-10 4 10 3-5" />',
+  clock: '<circle cx="12" cy="12" r="9" /><path d="M12 7v5h4" />',
+  // The Settings button's: a ring of teeth around a ring.
+  gear:
+    '<circle cx="12" cy="12" r="8.4" stroke-width="3.2" stroke-dasharray="3.3 3.3" stroke-linecap="butt" />' +
+    '<circle cx="12" cy="12" r="5.9" stroke-width="3.4" />',
+  'arrow-up': '<path d="M12 20.5v-15M5.5 10.5L12 4l6.5 6.5" />',
+  'arrow-down': '<path d="M12 3.5v15M5.5 13.5L12 20l6.5-6.5" />',
+  'arrow-right': '<path d="M3.5 12h15M13.5 5.5L20 12l-6.5 6.5" />',
+  'chevron-left': '<path d="M15 4.5L7.5 12l7.5 7.5" />',
+  'chevron-right': '<path d="M9 4.5l7.5 7.5L9 19.5" />',
+  dot: '<rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none" />',
+  infinity:
+    '<path d="M12 12c-2-3-3.8-4.5-5.5-4.5a4.5 4.5 0 0 0 0 9c1.7 0 3.5-1.5 5.5-4.5s3.8-4.5 5.5-4.5a4.5 4.5 0 0 1 0 9c-1.7 0-3.5-1.5-5.5-4.5z" />',
+};
+
+const isIconName = (name: string): name is IconName => Object.hasOwn(ICONS, name);
+
+/**
+ * A line of text that names icons in braces, 'Try again from {gear} Settings.', as its words
+ * and icons in order, each icon with the word after it (see IconText.svelte). A name in braces
+ * that isn't an icon stays as written.
+ */
+export function iconRuns(text: string): IconRun[] {
+  const parts = text.split(/\{([a-z-]+)\}/);
+  const runs: IconRun[] = [];
+  let rest = parts[0];
+  for (let i = 1; i < parts.length; i += 2) {
+    const [name, after] = [parts[i], parts[i + 1]];
+    if (!isIconName(name)) {
+      rest += `{${name}}${after}`;
+      continue;
+    }
+    if (rest) runs.push({ text: rest });
+    const word = /^\s*\S*/.exec(after)?.[0] ?? '';
+    runs.push({ icon: name, word });
+    rest = after.slice(word.length);
+  }
+  if (rest) runs.push({ text: rest });
+  return runs;
+}

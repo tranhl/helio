@@ -13,6 +13,17 @@ test('the app loads with the microphone on', async ({ page }) => {
   await expect(page.locator('#startBtn')).toContainText('Start');
 });
 
+test('without a microphone, Start says to try again from Settings, drawn with its gear', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError'));
+  });
+  await page.goto('/');
+  await page.locator('#startBtn').click();
+  const status = page.locator('#status');
+  await expect(status).toHaveText('No microphone. Try again from Settings.');
+  await expect(status.locator('svg.icon-gear')).toBeVisible();
+});
+
 test('practice: a wrong note is called out, and the chord waits until it is played right', async ({ page, app }) => {
   // Chords where the top string a fret up is a stray note, not another chord (as D's would be
   // Dsus4, and Am's Fmaj7).
@@ -23,13 +34,16 @@ test('practice: a wrong note is called out, and the chord waits until it is play
 
   await app.strum(topStringOff(chord.frets), { strumMs: 35 });
   const shown = new Set<string>();
+  let checked = false; // the check icon was drawn
   for (let i = 0; i < 30; i++) {
     shown.add((await app.live().textContent()) ?? '');
+    checked ||= (await app.live().locator('svg.icon-check').count()) > 0;
     await page.waitForTimeout(50);
   }
   const what = `${chord.name} with its top string a fret up showed: ${[...shown].join(' / ')}`;
   expect([...shown].some((text) => /Almost: .*stray .* ringing/.test(text)), what).toBe(true);
-  expect([...shown].some((text) => text.includes('✓')), what).toBe(false);
+  expect([...shown].some((text) => text.includes('Sounds right')), what).toBe(false);
+  expect(checked, `${what}, never with the check`).toBe(false);
   expect((await app.chord())?.id, 'still on the same chord').toBe(chord.id);
 
   await app.strum(chord.frets, { seed: 9 });

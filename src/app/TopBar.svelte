@@ -4,6 +4,7 @@
   import { flushSync } from 'svelte';
   import { VIEWS, navigation } from './navigation.svelte.ts';
   import { mic } from '../common/audio/mic.svelte.ts';
+  import Icon from '../common/Icon.svelte';
   import Logo from '../common/Logo.svelte';
   import type { MenuView } from './navigation.types.ts';
 
@@ -131,7 +132,8 @@
   {:else}
     <p class="keys">
       <kbd>Space</kbd> start / stop <span class="sep"></span> <kbd>H</kbd> chart <span class="sep"></span>
-      <kbd>↑</kbd><kbd>↓</kbd> time <span class="sep"></span> <kbd>→</kbd> skip (practice)
+      <kbd><Icon name="arrow-up" label="Up" /></kbd><kbd><Icon name="arrow-down" label="Down" /></kbd> time <span class="sep"></span>
+      <kbd><Icon name="arrow-right" label="Right" /></kbd> skip (practice)
     </p>
   {/if}
   <div class="top-actions">
@@ -161,10 +163,7 @@
       title="Settings"
       onclick={onOpenSettings}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="8.4" stroke-width="3.2" stroke-dasharray="3.3 3.3" />
-        <circle cx="12" cy="12" r="5.9" stroke-width="3.4" />
-      </svg>
+      <Icon name="gear" />
     </button>
   </div>
 </header>

@@ -1,4 +1,4 @@
-/* Colours, resets and type shared by every view, and the check mark (Check.svelte). */
+/* Colours, resets and type shared by every view, and the icons (Icon.svelte) and check mark (Check.svelte). */
 
 :root {
   /* Near-black, bone-white ink, and hazard yellow as the one loud colour. */
@@ -98,13 +98,28 @@ p {
     }
 }
 
-/* A heavy check mark (Check.svelte). */
-.check {
+/*
+ * An icon (Icon.svelte): as big as its text, sitting on its baseline, drawn in its colour. Only the
+ * drawing: a button that holds one is a .btn.icon (see controls.css).
+ */
+:where(svg).icon {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
   fill: none;
   stroke: currentColor;
-  stroke-width: 3.5;
+  stroke-width: 3;
   stroke-linecap: square;
+}
+
+/* An icon in a line of text and the word after it, never split across two lines (IconText.svelte). */
+.icon-word {
+  white-space: nowrap;
+}
+
+/* A heavy check mark (Check.svelte). */
+.check {
+  width: 18px;
+  height: 18px;
 }

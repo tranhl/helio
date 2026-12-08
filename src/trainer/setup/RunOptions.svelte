@@ -25,8 +25,8 @@
   ];
   const LENGTHS = RUN_OPTIONS.map((n) => ({
     value: n,
-    label: n ? String(n) : "∞",
-    ariaLabel: n ? undefined : "Endless",
+    label: n ? String(n) : "Endless",
+    icon: n ? undefined : ("infinity" as const),
   }));
 </script>
 

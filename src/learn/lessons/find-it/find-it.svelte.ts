@@ -8,7 +8,7 @@ import { beats, HINTS, isClean, isFound, LIMIT, loadFind, pickNext, poolOf, RUN_
 import { describeHeard, hearChord, SHAPE_QUALITIES } from '../two-shapes/two-shapes.ts';
 import { audioContext, cue, ensureAudio } from '../../../common/audio/audio.svelte.ts';
 import { judgeLevel } from '../../../settings/settings.svelte.ts';
-import { mic } from '../../../common/audio/mic.svelte.ts';
+import { mic, NO_MIC } from '../../../common/audio/mic.svelte.ts';
 import { progress } from '../../learn.svelte.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
 import type { LessonId } from '../../learn.types.ts';
@@ -64,7 +64,7 @@ class FindItDrill {
       this.phase = 'idle';
     }
     if (!mic.active) {
-      this.status = 'No microphone. Try again from Settings (⚙).';
+      this.status = NO_MIC;
       return;
     }
     this.status = '';

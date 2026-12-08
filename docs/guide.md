@@ -77,14 +77,14 @@ When a run ends, the stage shows how it went at a glance:
 
 | Mark | Meaning |
 | --- | --- |
-| ✓ | Right, in time |
-| ◷ *slow* | Right, but after the time ran out |
-| ✗ | Wrong chord |
+| A check | Right, in time |
+| A clock, *too slow* | Right, but after the time ran out |
+| A cross | Wrong chord |
 | *nothing heard* | No strum in time |
 | *skipped* | Skipped, in Practice mode |
-| ≈ *buzzing* | The right chord, but with fret buzz |
+| A zigzag, *buzzing* | The right chord, but with fret buzz |
 
-Only ✓ counts towards accuracy and streaks.
+Only a check counts towards accuracy and streaks.
 
 ### Change time
 
@@ -421,12 +421,12 @@ The tuning-fork button beside Settings, top right, opens the tuner. Press it aga
 
 - Play one string. The tuner shows the note, how many cents off it is on a needle, and whether to tighten or loosen the string.
 - The tuner picks the nearest string by itself. To tune a string that is far off, choose the string yourself.
-- A string held in tune for half a second gets a ✓.
+- A string held in tune for half a second gets a check.
 - The reference pitch is adjustable: A4 = 430 to 450 Hz.
 
 ## Settings
 
-The ⚙ button, top right, in every view.
+The gear button, top right, in every view.
 
 | Section | What's in it |
 | --- | --- |
@@ -482,7 +482,7 @@ The app listens for distortion as you play:
 
 Buzz detection is always on with an acoustic or clean tone. The right chord also has to ring clean before it counts.
 
-- A chord still buzzing when time runs out scores as ≈ *buzzing*.
+- A chord still buzzing when time runs out scores as *buzzing*, with a zigzag.
 - The live indicator tells you while it's happening.
 - A buzz meter shows the level against the line where it starts counting.
 - **Sensitivity** (Relaxed, Normal or Picky) sets how far above your clean playing the line sits.

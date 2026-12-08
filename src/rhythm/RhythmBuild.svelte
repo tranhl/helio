@@ -5,7 +5,8 @@
   import { EIGHTHS, MAX_BARS, SIXTEENTHS } from './rhythm.ts';
   import { rhythm } from './rhythm.svelte.ts';
   import Segmented from '../common/Segmented.svelte';
-  import { ARROWS, counts, slotLabel } from './text.ts';
+  import Icon from '../common/Icon.svelte';
+  import { counts, slotIcon, slotLabel } from './text.ts';
 
   const GROUPS = CATEGORIES.map((category) => ({ ...category, chords: CHORDS.filter((c) => c.category === category.id) }));
   const GRID_OPTIONS = [
@@ -70,7 +71,7 @@
             aria-label="Remove bar {i + 1}"
             hidden={chords.length === 1}
             disabled={rhythm.running}
-            onclick={() => removeBar(i)}>×</button
+            onclick={() => removeBar(i)}><Icon name="cross" /></button
           >
         </li>
       {/each}
@@ -99,7 +100,7 @@
           disabled={rhythm.running}
           onclick={() => rhythm.editStrum(i)}
         >
-          <span class="arrow">{slots[i] ? ARROWS[slots[i]] : '·'}</span><span class="count">{count.count}</span>
+          <span class="arrow"><Icon name={slotIcon(slots[i])} /></span><span class="count">{count.count}</span>
         </button>
       {/each}
     </div>

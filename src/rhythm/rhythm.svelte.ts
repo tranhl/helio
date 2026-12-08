@@ -30,7 +30,7 @@ import {
   timingSummary,
 } from './rhythm.ts';
 import { ensureAudio, play } from '../common/audio/audio.svelte.ts';
-import { mic } from '../common/audio/mic.svelte.ts';
+import { mic, NO_MIC } from '../common/audio/mic.svelte.ts';
 import { practice } from '../today/log/log.svelte.ts';
 import { rhythmHistory } from './history/history.svelte.ts';
 import { runRecord } from './history/history.ts';
@@ -132,7 +132,7 @@ class Rhythm {
     const listening = await mic.forRun();
     this.#starting = false;
     if (!listening) {
-      this.status = 'No microphone. Try again from Settings (⚙).';
+      this.status = NO_MIC;
       return;
     }
     const progression = this.progression;
@@ -167,7 +167,7 @@ class Rhythm {
     this.lastBar = null;
     this.downbeat = performance.now() + (t0 + this.#run.latency - ctx.currentTime) * 1000;
     this.running = true;
-    this.status = settings.volume > 0 ? '' : 'The metronome is muted (Settings › Sound cues).';
+    this.status = settings.volume > 0 ? '' : 'The metronome is muted. Turn it up in {gear} Settings, under Sound cues.';
   }
 
   /** Stops the run; a run stopped partway still shows how its finished bars went, and is saved. */

@@ -7,6 +7,7 @@
   import { BPM_STEP, MAX_BPM } from './plan.ts';
   import { COUNT_IN } from './timing.ts';
   import { FINGERS, STRING_LABELS } from '../learn/scale/scale.ts';
+  import IconText from '../common/IconText.svelte';
   import type { NoteRunner } from './runner.svelte.ts';
   import type { RunVerdict } from './today.types.ts';
 
@@ -39,5 +40,5 @@
       One more clean run and it's {Math.min(step.to.bpm + BPM_STEP, MAX_BPM)} bpm.
     {/if}
   {/if}
-  {#if runner.status}<span class="hint">{runner.status}</span>{/if}
+  {#if runner.status}<span class="hint"><IconText text={runner.status} /></span>{/if}
 </p>

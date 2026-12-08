@@ -10,6 +10,7 @@
   import { twoStrings, TWO_STRINGS } from '../lessons/two-strings/two-strings.svelte.ts';
   import { TARGETS } from '../lessons/two-strings/two-strings.ts';
   import Check from '../../common/Check.svelte';
+  import Icon from '../../common/Icon.svelte';
   import LessonCards from './LessonCards.svelte';
   import PathTabs from './PathTabs.svelte';
   import type { LessonId } from '../learn.types.ts';
@@ -70,7 +71,7 @@
     <p>What a barre does, why sliding a shape up the neck renames the chord, and what the root is. With your guitar, about 5 minutes.</p>
   </div>
   <div class="slide-chips" aria-hidden="true">
-    <span>E</span>→<span>F</span>→<span>F♯</span>→<span class="on">G</span>
+    <span>E</span><Icon name="arrow-right" /><span>F</span><Icon name="arrow-right" /><span>F♯</span><Icon name="arrow-right" /><span class="on">G</span>
   </div>
   {#if done}
     <span class="lesson-status good" id="startHereDone"><Check />Done</span>

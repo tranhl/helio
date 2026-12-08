@@ -16,6 +16,9 @@ import type { InputDevice, MicLevel, MicState } from './mic.types.ts';
 /** The player is elsewhere: another window has focus, or the page is hidden. */
 export const playerAway = () => document.hidden || !document.hasFocus();
 
+/** A tool's status when it can't start without the microphone, naming Settings with its button's gear (see IconText). */
+export const NO_MIC = 'No microphone. Try again from {gear} Settings.';
+
 /** A level in dB as a meter's width, 0–100. */
 export const meterPercent = (db: number) => Math.min(100, Math.max(0, ((db + 90) / 90) * 100));
 

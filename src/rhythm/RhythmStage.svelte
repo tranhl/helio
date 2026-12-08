@@ -10,10 +10,12 @@
   import { rhythm } from './rhythm.svelte.ts';
   import { settings } from '../settings/settings.svelte.ts';
   import Check from '../common/Check.svelte';
+  import Icon from '../common/Icon.svelte';
+  import IconText from '../common/IconText.svelte';
   import StartIcon from '../common/StartIcon.svelte';
   import RhythmKey from './RhythmKey.svelte';
   import RhythmResults from './RhythmResults.svelte';
-  import { ARROWS, barText, counts, slotLabel } from './text.ts';
+  import { barText, counts, slotIcon, slotLabel } from './text.ts';
 
   const position = $derived(rhythm.running ? rhythm.position : null);
   const done = $derived(!rhythm.running && rhythm.result !== null);
@@ -74,7 +76,7 @@
     <ol class="lane" class:sixteenths={pattern.slots.length === SIXTEENTHS} id="rhythmLane" aria-label="Strumming pattern, one bar">
       {#each labels as label, i (i)}
         <li class={slotClass(i)} aria-label={slotLabel(label, pattern.slots[i])}>
-          <span class="arrow">{pattern.slots[i] ? ARROWS[pattern.slots[i]] : '·'}</span><span class="count">{label.count}</span>
+          <span class="arrow"><Icon name={slotIcon(pattern.slots[i])} /></span><span class="count">{label.count}</span>
         </li>
       {/each}
     </ol>
@@ -82,7 +84,7 @@
   <div class="results rhythm-results" id="rhythmResults" hidden={!done}>
     {#if done && rhythm.result}<RhythmResults result={rhythm.result} />{/if}
   </div>
-  <p class="status" id="rhythmStatus" aria-live="polite">{rhythm.status}</p>
+  <p class="status" id="rhythmStatus" aria-live="polite"><IconText text={rhythm.status} /></p>
   <button type="button" class="btn primary start" class:running={rhythm.running} id="rhythmStart" onclick={() => rhythm.toggle()}>
     <StartIcon countdown={rhythm.countdown} />
     <span id="rhythmStartLabel">{rhythm.running ? 'Stop' : done ? 'Again' : 'Start'}</span>

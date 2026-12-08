@@ -10,6 +10,7 @@
   import { STRING_LABELS, tuner } from './tuner.svelte.ts';
   import DevicePicker from '../settings/microphone/DevicePicker.svelte';
   import MicStatus from '../settings/microphone/MicStatus.svelte';
+  import Check from '../common/Check.svelte';
   import type { Heard, Reading } from './tuner.types.ts';
 
   const noteLabel = (midi: number) => {
@@ -32,7 +33,7 @@
   const hz = $derived(reading.heard ? reading.hz : wanted ? midiToHz(wanted.midi, settings.a4) : null);
 
   function advice({ cents, inTune, target }: Heard) {
-    if (inTune) return `✓ In tune (${STRING_LABELS[target]} string)`;
+    if (inTune) return `In tune (${STRING_LABELS[target]} string)`;
     const off = Math.abs(cents);
     const amount = off >= 100 ? `${(off / 100).toFixed(1)} semitones` : `${Math.round(off)} ¢`;
     return cents < 0
@@ -84,7 +85,7 @@
       <span>♭ −50</span><span>−25</span><span>0</span><span>+25</span><span>+50 ♯</span>
     </div>
 
-    <p class="tuner-readout" id="tunerReadout">{readout}</p>
+    <p class="tuner-readout" id="tunerReadout">{#if reading.heard && reading.inTune}<Check />{/if}{readout}</p>
     <MicStatus prefix="tunerMic" class="tuner-mic" />
 
     <div class="strings" id="tunerStrings" role="group" aria-label="String to tune">
@@ -94,12 +95,11 @@
           type="button"
           class={string.index === null ? 'string auto' : 'string'}
           class:target={string.index !== null && reading.heard && reading.target === string.index}
-          class:tuned
           aria-label={tuned ? `${string.label}, in tune` : string.label}
           aria-pressed={tuner.locked === string.index ? 'true' : 'false'}
           onclick={() => tuner.lock(string.index)}
         >
-          <span class="string-name">{string.name}</span><span class="string-note">{string.note}</span>
+          <span class="string-name">{string.name}</span><span class="string-note">{string.note}</span>{#if tuned}<Check />{/if}
         </button>
       {/each}
     </div>

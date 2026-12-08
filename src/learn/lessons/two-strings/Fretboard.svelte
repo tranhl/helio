@@ -7,6 +7,7 @@
 -->
 <script lang="ts">
   import { DOTS, STRINGS, TARGETS, TOP_FRET } from './two-strings.ts';
+  import Icon from '../../../common/Icon.svelte';
   import type { Mark, StringId } from './two-strings.types.ts';
 
   interface Props {
@@ -49,5 +50,7 @@
     {/each}
   {/each}
   <span></span>
-  {#each FRETS as fret (fret)}<span class="fb-dot">{DOTS.includes(fret) ? (fret === TOP_FRET ? '••' : '•') : ''}</span>{/each}
+  {#each FRETS as fret (fret)}<span class="fb-dot"
+      >{#if DOTS.includes(fret)}<Icon name="dot" />{#if fret === TOP_FRET}<Icon name="dot" />{/if}{/if}</span
+    >{/each}
 </div>

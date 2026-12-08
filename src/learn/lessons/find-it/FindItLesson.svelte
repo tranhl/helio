@@ -14,6 +14,7 @@
   import { SHAPE_QUALITIES } from '../two-shapes/two-shapes.ts';
   import Segmented from '../../../common/Segmented.svelte';
   import Check from '../../../common/Check.svelte';
+  import IconText from '../../../common/IconText.svelte';
   import Fretboard from '../two-strings/Fretboard.svelte';
   import LessonBar from '../LessonBar.svelte';
   import type { Mark } from '../two-strings/two-strings.types.ts';
@@ -145,7 +146,7 @@
         : ''}</span
     >
   {/if}
-  {#if drill.status}<span class="hint" id="findStatus" role="status">{drill.status}</span>{/if}
+  {#if drill.status}<span class="hint" id="findStatus" role="status"><IconText text={drill.status} /></span>{/if}
 </div>
 
 <LessonBar heard={drill.heard || 'Play a chord.'} />

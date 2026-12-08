@@ -237,12 +237,19 @@ test('rhythm: a progression and strumming pattern of your own', async ({ page })
   await expect(page.getByRole('button', { name: 'Remove bar 1' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add a bar' })).toBeEnabled();
 
-  // Strums: down on 1 (the preset's), and a slot tapped through rest → down → up → rest → down.
+  // Strums: down on 1 (the preset's), and a slot tapped through rest → down → up → rest → down,
+  // drawn the same in the editor and the lane: a dot for a rest, an arrow the way it's strummed.
+  const draws = async (slot: number, icon: string) => {
+    for (const drawn of [slots.nth(slot), page.locator('#rhythmLane li').nth(slot)]) await expect(drawn.locator(`svg.icon-${icon}`)).toBeVisible();
+  };
   await expect(slots.nth(4)).toHaveAccessibleName('3: rest');
+  await draws(4, 'dot');
   await slots.nth(4).click();
   await expect(slots.nth(4)).toHaveAccessibleName('3: down');
+  await draws(4, 'arrow-down');
   await slots.nth(4).click();
   await expect(slots.nth(4)).toHaveAccessibleName('3: up');
+  await draws(4, 'arrow-up');
   await slots.nth(4).click();
   await slots.nth(4).click();
   await expect(slots.nth(4)).toHaveAccessibleName('3: down');

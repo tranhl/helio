@@ -12,7 +12,7 @@ import { audioContext, cue, ensureAudio } from '../common/audio/audio.svelte.ts'
 import { currentBuzzThreshold, learnBuzz } from './buzz.ts';
 import { history } from './history/history.svelte.ts';
 import { practice } from '../today/log/log.svelte.ts';
-import { mic } from '../common/audio/mic.svelte.ts';
+import { mic, NO_MIC } from '../common/audio/mic.svelte.ts';
 import { navigation } from '../app/navigation.svelte.ts';
 import { Score } from './score/score.svelte.ts';
 import { buzzDetectionOn, judgeLevel, runChordIds, settings, templates } from '../settings/settings.svelte.ts';
@@ -108,7 +108,7 @@ class Trainer {
       if (navigation.view !== 'trainer') return;
     }
     if (!mic.active) {
-      this.status = 'No microphone. Try again from Settings (⚙).';
+      this.status = NO_MIC;
       return;
     }
 
@@ -153,7 +153,7 @@ class Trainer {
         : mic.state === 'pending'
           ? 'Allow the microphone when your browser asks.'
           : mic.state === 'failed' && this.lastResult
-            ? 'No microphone. Try again from Settings (⚙).'
+            ? NO_MIC
             : '';
     if (notice) this.status = notice;
     else if (this.status === this.#idleNotice) this.status = '';

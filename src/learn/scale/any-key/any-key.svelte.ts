@@ -7,7 +7,7 @@
  */
 import { audioContext, cue, ensureAudio } from '../../../common/audio/audio.svelte.ts';
 import { BOX_NUMBERS, boxIn, degreeOf, judge, KEYS, NATURAL_KEYS, noteName, notesOf, stepUp } from '../scale.ts';
-import { mic } from '../../../common/audio/mic.svelte.ts';
+import { mic, NO_MIC } from '../../../common/audio/mic.svelte.ts';
 import { NoteEar } from '../../../common/audio/note-ear.ts';
 import { progress } from '../../learn.svelte.ts';
 import { storageKey } from '../../../common/storage.ts';
@@ -86,7 +86,7 @@ class AnyKey {
       this.phase = 'idle';
     }
     if (!mic.active) {
-      this.status = 'No microphone. Try again from Settings (⚙).';
+      this.status = NO_MIC;
       return;
     }
     this.status = '';

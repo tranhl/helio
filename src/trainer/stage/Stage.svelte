@@ -11,7 +11,9 @@
   import LiveReadout from './LiveReadout.svelte';
   import ReadyPanel from './ReadyPanel.svelte';
   import ResultsPanel from './ResultsPanel.svelte';
-  import { verdictText } from './verdict.ts';
+  import Icon from '../../common/Icon.svelte';
+  import IconText from '../../common/IconText.svelte';
+  import { VERDICT_MARK, verdictText } from './verdict.ts';
 
   const idle = $derived(!trainer.running);
   const progress = $derived(trainer.progress.value);
@@ -33,10 +35,10 @@
       <span class="run-count" id="runCount">{trainer.runCount}</span>
     </div>
     <div class="last-verdict {trainer.lastVerdict?.result ?? ''}" id="lastVerdict" aria-live="polite">
-      {trainer.lastVerdict ? verdictText(trainer.lastVerdict) : ''}
+      {#if trainer.lastVerdict}{@const mark = VERDICT_MARK[trainer.lastVerdict.result]}{#if mark}<Icon name={mark} />{/if}{verdictText(trainer.lastVerdict)}{/if}
     </div>
   </div>
-  <p class="status" id="status">{trainer.status}</p>
+  <p class="status" id="status"><IconText text={trainer.status} /></p>
   <!-- Between runs: what Start will do, or how the last run went. -->
   <div class="stage-panel" id="stagePanel" hidden={!idle}>
     {#if idle}
@@ -70,7 +72,7 @@
         class="btn skip"
         id="skipBtn"
         hidden={!(trainer.phase === 'playing' && settings.mode === 'practice')}
-        onclick={() => trainer.skip()}>Skip <kbd aria-hidden="true">→</kbd></button
+        onclick={() => trainer.skip()}>Skip <kbd aria-hidden="true"><Icon name="arrow-right" /></kbd></button
       >
     </div>
   </div>

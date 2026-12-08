@@ -1,7 +1,8 @@
-/** The Rhythm view's words: what went wrong in a bar, how a strum went, and which way the timing leaned. */
+/** The Rhythm view's words: what went wrong in a bar, how a strum went, and which way the timing leaned; and how a slot is drawn. */
 import { describeStrings } from '../common/audio/chroma.ts';
 import { CHORD_MAP, PITCH_NAMES } from '../common/chords/chords.ts';
 import { BEATS_PER_BAR, gradeStrum } from './rhythm.ts';
+import type { IconName } from '../common/icons.types.ts';
 import type { BarVerdict, Slot, Stroke } from './rhythm.types.ts';
 import type { SlotCount, StatText } from './text.types.ts';
 
@@ -20,7 +21,11 @@ export function counts(size: number): SlotCount[] {
   });
 }
 
-export const ARROWS: Record<Stroke, string> = { D: '↓', U: '↑' };
+const ARROWS: Record<Stroke, IconName> = { D: 'arrow-down', U: 'arrow-up' };
+
+/** What a slot is drawn as: an arrow the way it's strummed, or a dot for a rest. */
+export const slotIcon = (slot: Slot): IconName => (slot ? ARROWS[slot] : 'dot');
+
 export const DIRECTIONS: Record<Stroke, string> = { D: 'down', U: 'up' };
 
 /** A time offset in ms, without its sign. */

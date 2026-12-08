@@ -10,6 +10,7 @@
   import { settings } from '../settings/settings.svelte.ts';
   import { tone } from '../tone/tone.svelte.ts';
   import Check from '../common/Check.svelte';
+  import Icon from '../common/Icon.svelte';
   import Logo from '../common/Logo.svelte';
   import MicControls from '../settings/microphone/MicControls.svelte';
   import type { IntroStep } from './intro.types.ts';
@@ -168,9 +169,11 @@
       Tune up first, so the app hears the chords you mean to play. Then pick the chords you want to work on and press Start.
     </p>
     <p class="hint" id="introReadyMic" hidden={on || mic.state === 'pending'}>
-      {mic.state === 'failed'
-        ? `The app can't hear you yet. ${mic.error}`
-        : "The microphone is still off. It'll turn on when you press Start, or from Settings (⚙, top right)."}
+      {#if mic.state === 'failed'}
+        The app can't hear you yet. {mic.error}
+      {:else}
+        The microphone is still off. It'll turn on when you press Start, or from <span class="icon-word"><Icon name="gear" /> Settings,</span> top right.
+      {/if}
     </p>
     <div class="intro-actions">
       <button type="button" class="btn" data-action="tuner">Tune first</button>

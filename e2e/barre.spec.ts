@@ -43,7 +43,8 @@ test('a run of barre chords alone: the barre G counts, the open G does not', asy
 
   await app.strum(BARRE_G, { seed: 9 });
   await expect(page.locator('#scoreCorrect'), 'the barre G is').toHaveText('1/1', { timeout: 5_000 });
-  await expect(page.locator('#lastVerdict')).toContainText('✓ G (E shape, fret 3)');
+  await expect(page.locator('#lastVerdict')).toContainText('G (E shape, fret 3)');
+  await expect(page.locator('#lastVerdict svg.icon-check'), 'marked right').toBeVisible();
 
   // H hides the chart; the name and where it is played stay.
   await page.keyboard.press('h');

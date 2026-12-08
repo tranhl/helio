@@ -9,6 +9,7 @@
   import { formatClock } from '../../../common/format.ts';
   import { rootHint } from './any-key.ts';
   import Check from '../../../common/Check.svelte';
+  import IconText from '../../../common/IconText.svelte';
   import LessonBar from '../../lessons/LessonBar.svelte';
   import ScaleNeck from '../ScaleNeck.svelte';
   import Segmented from '../../../common/Segmented.svelte';
@@ -101,7 +102,7 @@
     {/if}
     <p class="say" class:wrong={round.feedback !== ''} id="anyKeySay">{said}</p>
   {:else if round.status}
-    <p class="say" id="anyKeyStatus">{round.status}</p>
+    <p class="say" id="anyKeyStatus"><IconText text={round.status} /></p>
   {/if}
 
   <div class="play-row">
