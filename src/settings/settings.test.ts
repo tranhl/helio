@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { currentPattern, currentProgression, planRun } from '../rhythm/rhythm.ts';
-import { loadSettings } from './settings.ts';
+import { loadSettings, saveSettings } from './settings.ts';
 
 const saved = (settings: Record<string, unknown>) => {
   vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(settings) });
@@ -59,6 +59,19 @@ test('how quickly readings follow the sound is read back, and checked', () => {
   expect(saved({}).response).toBe('balanced');
   expect(saved({ response: 'steady' }).response).toBe('steady');
   expect(saved({ response: 'nope' }).response).toBe('balanced');
+});
+
+test('Keep awake is on until turned off, is kept, and is read back strictly', () => {
+  expect(saved({}).keepAwake, 'settings saved before it existed').toBe(true);
+  const stored = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, value: string) => stored.set(key, value),
+  });
+  saveSettings({ ...loadSettings(), keepAwake: false });
+  expect(loadSettings().keepAwake).toBe(false);
+  expect(saved({ keepAwake: 'false' }).keepAwake, 'not a boolean: the default').toBe(true);
+  expect(saved({ keepAwake: 0 }).keepAwake).toBe(true);
 });
 
 test('the side panels folded away are read back, and checked', () => {

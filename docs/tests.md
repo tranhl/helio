@@ -77,7 +77,7 @@ Strums with simulated fret buzz run alongside clean ones and pick scrapes. Buzzi
 
 - Timed-out Challenge chords count at the time limit in the averages.
 - In the spaced-repetition schedule, a chord that is always missed comes up far more often, and never back to back.
-- Runs, chord cards and settings are saved and read back safely. That includes runs saved by older versions, and the barre chords picked.
+- Runs, chord cards and settings are saved and read back safely. That includes runs saved by older versions, and the barre chords picked. **Keep awake** is on for settings saved before it existed.
 
 ### Rhythm
 
@@ -138,6 +138,17 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - With no room left of its button, it slides right. At the screen's edge, it slides left. Either way it stays 8 px clear of the edge.
 - With no room under its button, it opens over it.
 - With room on neither side, it takes the roomier side and scrolls inside.
+
+### Keeping the screen awake
+
+`src/common/wake.test.ts` holds the screen wake lock against a fake browser, which lets every lock go while the page is hidden:
+
+- With **Keep awake** on and the page visible, one lock is held, however often it's synced.
+- Turned off, the lock is let go. Off, it's never asked for.
+- Visible again after being hidden, the lock is asked for again.
+- A lock the browser grants after it was turned off, or after the page was hidden, is let go at once.
+- Turned off and back on before the browser answers, the lock is asked for once and kept.
+- A refused lock, or a browser with no wake lock, is no error.
 
 ### Icons in a line of text
 
@@ -213,6 +224,8 @@ The tests drive the real app in Chromium. `e2e/fake-mic.ts` replaces the microph
 - `Space` starts and stops a run, and `T` opens and closes the tuner, but not while Settings is open.
 - Challenges are shuffled or in the order picked.
 - The side panels fold away, and stay folded after a reload.
+- The screen is kept awake as the app loads. **Keep awake** turned off in Settings lets it go, and stays off after a reload.
+- A screen lock the browser refuses is asked for again at the next key or click, and then kept.
 - History saved under the old app name carries over.
 - A run of barre chords alone shows the chord's name, where it is played and its chart. It counts the barre G (E shape, fret 3), with a check, and not the open G, and keeps the name and place when `H` hides the chart.
 - The barre chords picked survive a reload.

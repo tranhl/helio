@@ -1,4 +1,6 @@
 import { test, expect } from './fixtures.ts';
+import './trainer.spec.types.ts';
+import type { Page } from '@playwright/test';
 
 /** The chord's frets with its highest sounding string moved up a fret: a wrong note on top. */
 const topStringOff = (frets: number[]) => {
@@ -103,7 +105,7 @@ test('Space starts and stops a run, but not while Settings is open', async ({ pa
 
   await page.locator('#settingsBtn').click();
   await expect(page.locator('#settingsDialog')).toBeVisible();
-  await expect(page.locator('#settingsDialog h3')).toHaveText(['Microphone', 'Sound cues', 'Chord detection', 'Buzz detection']);
+  await expect(page.locator('#settingsDialog h3')).toHaveText(['Microphone', 'Sound cues', 'Screen', 'Chord detection', 'Buzz detection']);
   await expect(page.locator('#detectSection #chromaBars'), 'what the mic hears, while it listens').toBeVisible();
   // Buzz detection is always on with a clean tone; there is nothing to switch.
   await expect(page.locator('#buzzControls')).toBeVisible();
@@ -211,4 +213,59 @@ test('the side panels fold away to their heads, and stay folded after a reload',
   await expect(page.locator('#chordGroups')).toBeHidden();
   await chords.locator('summary').click();
   await expect(page.locator('#chordGroups')).toBeVisible();
+});
+
+/** A screen wake lock that keeps a tally, from each page load. It refuses the first `refused` requests. */
+const fakeWakeLock = (page: Page, refused = 0) =>
+  page.addInitScript((refused) => {
+    window.wakeLocks = { asked: 0, held: 0 };
+    const request = async () => {
+      if (window.wakeLocks.asked++ < refused) throw new DOMException('Wake Lock permission request denied', 'NotAllowedError');
+      window.wakeLocks.held++;
+      const lock = {
+        released: false,
+        type: 'screen' as const,
+        async release() {
+          if (lock.released) return;
+          lock.released = true;
+          window.wakeLocks.held--;
+        },
+      };
+      return lock as WakeLockSentinel;
+    };
+    Object.defineProperty(navigator, 'wakeLock', { value: { request } });
+  }, refused);
+
+test('the screen is kept awake from the start; turned off in Settings, it is let go, and stays off after a reload', async ({ page }) => {
+  await fakeWakeLock(page);
+  const tally = () => page.evaluate(() => window.wakeLocks);
+  await page.goto('/');
+  await expect.poll(tally, 'asked for as the app loads').toEqual({ asked: 1, held: 1 });
+
+  await page.locator('#settingsBtn').click();
+  const keepAwake = page.getByRole('switch', { name: 'Keep awake' });
+  await expect(keepAwake).toBeChecked();
+  await page.locator('#settingsDialog label.switch').click();
+  await expect(keepAwake).not.toBeChecked();
+  await expect.poll(tally, 'let go').toEqual({ asked: 1, held: 0 });
+
+  await page.reload();
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  await page.locator('#settingsBtn').click();
+  await expect(keepAwake).not.toBeChecked();
+  expect(await tally(), 'never asked for').toEqual({ asked: 0, held: 0 });
+});
+
+test('a screen lock the browser refuses is asked for again at the next key or click, and then kept', async ({ page }) => {
+  await fakeWakeLock(page, 1);
+  const tally = () => page.evaluate(() => window.wakeLocks);
+  await page.goto('/');
+  await expect.poll(tally, 'refused as the app loads').toEqual({ asked: 1, held: 0 });
+
+  await page.keyboard.press('Shift');
+  await expect.poll(tally, 'asked for again').toEqual({ asked: 2, held: 1 });
+  await page.keyboard.press('Shift');
+  await page.mouse.click(1, 1);
+  await page.waitForTimeout(100);
+  expect(await tally(), 'held: not asked for again').toEqual({ asked: 2, held: 1 });
 });

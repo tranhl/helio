@@ -53,7 +53,6 @@ class Trainer {
   #countIn: CountIn | null = null; // while counting down
   /** The countdown before the first chord, while it runs (see countdownAt). */
   countdown = $state.raw<Countdown | null>(null);
-  #wakeLock: WakeLockSentinel | null = null;
 
   picker = new ChordPicker(Math.random, { getCards: () => history.cards });
   judge = new AttemptJudge({
@@ -133,7 +132,6 @@ class Trainer {
     this.#show(this.picker.next(null));
     this.upcomingId = null;
 
-    this.#requestWakeLock();
     this.phase = 'countin';
     const end = now() + LEAD_IN + COUNTDOWN_SECONDS;
     const ticks = Array.from({ length: COUNTDOWN_SECONDS }, (_, i) => cue('tick', end - COUNTDOWN_SECONDS + i));
@@ -302,7 +300,6 @@ class Trainer {
     this.judge.cancel();
     this.progress = { value: 0, low: false };
     this.timer = '';
-    this.#releaseWakeLock();
   }
 
   /** Takes the chords off the stage and shows how the run went (if any chord was scored). */
@@ -345,19 +342,6 @@ class Trainer {
     const number = this.attempt ? this.attempt.index + 1 : run.chords.length;
     if (number === 0) this.runCount = run.planned ? `${run.planned} chords` : '';
     else this.runCount = run.planned ? `${number} / ${run.planned}` : `${number}`;
-  }
-
-  async #requestWakeLock() {
-    try {
-      this.#wakeLock = await navigator.wakeLock?.request('screen');
-    } catch {
-      this.#wakeLock = null; // not supported or denied; the screen may dim during long sessions
-    }
-  }
-
-  #releaseWakeLock() {
-    this.#wakeLock?.release().catch(() => {});
-    this.#wakeLock = null;
   }
 }
 

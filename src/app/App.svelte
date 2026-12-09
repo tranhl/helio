@@ -1,6 +1,7 @@
 <!--
   The page: the top bar, the views, Settings and the intro; and what happens page-wide
-  (keyboard shortcuts, starting the audio, letting the microphone go while the player is away).
+  (keyboard shortcuts, starting the audio, letting the microphone go while the player is away,
+  keeping the screen awake).
 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
@@ -12,6 +13,7 @@
   import { live } from '../trainer/live.svelte.ts';
   import { mic } from '../common/audio/mic.svelte.ts';
   import { eachFrame } from '../common/audio/sync.ts';
+  import { screenWake } from '../common/wake.ts';
   import { navigation } from './navigation.svelte.ts';
   import { drills } from '../drills/drills.svelte.ts';
   import { rhythm } from '../rhythm/rhythm.svelte.ts';
@@ -47,6 +49,9 @@
     });
   });
 
+  // With Keep awake on, the screen stays on while the page is visible (see wake.ts).
+  $effect(() => screenWake.sync(settings.keepAwake));
+
   // The stylesheets lay out the page per view.
   $effect(() => {
     document.body.dataset.view = navigation.view;
@@ -71,6 +76,22 @@
     drills.stop(message);
     stopLessons(message);
     mic.pause();
+  }
+
+  /**
+   * The page was clicked or touched, or a key pressed. Browsers keep audio paused until the first
+   * of these: it starts then. A screen lock the browser refused, or has let go since, is asked for again.
+   */
+  function ongesture() {
+    resumeAudio();
+    screenWake.sync(settings.keepAwake);
+  }
+
+  /** The page was hidden, or is back. The browser lets the screen sleep while it's hidden. */
+  function onvisibilitychange() {
+    screenWake.sync(settings.keepAwake);
+    if (document.hidden) leavePage();
+    else mic.resume();
   }
 
   /**
@@ -163,14 +184,13 @@
   });
 </script>
 
-<!-- Browsers keep audio paused until the page is first clicked or a key is pressed: start it then. -->
 <svelte:document
-  onpointerdowncapture={resumeAudio}
-  onkeydowncapture={resumeAudio}
-  ontouchstartcapture={resumeAudio}
+  onpointerdowncapture={ongesture}
+  onkeydowncapture={ongesture}
+  ontouchstartcapture={ongesture}
   {onkeydown}
   {onpointerup}
-  onvisibilitychange={() => (document.hidden ? leavePage() : mic.resume())}
+  {onvisibilitychange}
 />
 <!-- Another tab, another app or the screen locked hides the page; another window only takes focus. -->
 <svelte:window onblur={leavePage} onfocus={() => mic.resume()} onhashchange={() => navigation.followHash()} />

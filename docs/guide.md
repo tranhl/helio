@@ -432,6 +432,7 @@ The gear button, top right, in every view.
 | --- | --- |
 | Microphone | Input, level meter, noise gate |
 | Sound cues | Their volume |
+| Screen | **Keep awake** |
 | Chord detection | What the mic is hearing, note by note. Then strictness, responsiveness and guitar tone. |
 | Buzz detection | Sensitivity, the buzz meter, **Re-learn clean sound** |
 
@@ -493,6 +494,14 @@ Buzz detection needs a mic that captures up to about 7 kHz. Bluetooth headset mi
 ### Sound cues
 
 A short tone for a right chord, a lower one for a miss, and ticks for the countdown. The cues are pitched outside the range the mic listens to, and are taken out of what the mic hears, so they can play through speakers.
+
+### Keep awake
+
+Your hands are on the guitar, so Helio keeps the screen on while it's showing. The screen doesn't dim or lock, in any view, with or without a run. **Keep awake** is on by default. Turn it off to leave the screen to your device's own settings.
+
+While another tab or app is in front, the screen sleeps as usual. Back in Helio, it stays on again.
+
+Some browsers can't keep the screen awake. There the switch is off, and the line under it says so. A phone may also refuse while its battery saver is on. Helio asks again each time you click, tap or press a key.
 
 ## Keyboard shortcuts
 

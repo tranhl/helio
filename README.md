@@ -148,6 +148,7 @@ src/common/                 what every feature uses
   confetti.ts               a burst of confetti for something finished
   format.ts                 times, dates and percentages for display
   storage.ts                localStorage keys, and moving data saved under the old app names
+  wake.ts                   keeps the screen awake while the page is visible, if Settings says to
   env.ts                    dev or prod, and the features flagged on in each
   chords/                   chord library (frets, fingers, notes), open and barre; SVG chord charts
     barre.ts                the E and A barre shapes in six qualities, and how their chords are named

@@ -1,7 +1,7 @@
 <!--
   The Settings dialog (the gear, top right): the microphone (its input, level and noise gate); the sound
-  cues' volume; chord detection (what it hears, then how strictly it judges, how quickly readings
-  follow the sound, and the guitar's tone); buzz detection; and the intro again.
+  cues' volume; keeping the screen awake; chord detection (what it hears, then how strictly it judges,
+  how quickly readings follow the sound, and the guitar's tone); buzz detection; and the intro again.
 -->
 <script lang="ts">
   import { STRICTNESS, TONES } from '../common/audio/chroma.ts';
@@ -14,6 +14,7 @@
   import { mic } from '../common/audio/mic.svelte.ts';
   import { settings, updateSettings } from './settings.svelte.ts';
   import { tone } from '../tone/tone.svelte.ts';
+  import { screenWake } from '../common/wake.ts';
   import Icon from '../common/Icon.svelte';
   import Segmented from '../common/Segmented.svelte';
   import BuzzSection from './microphone/BuzzSection.svelte';
@@ -51,6 +52,10 @@
     const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
     if (!inside) close();
   }
+
+  // Where the browser can't keep the screen awake, the switch is off and can't be turned on; the hint says why.
+  const canKeepAwake = screenWake.supported;
+  const awake = $derived(canKeepAwake && settings.keepAwake);
 
   const on = $derived(mic.state === 'on');
   const badge = $derived(on ? (audio.running ? 'Listening' : 'Paused') : mic.state === 'pending' ? 'Asking…' : 'Off');
@@ -98,6 +103,27 @@
           }}
         />
       </div>
+    </section>
+    <section class="modal-section" aria-labelledby="screenHeading">
+      <h3 class="sub-head" id="screenHeading">Screen</h3>
+      <div class="row">
+        <span class="row-label" id="keepAwakeLabel">Keep awake</span>
+        <label class="switch">
+          <input
+            type="checkbox"
+            role="switch"
+            id="keepAwake"
+            aria-labelledby="keepAwakeLabel"
+            aria-describedby="keepAwakeHint"
+            checked={awake}
+            disabled={!canKeepAwake}
+            onchange={(e) => updateSettings({ keepAwake: e.currentTarget.checked })}
+          /><span class="track"></span><span>{awake ? 'On' : 'Off'}</span>
+        </label>
+      </div>
+      <p class="hint" id="keepAwakeHint">
+        {canKeepAwake ? 'The screen won’t dim or lock while Helio is showing.' : 'This browser can’t keep the screen awake.'}
+      </p>
     </section>
     <section class="modal-section" id="detectSection" aria-labelledby="detectHeading">
       <h3 class="sub-head" id="detectHeading">Chord detection</h3>

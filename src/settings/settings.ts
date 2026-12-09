@@ -30,6 +30,7 @@ export const DEFAULTS: Readonly<Settings> = Object.freeze<Settings>({
   showNext: true,
   order: 'random',
   volume: 0.6, // sound cues
+  keepAwake: true, // the screen stays on while the page is visible
   pool: PRESETS[0].chords,
   barre: { shapes: [], qualities: ['major', 'minor'], from: 1, to: 7 }, // no shapes: no barre chords
   collapsed: [], // side panels folded away
@@ -83,6 +84,7 @@ function sanitize(raw: Record<string, unknown>): Settings {
     showNext: Boolean(s.showNext),
     order: oneOf(ORDERS, s.order) ? s.order : DEFAULTS.order,
     volume: isNumber(s.volume) ? Math.min(1, Math.max(0, s.volume)) : DEFAULTS.volume,
+    keepAwake: typeof s.keepAwake === 'boolean' ? s.keepAwake : DEFAULTS.keepAwake,
     pool: Array.isArray(s.pool) ? [...new Set(s.pool.filter(isOpenChordId))] : [...DEFAULTS.pool],
     barre: sanitizeBarre(s.barre),
     collapsed: Array.isArray(s.collapsed) ? SIDE_PANELS.filter((panel) => (s.collapsed as unknown[]).includes(panel)) : [],

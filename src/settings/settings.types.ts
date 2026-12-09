@@ -25,6 +25,8 @@ export interface Settings {
   order: Order;
   /** The sound cues' volume, 0–1. */
   volume: number;
+  /** Keep the screen from dimming or locking while the page is visible. */
+  keepAwake: boolean;
   /** The open chords to practise (ids). */
   pool: string[];
   /** The barre chords to practise beside them (see the Barre card). */
