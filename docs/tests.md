@@ -186,8 +186,7 @@ The frame tests check that frames are counted on by the audio they share, whatev
 
 - Each plan fills its minutes exactly.
 - It brings in the scale once a box is learned.
-- It turns its patterns, boxes and alternate blocks from day to day.
-- The right lesson is next.
+- It turns its patterns and boxes from day to day, and ends with Rhythm every day.
 
 **The tempo ladder.**
 

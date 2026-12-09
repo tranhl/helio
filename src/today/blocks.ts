@@ -1,6 +1,5 @@
 /** What each block of the day's plan is called, what it asks for, and where it's played. */
 import { SCALE_PATTERN_NAMES } from './exercises.ts';
-import { LESSONS } from '../learn/lessons.ts';
 import type { Block } from './today.types.ts';
 
 export function blockTitle(block: Block): string {
@@ -15,8 +14,6 @@ export function blockTitle(block: Block): string {
       return 'Chords';
     case 'rhythm':
       return 'Rhythm';
-    case 'lesson':
-      return `Lesson ${LESSONS[block.lesson].crumb}`;
   }
 }
 
@@ -34,14 +31,12 @@ export function blockGoal(block: Block): string {
       return 'Play a run in the Chords view.';
     case 'rhythm':
       return 'Play a progression in the Rhythm view, through to the end.';
-    case 'lesson':
-      return `The next lesson on your path, for ${block.minutes} minutes or until it's finished.`;
   }
 }
 
 /** The button that starts a block. */
 export function startLabel(block: Block): string {
-  return { tune: 'Tune', spider: 'Go to Drills', scale: 'Start', chords: 'Go to Chords', rhythm: 'Go to Rhythm', lesson: 'Open the lesson' }[block.kind];
+  return { tune: 'Tune', spider: 'Go to Drills', scale: 'Start', chords: 'Go to Chords', rhythm: 'Go to Rhythm' }[block.kind];
 }
 
 /** Minutes and seconds: 1:05. */

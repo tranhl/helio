@@ -2,23 +2,21 @@
  * The Today view: the day's plan, block by block. The scale is played
  * here, a run at a time, at its rung of the tempo ladder; the other blocks are played in their
  * own view, and each is done once its goal is met there: the strings tuned, a Chords run or a
- * Rhythm run played, the lesson's time up, or the Drills block's time up as a run ends there.
+ * Rhythm run played, or the Drills block's time up as a run ends there.
  * Once the block under way is done, the plan moves on to the next by itself, a few seconds
  * later. The day is kept in this browser, and so is the tempo ladder (see ladder.svelte.ts).
  */
 import { BOX_NUMBERS } from '../learn/scale/scale.ts';
 import { boxDrill, CLEAN_RUNS } from '../learn/scale/box/box-drill.svelte.ts';
-import { finished, nextLesson, PER_BEAT, planOf, sanitizeRecord, TODAY_NOTES } from './plan.ts';
+import { finished, PER_BEAT, planOf, sanitizeRecord, TODAY_NOTES } from './plan.ts';
 import { NoteRunner } from './runner.svelte.ts';
 import { dayKey } from './log/log.ts';
-import { LESSON_IDS, LESSONS } from '../learn/lessons.ts';
 import { ladder } from './ladder.svelte.ts';
 import { scaleRun } from './exercises.ts';
 import { COUNT_IN, planRun } from './timing.ts';
 import { countdownAt } from '../common/countdown.ts';
 import { confetti } from '../common/confetti.ts';
 import { practice } from './log/log.svelte.ts';
-import { progress } from '../learn/learn.svelte.ts';
 import { readJson, storageKey, writeJson } from '../common/storage.ts';
 import type { Activity } from './log/log.types.ts';
 import type { Block, DayPlan, DayRecord, ExerciseKind, Learned, Length, RunVerdict, UpNext } from './today.types.ts';
@@ -32,7 +30,7 @@ const BURST = 90; // pieces of confetti for a block done
 const BIG_BURST = 220; // and for the day's plan done
 
 /** The block each thing finished elsewhere does. */
-const DOES: Partial<Record<Activity, ExerciseKind>> = { chords: 'chords', rhythm: 'rhythm', lesson: 'lesson' };
+const DOES: Partial<Record<Activity, ExerciseKind>> = { chords: 'chords', rhythm: 'rhythm' };
 
 /** The one block played in Today itself: the scale. */
 export const playedHere = (block: Block | null): block is Extract<Block, { kind: 'scale' }> => block?.kind === 'scale';
@@ -67,15 +65,9 @@ class Today {
     });
   }
 
-  /** What the plan is built from: the boxes with enough clean runs, and the next lesson. */
+  /** What the plan is built from: the boxes with enough clean runs. */
   get learned(): Learned {
-    return {
-      boxes: BOX_NUMBERS.filter((box) => boxDrill.cleanRuns(box) >= CLEAN_RUNS),
-      lesson: nextLesson(
-        LESSON_IDS.map((id) => ({ id, path: LESSONS[id].path })),
-        progress.done,
-      ),
-    };
+    return { boxes: BOX_NUMBERS.filter((box) => boxDrill.cleanRuns(box) >= CLEAN_RUNS) };
   }
 
   get plan(): DayPlan {
@@ -196,7 +188,7 @@ class Today {
     this.#did('tune');
   }
 
-  /** The clock for the block under way (a lesson is done once its time is up), and for moving on. */
+  /** The clock for the block under way, and for moving on. */
   tick() {
     if (this.upNext) {
       const at = (Date.now() - this.#moveAt) / 1000;
@@ -204,10 +196,7 @@ class Today {
       if (at >= 0) this.moveOn();
       else if (countdown) this.upNext = { ...this.upNext, countdown };
     }
-    const block = this.block;
-    if (!block) return;
-    this.elapsed = (Date.now() - this.#since) / 1000;
-    if (block.kind === 'lesson' && this.#timeUp(block)) this.mark('lesson', 'done');
+    if (this.block) this.elapsed = (Date.now() - this.#since) / 1000;
   }
 
   #timeUp(block: Block) {

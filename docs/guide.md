@@ -324,7 +324,7 @@ Pick 10, 20 or 30 minutes. The plan is a list of blocks.
 | Drills | The spider walk in the [Drills](#drills) view, in the day's finger order, from fret 5 | A run is played to the end once the block's minutes are up |
 | Scale | A scale box you've learned, played in Today. The block appears once you've learned a box. | A run is played to the end once the block's minutes are up |
 | Chords | A run in the Chords view | A Chords run is played |
-| Rhythm or a lesson, on alternate days | A run in the Rhythm view, or the next lesson on your path | The Rhythm run is played to the end, or the lesson's minutes are up |
+| Rhythm | A run in the Rhythm view | The Rhythm run is played to the end |
 
 Some of it changes from day to day:
 

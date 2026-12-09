@@ -1,24 +1,23 @@
 /**
  * The day's plan, built from what the player has learned: tune, the spider walk, a scale box
- * once one is learned, chords, and on alternate days rhythm or the next lesson. The patterns
- * and boxes change from day to day. The spider walk and the scale climb a tempo ladder: two
- * clean runs in a row raise the tempo, and a messy run brings it back down.
+ * once one is learned, chords, and rhythm. The patterns and boxes change from day to day. The
+ * spider walk and the scale climb a tempo ladder: two clean runs in a row raise the tempo, and
+ * a messy run brings it back down.
  */
 import { daysBetween } from './log/log.ts';
 import { gradeNote } from './timing.ts';
 import { SCALE_PATTERNS, SPIDER_PATTERNS } from './exercises.ts';
-import type { Block, BlockStatus, DayPlan, DayRecord, Exercise, ExerciseKind, Ladder, LessonInOrder, Learned, Length, NoteValue, Rung, RunVerdict, TimedExercise } from './today.types.ts';
+import type { Block, BlockStatus, DayPlan, DayRecord, ExerciseKind, Ladder, Learned, Length, NoteValue, Rung, RunVerdict, TimedExercise } from './today.types.ts';
 import type { DayKey } from './log/log.types.ts';
-import type { LessonId } from '../learn/learn.types.ts';
 import type { NoteResult } from './timing.types.ts';
 
 export const LENGTHS: Length[] = [10, 20, 30];
 
-/** Each kind's minutes, for each length. 'other' is rhythm or the lesson. */
-const MINUTES: Record<Length, { tune: number; spider: number; scale: number; chords: number; other: number }> = {
-  10: { tune: 1, spider: 2, scale: 2, chords: 3, other: 2 },
-  20: { tune: 1, spider: 4, scale: 5, chords: 5, other: 5 },
-  30: { tune: 2, spider: 6, scale: 8, chords: 7, other: 7 },
+/** Each kind's minutes, for each length. */
+const MINUTES: Record<Length, { tune: number; spider: number; scale: number; chords: number; rhythm: number }> = {
+  10: { tune: 1, spider: 2, scale: 2, chords: 3, rhythm: 2 },
+  20: { tune: 1, spider: 4, scale: 5, chords: 5, rhythm: 5 },
+  30: { tune: 2, spider: 6, scale: 8, chords: 7, rhythm: 7 },
 };
 
 /** The fret the spider walk's index finger starts on: far enough up that the stretch is easy. */
@@ -61,8 +60,7 @@ export function buildPlan(day: DayKey, length: Length, learned: Learned): DayPla
     blocks.push({ kind: 'scale', box: boxes[n % boxes.length], pattern, minutes: minutes.scale, status: 'todo' });
   }
   blocks.push({ kind: 'chords', minutes: minutes.chords, status: 'todo' });
-  const other: Exercise = n % 2 === 0 && learned.lesson ? { kind: 'lesson', lesson: learned.lesson } : { kind: 'rhythm' };
-  blocks.push({ ...other, minutes: minutes.other, status: 'todo' });
+  blocks.push({ kind: 'rhythm', minutes: minutes.rhythm, status: 'todo' });
   return { day, length, blocks };
 }
 
@@ -82,21 +80,13 @@ export function sanitizeRecord(raw: unknown, today: DayKey): DayRecord {
   if (record.day !== today) return { day: today, length, status: {}, counted: false };
   const status: DayRecord['status'] = {};
   const saved = typeof record.status === 'object' && record.status !== null ? (record.status as Record<string, unknown>) : {};
-  const KINDS: ExerciseKind[] = ['tune', 'spider', 'scale', 'chords', 'rhythm', 'lesson'];
+  const KINDS: ExerciseKind[] = ['tune', 'spider', 'scale', 'chords', 'rhythm'];
   const STATUSES: BlockStatus[] = ['todo', 'done', 'skipped'];
   for (const kind of KINDS) {
     const value = STATUSES.find((s) => s === saved[kind]);
     if (value) status[kind] = value;
   }
   return { day: today, length, status, counted: record.counted === true };
-}
-
-/** The lesson to do next: the first not finished on the path the player last finished one on, else the major scale's. */
-export function nextLesson(order: LessonInOrder[], done: Record<string, string>): LessonId | null {
-  const latest = order.filter((l) => done[l.id]).toSorted((a, b) => (done[b.id] > done[a.id] ? 1 : -1))[0];
-  const path = latest?.path ?? 'major-scale';
-  const todo = order.filter((l) => !done[l.id]);
-  return (todo.find((l) => l.path === path) ?? todo[0])?.id ?? null;
 }
 
 /**

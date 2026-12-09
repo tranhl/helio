@@ -2,7 +2,6 @@
 import type { Countdown } from '../common/countdown.types.ts';
 import type { BoxNumber } from '../learn/scale/scale.types.ts';
 import type { DayKey } from './log/log.types.ts';
-import type { LessonId, PathId } from '../learn/learn.types.ts';
 
 /** A spider walk's finger order on each string, index (1) to pinky (4). */
 export type SpiderPattern = '1234' | '1324' | '1423';
@@ -21,15 +20,14 @@ export type Length = 10 | 20 | 30;
 
 /**
  * An exercise of the day's plan. The scale is played in Today, timed note by note against a
- * click; the rest are played in their own view, or lesson (the spider walk in Drills).
+ * click; the rest are played in their own view (the spider walk in Drills).
  */
 export type Exercise =
   | { kind: 'tune' }
   | { kind: 'spider'; pattern: SpiderPattern; fret: number; notes: NoteValue }
   | { kind: 'scale'; box: BoxNumber; pattern: ScalePattern }
   | { kind: 'chords' }
-  | { kind: 'rhythm' }
-  | { kind: 'lesson'; lesson: LessonId };
+  | { kind: 'rhythm' };
 
 export type ExerciseKind = Exercise['kind'];
 
@@ -54,16 +52,9 @@ export interface DayPlan {
   blocks: Block[];
 }
 
-/** What the plan is built from: the scale boxes learned, and the lesson to do next. */
+/** What the plan is built from: the scale boxes learned. */
 export interface Learned {
   boxes: BoxNumber[];
-  lesson: LessonId | null;
-}
-
-/** A lesson, and its path, in the order the paths go. */
-export interface LessonInOrder {
-  id: LessonId;
-  path: PathId;
 }
 
 /**

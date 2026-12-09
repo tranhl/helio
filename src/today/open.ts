@@ -11,7 +11,6 @@ export function openBlock(block: Block) {
     if (navigation.view !== 'tuner') navigation.toggleTuner();
   } else if (block.kind === 'chords') navigation.show('trainer');
   else if (block.kind === 'rhythm') navigation.show('rhythm');
-  else if (block.kind === 'lesson') navigation.show('learn', { lesson: block.lesson });
   else if (block.kind === 'spider') {
     drills.set({ pattern: block.pattern, fret: block.fret as DrillFret, notes: block.notes });
     navigation.show('drills');

@@ -24,7 +24,7 @@ test('today: the Drills block plays the spider walk in Drills, climbing the ladd
   await expect(page.locator('#tabToday')).toHaveText('Today');
   await page.keyboard.press('Escape');
   await expect(page.locator('#activityTitle')).toHaveText('0 activities in the last year');
-  await expect(page.locator('#todayBlocks > li'), 'no box learned: tune, drills, chords, and rhythm or a lesson').toHaveCount(4);
+  await expect(page.locator('#todayBlocks > li'), 'no box learned: tune, drills, chords, and rhythm').toHaveCount(4);
 
   // Drills: the spider walk, in the day's finger order from fret 5, in the Drills view with the bar over it.
   const spider = page.locator('#todayBlocks li[data-kind="spider"]');
@@ -85,7 +85,7 @@ test('today: the Drills block plays the spider walk in Drills, climbing the ladd
   await expect.poll(async () => (await app.chord())?.id, { timeout: 3_000 }).not.toBe(chord.id);
   await app.start(); // stop: the run is kept
   await expect(banner).toContainText('Done.');
-  await expect(page.locator('#todayBannerNext')).toContainText(/Moving on to (Rhythm|Lesson)/);
+  await expect(page.locator('#todayBannerNext')).toContainText('Moving on to Rhythm');
   await banner.getByRole('button', { name: 'Back to Today' }).click();
   await expect(page).toHaveURL(/#today$/);
   await expect(page.locator('#todayPlanTitle')).toContainText('2 of 4 done');

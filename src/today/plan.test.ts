@@ -1,15 +1,14 @@
 import { expect, test } from 'vitest';
-import { buildPlan, climb, finished, isClean, ladderKey, LENGTHS, nextLesson, planOf, sanitizeLadder, sanitizeRecord, SPIDER_FRET, START_BPM } from './plan.ts';
+import { buildPlan, climb, finished, isClean, ladderKey, LENGTHS, planOf, sanitizeLadder, sanitizeRecord, SPIDER_FRET, START_BPM } from './plan.ts';
 import { addDays } from './log/log.ts';
-import type { LessonInOrder } from './today.types.ts';
 import type { NoteResult } from './timing.types.ts';
 
-const NONE = { boxes: [], lesson: null };
+const NONE = { boxes: [] };
 
 test('each length is filled exactly, a block of each kind at most', () => {
   for (const length of LENGTHS) {
-    for (const learned of [NONE, { boxes: [1, 2] as const, lesson: 'scale-climb' as const }]) {
-      const plan = buildPlan('2026-12-07', length, { ...learned, boxes: [...learned.boxes] });
+    for (const learned of [NONE, { boxes: [1, 2] as const }]) {
+      const plan = buildPlan('2026-12-07', length, { boxes: [...learned.boxes] });
       expect(plan.blocks.reduce((sum, b) => sum + b.minutes, 0), `${length} minutes`).toBe(length);
       const kinds = plan.blocks.map((b) => b.kind);
       expect(new Set(kinds).size).toBe(kinds.length);
@@ -22,27 +21,23 @@ test('the scale comes in once a box is learned; until then the spider walk has i
   const without = buildPlan('2026-12-07', 20, NONE);
   expect(without.blocks.map((b) => b.kind)).not.toContain('scale');
   expect(without.blocks.find((b) => b.kind === 'spider')?.minutes).toBe(9);
-  const withBox = buildPlan('2026-12-07', 20, { boxes: [1], lesson: null });
+  const withBox = buildPlan('2026-12-07', 20, { boxes: [1] });
   expect(withBox.blocks.find((b) => b.kind === 'scale')).toMatchObject({ box: 1, minutes: 5 });
 });
 
-test('from day to day the patterns turn, the boxes learned take turns, and rhythm and the next lesson alternate', () => {
-  const days = Array.from({ length: 8 }, (_, i) => buildPlan(addDays('2026-12-07', i), 20, { boxes: [1, 2], lesson: 'scale-climb' }));
+test('from day to day the patterns turn and the boxes learned take turns; the plan ends with rhythm every day', () => {
+  const days = Array.from({ length: 8 }, (_, i) => buildPlan(addDays('2026-12-07', i), 20, { boxes: [1, 2] }));
   const spider = days.map((p) => p.blocks.find((b) => b.kind === 'spider'));
   expect(new Set(spider.map((b) => b?.kind === 'spider' && b.pattern)).size).toBe(3);
   const scale = days.map((p) => p.blocks.find((b) => b.kind === 'scale')).map((b) => b?.kind === 'scale' && `${b.box} ${b.pattern}`);
   expect(new Set(scale).size).toBe(8); // two boxes × four patterns
-  const last = days.map((p) => p.blocks.at(-1)?.kind);
-  expect(new Set(last)).toEqual(new Set(['rhythm', 'lesson']));
-  expect(last.every((kind, i) => i === 0 || kind !== last[i - 1])).toBe(true);
-  // With no lesson left, it's rhythm every day.
-  expect(days.map((p) => buildPlan(p.day, 20, { boxes: [1], lesson: null }).blocks.at(-1)?.kind)).toEqual(Array(8).fill('rhythm'));
+  expect(days.map((p) => p.blocks.at(-1)?.kind)).toEqual(Array(8).fill('rhythm'));
 });
 
 test('the day kept carries how each block went; a new day starts afresh at the same length', () => {
-  const kept = { day: '2026-12-07', length: 10, status: { tune: 'done', chords: 'skipped', spider: 'nope' }, counted: false };
+  const kept = { day: '2026-12-07', length: 10, status: { tune: 'done', chords: 'skipped', spider: 'nope', lesson: 'done' }, counted: false };
   const record = sanitizeRecord(kept, '2026-12-07');
-  expect(record).toEqual({ day: '2026-12-07', length: 10, status: { tune: 'done', chords: 'skipped' }, counted: false });
+  expect(record, 'a status or a block not known is dropped').toEqual({ day: '2026-12-07', length: 10, status: { tune: 'done', chords: 'skipped' }, counted: false });
   const plan = planOf(record, NONE);
   expect(plan.blocks.map((b) => b.status)).toEqual(['done', 'todo', 'skipped', 'todo']);
   expect(finished(plan)).toBe(false);
@@ -50,20 +45,6 @@ test('the day kept carries how each block went; a new day starts afresh at the s
   expect(finished(planOf({ ...record, status: { tune: 'skipped', spider: 'skipped', chords: 'skipped', rhythm: 'skipped' } }, NONE))).toBe(false);
   expect(sanitizeRecord(kept, '2026-12-08')).toEqual({ day: '2026-12-08', length: 10, status: {}, counted: false });
   expect(sanitizeRecord(null, '2026-12-08').length).toBe(20);
-});
-
-test('the next lesson is on the path last worked on, else the major scale', () => {
-  const order: LessonInOrder[] = [
-    { id: 'barre-basics', path: 'barre-chords' },
-    { id: 'two-strings', path: 'barre-chords' },
-    { id: 'scale-basics', path: 'major-scale' },
-    { id: 'scale-hand', path: 'major-scale' },
-  ];
-  expect(nextLesson(order, {})).toBe('scale-basics');
-  expect(nextLesson(order, { 'barre-basics': '2026-12-01T10:00:00Z' })).toBe('two-strings');
-  expect(nextLesson(order, { 'barre-basics': '2026-12-01T10:00:00Z', 'scale-basics': '2026-12-02T10:00:00Z' })).toBe('scale-hand');
-  expect(nextLesson(order, { 'scale-basics': '1', 'scale-hand': '2' })).toBe('barre-basics');
-  expect(nextLesson(order, { 'barre-basics': '1', 'two-strings': '2', 'scale-basics': '3', 'scale-hand': '4' })).toBeNull();
 });
 
 test('the tempo ladder climbs a step after two clean runs in a row, and drops a step after a messy one', () => {
