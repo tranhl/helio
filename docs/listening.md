@@ -42,10 +42,18 @@ Chroma folds octaves together, so a chord with a string left out, or an extra st
 | Check | What the app says |
 | --- | --- |
 | Every string whose note no other string makes must be sounding. | *Almost: the A string isn't sounding* |
-| Every muted string must stay quiet. The notes its open string would add must not be there. | *Almost: mute the low E string* |
+| Every muted string must stay quiet. Its own note and its harmonics must not ring like a struck string's. | *Almost: mute the low E string* |
 | No note the chord can't make, harmonics included, may ring. | *Almost: a stray F is ringing* |
 
 The third check catches a finger on the wrong fret, and a different chord that shares the same notes.
+
+**Muted strings on an acoustic.** An acoustic rings at a muted string's notes even when nobody strikes it. Its body booms as the strum lands, around A2, the A string's note. The boom has no harmonics, and it fades fast. An open string left out of the chord rings along in sympathy, faintly, at its harmonics. A struck string rings at its own note and its harmonics, nearly as loud as the strings played. So the second check looks for that:
+
+- A harmonic counts once it is louder than a string ringing in sympathy makes it.
+- The A string's own note counts once it is louder than the boom is after the strum has landed.
+- When the chord makes a string's harmonics itself, its own note is all there is to go by. Then that note counts as soon as it is there at all, so that a struck string is still heard through a thin mic.
+
+A muted string's notes never count as stray notes. Its own check judges them.
 
 Leftover notes of the previous chord count as stray, so lift the old fingers as you change.
 
@@ -74,6 +82,10 @@ Some things can't be told apart by ear, and the app doesn't pretend to.
 | The A shape at frets 1 to 7 | The E shape five frets higher |
 
 **Open F and Fmaj7, on Lenient.** They are the top four strings of the E shape at fret 1. Lenient doesn't check for missing strings, so there they count as it too.
+
+**The A string on Dsus2 and Fmaj7.** These chords make the open A string's harmonics themselves, so only its own note tells whether it rings. An acoustic's body booms on that note. So on an acoustic these two chords count only once the boom has faded out, nearly a second after the strum.
+
+**An open A string on Dm, Dm7 and F, through a thin mic.** The top F of these chords sits a semitone above the A string's third harmonic and hides it. A mic with little low end leaves the A string's own note quiet. So once the chord has rung for over a second, a struck A string sounds no louder than the body's boom, and it can pass.
 
 ## Spotting strums
 

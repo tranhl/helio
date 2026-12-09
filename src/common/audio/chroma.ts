@@ -44,16 +44,24 @@ export const STRICTNESS: Record<StrictnessName, Strictness> = {
   // out-score it (open voicings that differ by one string can be very close).
   // minString: how loud each string's own note must be, against the loudest note.
   // maxExtra: how loud a string that shouldn't sound may be, against the loudest note.
+  // maxHarmonic: the same for its harmonics, which a string ringing in sympathy makes faintly.
+  // maxBoom: the same for its own note where an acoustic's body booms (see BOOM), when the
+  // chord leaves its harmonics to check (see checkVoicing).
   // maxStray: how loud any note the chord can't make may be (a wrong fret, a wrong chord).
   // Lenient forgives a muffled or missed string, but not an extra one ringing loudly.
-  lenient: { label: 'Lenient', minScore: 0.65, margin: 0.06, minString: 0, maxExtra: 0.15, maxStray: 0.15 },
-  normal: { label: 'Normal', minScore: 0.75, margin: 0.035, minString: 0.025, maxExtra: 0.035, maxStray: 0.08 },
-  strict: { label: 'Strict', minScore: 0.82, margin: 0.01, minString: 0.04, maxExtra: 0.025, maxStray: 0.06 },
+  lenient: { label: 'Lenient', minScore: 0.65, margin: 0.06, minString: 0, maxExtra: 0.15, maxHarmonic: 0.15, maxBoom: 0.2, maxStray: 0.15 },
+  normal: { label: 'Normal', minScore: 0.75, margin: 0.035, minString: 0.025, maxExtra: 0.035, maxHarmonic: 0.12, maxBoom: 0.2, maxStray: 0.08 },
+  strict: { label: 'Strict', minScore: 0.82, margin: 0.01, minString: 0.04, maxExtra: 0.025, maxHarmonic: 0.08, maxBoom: 0.15, maxStray: 0.06 },
 };
 
 /** The note spectrum covers C2–C7, by semitone: wide enough for every string's harmonics up to MAX_FREQ. */
 export const NOTE_LOW = 36;
 export const NOTE_COUNT = 61;
+/**
+ * Where an acoustic's body booms as a strum lands (its air resonance, about 100 to 120 Hz): A♭2
+ * to B♭2. Of the open strings, only the A string's note is there.
+ */
+const BOOM = [44, 46];
 /** Stray notes are only looked for below D6: higher up, harmonics crowd together and noise reads as notes. */
 const STRAY_TOP = 86;
 
@@ -179,13 +187,19 @@ function harmonicsOf(midi: number, cfg = TUNING, first = 1): number[] {
   return out;
 }
 
+/** The muted string, if any of its notes is left to check. */
+const checkable = (muted: MutedString): MutedString[] => (muted.open !== null || muted.harmonics.length ? [muted] : []);
+
+/** Every note a muted string's open string would add that the chord doesn't make. */
+export const mutedNotes = ({ open, harmonics }: MutedString): number[] => (open === null ? harmonics : [open, ...harmonics]);
+
 /**
  * What can be checked string by string, from the sound alone:
  * - `sounding`: strings whose note no other string makes (as a harmonic). If such a string
  *   is silent, its note is missing. A string an octave above another (G's top G over its
  *   bass G) can't be checked: the lower string's harmonic is the same note.
  * - `muted`: strings that shouldn't sound, with the notes their open string would add that
- *   the chord doesn't make itself.
+ *   the chord doesn't make itself: its own note, and its next three harmonics.
  * - `foreign`: notes the chord can't make, so any of them ringing is a stray note.
  * - `distorted`: `muted` and `foreign` for a distorted guitar, which makes notes of its own
  *   (see distortionNotes), so fewer can be checked.
@@ -198,8 +212,8 @@ export function voicingChecks(frets: number[], cfg = TUNING): VoicingChecks {
   );
   const muted = frets.flatMap((fret, string): MutedString[] => {
     if (fret >= 0) return [];
-    const notes = harmonicsOf(STRING_MIDI[string], cfg).slice(0, 4).filter((midi) => !made.has(midi));
-    return notes.length ? [{ string, notes }] : [];
+    const [open, ...harmonics] = harmonicsOf(STRING_MIDI[string], cfg).slice(0, 4);
+    return checkable({ string, open: made.has(open) ? null : open, harmonics: harmonics.filter((midi) => !made.has(midi)) });
   });
   // Every note the chord makes, harmonics included. A harmonic that falls between two
   // semitones (the 7th, a third of a tone flat) may land in either.
@@ -217,9 +231,9 @@ export function voicingChecks(frets: number[], cfg = TUNING): VoicingChecks {
   for (let midi = NOTE_LOW; midi < STRAY_TOP; midi++) if (!allMade.has(midi)) foreign.push(midi);
   const fromDistortion = distortionNotes(strings.map((s) => s.midi));
   const distorted = {
-    muted: muted
-      .map(({ string, notes }) => ({ string, notes: notes.filter((midi) => !fromDistortion.has(midi)) }))
-      .filter(({ notes }) => notes.length),
+    muted: muted.flatMap(({ string, open, harmonics }) =>
+      checkable({ string, open: open !== null && fromDistortion.has(open) ? null : open, harmonics: harmonics.filter((midi) => !fromDistortion.has(midi)) }),
+    ),
     foreign: foreign.filter((midi) => !fromDistortion.has(midi)),
   };
   return { sounding, muted, foreign, distorted };
@@ -280,6 +294,14 @@ export const withTone = (level: Strictness, tone: ToneName): Strictness => (TONE
  * sounding, is every muted string quiet, and is nothing ringing that the chord can't make?
  * With `level.distorted` (an overdriven electric guitar; see withTone), the notes the
  * distortion makes of the chord itself count as neither (see distortionNotes).
+ *
+ * A muted string struck rings like the strings played: at its own note and its harmonics. An
+ * acoustic rings at some of those notes with the string unstruck. Its body booms on a low note
+ * as the strum lands (see BOOM), with no harmonics, and fades within half a second. An open
+ * string rings in sympathy at its harmonics, faintly. So a muted string's harmonics count only
+ * over maxHarmonic, and its own note where the body booms only over maxBoom. Where the chord
+ * leaves no harmonic of it to check, its own note is all there is to go by: it counts over
+ * maxExtra, so that a struck string's note, faint through a thin mic, is still heard.
  * @returns { ok, missing: string indices, extra: string indices, stray: MIDI notes }
  */
 export function checkVoicing(
@@ -294,11 +316,13 @@ export function checkVoicing(
   const at = (midi: number) => notes[midi - NOTE_LOW] ?? 0;
   const missing = voicing.sounding.filter(({ midi }) => at(midi) < level.minString * loudest).map((s) => s.string);
   const { muted, foreign } = level.distorted ? voicing.distorted : voicing;
-  const extra = muted
-    .filter(({ notes: added }) => added.some((midi) => at(midi) > level.maxExtra * loudest))
-    .map((s) => s.string);
-  // A muted string ringing is already named; its notes needn't count twice.
-  const named = new Set(muted.filter((m) => extra.includes(m.string)).flatMap((m) => m.notes));
+  const booms = (open: number, harmonics: number[]) => harmonics.length > 0 && open >= BOOM[0] && open <= BOOM[1];
+  const rings = ({ open, harmonics }: MutedString) =>
+    harmonics.some((midi) => at(midi) > level.maxHarmonic * loudest) ||
+    (open !== null && at(open) > (booms(open, harmonics) ? level.maxBoom : level.maxExtra) * loudest);
+  const extra = muted.filter(rings).map((s) => s.string);
+  // A muted string's notes are its own check's to judge, ringing or not: they are never stray.
+  const named = new Set(muted.flatMap(mutedNotes));
   const stray = foreign.filter((midi) => !named.has(midi) && at(midi) > level.maxStray * loudest);
   return { ok: !missing.length && !extra.length && !stray.length, missing, extra, stray };
 }

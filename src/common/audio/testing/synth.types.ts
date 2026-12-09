@@ -26,10 +26,13 @@ export interface StrumOptions {
   /** An electric guitar's amp (see amp()). */
   drive?: number;
   cabHz?: number;
-  /** How loud an acoustic's body thumps as the strum lands. */
+  /** How loud an acoustic's body thumps as the strum lands, and where its air and top resonances are (Hz). */
   body?: number;
+  bodyHz?: [number, number];
   /** Open strings left out of the chord that ring along quietly. */
   ringAlong?: number[];
+  /** Open strings left out of the chord that ring in sympathy with it, at their harmonics. */
+  sympathetic?: number[];
 }
 
 export interface AmpOptions {

@@ -19,6 +19,8 @@ export interface Strictness {
   margin: number;
   minString: number;
   maxExtra: number;
+  maxHarmonic: number;
+  maxBoom: number;
   maxStray: number;
   distorted?: boolean;
 }
@@ -42,10 +44,14 @@ export interface StringNote {
   midi: number;
 }
 
-/** A string that shouldn't sound, and the notes (MIDI) its open string would add. */
+/**
+ * A string that shouldn't sound, and the notes (MIDI) its open string would add that the chord
+ * doesn't make itself: its own note (`open`, null if the chord makes it) and its harmonics.
+ */
 export interface MutedString {
   string: number;
-  notes: number[];
+  open: number | null;
+  harmonics: number[];
 }
 
 /** What can be checked string by string, from the sound alone (see voicingChecks). */

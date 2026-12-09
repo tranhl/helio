@@ -1,4 +1,4 @@
-import { NOTE_LOW } from '../common/audio/chroma.ts';
+import { mutedNotes, NOTE_LOW } from '../common/audio/chroma.ts';
 import type { VoicingChecks } from '../common/audio/chroma.types.ts';
 import type { DistortionReading, ForeignShares, ForeignSplit } from './distortion.types.ts';
 
@@ -43,7 +43,7 @@ const split = new WeakMap<VoicingChecks, ForeignSplit>(); // voicing → its for
 function splitOf(voicing: VoicingChecks): ForeignSplit {
   let found = split.get(voicing);
   if (!found) {
-    const notDistortion = new Set([...voicing.distorted.foreign, ...voicing.muted.flatMap((m) => m.notes)]);
+    const notDistortion = new Set([...voicing.distorted.foreign, ...voicing.muted.flatMap(mutedNotes)]);
     found = {
       distortion: new Set(voicing.foreign.filter((midi) => !notDistortion.has(midi))),
       other: voicing.foreign.filter((midi) => notDistortion.has(midi)),

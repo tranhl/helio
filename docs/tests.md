@@ -29,6 +29,7 @@ All 30 open chords are strummed under the twelve conditions, over 2,500 strums i
 - Each chord is recognised as itself and passes the string-by-string check.
 - Wrong chords are rejected.
 - Every chord with a string left out, an extra open string, or one string a fret off is rejected.
+- On an acoustic, a chord played right is never told to mute a string from 0.6 s after the strum, though the body booms as the strum lands and the strings left out ring in sympathy. This runs under the ten conditions without an amp. A string whose own note is all the chord leaves to check is left out: [a boom there can't be told from the string](listening.md#what-the-sound-cant-tell).
 
 All 144 barre chords are played clean, and sharp on a thin laptop mic, at Normal and Strict.
 

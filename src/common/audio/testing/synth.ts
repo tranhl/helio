@@ -2,6 +2,9 @@
 import { STRING_MIDI } from '../../chords/chords.ts';
 import type { AmpOptions, SineOptions, StrumOptions } from './synth.types.ts';
 
+/** How loud a string ringing in sympathy is (see strum()): its harmonics read about 3% to 10% of the loudest note. */
+const SYMPATHETIC = 0.03;
+
 export function mulberry32(seed: number): () => number {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
@@ -19,9 +22,9 @@ export function mulberry32(seed: number): () => number {
  * Options mimic real-world mess: tuning offset (cents), a laptop-style low cut,
  * background noise, muted strings, uneven string volumes, pick scrape (`pick`),
  * playing volume (`level`), fret buzz on some strings (`buzz`, `buzzAmount`), an
- * acoustic guitar's body thumping as the strum lands (`body`), open strings left out of the
- * chord ringing along quietly (`ringAlong`), and an electric guitar's amp (`drive`,
- * `cabHz`: see amp()).
+ * acoustic guitar's body thumping as the strum lands (`body`, `bodyHz`), open strings left
+ * out of the chord ringing along quietly (`ringAlong`) or in sympathy (`sympathetic`), and an
+ * electric guitar's amp (`drive`, `cabHz`: see amp()).
  */
 export function strum(
   frets: number[],
@@ -43,7 +46,9 @@ export function strum(
     drive = 0,
     cabHz = 0,
     body = 0,
+    bodyHz = [110, 198],
     ringAlong = [],
+    sympathetic = [],
   }: StrumOptions = {},
 ): Float32Array {
   const rand = mulberry32(seed);
@@ -92,16 +97,31 @@ export function strum(
     }
     for (let i = 0; i < length; i++) out[i] += string[i];
   });
-  // An acoustic's body thumps as the strum lands: its air (≈110 Hz) and top (≈200 Hz)
-  // resonances, as loud as a string at first, dying away within half a second.
+  // An acoustic's body thumps as the strum lands: its air and top resonances (`bodyHz`),
+  // wherever this guitar has them whatever its tuning. At `body` 1 they are as loud as a string
+  // at first; they die away at about 40 and 70 dB a second, within half a second. The mic's
+  // low cut takes them as it takes the strings.
   if (body) {
     for (const [hz, gain, tau] of [
-      [110, 0.8, 0.2],
-      [198, 0.6, 0.12],
+      [bodyHz[0], 0.8, 0.2],
+      [bodyHz[1], 0.6, 0.12],
     ]) {
+      const cut = lowCutHz && hz < lowCutHz ? (hz / lowCutHz) ** 2 : 1;
       for (let i = 0; i < length; i++) {
         const t = offset + i / sampleRate;
-        if (t >= 0) out[i] += body * gain * Math.exp(-t / tau) * Math.sin(2 * Math.PI * hz * t);
+        if (t >= 0) out[i] += body * cut * gain * Math.exp(-t / tau) * Math.sin(2 * Math.PI * hz * t);
+      }
+    }
+  }
+  // Open strings left out of the chord, ringing in sympathy with it: their second and third
+  // harmonics, faint, dying away no faster than the chord. Their own note doesn't sound.
+  for (const s of sympathetic) {
+    const f0 = 440 * 2 ** ((STRING_MIDI[s] - 69 + cents / 100) / 12);
+    for (const h of [2, 3]) {
+      const cut = lowCutHz && h * f0 < lowCutHz ? ((h * f0) / lowCutHz) ** 2 : 1;
+      for (let i = 0; i < length; i++) {
+        const t = offset + i / sampleRate;
+        if (t >= 0) out[i] += SYMPATHETIC * cut * Math.exp(-1.3 * t) * Math.sin(2 * Math.PI * h * f0 * t);
       }
     }
   }

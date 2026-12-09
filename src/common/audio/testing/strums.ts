@@ -1,7 +1,7 @@
 import { CHORD_MAP } from '../../chords/chords.ts';
 import { magnitudeSpectrum } from '../fft.ts';
 import { analyseSpectrum, buildTemplates, judgeChroma, spectrumToChroma, STRICTNESS } from '../chroma.ts';
-import { strum } from './synth.ts';
+import { mulberry32, strum } from './synth.ts';
 import type { Chord } from '../../chords/chords.types.ts';
 import type { Spectrum } from '../chroma.types.ts';
 import type { StrumOptions } from './synth.types.ts';
@@ -26,6 +26,21 @@ export const VARIANTS: Variant[] = [
   { label: 'electric, clean amp', opts: { seed: 16, cabHz: 5000 } },
   { label: 'electric, crunch', opts: { seed: 17, drive: 2, cabHz: 4500 } },
 ];
+
+/**
+ * An acoustic rings with more than its chord: its body booms as each strum lands, at its air
+ * and top resonances (wherever this guitar has them, whatever its tuning), and the open strings
+ * the chord leaves out ring in sympathy. Neither is a string struck. Both about as loud, against
+ * the chord, as on a real acoustic through a laptop mic.
+ */
+export function acoustic(frets: number[], seed: number): StrumOptions {
+  const where = mulberry32(seed * 6151 + 29);
+  return {
+    body: 0.35,
+    bodyHz: [108 + 4 * where(), 205 + 10 * where()],
+    sympathetic: frets.flatMap((fret, string) => (fret < 0 ? [string] : [])),
+  };
+}
 
 /** Chroma of a strum of this chord (a test fails if nothing stands out). */
 export function chromaOf(chord: Pick<Chord, 'frets'>, opts?: StrumOptions): Float64Array {
