@@ -1,0 +1,12 @@
+- [Memory lives in the repo](memory-in-repo.md) — tracked in .claude/memory; write or correct it in the same change, every change; nothing personal (public repo)
+- [Commit rules](commit-rules.md) — only when asked, one commit per change, explicit paths, message from a file
+- [Never commit local files](never-commit-local-files.md) — devbox files, captures/ and .m4a stay out of git
+- [No prettier](no-prettier.md) — never run it; match the style by hand
+- [Servers and ports](servers-and-ports.md) — 8765 is the user's preview, 8766 the tests'; no source edits during an e2e run
+- [Shell quirks](shell-quirks.md) — full paths for grep/sed/cat; no `git checkout --`; npm through devbox
+- [Types in .types.ts](types-in-types-files.md) — shapes live beside the code in a .types.ts file
+- [No uppercase chord names](no-uppercase-chord-names.md) — Em must never render as EM; check text-transform
+- [Scale box 1 flake](scale-box-1-flake.md) — known timing flake; don't raise it again
+- [Lesson 0 re-strum gap](lesson-0-restrum-gap.md) — open product decision; don't fix it in passing
+- [No unicode checkmark](no-unicode-checkmark.md) — UI uses the shared Check.svelte icon, never ✓
+- [Captures folder](captures-folder.md) — helioDiagnose() files go in captures/ (git-ignored); Downloads is unreadable
