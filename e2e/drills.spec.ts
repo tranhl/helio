@@ -568,14 +568,23 @@ test('drills: Preview steps the neck through the pattern, one note after the oth
   await expect(preview).toHaveText('Preview');
   await expect(now).toHaveCount(0);
   await preview.click();
-  await expect.poll(async () => (await shown()).note).toBeGreaterThan(1);
-  const second = await shown();
+  let second = await shown();
+  await expect.poll(async () => (second = await shown()).note, { intervals: [40] }).toBeGreaterThan(1);
   expect(second.note, 'still in the first group').toBeLessThanOrEqual(4);
   expect(second.title, 'in 1 3 2 4, the ring finger is played second').toBe(`low E string, fret ${[5, 7, 6, 8][second.note - 1]}, finger ${[1, 3, 2, 4][second.note - 1]}, played ${second.note} of 4`);
 
-  // Left alone, it reaches the last note and ends.
-  await expect(where).toHaveText(/note\s4[0-4]\sof/, { timeout: 12_000 });
-  await expect(preview).toHaveText('Preview', { timeout: 5_000 });
+  // Left alone, it reaches the last note and ends. A note is shown for an eighth of a second, so it's watched closely.
+  let furthest = 0;
+  await expect
+    .poll(
+      async () => {
+        furthest = Math.max(furthest, (await shown()).note);
+        return (await preview.textContent())?.trim();
+      },
+      { intervals: [40], timeout: 12_000 },
+    )
+    .toBe('Preview');
+  expect(furthest, 'the last note shown, of 44').toBeGreaterThanOrEqual(42);
   await expect(now).toHaveCount(0);
   await expect(page.locator('#drillsSay'), 'nothing was played, so nothing is said').toHaveText('');
 

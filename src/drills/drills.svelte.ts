@@ -19,7 +19,7 @@ import type { FingerOrder, Rung, RunVerdict } from '../today/today.types.ts';
 
 const PICKS_KEY = storageKey('drills:v1');
 /** How long a preview stays on each note: the whole walk in a few seconds, whatever the tempo. */
-const PREVIEW_STEP_MS = 180;
+const PREVIEW_STEP_MS = 120;
 
 class Drills {
   picks = $state<DrillPicks>(sanitizePicks(readJson(PICKS_KEY)));
