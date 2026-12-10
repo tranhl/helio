@@ -1,9 +1,10 @@
-<!-- The top bar: the app's name, the menu that switches views, the keys, and the Tuner and Settings buttons. -->
+<!-- The top bar: the app's name, the menu that switches views, the keys, and the theme, Tuner and Settings buttons. -->
 <script lang="ts">
   import { LESSONS, PATHS } from '../learn/lessons.ts';
   import { flushSync } from 'svelte';
   import { VIEWS, navigation } from './navigation.svelte.ts';
   import { mic } from '../common/audio/mic.svelte.ts';
+  import { settings, updateSettings } from '../settings/settings.svelte.ts';
   import Icon from '../common/Icon.svelte';
   import Logo from '../common/Logo.svelte';
   import type { MenuView } from './navigation.types.ts';
@@ -69,6 +70,7 @@
 
   const failed = $derived(mic.state === 'failed');
   const tuning = $derived(navigation.view === 'tuner');
+  const otherTheme = $derived(settings.theme === 'dark' ? 'light' : 'dark');
   // In a lesson, the way back to the Learn path stands where the Chords view's keys do.
   const lesson = $derived(navigation.view === 'learn' && navigation.lesson ? LESSONS[navigation.lesson] : null);
 </script>
@@ -137,6 +139,17 @@
     </p>
   {/if}
   <div class="top-actions">
+    <!-- Named for what a press does; it shows the theme it switches to. -->
+    <button
+      type="button"
+      class="btn icon ghost theme-btn"
+      id="themeBtn"
+      aria-label="Switch to {otherTheme} theme"
+      title="Switch to {otherTheme} theme"
+      onclick={() => updateSettings({ theme: otherTheme })}
+    >
+      <Icon name={otherTheme === 'light' ? 'sun' : 'moon'} />
+    </button>
     <button
       type="button"
       class="btn icon ghost tuner-btn"

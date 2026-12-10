@@ -21,6 +21,11 @@ export const ICONS: Record<IconName, string> = {
   dot: '<rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none" />',
   infinity:
     '<path d="M12 12c-2-3-3.8-4.5-5.5-4.5a4.5 4.5 0 0 0 0 9c1.7 0 3.5-1.5 5.5-4.5s3.8-4.5 5.5-4.5a4.5 4.5 0 0 1 0 9c-1.7 0-3.5-1.5-5.5-4.5z" />',
+  // The theme button's: a ring and eight square rays, and a crescent cut from a ring.
+  sun:
+    '<circle cx="12" cy="12" r="4" />' +
+    '<path d="M12 2.5v1M12 20.5v1M2.5 12h1M20.5 12h1M5.3 5.3l.7.7M18 18l.7.7M5.3 18.7l.7-.7M18 6l.7-.7" />',
+  moon: '<path d="M10.9 3.6A8.5 8.5 0 1 0 20.4 13.1A7 7 0 0 1 10.9 3.6z" />',
 };
 
 const isIconName = (name: string): name is IconName => Object.hasOwn(ICONS, name);

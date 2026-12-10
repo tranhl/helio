@@ -5,6 +5,8 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { ACCENT_NAMES } from '../../../common/theme.ts';
+  import { settings } from '../../../settings/settings.svelte.ts';
   import { BOX_LESSONS, boxDrill as drill, CLEAN_RUNS } from './box-drill.svelte.ts';
   import { boxIn, degreeOf, fingerFor, G_MAJOR, noteName, ORDINALS, spanOf, STRING_LABELS } from '../scale.ts';
   import Check from '../../../common/Check.svelte';
@@ -114,7 +116,7 @@
       .join('; ')}"
   />
   <p class="key-note">
-    Numbers are the notes of the scale, 1 to 7; yellow 1 is G, the root. Under the frets: the finger that plays each one. Reach: a fret just outside your hand,
+    Numbers are the notes of the scale, 1 to 7; {ACCENT_NAMES[settings.theme]} 1 is G, the root. Under the frets: the finger that plays each one. Reach: a fret just outside your hand,
     that your index finger or pinky stretches to. Circled: the next note to play.
   </p>
 </section>

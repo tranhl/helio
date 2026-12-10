@@ -7,6 +7,8 @@ There are two kinds of test. Neither needs a guitar: both play a synthesized one
 | [Unit tests](#unit-tests) | `*.test.ts`, beside the code each one tests | The listening, judging and timing modules, directly (Vitest) | `npm test` |
 | [End-to-end tests](#end-to-end-tests) | `e2e/*.spec.ts` | The real app in Chromium, with a fake microphone (Playwright) | `npm run test:e2e` |
 
+The end-to-end tests serve the app on port 8766. Set `E2E_PORT` to pick another, so that two checkouts can run them at once: `E2E_PORT=8767 npm run test:e2e`.
+
 ## Unit tests
 
 The detectors are tested on synthesized strums from `src/common/audio/testing/`: a synthesized guitar, strums under twelve playing conditions, and a room the app's sounds come back through.
@@ -79,6 +81,7 @@ Strums with simulated fret buzz run alongside clean ones and pick scrapes. Buzzi
 - Timed-out Challenge chords count at the time limit in the averages.
 - In the spaced-repetition schedule, a chord that is always missed comes up far more often, and never back to back.
 - Runs, chord cards and settings are saved and read back safely. That includes runs saved by older versions, and the barre chords picked. **Keep awake** is on for settings saved before it existed.
+- The theme is dark for settings saved before it existed, and for anything but `light`.
 
 ### Rhythm
 
@@ -154,6 +157,17 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - A lock the browser grants after it was turned off, or after the page was hidden, is let go at once.
 - Turned off and back on before the browser answers, the lock is asked for once and kept.
 - A refused lock, or a browser with no wake lock, is no error.
+
+### The theme
+
+`src/common/theme.test.ts` reads `index.html` and `src/common/base.css` from disk:
+
+- The page is served with the browser's bar (`theme-color`) the dark background, `--bg`.
+- With a light theme saved, the script inline in `index.html` makes the page light, and the bar the light `--bg`. So it fails if the script's colour, or the storage key it reads, drifts from `base.css` and the settings.
+- Nothing saved, the dark theme, or settings that can't be read leave the page dark.
+- The app's own switch sets the palette and the bar, however often it runs.
+
+`src/common/contrast.test.ts` reads both palettes from `base.css`. In either theme, it fails when a pair of text and its ground drops under 4.5:1, or a mark or line and its ground under 3:1.
 
 ### Icons in a line of text
 
@@ -322,6 +336,14 @@ On a phone on its side, 844 and 667 px wide, and on a phone 320 px wide, a run u
 Each stage is checked as soon as its run starts, during the count-in. The first chord, the lane and the neck already show then.
 
 On a phone, a tap shows a title's text, which has no hover to show it, and the next touch puts it away. So does a day on the activity grid. With a mouse, a title is left to the browser.
+
+### The theme (`theme.spec.ts`)
+
+- The app opens dark on a device that prefers light: no light attribute, a dark body and colour scheme, and a dark browser bar.
+- The theme button switches to light and back. Its name says what a press does (*Switch to light theme*), and it shows a sun in dark, a moon in light.
+- The theme picked is kept across a reload. With the app's own script kept from loading, a saved light theme is on already, so the page never shows dark first.
+- On a touch screen 320 px wide, in Chords and in a lesson, the theme button is at least 44 px each way. The page doesn't scroll sideways, the view menu and the three buttons are whole, and the name beside the logo is all there or not shown.
+- Keyboard focus on the theme button shows the 3 px focus ring.
 
 ### Timing (`sync.spec.ts`, `echo.spec.ts`)
 

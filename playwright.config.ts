@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 8766;
+const PORT = Number(process.env.E2E_PORT ?? 8766); // another checkout's tests can hold the usual port
 
 /**
  * End-to-end tests: the real app in Chromium, with a fake microphone that plays

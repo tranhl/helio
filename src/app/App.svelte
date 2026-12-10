@@ -1,7 +1,7 @@
 <!--
   The page: the top bar, the views, Settings and the intro; and what happens page-wide
   (keyboard shortcuts, starting the audio, letting the microphone go while the player is away,
-  keeping the screen awake).
+  keeping the screen awake, the theme).
 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
@@ -14,6 +14,7 @@
   import { mic } from '../common/audio/mic.svelte.ts';
   import { eachFrame } from '../common/audio/sync.ts';
   import { screenWake } from '../common/wake.ts';
+  import { applyTheme } from '../common/theme.ts';
   import { navigation } from './navigation.svelte.ts';
   import { drills } from '../drills/drills.svelte.ts';
   import { rhythm } from '../rhythm/rhythm.svelte.ts';
@@ -52,6 +53,8 @@
 
   // With Keep awake on, the screen stays on while the page is visible (see wake.ts).
   $effect(() => screenWake.sync(settings.keepAwake));
+
+  $effect(() => applyTheme(settings.theme));
 
   // The stylesheets lay out the page per view.
   $effect(() => {

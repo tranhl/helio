@@ -8,7 +8,7 @@ import { storageKey } from '../common/storage.ts';
 import { PRESETS } from '../trainer/setup/presets.ts';
 import type { BarreSelection } from '../common/chords/barre.types.ts';
 import type { Slot } from '../rhythm/rhythm.types.ts';
-import type { Mode, Order, Settings, SidePanel } from './settings.types.ts';
+import type { Mode, Order, Settings, SidePanel, Theme } from './settings.types.ts';
 
 const STORAGE_KEY = storageKey('settings:v1');
 
@@ -19,6 +19,7 @@ export const RUN_OPTIONS = [8, 16, 24, 32, 0]; // chords per run; 0 = endless
 export const MODES: readonly Mode[] = ['challenge', 'practice'];
 export const ORDERS: readonly Order[] = ['random', 'sequential']; // practice mode always uses spaced repetition
 export const SIDE_PANELS: readonly SidePanel[] = ['chords', 'barre'];
+export const THEMES: readonly Theme[] = ['dark', 'light'];
 export const A4_MIN = 430; // tuner reference pitch, Hz
 export const A4_MAX = 450;
 
@@ -31,6 +32,7 @@ export const DEFAULTS: Readonly<Settings> = Object.freeze<Settings>({
   order: 'random',
   volume: 0.6, // sound cues
   keepAwake: true, // the screen stays on while the page is visible
+  theme: 'dark', // whatever the device prefers: light is the player's choice
   pool: PRESETS[0].chords,
   barre: { shapes: [], qualities: ['major', 'minor'], from: 1, to: 7 }, // no shapes: no barre chords
   collapsed: [], // side panels folded away
@@ -85,6 +87,7 @@ function sanitize(raw: Record<string, unknown>): Settings {
     order: oneOf(ORDERS, s.order) ? s.order : DEFAULTS.order,
     volume: isNumber(s.volume) ? Math.min(1, Math.max(0, s.volume)) : DEFAULTS.volume,
     keepAwake: typeof s.keepAwake === 'boolean' ? s.keepAwake : DEFAULTS.keepAwake,
+    theme: oneOf(THEMES, s.theme) ? s.theme : DEFAULTS.theme,
     pool: Array.isArray(s.pool) ? [...new Set(s.pool.filter(isOpenChordId))] : [...DEFAULTS.pool],
     barre: sanitizeBarre(s.barre),
     collapsed: Array.isArray(s.collapsed) ? SIDE_PANELS.filter((panel) => (s.collapsed as unknown[]).includes(panel)) : [],

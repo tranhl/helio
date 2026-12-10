@@ -1,5 +1,9 @@
 /* Colours, resets and type shared by every view, and the icons (Icon.svelte) and check mark (Check.svelte). */
 
+/*
+ * Two themes, dark unless the page says light (see common/theme.ts): the same names, each theme's
+ * own values. Text holds 4.5:1 against the grounds it sits on, marks and lines 3:1 (contrast.test.ts).
+ */
 :root {
   /* Near-black, bone-white ink, and hazard yellow as the one loud colour. */
   --bg: #0b0b0a;
@@ -10,22 +14,52 @@
   --border-strong: #f2efe6;
   --text: #f2efe6;
   --muted: #aaa79c;
-  --faint: #727066;
+  --faint: #87857a;
+  /* The accent as text, a line or a mark on the page; --accent-fill as a block with --accent-ink on it. */
   --accent: #ffe500;
   --accent-soft: rgba(255, 229, 0, 0.12);
+  --accent-fill: #ffe500;
   --accent-ink: #0b0b0a;
   --good: #3ee67f;
   --good-soft: rgba(62, 230, 127, 0.12);
   --bad: #ff4530;
   --bad-soft: rgba(255, 69, 48, 0.13);
   --info: #4fb2ff;
+  /* Text on a block of --accent, --good, --bad or --info. */
+  --signal-ink: #0b0b0a;
   --grid: rgba(242, 239, 230, 0.035);
+  /* Behind a dialog. */
+  --scrim: rgba(0, 0, 0, 0.8);
   /* Hard edges: no blur, no rounding. A raised thing casts a flat offset shadow. */
   --lift: 4px 4px 0 var(--text);
-  --lift-accent: 8px 8px 0 var(--accent);
+  --lift-accent: 8px 8px 0 var(--accent-fill);
   --font-ui: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-display: 'Space Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
   color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  /* Bone paper and near-black ink. Yellow can't be read on paper: it stays a block under ink, and text, lines and marks take a deep gold. */
+  --bg: #f2efe6;
+  --surface: #fbfaf6;
+  --surface-2: #e9e6da;
+  --surface-3: #dbd7c9;
+  --border: #c2beae;
+  --border-strong: #0b0b0a;
+  --text: #0b0b0a;
+  --muted: #4c4a41;
+  --faint: #65635a;
+  --accent: #7a5f00;
+  --accent-soft: rgba(255, 229, 0, 0.3);
+  --good: #086a32;
+  --good-soft: rgba(8, 106, 50, 0.1);
+  --bad: #b4210f;
+  --bad-soft: rgba(180, 33, 15, 0.08);
+  --info: #0f62b5;
+  --signal-ink: #fbfaf6;
+  --grid: rgba(11, 11, 10, 0.045);
+  --scrim: rgba(11, 11, 10, 0.6);
+  color-scheme: light;
 }
 
 * {
@@ -82,7 +116,7 @@ p {
 }
 
 ::selection {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--accent-ink);
 }
 

@@ -13,7 +13,7 @@
 .badge.on {
   background: var(--good);
   border-color: var(--good);
-  color: var(--accent-ink);
+  color: var(--signal-ink);
 }
 
 .mic-controls {

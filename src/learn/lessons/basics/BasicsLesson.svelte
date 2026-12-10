@@ -4,6 +4,8 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { ACCENT_NAMES } from '../../../common/theme.ts';
+  import { settings } from '../../../settings/settings.svelte.ts';
   import { LOW_E_NOTES } from './barre.ts';
   import { describeStrings } from '../../../common/audio/chroma.ts';
   import { basics } from './basics.svelte.ts';
@@ -145,7 +147,7 @@
 <section class="lesson-part part-3" class:current={basics.part === 3} id="part3" aria-labelledby="part3Title" bind:this={parts[2]}>
   <div class="part-text wide">
     <h2 id="part3Title"><span class="part-no">3</span>The root names the chord</h2>
-    <p>The root is the note a chord is named after. In the E shape it's the yellow dots: under your index finger on the low E string, and again higher up.</p>
+    <p>The root is the note a chord is named after. In the E shape it's the {ACCENT_NAMES[settings.theme]} dots: under your index finger on the low E string, and again higher up.</p>
   </div>
   <div class="root-examples">
     <span class="field-label">Under each string: the note it plays</span>

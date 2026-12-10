@@ -135,7 +135,7 @@
   padding: 6px 10px;
   background: var(--bg);
   border: 2px solid var(--border-strong);
-  box-shadow: 4px 4px 0 var(--accent);
+  box-shadow: 4px 4px 0 var(--accent-fill);
   font-size: 12px;
   color: var(--muted);
   white-space: nowrap;

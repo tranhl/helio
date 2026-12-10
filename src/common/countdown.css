@@ -19,7 +19,7 @@
   height: 36px;
   display: grid;
   place-items: center;
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--accent-ink);
   font-size: 20px;
   font-weight: 800;

@@ -1,4 +1,4 @@
-/* The top bar: brand, view menu, shortcuts and the Tuner and Settings buttons. */
+/* The top bar: brand, view menu, shortcuts and the theme, Tuner and Settings buttons. */
 
 .topbar {
   display: grid;
@@ -72,7 +72,7 @@ body[data-view='drills'] .keys {
 
 /*
  * In a lesson: the way back to the Learn path. It may take half the gap after its column, no more:
- * too long for that, it's cut short rather than run under Tuner and Settings.
+ * too long for that, it's cut short rather than run under the buttons.
  */
 .crumb {
   justify-self: start;
@@ -226,7 +226,7 @@ body[data-view='drills'] .keys {
   text-transform: uppercase;
 }
 
-/* Tuner and Settings keep the bar's last column, with or without the shortcuts before them. */
+/* The theme, Tuner and Settings buttons keep the bar's last column, with or without the shortcuts before them. */
 .top-actions {
   grid-column: -2;
 }
@@ -241,7 +241,7 @@ body[data-view='drills'] .keys {
 @media (max-width: 600px) {
   .topbar {
       position: relative; /* the view menu hangs from the bar */
-      grid-template-columns: minmax(0, auto) auto 1fr; /* the shortcuts are hidden; Tuner and Settings sit at the end */
+      grid-template-columns: minmax(0, auto) auto 1fr; /* the shortcuts are hidden; the buttons sit at the end */
       gap: 13px 8px;
       padding: 12px; /* the views' own edge */
     }
@@ -290,6 +290,20 @@ body[data-view='drills'] .keys {
       width: 24px;
       height: 24px;
     }
+}
+
+/*
+ * The name beside a six-letter view and three fingertip buttons needs 369 px. Narrower, the logo
+ * stands alone rather than beside half a word; the name is still read out.
+ */
+@media (max-width: 368px) {
+  .brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 /*

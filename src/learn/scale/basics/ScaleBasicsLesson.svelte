@@ -5,6 +5,8 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { ACCENT_NAMES } from '../../../common/theme.ts';
+  import { settings } from '../../../settings/settings.svelte.ts';
   import { INLAYS, noteName, OPEN, scaleNames, SOLFEGE } from '../scale.ts';
   import { ONE_STRING, scaleBasics as lesson, START_FRETS } from './scale-basics.svelte.ts';
   import Check from '../../../common/Check.svelte';
@@ -95,7 +97,7 @@
     </div>
   </div>
   <p class="key-note">
-    Numbers on the string are the notes of the scale, 1 to 7 and 1 again; yellow 1 is the root. Under it, the frets from each to the next. Bold fret numbers
+    Numbers on the string are the notes of the scale, 1 to 7 and 1 again; {ACCENT_NAMES[settings.theme]} 1 is the root. Under it, the frets from each to the next. Bold fret numbers
     are the frets most guitars mark with a dot, to help you find your place.
   </p>
 </section>

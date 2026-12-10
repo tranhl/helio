@@ -1,8 +1,8 @@
 <!--
   A chord chart of the E shape with the index finger at `fret` (0: the open E, fingered 2 3 4).
-  The root's dots are yellow; above fret 1 the index finger lies across every string as a bar,
+  The root's dots are in the accent colour; above fret 1 the index finger lies across every string as a bar,
   with the fret named above, where the open strings' circles would be. With `notes`, each string
-  is labelled with the note it plays rather than its name, the root's in yellow.
+  is labelled with the note it plays rather than its name, the root's in the accent colour.
 -->
 <script lang="ts">
   import { E_SHAPE, eShape, ROOT_STRINGS, shapeNoteNames } from './barre.ts';
