@@ -7,6 +7,10 @@ There are two kinds of test. Neither needs a guitar: both play a synthesized one
 | [Unit tests](#unit-tests) | `*.test.ts`, beside the code each one tests | The listening, judging and timing modules, directly (Vitest) | `npm test` |
 | [End-to-end tests](#end-to-end-tests) | `e2e/*.spec.ts` | The real app in Chromium, with a fake microphone (Playwright) | `npm run test:e2e` |
 
+`npm run ci` runs everything: the type check, the unit tests and the build side by side, then the end-to-end tests on their own, because their audio is real-time. It takes a little over two minutes on a 14-core machine.
+
+Turborepo keeps each step's result in `.turbo/`, by the files that went into it (`turbo.json` lists them). A step whose files haven't changed since it last passed is skipped: an edit to a unit test doesn't rerun the end-to-end tests, and an edit to these docs reruns nothing. `npx turbo run test --force` runs a step again regardless.
+
 The end-to-end tests serve the app on port 8766. Set `E2E_PORT` to pick another, so that two checkouts can run them at once: `E2E_PORT=8767 npm run test:e2e`.
 
 The end-to-end tests run side by side, on a little over half the machine's cores. The audio is real-time, so under that load a strum is now and then heard late. A test that fails is tried once more, and the run reports it as flaky if it then passes. To run them one at a time with nothing forgiven: `npm run test:e2e -- --workers=1 --retries=0`.

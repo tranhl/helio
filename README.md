@@ -63,6 +63,7 @@ npx playwright install chromium
 | `npm test` | Runs the unit tests (Vitest) |
 | `npm run test:watch` | Reruns the unit tests on every change |
 | `npm run test:e2e` | Runs the end-to-end tests (Playwright, headless Chromium) |
+| `npm run ci` | Runs all of the above and the build, and skips each one whose files haven't changed since it last passed ([Turborepo](https://turborepo.dev)) |
 | `npm run replay -- <report> <capture>` | Replays a capture from `helioDiagnose()` through the echo canceller as the code has it now (see [Checking it yourself](docs/timing.md#checking-it-yourself)) |
 | `npm run build` | Builds the GitHub Pages site into `_site/` |
 | `npm run preview` | Serves the built site on <http://localhost:8765> |

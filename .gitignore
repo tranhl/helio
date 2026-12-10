@@ -1,6 +1,7 @@
 .DS_Store
 .claude/settings.local.json
 .devbox/
+.turbo/
 _site/
 node_modules/
 playwright-report/
