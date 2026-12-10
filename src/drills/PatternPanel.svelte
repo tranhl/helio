@@ -8,6 +8,7 @@
 -->
 <script lang="ts">
   import { drills } from './drills.svelte.ts';
+  import Icon from '../common/Icon.svelte';
   import { FINGERS, fingersOf, plainest, SHAPES, withFingerOn } from '../today/exercises.ts';
   import { FINGERS as FINGER_NAMES } from '../learn/scale/scale.ts';
   import OrderMenu from './OrderMenu.svelte';
@@ -127,7 +128,7 @@
       <label class="switch" title="The fingers run backwards, each on its own string">
         <input type="checkbox" role="switch" id="drillsReverse" checked={pattern.reverse} {disabled} onchange={(e) => change({ reverse: e.currentTarget.checked })} /><span
           class="track"
-        ></span><span>Reverse</span>
+        ></span><span>Reverse</span><Icon name="reverse" />
       </label>
       <label class="switch" class:off={twin} title={twin ? 'Here mirroring plays what Reverse does' : 'Each group of four is played backwards'}>
         <input
@@ -137,7 +138,7 @@
           checked={pattern.mirror}
           disabled={disabled || twin}
           onchange={(e) => change({ mirror: e.currentTarget.checked })}
-        /><span class="track"></span><span>Mirror</span>
+        /><span class="track"></span><span>Mirror</span><Icon name="mirror" />
       </label>
     </div>
   </div>

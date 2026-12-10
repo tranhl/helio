@@ -21,6 +21,11 @@ export const ICONS: Record<IconName, string> = {
   dot: '<rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none" />',
   play: '<path d="M7 4v16l13-8z" fill="currentColor" stroke="none" />',
   stop: '<rect x="5.5" y="5.5" width="13" height="13" fill="currentColor" stroke="none" />',
+  // Drills' ways back up: the fingers run the other way, and a group of four flipped about its middle.
+  reverse: '<path d="M3.5 8h16M15.5 4l4 4-4 4M20.5 16h-16M8.5 12l-4 4 4 4" />',
+  mirror:
+    '<path d="M12 2v20" stroke-width="2" stroke-dasharray="2.5 3.33" stroke-linecap="butt" />' +
+    '<path d="M9 4v16H2.5z" fill="currentColor" stroke="none" /><path d="M15 4v16h6.5z" fill="currentColor" fill-opacity="0.4" stroke="none" />',
   // An explainer's button's: an i, its dot square.
   info: '<rect x="9.5" y="2" width="5" height="5" fill="currentColor" stroke="none" /><path d="M12 10.5v11.5" stroke-width="5" stroke-linecap="butt" />',
   infinity:

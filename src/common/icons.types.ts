@@ -16,6 +16,8 @@ export type IconName =
   | 'info'
   | 'play'
   | 'stop'
+  | 'reverse'
+  | 'mirror'
   | 'infinity'
   | 'sun'
   | 'moon';

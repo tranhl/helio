@@ -508,6 +508,9 @@ test('drills: reversed or mirrored, the way back up changes; a walk across strin
 
   // Listed beside Today's, its shape drawn and named, and the way back said; picking one plays the whole of it.
   await expect(ladders).toHaveText(['1 2 3 4 Today fret 5 · eighths 100 bpm', '1 2 3 4 Two strings Reversed fret 5 · eighths 124 bpm']);
+  await expect(ladders.nth(1).locator('.icon-reverse'), "the way back is marked with its switch's icon").toBeVisible();
+  await expect(page.locator('label', { has: page.locator('#drillsReverse') }).locator('.icon-reverse')).toBeVisible();
+  await expect(ladders.locator('.icon-mirror'), 'and nothing marks a way back that is not taken').toHaveCount(0);
   await expect(ladders.nth(1)).toHaveAttribute('aria-pressed', 'true');
   await ladders.first().click();
   await expect(page.locator('#drillsShape [aria-pressed="true"]')).toHaveText('One string');

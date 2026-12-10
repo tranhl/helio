@@ -532,6 +532,18 @@
   background: currentColor;
 }
 
+/* What changes on its way back, after the shape: the icons the Reverse and Mirror switches carry. */
+.way-mark .icon,
+.pattern-back .switch .icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+.pattern-back .switch .icon {
+  color: var(--muted);
+}
+
 /* A touch screen: the editor's squares a fingertip each way. */
 @media (pointer: coarse) {
   .drills-preview {

@@ -48,11 +48,10 @@
     ...(mirror ? ['mirrored'] : []),
   ];
 
-  /** A ladder row's tags: what changes on the way back, and whether Today climbs it. */
-  const tags = ({ reverse, mirror }: SpiderPattern, today: boolean) => [
-    ...(reverse ? ['Reversed'] : []),
-    ...(mirror ? ['Mirrored'] : []),
-    ...(today ? ['Today'] : []),
+  /** What changes on a ladder's way back, as its row marks it: each with the icon its switch has in the pattern editor. */
+  const waysBack = ({ reverse, mirror }: SpiderPattern) => [
+    ...(reverse ? [{ icon: 'reverse', name: 'Reversed', title: 'Reversed on the way back up' } as const] : []),
+    ...(mirror ? [{ icon: 'mirror', name: 'Mirrored', title: 'Mirrored on the way back up' } as const] : []),
   ];
 
   /** Parts of a line, each kept whole: it breaks only after a dot, never in a part or before a dot. */
@@ -264,9 +263,10 @@
                 onclick={() => drills.set({ pattern: exercise.pattern, fret: exercise.fret, notes: exercise.notes })}
               >
                 <span class="ladder-order"
-                  >{spaced(exercise.pattern.order)}{#if !onOneString(exercise.pattern.strings)}{' '}{@render shapeMark(exercise.pattern.strings)}{/if}{#each tags(exercise.pattern, today) as tag (tag)}{' '}<span
-                      class="badge">{tag}</span
-                    >{/each}</span
+                  >{spaced(exercise.pattern.order)}{#if !onOneString(exercise.pattern.strings)}{' '}{@render shapeMark(exercise.pattern.strings)}{/if}{#each waysBack(exercise.pattern) as { icon, name, title } (icon)}{' '}<span
+                      class="way-mark"
+                      {title}><Icon name={icon} /><span class="sr-only">{name}</span></span
+                    >{/each}{#if today}{' '}<span class="badge">Today</span>{/if}</span
                 >
                 <span class="ladder-where">fret {exercise.fret} · {exercise.notes}</span>
                 <span class="ladder-bpm">{at.bpm} bpm</span>
