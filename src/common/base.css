@@ -19,6 +19,8 @@
   --accent: #ffe500;
   --accent-soft: rgba(255, 229, 0, 0.12);
   --accent-fill: #ffe500;
+  /* The edge of an --accent-fill block, a shade down from it, so it shows as a frame: a switch that's on. */
+  --accent-edge: #b3a000;
   --accent-ink: #0b0b0a;
   --good: #3ee67f;
   --good-soft: rgba(62, 230, 127, 0.12);
@@ -51,6 +53,7 @@
   --faint: #65635a;
   --accent: #7a5f00;
   --accent-soft: rgba(255, 229, 0, 0.3);
+  --accent-edge: #7a5f00;
   --good: #086a32;
   --good-soft: rgba(8, 106, 50, 0.1);
   --bad: #b4210f;

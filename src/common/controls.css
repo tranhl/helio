@@ -448,21 +448,22 @@ input[type='range']::-moz-range-thumb {
   border: 2px solid var(--border);
 }
 
-/* The knob fills the track's height, so the track shows around it only as its 2 px border, the width of every other outline. */
+/* The knob nearly fills the track: 1 px of it shows inside its 2 px border, all round. */
 .switch .track::after {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 18px;
-  height: 18px;
+  top: 1px;
+  left: 1px;
+  width: 16px;
+  height: 16px;
   background: var(--muted);
   transition: transform 80ms steps(2), background-color 80ms;
 }
 
+/* On: the edge a shade down from the inside, so it frames the knob as the grey one does when off. */
 .switch input:checked + .track {
   background: var(--accent-fill);
-  border-color: var(--accent);
+  border-color: var(--accent-edge);
 }
 
 .switch input:checked + .track::after {
