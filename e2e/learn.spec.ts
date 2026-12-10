@@ -46,10 +46,12 @@ test('learn: lesson 0 hears the open E, follows the shape up the neck, and is do
   await expect(page.locator('#rootChord')).toHaveText('G');
   await expect(page.locator('#rootWhere')).toHaveText('Low E string, fret 3: G');
   await expect(page.getByRole('img', { name: /^A major: the E shape at fret 5/ })).toBeVisible();
+  // A barre not yet played: the lesson acts once on a chord it hears, so the A of part 2, strummed
+  // again while it still rings, would only be followed some of the time.
   await page.waitForTimeout(600);
-  await strum(page, eShape(5));
-  await expect(page.locator('#rootChord')).toHaveText('A');
-  await expect(page.locator('#rootWhere')).toHaveText('Low E string, fret 5: A');
+  await strum(page, eShape(7));
+  await expect(page.locator('#rootChord')).toHaveText('B');
+  await expect(page.locator('#rootWhere')).toHaveText('Low E string, fret 7: B');
 
   // Done: the path says so, and keeps saying so.
   await page.locator('#lessonDone').click();
