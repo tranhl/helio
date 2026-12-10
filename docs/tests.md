@@ -194,6 +194,7 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - It climbs and drops as it should, and a clean run is judged right.
 - Each pattern, each fret but 5, and each note value but eighths climbs a ladder of its own.
 - Drills' picks are read back safely.
+- Drills lists each ladder climbed and the one picked, by finger order, then fret, then note value, and tags the ones Today climbs.
 
 **The streak and the practice log.**
 
@@ -278,11 +279,13 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 ### Drills (`drills.spec.ts`)
 
 - The spider walk, in the order and from the fret picked, is played at its own rung and climbs it when played clean. The same order from fret 5 shares Today's rung.
+- The fret steps from 1 to 9 and no further. Drills starts on fret 5, in quarters.
 - The picks can't change during a run, and are kept across a reload.
 - The run counts on the grid, and the count-in counts down its clicks.
 - The tempo set by hand is kept across a reload with the ladder off. Runs are played at it without moving the ladder.
-- With the ladder on, setting the tempo moves the rung and starts its clean runs over.
-- The walk is played in the note value picked. Quarters climb a rung of their own while eighths stay put. The note value is kept across a reload.
+- With the ladder on, setting the tempo moves the rung and starts its clean runs over. **Tempo** says *on the ladder* only while it's on.
+- The ladders climbed are listed beside the walk, the one picked marked. With nothing climbed, the list says what it's for. Picking a row sets its finger order, fret and note value. A run under way locks the list.
+- The walk is played in the note value picked, quarters to start with. Quarters climb a rung of their own while eighths stay put. The note value is kept across a reload.
 - **Legend**, on the neck's card, opens its two groups, **Notes** and **Timing**, and what makes a run clean. A click elsewhere closes it.
 
 ### Phones and tablets (`mobile.spec.ts`)

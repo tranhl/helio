@@ -1,14 +1,13 @@
 <!--
   The Drills view, laid out as the Chords view is: the spider walk on the stage with Start, and
   the legend for the neck at its top right; what it's played in under it (the finger order, the
-  fret, the note value, the tempo set by hand, and the ladder on or off), and how the run is going;
-  beside them, the tempo ladder for each finger order from each fret, in the note value picked (see
-  drills.svelte.ts).
+  fret, the note value and the tempo), and how the run is going; beside them, the tempo ladder:
+  on or off, the clean runs to its next step, and the ladders climbed (see drills.svelte.ts).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { BPM_STEP, CLEAN_TO_CLIMB, goodNotes, MAX_BPM, MIN_BPM, NOTE_VALUES, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
-  import { DRILL_FRETS } from './drills.ts';
+  import { BPM_STEP, CLEAN_TO_CLIMB, goodNotes, ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES } from '../today/plan.ts';
+  import { climbed, ladderRows, MAX_DRILL_FRET, MIN_DRILL_FRET } from './drills.ts';
   import { drills } from './drills.svelte.ts';
   import { ladder } from '../today/ladder.svelte.ts';
   import { navigation } from '../app/navigation.svelte.ts';
@@ -29,6 +28,7 @@
   const bpm = $derived(drills.bpm);
   const climbing = $derived(drills.picks.ladder);
   const spaced = (pattern: SpiderPattern) => [...pattern].join(' ');
+  const rows = $derived(ladderRows(ladder.rungs, drills.exercise));
 
   const where = $derived.by(() => {
     if (runner.now >= 0) return `Note ${runner.now + 1} of ${run.notes.length}`;
@@ -78,14 +78,25 @@
       </div>
       <div class="control">
         <span class="field-label" id="drillsFretLabel">Index finger on</span>
-        <Segmented
-          id="drillsFret"
-          aria-labelledby="drillsFretLabel"
-          options={DRILL_FRETS.map((value) => ({ value, label: String(value), ariaLabel: `Fret ${value}` }))}
-          value={drills.picks.fret}
-          disabled={running}
-          onpick={(fret) => drills.set({ fret })}
-        />
+        <div class="stepper">
+          <button
+            type="button"
+            class="btn icon"
+            id="drillsFretDown"
+            aria-label="Lower fret"
+            disabled={running || drills.picks.fret <= MIN_DRILL_FRET}
+            onclick={() => drills.set({ fret: drills.picks.fret - 1 })}>−</button
+          >
+          <output class="time-value" id="drillsFret" aria-labelledby="drillsFretLabel">Fret {drills.picks.fret}</output>
+          <button
+            type="button"
+            class="btn icon"
+            id="drillsFretUp"
+            aria-label="Higher fret"
+            disabled={running || drills.picks.fret >= MAX_DRILL_FRET}
+            onclick={() => drills.set({ fret: drills.picks.fret + 1 })}>+</button
+          >
+        </div>
       </div>
       <div class="control">
         <span class="field-label" id="drillsNotesLabel">Notes to a click</span>
@@ -96,7 +107,7 @@
         </select>
       </div>
       <div class="control">
-        <span class="field-label" id="drillsTempoLabel">Tempo</span>
+        <span class="field-label" id="drillsTempoLabel">Tempo<span class="drills-tempo-note" class:off={!climbing} id="drillsTempoNote">{' · on the ladder'}</span></span>
         <div class="stepper">
           <button
             type="button"
@@ -117,20 +128,6 @@
           >
         </div>
       </div>
-      <div class="control">
-        <span class="field-label" id="drillsLadderLabel">Tempo ladder</span>
-        <label class="switch" title="Two clean runs in a row and the click speeds up; a run that isn't clean slows it down">
-          <input
-            type="checkbox"
-            role="switch"
-            id="drillsLadderOn"
-            aria-labelledby="drillsLadderLabel"
-            checked={climbing}
-            disabled={running}
-            onchange={(e) => drills.useLadder(e.currentTarget.checked)}
-          /><span class="track"></span><span>{climbing ? 'Speeds up when clean' : 'Off'}</span>
-        </label>
-      </div>
     </section>
 
     <section class="card drills-score" aria-labelledby="drillsScoreHeading">
@@ -143,12 +140,6 @@
             >Right &amp; in time</span
           >
         </div>
-        <div class="stat">
-          <span class="stat-value" id="drillsClean">{climbing ? `${rung.clean}/${CLEAN_TO_CLIMB}` : '–'}</span><span class="stat-label">Clean in a row</span>
-        </div>
-        <div class="stat">
-          <span class="stat-value">{climbing && bpm < MAX_BPM ? Math.min(bpm + BPM_STEP, MAX_BPM) : '–'}</span><span class="stat-label">Next tempo</span>
-        </div>
         <div class="stat"><span class="stat-value" id="drillsRuns">{drills.runs}</span><span class="stat-label">Runs</span></div>
       </div>
     </section>
@@ -159,40 +150,47 @@
       <div class="card-head">
         <h2 id="drillsLadderHeading">Tempo ladder</h2>
       </div>
-      <p class="hint">
-        Each finger order, from each fret, in each note value, climbs on its own: two clean runs in a row and the click speeds up {BPM_STEP} bpm; a run
-        that isn't clean slows it down. These are in {drills.picks.notes}. From fret {SPIDER_FRET} in {TODAY_NOTES} it's the ladder Today's Drills block
-        climbs. Pick one to play it.
-        {#if !climbing}<strong>The ladder is off:</strong> runs are played at the tempo set, and leave the ladder as it is.{/if}
-      </p>
-      <table class="ladder-table" id="drillsLadder">
-        <thead>
-          <tr>
-            <th scope="col">Fret</th>
-            {#each DRILL_FRETS as fret (fret)}<th scope="col" class:today={fret === SPIDER_FRET && drills.picks.notes === TODAY_NOTES}>{fret}</th>{/each}
-          </tr>
-        </thead>
-        <tbody>
-          {#each SPIDER_PATTERNS as pattern (pattern)}
-            <tr>
-              <th scope="row">{spaced(pattern)}</th>
-              {#each DRILL_FRETS as fret (fret)}
-                {@const at = ladder.rung({ kind: 'spider', pattern, fret, notes: drills.picks.notes })}
-                <td>
-                  <button
-                    type="button"
-                    class:climbed={at.bpm !== START_BPM || at.clean > 0}
-                    aria-pressed={drills.picks.pattern === pattern && drills.picks.fret === fret}
-                    aria-label="{spaced(pattern)} from fret {fret}: {at.bpm} bpm"
-                    disabled={running}
-                    onclick={() => drills.set({ pattern, fret })}>{at.bpm}</button
-                  >
-                </td>
-              {/each}
-            </tr>
+      <label class="switch">
+        <input
+          type="checkbox"
+          role="switch"
+          id="drillsLadderOn"
+          aria-labelledby="drillsLadderHeading"
+          checked={climbing}
+          disabled={running}
+          onchange={(e) => drills.useLadder(e.currentTarget.checked)}
+        /><span class="track"></span><span>{climbing ? 'Speeds up when clean' : 'Off'}</span>
+      </label>
+      {#if climbing}
+        <p class="ladder-climb">
+          <span class="pips" aria-hidden="true">{#each { length: CLEAN_TO_CLIMB }, i}<span class="pip" class:on={i < rung.clean}></span>{/each}</span>
+          <span id="drillsClean">{rung.clean} of {CLEAN_TO_CLIMB} clean runs, {bpm < MAX_BPM ? `then ${Math.min(bpm + BPM_STEP, MAX_BPM)} bpm` : `and ${MAX_BPM} bpm is the top`}</span>
+        </p>
+      {:else}
+        <p class="ladder-climb">Runs are played at the tempo set, and leave the ladder as it is.</p>
+      {/if}
+      <p class="hint">Two clean runs in a row: up {BPM_STEP} bpm. A run that isn't clean: down {BPM_STEP}.</p>
+      <div class="ladder-list">
+        <span class="field-label" id="drillsLaddersLabel">Your ladders</span>
+        <ul id="drillsLadders" aria-labelledby="drillsLaddersLabel">
+          {#each rows as { exercise, rung: at, current, today } (ladderKey(exercise))}
+            <li>
+              <button
+                type="button"
+                class="ladder-row"
+                aria-pressed={current}
+                disabled={running}
+                onclick={() => drills.set({ pattern: exercise.pattern, fret: exercise.fret, notes: exercise.notes })}
+              >
+                <span class="ladder-order">{spaced(exercise.pattern)}{#if today}{' '}<span class="badge">Today</span>{/if}</span>
+                <span class="ladder-where">fret {exercise.fret} · {exercise.notes}</span>
+                <span class="ladder-bpm">{at.bpm} bpm</span>
+              </button>
+            </li>
           {/each}
-        </tbody>
-      </table>
+        </ul>
+        {#if !rows.some((row) => climbed(row.rung))}<p class="hint" id="drillsLaddersEmpty">Ladders you climb are listed here.</p>{/if}
+      </div>
     </section>
   </aside>
 </main>

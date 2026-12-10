@@ -12,10 +12,10 @@ import { COUNT_IN, planRun } from '../today/timing.ts';
 import { practice } from '../today/log/log.svelte.ts';
 import { readJson, storageKey, writeJson } from '../common/storage.ts';
 import { spiderWalk } from '../today/exercises.ts';
-import type { DrillPicks } from './drills.types.ts';
+import type { DrillExercise, DrillPicks } from './drills.types.ts';
 import type { FinishedRun, TimingPlan } from '../today/timing.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
-import type { Rung, RunVerdict, TimedExercise } from '../today/today.types.ts';
+import type { Rung, RunVerdict } from '../today/today.types.ts';
 
 const PICKS_KEY = storageKey('drills:v1');
 
@@ -27,7 +27,7 @@ class Drills {
   runs = $state(0);
   runner = new NoteRunner((run) => this.#ran(run));
 
-  get exercise(): TimedExercise {
+  get exercise(): DrillExercise {
     const { pattern, fret, notes } = this.picks;
     return { kind: 'spider', pattern, fret, notes };
   }

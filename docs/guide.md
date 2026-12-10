@@ -389,12 +389,11 @@ The spider walk on its own, with the click, for as long as you like. `#drills` o
 | Setting | Choices |
 | --- | --- |
 | Finger order | 1 2 3 4, 1 3 2 4 or 1 4 2 3 |
-| Fret the index finger starts on | 1, 3, 5, 7 or 9 |
-| Notes to a click | Quarters, eighths or sixteenths |
+| Fret the index finger starts on | Any from 1 to 9, with − and +. It starts on 5. |
+| Notes to a click | Quarters, eighths or sixteenths. It starts on quarters. |
 | Tempo | − and + move it by 4 bpm |
-| Tempo ladder | On or off |
 
-The view is laid out as the Chords view is. The stage holds the walk on the neck, with **Start**. The settings are under it, then how the run went. Beside them is the tempo ladder: a tempo for each order from each fret, in the note value picked. Pick any of them to play it.
+The view is laid out as the Chords view is. The stage holds the walk on the neck, with **Start**. The settings are under it, then how the run went. Beside them is the tempo ladder, which is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
 
 ### Reading the neck
 
@@ -409,6 +408,10 @@ The walk is drawn on the neck as you look down at it, with the high e on top.
 ### The tempo ladder in Drills
 
 Each order, from each fret, in each note value, climbs its own ladder. The ladder from fret 5 in eighths is the one Today's Drills block climbs, so practice here counts there.
+
+The **Tempo ladder** card turns the ladder on or off. While it's on, a square fills for each clean run in a row, and a line names the tempo that two clean runs reach. At 160 bpm, the top, the line says so instead.
+
+**Your ladders**, in the same card, lists each ladder you've climbed, and the one picked. A ladder is climbed once its tempo has moved from 60 bpm or a clean run has been played on it. Each row shows the finger order, the fret, the note value and the tempo. The row picked is lit, and the rows from fret 5 in eighths are tagged **Today**. Pick a row to play that ladder. The rows stay in one order, by finger order, then fret, then note value.
 
 | Ladder | What − and + do | What a run does |
 | --- | --- | --- |

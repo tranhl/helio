@@ -1,13 +1,24 @@
 /** The Drills view's types (see drills.svelte.ts). */
-import type { NoteValue, SpiderPattern } from '../today/today.types.ts';
+import type { NoteValue, Rung, SpiderPattern, TimedExercise } from '../today/today.types.ts';
 
-/** The frets the spider walk can start from in Drills. */
-export type DrillFret = 1 | 3 | 5 | 7 | 9;
+/** An exercise Drills plays: the spider walk. */
+export type DrillExercise = Extract<TimedExercise, { kind: 'spider' }>;
+
+/** A ladder in the Drills view's list (see ladderRows): the exercise that climbs it, and its rung. */
+export interface LadderRow {
+  exercise: DrillExercise;
+  rung: Rung;
+  /** The exercise picked, played next. */
+  current: boolean;
+  /** The ladder Today's Drills block climbs too: from SPIDER_FRET, in TODAY_NOTES. */
+  today: boolean;
+}
 
 /** What the player picked, kept between visits. */
 export interface DrillPicks {
   pattern: SpiderPattern;
-  fret: DrillFret;
+  /** The fret the index finger starts on, MIN_DRILL_FRET to MAX_DRILL_FRET. */
+  fret: number;
   /** How many notes to each click. */
   notes: NoteValue;
   /** On the tempo ladder: each run played at the rung's tempo, and climbing it. */
