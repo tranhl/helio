@@ -299,7 +299,9 @@ test('drills: the pattern has a card of its own over the settings, Basic or Adva
   await expect(panel).toBeVisible();
   await expect(orders).toHaveCount(0);
   await expect(shapes.locator('[aria-pressed="true"]')).toHaveText('One string');
-  await expect(page.locator('#drillsBackNote')).toHaveText('On one string the two do the same thing.');
+  await expect(panel.locator('.pattern-back label'), 'the way back, in a word each').toHaveText(['Reverse', 'Mirror']);
+  await expect(page.locator('#drillsMirror'), 'on one string, mirroring would only do what reversing does').toBeDisabled();
+  await expect(panel.locator('.hint'), 'no sentences in the editor').toHaveCount(0);
 
   // Each shape is a walk of its own. As on one string, the group of four being played and the next stand out (the high e's row first),
   // and only the places of the one being played are shaded.
@@ -315,7 +317,7 @@ test('drills: the pattern has a card of its own over the settings, Basic or Adva
     await expect(page.locator('#drillsNeck .neck-cell.hand')).toHaveCount(4);
     await expect(page.locator('#drillsNeck .neck-cell.hand .walk-dot:not(.behind)')).toHaveText(first);
   }
-  await expect(page.locator('#drillsBackNote'), 'across strings, the two differ').toHaveCount(0);
+  await expect(page.locator('#drillsMirror'), 'across strings, the two differ').toBeEnabled();
 
   // An empty square shows the ghost of a dot, as one that can be tapped; a square with its dot, none.
   const ghost = (name: string) => squares.getByRole('button', { name }).evaluate((square) => getComputedStyle(square, '::before').content !== 'none');
@@ -389,7 +391,7 @@ test('drills: an order of your own, tapped on the dots after Custom…, is playe
   await squares.getByRole('button', { name: 'Pinky finger, fret 8, next string' }).click();
   await expect(hint).toHaveText('Step 3 of 3: tap the finger you play third.');
   await squares.getByRole('button', { name: 'Index finger, fret 5, lowest string' }).click();
-  await expect(hint, 'the fourth fills itself in').toHaveText('Tap an empty square to move a finger to that string.');
+  await expect(hint, 'the fourth fills itself in, and the steps go').toHaveCount(0);
   await expect(order).toHaveText('2 4 1 3');
   await expect(squares.locator('.walk-dot')).toHaveText(['1', '2', '3', '4']);
   await expect(where).toHaveText('Spider walk · 2 4 1 3 · two strings · from fret 5');
@@ -445,20 +447,17 @@ test('drills: reversed or mirrored, the way back up changes; a walk across strin
     return page.locator('#drillsNeck .walk-dot').allTextContents();
   };
 
-  // On one string the two are the same walk, and both together the plain one: Today's ladder.
+  // On one string, mirrored would be the same walk as reversed, so Mirror is off and can't be turned on. Plain is Today's ladder.
   const plain = await walk('');
-  await reverse.click();
-  const reversed = await walk('reversed · ');
-  await reverse.click();
-  await mirror.click();
-  expect(await walk('mirrored · ')).toEqual(reversed);
-  expect(reversed).not.toEqual(plain);
-  await reverse.click();
-  expect(await walk('reversed · mirrored · ')).toEqual(plain);
   await expect(tempo).toHaveText('100 bpm');
+  await expect(page.locator('#drillsMirror')).toBeDisabled();
+  await reverse.click();
+  expect(await walk('reversed · ')).not.toEqual(plain);
 
   // Across strings, four walks.
   await page.locator('#drillsShape').getByRole('button', { name: 'Two strings' }).click();
+  await expect(page.locator('#drillsMirror')).toBeEnabled();
+  await mirror.click();
   const ways = [await walk('two strings · reversed · mirrored · ')];
   await mirror.click();
   ways.push(await walk('two strings · reversed · '));
@@ -468,6 +467,17 @@ test('drills: reversed or mirrored, the way back up changes; a walk across strin
   await mirror.click();
   ways.push(await walk('two strings · '));
   expect(new Set(ways.map((way) => way.join())).size).toBe(4);
+
+  // Mirrored, then back on one string: the walk it plays there is the reversed one, so that is what's kept, with Mirror off.
+  await mirror.click();
+  await page.locator('#drillsShape').getByRole('button', { name: 'One string' }).click();
+  await walk('reversed · ');
+  await expect(page.locator('#drillsReverse')).toBeChecked();
+  await expect(page.locator('#drillsMirror')).not.toBeChecked();
+  await expect(page.locator('#drillsMirror')).toBeDisabled();
+  await reverse.click();
+  await page.locator('#drillsShape').getByRole('button', { name: 'Two strings' }).click();
+  await walk('two strings · ');
 
   // Reversed, on its own ladder, a clean run short of a step: played back up as reversed, a step up.
   await reverse.click();

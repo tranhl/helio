@@ -53,6 +53,13 @@ test('a pattern, the editor shown and the orders of the player own are kept, and
   expect(sanitizePicks({ ...kept, orders: ['2413', '1234', '2413', '1123', 7] }).orders, 'a common order, one kept twice, or one that is not an order, is dropped').toEqual(['2413']);
 });
 
+test('a pattern kept mirrored where mirroring plays what reversing does is read back reversed', () => {
+  expect(sanitizePicks({ pattern: '1324m' }).pattern).toEqual({ ...simplePattern('1324'), reverse: true });
+  expect(sanitizePicks({ pattern: '1324rm' }).pattern).toEqual(simplePattern('1324'));
+  expect(sanitizePicks({ pattern: '1243.0101m' }).pattern, 'two strings, the same both ways in the order played').toEqual({ order: '1243', strings: [0, 1, 0, 1], reverse: true, mirror: false });
+  expect(sanitizePicks({ pattern: '1234.0101m' }).pattern, 'two strings that differ both ways: mirrored stays').toEqual({ order: '1234', strings: [0, 1, 0, 1], reverse: false, mirror: true });
+});
+
 test('the ladders listed are those climbed and the one picked, read back from the keys: by order, then shape, then the way back, then fret, then note value', () => {
   const rungs = {
     'spider:1423@1': { bpm: 120, clean: 1 },

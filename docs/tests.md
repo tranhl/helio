@@ -313,7 +313,7 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 - The pattern has a card of its own, over the settings, on **Basic** or **Advanced**. **Advanced** opens the pattern editor there in place of the order buttons, and the one picked is kept across a reload. Each shape changes the walk on the stage, with its first two groups standing out and only the first group's places shaded. An empty square shows the ghost of a dot, and a square with its dot none. A tap on an empty square moves a finger, the lowest string kept at the bottom.
 - Back on **Basic** with a pattern the order buttons don't play, none is pressed and *custom pattern* is said. Pressing one plays it plain.
 - **Custom…** empties the dots, and the order tapped on them is played once whole, kept in the list, and kept across a reload. Picking from the list stops an order being entered. The list opens and moves from the keyboard. A saved order's **X** removes it, and the walk played in it goes back to 1 2 3 4.
-- On one string, reversed and mirrored make the same walk, and both together the plain one, on Today's ladder. Across strings, the four ways make four walks.
+- The way back is **Reverse** and **Mirror**, a word each, and the editor holds no sentences. On one string **Mirror** is off and can't be turned on. Across strings, the four ways make four walks. A mirrored walk taken back to one string is kept as the reversed walk it plays.
 - Reversed, two strings across, played clean, climbs a ladder of its own. It's listed beside Today's, with its shape and **Reversed**. Picking a row sets the whole pattern, fret and note value.
 
 ### Phones and tablets (`mobile.spec.ts`)

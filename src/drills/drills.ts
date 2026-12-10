@@ -24,11 +24,11 @@ const wholeIn = (raw: unknown, lo: number, hi: number, fallback: number) => (Num
 /**
  * The picks as stored, read back: any that aren't one of the choices are the default. The
  * pattern is kept as a word (see keptPicks): a finger order alone, as kept before the walk had
- * patterns, is that order on one string.
+ * patterns, is that order on one string. It's read as the plainest that plays its notes.
  */
 export function sanitizePicks(raw: unknown): DrillPicks {
   const picks = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
-  const pattern = readPattern(picks.pattern) ?? DEFAULT_PICKS.pattern;
+  const pattern = plainest(readPattern(picks.pattern) ?? DEFAULT_PICKS.pattern);
   const fret = wholeIn(picks.fret, MIN_DRILL_FRET, MAX_DRILL_FRET, DEFAULT_PICKS.fret);
   const notes = NOTE_VALUES.find((n) => n === picks.notes) ?? DEFAULT_PICKS.notes;
   const ladder = typeof picks.ladder === 'boolean' ? picks.ladder : DEFAULT_PICKS.ladder;

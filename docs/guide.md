@@ -409,13 +409,13 @@ A pattern has three parts:
 | --- | --- | --- |
 | Shape | The string each finger plays in a group of four notes. Each finger keeps its own fret: the index on the fret picked, the pinky three up. | Pick **One string**, **Two strings**, **Skip a string** or **Diagonal**. Or tap an empty square on the small neck to move that finger to that string. |
 | Order | The order the fingers play in. | Pick it from the **Order** list: seven common orders, then your own, then **Custom…**. |
-| On the way back up | What changes once the walk turns at the high e. | **Reverse the fingers, on the same strings**: each note keeps its string, and the fingers run backwards. **Mirror**: each group of four is played backwards. |
+| On the way back up | What changes once the walk turns at the high e. | **Reverse**: each note keeps its string, and the fingers run backwards. **Mirror**: each group of four is played backwards. |
 
 The small neck has a column for each finger, with its fret over it, and a row for each string of the group, the lowest at the bottom. Each finger's dot is numbered by when it's played. An empty square a finger can move to shows a faint box. A tap on a dot does nothing. The walk starts each group a string higher than the last, from the low E, until the group reaches the high e. Then it comes back a string at a time. A shape that spans three strings, such as **Skip a string**, goes down and back twice, and one that spans four, such as **Diagonal**, three times. So a run is about as long on any shape as on one string. Each time the walk comes back to the low E, it plays that group once, as on the way back, then starts down again from the next string.
 
-To enter an order of your own, pick **Custom…** from the list. The dots empty to dashed rings. Tap the finger you play first, then second, then third. The fourth fills itself in. The walk doesn't change until the order is whole, and picking from the list, or `Escape`, stops it. A new order is kept in the list for next time. Its **X** removes it, and if you were playing it, the walk goes back to 1 2 3 4.
+To enter an order of your own, pick **Custom…** from the list. The dots empty to dashed rings, and a line under the neck counts the three steps. Tap the finger you play first, then second, then third. The fourth fills itself in. The walk doesn't change until the order is whole, and picking from the list, or `Escape`, stops it. A new order is kept in the list for next time. Its **X** removes it, and if you were playing it, the walk goes back to 1 2 3 4.
 
-On one string, reversing and mirroring make the same walk, and the editor says so. Both together make the plain walk.
+On one string, mirroring would make the same walk as reversing, so **Mirror** is off there and can't be turned on. The same goes for any pattern whose strings read the same both ways in the order played. Pick such a pattern while **Mirror** is on, and the editor keeps the walk it plays: **Mirror** goes off, and **Reverse** flips.
 
 **Basic** keeps the pattern set under **Advanced**. If the three order buttons don't play it, none is pressed and *custom pattern* shows beside **Finger order**. Press one to play it plain: on one string, in that order, with nothing changed on the way back.
 

@@ -381,7 +381,7 @@
   }
 }
 
-/* The hint wraps to the small neck's width, and doesn't set it: the neck stays put as the hint's words change. */
+/* The steps of an order being entered wrap to the small neck's width, and don't set it: the neck stays put as the words change. */
 .pattern-panel .hint {
   width: 0;
   min-width: 100%;
@@ -505,6 +505,12 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* Mirror where it would only play what Reverse does: off, and not to be turned on. */
+.pattern-back .switch.off {
+  opacity: 0.45;
+  cursor: default;
 }
 
 /* The order: a button naming it, as the view menu's does; its list opens under it. */

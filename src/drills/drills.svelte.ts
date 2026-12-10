@@ -11,7 +11,7 @@ import { clampBpm, judgeRun, PER_BEAT } from '../today/plan.ts';
 import { COUNT_IN, planRun } from '../today/timing.ts';
 import { practice } from '../today/log/log.svelte.ts';
 import { readJson, storageKey, writeJson } from '../common/storage.ts';
-import { COMMON_ORDERS, spiderWalk } from '../today/exercises.ts';
+import { COMMON_ORDERS, plainest, spiderWalk } from '../today/exercises.ts';
 import type { DrillExercise, DrillPicks } from './drills.types.ts';
 import type { FinishedRun, TimingPlan } from '../today/timing.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
@@ -47,10 +47,14 @@ class Drills {
     return planRun(spiderWalk(this.picks.fret, this.picks.pattern), { bpm: this.bpm, perBeat: PER_BEAT[this.picks.notes] });
   }
 
-  /** Picks another pattern, fret or note value, between runs; the last run's notes and verdict go. */
+  /**
+   * Picks another pattern, fret or note value, between runs; the last run's notes and verdict go.
+   * A pattern is kept as the plainest that plays its notes (see plainest), which is what the
+   * editor's switches show.
+   */
   set(picks: Partial<DrillPicks>) {
     if (this.runner.running) return;
-    this.picks = { ...this.picks, ...picks };
+    this.picks = { ...this.picks, ...picks, ...(picks.pattern && { pattern: plainest(picks.pattern) }) };
     this.runner.clear();
     this.verdict = null;
     this.#save();
