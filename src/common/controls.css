@@ -80,7 +80,7 @@ summary {
 }
 
 .btn.primary {
-  background: var(--accent);
+  background: var(--accent-fill);
   border-color: var(--accent);
   color: var(--accent-ink);
   font-weight: 800;
@@ -89,7 +89,7 @@ summary {
 
 @media (hover: hover) {
   .btn.primary:hover {
-    background: var(--accent);
+    background: var(--accent-fill);
     border-color: var(--accent);
     color: var(--accent-ink);
     transform: translate(-2px, -2px);
@@ -242,12 +242,14 @@ summary {
   gap: 8px;
 }
 
+.theme-btn,
 .settings-btn,
 .tuner-btn {
   position: relative;
   color: var(--muted);
 }
 
+.theme-btn svg,
 .settings-btn svg,
 .tuner-btn svg {
   width: 22px;
@@ -263,7 +265,7 @@ summary {
 /* The tuner is open: its button stays lit, and closes it again. */
 .tuner-btn[aria-pressed='true'],
 .tuner-btn[aria-pressed='true']:hover {
-  background: var(--accent);
+  background: var(--accent-fill);
   border-color: var(--accent);
   color: var(--accent-ink);
 }
@@ -461,7 +463,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .switch input:checked + .track {
-  background: var(--accent);
+  background: var(--accent-fill);
   border-color: var(--accent);
 }
 

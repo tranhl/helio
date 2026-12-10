@@ -5,6 +5,8 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { ACCENT_NAMES } from '../../../common/theme.ts';
+  import { settings } from '../../../settings/settings.svelte.ts';
   import { BOXES, degreeOf, FINGERS, G_MAJOR, noteName, STRING_LABELS } from '../scale.ts';
   import { BUILD, BUILD_HAND, buildStep, handAt, placesOf, placesText, TOP, TWINS } from './hand.ts';
   import { scaleHand as lesson } from './scale-hand.svelte.ts';
@@ -133,7 +135,7 @@
       .join(', ')}"
   />
   <p class="key-note">
-    Numbers are the notes of the scale, 1 to 7; yellow 1 is G, the root. Shaded: the frets under your hand. Circled: the note to play. Green: notes played.
+    Numbers are the notes of the scale, 1 to 7; {ACCENT_NAMES[settings.theme]} 1 is G, the root. Shaded: the frets under your hand. Circled: the note to play. Green: notes played.
     Dashed: where the note would be on the string you were on, past your pinky.
   </p>
   {#if lesson.step === BUILD.length}
@@ -173,7 +175,7 @@
     label="G major with your index finger on fret {lesson.hand}: {at.text}"
   />
   <p class="key-note">
-    Numbers are the notes of the scale, 1 to 7; yellow 1 is G, the root. Shaded: the frets under your four fingers. Dashed: a note a fret outside your hand,
+    Numbers are the notes of the scale, 1 to 7; {ACCENT_NAMES[settings.theme]} 1 is G, the root. Shaded: the frets under your four fingers. Dashed: a note a fret outside your hand,
     that your index finger or pinky stretches for. Grey: out of reach from here.
   </p>
   <div class="play-row">

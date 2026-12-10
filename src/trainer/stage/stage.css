@@ -462,19 +462,19 @@
 }
 
 .live.good {
-  color: var(--bg);
+  color: var(--signal-ink);
   background: var(--good);
   border-color: var(--good);
 }
 
 .live.warn {
-  color: var(--accent-ink);
+  color: var(--signal-ink);
   background: var(--accent);
   border-color: var(--accent);
 }
 
 .live.bad {
-  color: var(--bg);
+  color: var(--signal-ink);
   background: var(--bad);
   border-color: var(--bad);
 }

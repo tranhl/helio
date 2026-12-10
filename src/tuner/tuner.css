@@ -124,7 +124,7 @@
 }
 
 .gauge-needle.pinned span {
-  opacity: 0.55; /* off the scale */
+  opacity: 0.7; /* off the scale */
 }
 
 .tuner.in-tune .gauge-needle span {
@@ -268,6 +268,10 @@
   width: 11px;
   height: 11px;
   color: var(--good);
+}
+
+.string[aria-pressed='true'] .check {
+  color: inherit;
 }
 
 .tuner-settings {

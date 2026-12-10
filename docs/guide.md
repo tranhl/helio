@@ -9,6 +9,7 @@ What each view does and how to read what it tells you. For what happens undernea
 - [Today](#today)
 - [Drills](#drills)
 - [Tuner](#tuner)
+- [Light or dark](#light-or-dark)
 - [Settings](#settings)
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - [Your data](#your-data)
@@ -453,6 +454,31 @@ The tuning-fork button beside Settings, top right, opens the tuner. Press it aga
 - A string held in tune for half a second gets a check.
 - The reference pitch is adjustable: A4 = 430 to 450 Hz.
 
+## Light or dark
+
+Helio is dark until you pick light, whatever your device prefers. The sun button, first of the three at the top right, switches to light: near-black ink on bone paper. In light it shows a moon, and switches back. Your choice is kept in this browser.
+
+On a screen under 369 px wide, the name beside the logo makes way for the three buttons.
+
+### How the theme is built
+
+- `src/common/base.css` holds both palettes under the same names: `:root` for dark, `:root[data-theme='light']` for light. The page is light while `<html>` has `data-theme="light"`, and dark otherwise.
+- `src/common/theme.ts` sets the attribute, and gives the browser's own bar (`theme-color`) the page's background. The app calls it whenever the setting changes.
+- A short script inline in `index.html` does the same for a saved light theme before the app loads, so the page never shows dark first. `src/common/theme.test.ts` fails if its colours or its storage key drift from `base.css` and the settings.
+
+Pick a colour by its role, so both themes keep their contrast:
+
+| Name | What it's for |
+| --- | --- |
+| `--accent` | The accent as text, a line or a mark. Yellow in dark, a deep gold in light. |
+| `--accent-fill` | The yellow block, always with `--accent-ink` on it |
+| `--signal-ink` | Text on a block of `--accent`, `--good`, `--bad` or `--info` |
+| `--scrim` | The dim behind a dialog |
+
+A lesson that names the accent takes the word from `ACCENT_NAMES` in `src/common/theme.ts`: yellow in dark, gold in light.
+
+`src/common/contrast.test.ts` holds the pairs to their contrast in both themes.
+
 ## Settings
 
 The gear button, top right, in every view.
@@ -558,7 +584,7 @@ Everything is kept in `localStorage`. It stays on this device, in this browser. 
 | `helio:runs:v1` | Chords runs, the newest 500 |
 | `helio:chords:v1` | The chord cards behind spaced repetition |
 | `helio:rhythm:v1` | Rhythm runs, the newest 200 |
-| `helio:settings:v1` | Settings |
+| `helio:settings:v1` | Settings, and the theme |
 | `helio:practice:v1` | The practice log behind the activity grid |
 | `helio:today:v1` | Today's plan |
 | `helio:ladder:v1` | The tempo ladder: a rung for each exercise climbed |

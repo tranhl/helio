@@ -26,7 +26,7 @@
 }
 
 .neck-band.on {
-  background: var(--accent);
+  background: var(--accent-fill);
   border-color: var(--accent);
   color: var(--accent-ink);
 }
@@ -34,7 +34,7 @@
 .neck-band.done {
   background: var(--good);
   border-color: var(--good);
-  color: var(--bg);
+  color: var(--signal-ink);
 }
 
 .neck-band.known {
@@ -166,7 +166,7 @@
 .run-strip span.done {
   background: var(--good);
   border-color: var(--good);
-  color: var(--bg);
+  color: var(--signal-ink);
 }
 
 .run-strip span.next {
@@ -269,7 +269,7 @@
 
 .scale-notes li.playing {
   border-color: var(--accent);
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--accent-ink);
 }
 

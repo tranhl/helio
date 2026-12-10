@@ -74,6 +74,14 @@ test('Keep awake is on until turned off, is kept, and is read back strictly', ()
   expect(saved({ keepAwake: 0 }).keepAwake).toBe(true);
 });
 
+test('the theme is dark until light is picked, and anything else reads back dark', () => {
+  expect(saved({}).theme, 'settings saved before it existed').toBe('dark');
+  expect(saved({ theme: 'light' }).theme).toBe('light');
+  expect(saved({ theme: 'dark' }).theme).toBe('dark');
+  expect(saved({ theme: 'sepia' }).theme).toBe('dark');
+  expect(saved({ theme: true }).theme).toBe('dark');
+});
+
 test('the side panels folded away are read back, and checked', () => {
   expect(saved({}).collapsed).toEqual([]);
   expect(saved({ collapsed: ['barre', 'nope', 'barre'] }).collapsed).toEqual(['barre']);

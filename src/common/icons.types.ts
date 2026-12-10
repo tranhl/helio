@@ -13,7 +13,9 @@ export type IconName =
   | 'chevron-left'
   | 'chevron-right'
   | 'dot'
-  | 'infinity';
+  | 'infinity'
+  | 'sun'
+  | 'moon';
 
 /**
  * A piece of a line of text that carries icons (see iconRuns): words, or an icon with the word

@@ -129,7 +129,7 @@
 .key-swatch:is(.tight, .close, .early, .late, .wrong) {
   background: var(--grade);
   border-color: var(--grade);
-  color: var(--accent-ink);
+  color: var(--signal-ink);
 }
 
 .key-swatch.missed {

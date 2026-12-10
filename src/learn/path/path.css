@@ -32,7 +32,7 @@
 }
 
 .start-here.featured .step-no {
-  background: var(--accent);
+  background: var(--accent-fill);
   border-color: var(--accent);
   color: var(--accent-ink);
 }
@@ -73,7 +73,7 @@
 }
 
 .slide-chips span.on {
-  background: var(--accent);
+  background: var(--accent-fill);
   border-color: var(--accent);
   color: var(--accent-ink);
 }
@@ -135,7 +135,7 @@
 }
 
 .lesson-card.featured .step-no {
-  background: var(--accent);
+  background: var(--accent-fill);
   border-color: var(--accent);
   color: var(--accent-ink);
 }

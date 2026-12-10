@@ -13,6 +13,9 @@ export type Order = 'random' | 'sequential';
 /** The cards beside the stage that fold away: the open chords and the barre chords. */
 export type SidePanel = 'chords' | 'barre';
 
+/** The page's colours: dark unless the player picks light (see common/theme.ts). */
+export type Theme = 'dark' | 'light';
+
 /** The player's settings, as saved in this browser. */
 export interface Settings {
   mode: Mode;
@@ -27,6 +30,7 @@ export interface Settings {
   volume: number;
   /** Keep the screen from dimming or locking while the page is visible. */
   keepAwake: boolean;
+  theme: Theme;
   /** The open chords to practise (ids). */
   pool: string[];
   /** The barre chords to practise beside them (see the Barre card). */

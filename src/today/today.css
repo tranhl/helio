@@ -181,7 +181,7 @@
 .today-block.done .block-mark {
   border-color: var(--good);
   background: var(--good);
-  color: var(--accent-ink);
+  color: var(--signal-ink);
 }
 
 .block-text h3 {
@@ -246,7 +246,7 @@
 
 .streak.lit {
   border-color: var(--accent);
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--accent-ink);
 }
 
@@ -397,26 +397,26 @@
 .timing-strip .tight {
   background: var(--good);
   border-color: var(--good);
-  color: var(--accent-ink);
+  color: var(--signal-ink);
 }
 
 .timing-strip .close {
   background: var(--info);
   border-color: var(--info);
-  color: var(--accent-ink);
+  color: var(--signal-ink);
 }
 
 .timing-strip .early,
 .timing-strip .late {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--accent-ink);
+  color: var(--signal-ink);
 }
 
 .timing-strip .wrong {
   background: var(--bad);
   border-color: var(--bad);
-  color: var(--accent-ink);
+  color: var(--signal-ink);
 }
 
 .timing-strip .missed {
@@ -444,7 +444,7 @@
 .walk-dot:is(.tight, .close, .early, .late, .wrong) {
   background: var(--grade);
   border-color: var(--grade);
-  color: var(--accent-ink);
+  color: var(--signal-ink);
 }
 
 .walk-dot.missed {

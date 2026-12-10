@@ -162,7 +162,8 @@
   color: var(--faint);
 }
 
-.lane .on .count {
+.lane .on .count,
+.lane .now .count {
   color: var(--muted);
 }
 
@@ -177,7 +178,7 @@
 }
 
 .lane .tight .arrow {
-  color: var(--accent-ink);
+  color: var(--signal-ink);
 }
 
 .lane .close {
@@ -186,7 +187,7 @@
 }
 
 .lane .close .arrow {
-  color: var(--accent-ink);
+  color: var(--signal-ink);
 }
 
 .lane .early,
@@ -197,7 +198,7 @@
 
 .lane .early .arrow,
 .lane .late .arrow {
-  color: var(--accent-ink);
+  color: var(--signal-ink);
 }
 
 .lane .missed {
@@ -212,7 +213,7 @@
 .lane .close .count,
 .lane .early .count,
 .lane .late .count {
-  color: var(--accent-ink);
+  color: var(--signal-ink);
 }
 
 .rhythm-stage .status:empty {
