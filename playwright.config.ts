@@ -10,11 +10,14 @@ const PORT = Number(process.env.E2E_PORT ?? 8766); // another checkout's tests c
  * The audio is real-time, so with that many pages a strum is now and then heard late (one test
  * in about 180, measured). A test that fails is tried once more, and reported as flaky if it then
  * passes. `--workers=1 --retries=0` runs them one at a time, with nothing forgiven.
+ *
+ * On GitHub's 4-core machines they run one at a time, cut into parts that each have a machine
+ * of its own (see .github/workflows/ci.yml).
  */
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  workers: '60%',
+  workers: process.env.CI ? 1 : '60%',
   timeout: 60_000,
   retries: 1,
   reporter: process.env.CI ? [['list'], ['github']] : 'list',

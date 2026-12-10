@@ -100,8 +100,8 @@ There are two kinds, and both play a synthesized guitar into the app's own liste
 
 `.github/workflows/ci.yml` runs on every push and pull request.
 
-1. **types**, **unit** and **e2e** run side by side. A type error or a failing test fails the build. Traces of failed end-to-end tests are kept as a build artifact for a week.
-2. **deploy** runs on pushes to `main` only, once all three pass. `npm run build` bundles the app into `_site/`, and the job publishes it to GitHub Pages.
+1. **types**, **unit** and **e2e** run side by side, the unit tests and the end-to-end tests in six parts each, each part on a machine of its own. A type error or a failing test fails the build. Traces of failed end-to-end tests are kept as a build artifact for a week. Each job runs its step through Turborepo, as `npm run ci` does, and skips it if its files haven't changed since it last passed.
+2. **deploy** runs on pushes to `main` only, once all of them pass. `npm run build` bundles the app into `_site/`, and the job publishes it to GitHub Pages.
 
 Three things to know:
 
