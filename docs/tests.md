@@ -9,6 +9,8 @@ There are two kinds of test. Neither needs a guitar: both play a synthesized one
 
 The end-to-end tests serve the app on port 8766. Set `E2E_PORT` to pick another, so that two checkouts can run them at once: `E2E_PORT=8767 npm run test:e2e`.
 
+The end-to-end tests run side by side, on a little over half the machine's cores. The audio is real-time, so under that load a strum is now and then heard late. A test that fails is tried once more, and the run reports it as flaky if it then passes. To run them one at a time with nothing forgiven: `npm run test:e2e -- --workers=1 --retries=0`.
+
 ## Unit tests
 
 The detectors are tested on synthesized strums from `src/common/audio/testing/`: a synthesized guitar, strums under twelve playing conditions, and a room the app's sounds come back through.

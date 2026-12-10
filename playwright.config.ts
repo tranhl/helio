@@ -4,13 +4,19 @@ const PORT = Number(process.env.E2E_PORT ?? 8766); // another checkout's tests c
 
 /**
  * End-to-end tests: the real app in Chromium, with a fake microphone that plays
- * synthesized strums (e2e/fake-mic.ts). They run one at a time: the audio is real-time.
+ * synthesized strums (e2e/fake-mic.ts). They run side by side, each test in a page of its own,
+ * on a little over half the cores (8 of 14 here: about a minute, against six one at a time).
+ *
+ * The audio is real-time, so with that many pages a strum is now and then heard late (one test
+ * in about 180, measured). A test that fails is tried once more, and reported as flaky if it then
+ * passes. `--workers=1 --retries=0` runs them one at a time, with nothing forgiven.
  */
 export default defineConfig({
   testDir: 'e2e',
-  workers: 1,
+  fullyParallel: true,
+  workers: '60%',
   timeout: 60_000,
-  retries: process.env.CI ? 1 : 0,
+  retries: 1,
   reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
