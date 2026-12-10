@@ -71,7 +71,7 @@
     {#each frets as fret (fret)}<span class="neck-no" class:inlay={INLAYS.includes(fret)} style:grid-row={1}>{fret}</span>{/each}
     {#each STRINGS as string, row (string)}
       <span class="neck-name" style:grid-row={2 + row}>{STRING_NAMES[string]}</span>
-      {#each frets as fret (fret)}
+      {#each frets as fret, column (column)}
         <span class="neck-cell" class:nut={fret === 0} class:hand={hand.has(`${string}:${fret}`)} style:grid-row={2 + row}>
           {#each at.get(`${string}:${fret}`) ?? [] as i (i)}
             {@const depth = Math.max(-PILE, Math.min(PILE, depths[i]))}

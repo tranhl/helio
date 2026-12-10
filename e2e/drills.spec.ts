@@ -27,7 +27,18 @@ test('drills: the spider walk in the order and from the fret picked climbs its o
 
   // From fret 1, on a rung of its own, the open strings and the nut beside the walk; it goes no lower.
   await pattern.getByRole('button', { name: '1 4 2 3' }).click();
-  for (let i = 0; i < 4; i++) await lower.click();
+  // The neck follows the fret, so the shading stays where it was: nothing fades across it.
+  const shades = await page.evaluate(async () => {
+    const read = () => Array.from(document.querySelectorAll('#drillsNeck .neck-cell'), (cell) => getComputedStyle(cell).backgroundColor);
+    const before = read();
+    document.querySelector<HTMLElement>('#drillsFretDown')!.click();
+    await new Promise(requestAnimationFrame);
+    return { before, after: read() };
+  });
+  expect(shades.before.filter((shade) => shade !== 'rgba(0, 0, 0, 0)'), 'the places shaded').toHaveLength(4);
+  expect(shades.after, 'the shading, right after the fret changes').toEqual(shades.before);
+  await expect(fret).toHaveText('Fret 4');
+  for (let i = 0; i < 3; i++) await lower.click();
   await expect(fret).toHaveText('Fret 1');
   await expect(lower).toBeDisabled();
   await expect(page.locator('#drillsTempo')).toHaveText('120 bpm');
