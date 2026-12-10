@@ -1,8 +1,8 @@
 <!--
   The Drills view, laid out as the Chords view is: the spider walk on the stage with Start, and
-  the legend for the neck at its top right; what it's played in under it (the finger order, or
-  under Advanced the whole pattern, the fret, the note value and the tempo), and how the run is
-  going; beside them, the tempo ladder: on or off, the clean runs to its next step, and the
+  the legend for the neck at its top right; under it the pattern, in a card of its own (Basic or
+  Advanced: a finger order, or the whole pattern in the editor), then what it's played in (the
+  fret, the note value and the tempo), and how the run is going; beside them, the tempo ladder: on or off, the clean runs to its next step, and the
   ladders climbed (see drills.svelte.ts).
 -->
 <script lang="ts">
@@ -92,34 +92,41 @@
       </div>
     </section>
 
-    <section class="controls card run-options" aria-label="Drill settings">
+    <section class="controls card drills-pattern" aria-label="Pattern">
       <div class="control">
-        <span class="field-label" id="drillsPatternLabel"
-          >{advanced ? 'Pattern' : 'Finger order'}{#if !advanced && !isSimple(pattern)}<span class="drills-pattern-note" id="drillsPatternNote">{' · custom pattern'}</span>{/if}</span
-        >
-        <div class="drills-pattern">
-          <!-- Under Advanced, the order is picked in the editor's list instead. -->
-          {#if !advanced}
-            <Segmented
-              id="drillsPattern"
-              aria-labelledby="drillsPatternLabel"
-              options={SIMPLE_ORDERS.map((value) => ({ value, label: spaced(value) }))}
-              value={isSimple(pattern) ? pattern.order : null}
-              disabled={running}
-              onpick={(order) => order && drills.set({ pattern: simplePattern(order) })}
-            />
-          {/if}
-          <button
-            type="button"
-            class="btn drills-advanced"
-            id="drillsAdvanced"
-            aria-expanded={advanced}
-            aria-controls={advanced ? 'drillsPatternPanel' : undefined}
-            onclick={() => drills.showEditor(!advanced)}
-            >Advanced<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></button
-          >
-        </div>
+        <span class="field-label" id="drillsModeLabel">Pattern</span>
+        <Segmented
+          id="drillsMode"
+          aria-labelledby="drillsModeLabel"
+          options={[
+            { value: false, label: 'Basic' },
+            { value: true, label: 'Advanced' },
+          ]}
+          value={advanced}
+          onpick={(open) => drills.showEditor(open)}
+        />
       </div>
+      <!-- Under Advanced, the order is picked in the editor's list instead. -->
+      {#if !advanced}
+        <div class="control">
+          <span class="field-label" id="drillsPatternLabel"
+            >Finger order{#if !isSimple(pattern)}<span class="drills-pattern-note" id="drillsPatternNote">{' · custom pattern'}</span>{/if}</span
+          >
+          <Segmented
+            id="drillsPattern"
+            aria-labelledby="drillsPatternLabel"
+            options={SIMPLE_ORDERS.map((value) => ({ value, label: spaced(value) }))}
+            value={isSimple(pattern) ? pattern.order : null}
+            disabled={running}
+            onpick={(order) => order && drills.set({ pattern: simplePattern(order) })}
+          />
+        </div>
+      {:else}
+        <PatternPanel />
+      {/if}
+    </section>
+
+    <section class="controls card run-options" aria-label="Drill settings">
       <div class="control">
         <span class="field-label" id="drillsFretLabel">Index finger on</span>
         <div class="stepper">
@@ -172,7 +179,6 @@
           >
         </div>
       </div>
-      {#if advanced}<PatternPanel />{/if}
     </section>
 
     <section class="card drills-score" aria-labelledby="drillsScoreHeading">

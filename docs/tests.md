@@ -310,8 +310,8 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 - The ladders climbed are listed beside the walk, the one picked marked. With nothing climbed, the list says what it's for. Picking a row sets its finger order, fret and note value. A run under way locks the list.
 - The walk is played in the note value picked, quarters to start with. Quarters climb a rung of their own while eighths stay put. The note value is kept across a reload.
 - **Legend**, on the neck's card, opens its two groups, **Notes** and **Timing**, and what makes a run clean. A click elsewhere closes it.
-- **Advanced** opens the pattern editor in place of the order buttons, and is kept open or closed across a reload. Each shape changes the walk on the stage, with its first two groups standing out and only the first group's places shaded. An empty square shows the ghost of a dot, and a square with its dot none. A tap on an empty square moves a finger, the lowest string kept at the bottom.
-- Closed on a pattern the order buttons don't play, none is pressed and *custom pattern* is said. Pressing one plays it plain.
+- The pattern has a card of its own, over the settings, on **Basic** or **Advanced**. **Advanced** opens the pattern editor there in place of the order buttons, and the one picked is kept across a reload. Each shape changes the walk on the stage, with its first two groups standing out and only the first group's places shaded. An empty square shows the ghost of a dot, and a square with its dot none. A tap on an empty square moves a finger, the lowest string kept at the bottom.
+- Back on **Basic** with a pattern the order buttons don't play, none is pressed and *custom pattern* is said. Pressing one plays it plain.
 - **Custom…** empties the dots, and the order tapped on them is played once whole, kept in the list, and kept across a reload. Picking from the list stops an order being entered. The list opens and moves from the keyboard. A saved order's **X** removes it, and the walk played in it goes back to 1 2 3 4.
 - On one string, reversed and mirrored make the same walk, and both together the plain one, on Today's ladder. Across strings, the four ways make four walks.
 - Reversed, two strings across, played clean, climbs a ladder of its own. It's listed beside Today's, with its shape and **Reversed**. Picking a row sets the whole pattern, fret and note value.
@@ -324,7 +324,7 @@ On a touch screen 320, 390 and 768 px wide, and on a phone on its side:
 - The view menu, tuner and Settings buttons are on screen, and at least 44 px each way.
 - The open view menu is on screen. So is Settings, and its content doesn't scroll sideways.
 - With the last setting brought into view, **Close** is still on screen: only the content of Settings scrolls.
-- Drills' pattern editor, open, doesn't scroll sideways. Its shapes, the squares of its neck, **Advanced**, **Order**, and each row of the open list and its **X** are at least 44 px each way. The open list is on screen.
+- Drills' pattern editor, open, doesn't scroll sideways. Its shapes, the squares of its neck, **Basic** and **Advanced**, **Order**, and each row of the open list and its **X** are at least 44 px each way. The open list is on screen.
 
 On a phone on its side, 844 and 667 px wide, and on a phone 320 px wide, a run under way has its whole stage on screen. The test doesn't scroll: **Start** brings the stage into view.
 

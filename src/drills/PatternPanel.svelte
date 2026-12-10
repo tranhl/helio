@@ -1,5 +1,5 @@
 <!--
-  The pattern editor, under Advanced in Drills' settings: the shapes to start from; a small neck,
+  The pattern editor, under Advanced in Drills' pattern card: the shapes to start from; a small neck,
   a column for each finger and a row for each string of a group of four (its lowest at the
   bottom, as on the stage's neck), each finger's dot numbered by when it's played; the order,
   from a list or entered on the dots; and what changes on the way back up. The stage shows each

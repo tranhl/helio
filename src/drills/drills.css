@@ -265,23 +265,6 @@
   cursor: default;
 }
 
-/* The finger order's buttons and, beside them, Advanced, which opens the pattern editor under them. */
-.drills-pattern {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.drills-advanced {
-  height: 40px;
-}
-
-.drills-advanced[aria-expanded='true'] {
-  border-color: var(--text);
-}
-
-.drills-advanced .chevron,
 .order-btn .chevron {
   flex: none;
   width: 14px;
@@ -294,7 +277,7 @@
   transition: transform 120ms;
 }
 
-:is(.drills-advanced, .order-btn)[aria-expanded='true'] .chevron {
+.order-btn[aria-expanded='true'] .chevron {
   transform: rotate(180deg);
 }
 
@@ -304,32 +287,9 @@
 }
 
 /*
- * Beside the settings' three columns, the rest of the card's width, empty but for the pattern
- * editor, which spans it all: spanning a column that takes what's left, it widens none of the
- * three. Tempo stays under the finger order. The finger order with Advanced beside it is wider
- * than the Chords view's first column, so the columns take a wider card here: under it, the
- * settings wrap as they fit.
- */
-@container (min-width: 620px) and (max-width: 759.98px) {
-  .drills-view .controls.run-options {
-    display: flex;
-  }
-}
-
-@container (min-width: 760px) {
-  .drills-view .controls.run-options {
-    grid-template-columns: repeat(3, max-content) minmax(0, 1fr);
-  }
-
-  .drills-view .run-options .drills-tempo {
-    grid-column: 1;
-  }
-}
-
-/*
- * The pattern editor (PatternPanel.svelte): a row of the settings card of its own, under the
- * rest. On a wide card, the shapes and the small neck on the left, the order and the way back on
- * the right.
+ * The pattern editor (PatternPanel.svelte): a row of the pattern's card of its own, under Basic
+ * and Advanced. On a wide card, the shapes and the small neck on the left, the order and the way
+ * back on the right.
  */
 .pattern-panel {
   grid-column: 1 / -1;
@@ -619,7 +579,6 @@
 
 /* A touch screen: the editor's squares and its list's rows a fingertip each way. */
 @media (pointer: coarse) {
-  .drills-advanced,
   .order-btn {
     height: 48px;
   }

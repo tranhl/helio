@@ -389,18 +389,19 @@ The spider walk on its own, with the click, for as long as you like. `#drills` o
 
 | Setting | Choices |
 | --- | --- |
-| Finger order | 1 2 3 4, 1 3 2 4 or 1 4 2 3. Any other pattern is set under **Advanced**. |
+| Pattern, in a card of its own | **Basic** or **Advanced**. Basic plays the walk on one string in the finger order picked. Advanced opens the [pattern editor](#advanced-a-pattern-of-your-own). |
+| Finger order, on Basic | 1 2 3 4, 1 3 2 4 or 1 4 2 3. Any other pattern is set under **Advanced**. |
 | Fret the index finger starts on | Any from 1 to 9, with − and +. It starts on 5. |
 | Notes to a click | Quarters, eighths or sixteenths. It starts on quarters. |
 | Tempo | − and + move it by 4 bpm |
 
-The view is laid out as the Chords view is. The stage holds the walk on the neck, with **Start**. The settings are under it, then how the run went. Beside them is the tempo ladder, which is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
+The view is laid out as the Chords view is. The stage holds the walk on the neck, with **Start**. Under it is the pattern, then the other settings, then how the run went. Beside them is the tempo ladder, which is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
 
 The line over the neck names the walk: its finger order, then its shape and what changes on the way back, where they aren't the plain walk's.
 
 ### Advanced: a pattern of your own
 
-**Advanced**, beside the finger order, opens the pattern editor under the settings. It stays open or closed until you change it. While it's open, the order is picked in the editor, so the three order buttons are hidden and the setting is named **Pattern**. Every change shows on the stage's neck at once.
+The **Pattern** card, under the stage, is on **Basic** or **Advanced**. **Advanced** opens the pattern editor in the card, and it stays open until you pick **Basic**. While it's open, the order is picked in the editor, so the three order buttons are hidden. Every change shows on the stage's neck at once.
 
 A pattern has three parts:
 
@@ -410,13 +411,13 @@ A pattern has three parts:
 | Order | The order the fingers play in. | Pick it from the **Order** list: seven common orders, then your own, then **Custom…**. |
 | On the way back up | What changes once the walk turns at the high e. | **Reverse the fingers, on the same strings**: each note keeps its string, and the fingers run backwards. **Mirror**: each group of four is played backwards. |
 
-The small neck has a column for each finger, with its fret over it, and a row for each string of the group, the lowest at the bottom. Each finger's dot is numbered by when it's played. A tap on a dot does nothing. The walk starts each group a string higher than the last, from the low E, until the group reaches the high e. Then it comes back a string at a time. A shape that spans three strings, such as **Skip a string**, goes down and back twice, and one that spans four, such as **Diagonal**, three times. So a run is about as long on any shape as on one string. Each time the walk comes back to the low E, it plays that group once, as on the way back, then starts down again from the next string.
+The small neck has a column for each finger, with its fret over it, and a row for each string of the group, the lowest at the bottom. Each finger's dot is numbered by when it's played. An empty square a finger can move to shows a faint box. A tap on a dot does nothing. The walk starts each group a string higher than the last, from the low E, until the group reaches the high e. Then it comes back a string at a time. A shape that spans three strings, such as **Skip a string**, goes down and back twice, and one that spans four, such as **Diagonal**, three times. So a run is about as long on any shape as on one string. Each time the walk comes back to the low E, it plays that group once, as on the way back, then starts down again from the next string.
 
 To enter an order of your own, pick **Custom…** from the list. The dots empty to dashed rings. Tap the finger you play first, then second, then third. The fourth fills itself in. The walk doesn't change until the order is whole, and picking from the list, or `Escape`, stops it. A new order is kept in the list for next time. Its **X** removes it, and if you were playing it, the walk goes back to 1 2 3 4.
 
 On one string, reversing and mirroring make the same walk, and the editor says so. Both together make the plain walk.
 
-Closed, **Advanced** keeps the pattern. If the three order buttons don't play it, none is pressed and *custom pattern* shows beside **Finger order**. Press one to play it plain: on one string, in that order, with nothing changed on the way back.
+**Basic** keeps the pattern set under **Advanced**. If the three order buttons don't play it, none is pressed and *custom pattern* shows beside **Finger order**. Press one to play it plain: on one string, in that order, with nothing changed on the way back.
 
 Today's Drills block always opens Drills on the plain walk in the day's order, whatever you played here last.
 
@@ -589,7 +590,7 @@ Everything is kept in `localStorage`. It stays on this device, in this browser. 
 | `helio:practice:v1` | The practice log behind the activity grid |
 | `helio:today:v1` | Today's plan |
 | `helio:ladder:v1` | The tempo ladder: a rung for each exercise climbed |
-| `helio:drills:v1` | The picks in Drills, whether **Advanced** is open, and your own finger orders |
+| `helio:drills:v1` | The picks in Drills, whether **Pattern** is on **Advanced**, and your own finger orders |
 | `helio:learn:v1` and `helio:learn:…:v1` | Which lessons are done, and each lesson's own progress |
 
 The app was renamed twice. Data saved under `chord-dojo:…` or `open-chord-trainer:…` moves to the new keys on the first visit (`src/common/storage.ts`).

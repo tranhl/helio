@@ -97,7 +97,7 @@ for (const screen of SCREENS) {
           expect(height, `${what} is a fingertip tall`).toBeGreaterThanOrEqual(44);
         }
       };
-      await fingertip(page.locator('#drillsAdvanced'), 'Advanced');
+      await fingertip(page.locator('#drillsMode button'), 'Basic or Advanced');
       await fingertip(page.locator('#drillsShape button'), 'a shape');
       await fingertip(page.locator('#drillsShapeNeck button'), "a square on the editor's neck");
       await fingertip(page.locator('#drillsOrder'), 'the order');

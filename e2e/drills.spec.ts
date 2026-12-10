@@ -256,12 +256,14 @@ test('drills: beside the walk, the ladders climbed and the one picked, marked; p
   await expect(ladders).toHaveText(['1 2 3 4 fret 5 · quarters 64 bpm', '1 4 2 3 fret 4 · sixteenths 68 bpm']);
 });
 
-test('drills: Advanced opens the pattern editor, and stays open; its shapes and squares change the walk on the stage, and closed, a finger order button makes it plain again', async ({
+test('drills: the pattern has a card of its own over the settings, Basic or Advanced; Advanced opens the pattern editor in it, and stays open; its shapes and squares change the walk on the stage, and back on Basic, a finger order button makes it plain again', async ({
   page,
 }) => {
   await page.goto('/#drills');
   await expect(page.locator('#micBadge')).toHaveText('Listening');
-  const advanced = page.locator('#drillsAdvanced');
+  const mode = page.locator('#drillsMode');
+  const basic = mode.getByRole('button', { name: 'Basic' });
+  const advanced = mode.getByRole('button', { name: 'Advanced' });
   const panel = page.locator('#drillsPatternPanel');
   const orders = page.locator('#drillsPattern');
   const shapes = page.locator('#drillsShape');
@@ -269,11 +271,15 @@ test('drills: Advanced opens the pattern editor, and stays open; its shapes and 
   const where = page.locator('#drillsWhere');
   const meter = page.locator('#drillsMeter');
 
-  // Closed, as Drills always was: the finger order's three buttons. Open, the editor, the order picked in it.
-  await expect(advanced).toHaveAttribute('aria-expanded', 'false');
+  // Basic, as Drills always was: the finger order's three buttons. Advanced, the editor, the order picked in it.
+  const cards = page.locator('#drillsView .main-col > section[aria-label]');
+  expect(await cards.evaluateAll((all) => all.map((card) => card.getAttribute('aria-label'))), 'the pattern in a card of its own, over the settings').toEqual(['Spider walk', 'Pattern', 'Drill settings']);
+  await expect(cards.nth(1).locator('.control').first(), "the card's first control").toContainText('Pattern');
+  await expect(mode.getByRole('button')).toHaveText(['Basic', 'Advanced']);
+  await expect(basic).toHaveAttribute('aria-pressed', 'true');
   await expect(panel).toHaveCount(0);
   await advanced.click();
-  await expect(advanced).toHaveAttribute('aria-expanded', 'true');
+  await expect(advanced).toHaveAttribute('aria-pressed', 'true');
   await expect(panel).toBeVisible();
   await expect(orders).toHaveCount(0);
   await expect(shapes.locator('[aria-pressed="true"]')).toHaveText('One string');
@@ -307,11 +313,11 @@ test('drills: Advanced opens the pattern editor, and stays open; its shapes and 
   await expect(where).toHaveText('Spider walk · 1 2 3 4 · custom shape · from fret 5');
   await expect(shapes.locator('[aria-pressed="true"]')).toHaveCount(0);
   await page.reload();
-  await expect(advanced, 'kept open').toHaveAttribute('aria-expanded', 'true');
+  await expect(advanced, 'kept open').toHaveAttribute('aria-pressed', 'true');
   await expect(where).toHaveText('Spider walk · 1 2 3 4 · custom shape · from fret 5');
 
-  // Closed, the pattern stays, said quietly by the finger order, none of whose buttons is pressed; one picked plays it plain.
-  await advanced.click();
+  // Back on Basic, the pattern stays, said quietly by the finger order, none of whose buttons is pressed; one picked plays it plain.
+  await basic.click();
   await expect(panel).toHaveCount(0);
   await expect(where).toHaveText('Spider walk · 1 2 3 4 · custom shape · from fret 5');
   await expect(page.locator('#drillsPatternLabel')).toHaveText('Finger order · custom pattern');
@@ -321,7 +327,7 @@ test('drills: Advanced opens the pattern editor, and stays open; its shapes and 
   await expect(where).toHaveText('Spider walk · 1 3 2 4 · from fret 5');
   await expect(meter).toHaveText('60 bpm · quarters · 44 notes');
   await page.reload();
-  await expect(advanced, 'kept closed').toHaveAttribute('aria-expanded', 'false');
+  await expect(basic, 'kept on Basic').toHaveAttribute('aria-pressed', 'true');
   await advanced.click();
   await expect(shapes.locator('[aria-pressed="true"]')).toHaveText('One string');
   await expect(page.locator('#drillsOrder')).toHaveText('1 3 2 4');
@@ -330,7 +336,7 @@ test('drills: Advanced opens the pattern editor, and stays open; its shapes and 
 test('drills: an order of your own, tapped on the dots after Custom…, is played and kept in the list; its X removes it', async ({ page }) => {
   await page.goto('/#drills');
   await expect(page.locator('#micBadge')).toHaveText('Listening');
-  await page.locator('#drillsAdvanced').click();
+  await page.locator('#drillsMode').getByRole('button', { name: 'Advanced' }).click();
   await page.locator('#drillsShape').getByRole('button', { name: 'Two strings' }).click();
   const order = page.locator('#drillsOrder');
   const list = page.locator('#drillsOrderList');
@@ -410,7 +416,7 @@ test('drills: reversed or mirrored, the way back up changes; a walk across strin
   });
   await page.goto('/#drills');
   await expect(page.locator('#micBadge')).toHaveText('Listening');
-  await page.locator('#drillsAdvanced').click();
+  await page.locator('#drillsMode').getByRole('button', { name: 'Advanced' }).click();
   await page.locator('#drillsNotes').selectOption('eighths');
   const reverse = page.locator('label.switch', { has: page.locator('#drillsReverse') });
   const mirror = page.locator('label.switch', { has: page.locator('#drillsMirror') });
