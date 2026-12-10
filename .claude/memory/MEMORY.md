@@ -8,5 +8,5 @@
 - [No uppercase chord names](no-uppercase-chord-names.md) — Em must never render as EM; check text-transform
 - [Scale box 1 flake](scale-box-1-flake.md) — known timing flake; don't raise it again
 - [Lesson 0 re-strum gap](lesson-0-restrum-gap.md) — open product decision; don't fix it in passing
-- [No unicode checkmark](no-unicode-checkmark.md) — UI uses the shared Check.svelte icon, never ✓
+- [No unicode symbols](no-unicode-symbols.md) — marks, arrows and dots in the UI are SVG icons or words, not glyphs; note names and punctuation stay
 - [Captures folder](captures-folder.md) — helioDiagnose() files go in captures/ (git-ignored); Downloads is unreadable

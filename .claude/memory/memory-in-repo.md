@@ -12,6 +12,7 @@ This project's memory lives in the repository, in `.claude/memory/`, and is trac
 **How to apply:**
 
 - **With every change**, before calling it done, ask what a later session could not learn from the code, the docs or `git log`: a decision and its reason, a rule the user set, a trap, a fact about the environment. Write that memory, or correct the one that covers it, as part of the same change. When a commit is asked for, the memory goes in with the change it belongs to.
+- **A change to memory alone**, made at the user's request, is committed on its own, locally, with explicit paths. That is my reading of "tracked", not the user's words. A push still waits for them (see [[commit-rules]]).
 - **Correct before adding.** A change that makes a memory wrong means that memory is fixed or deleted in the same change. Check any memory that names a file, flag, command or figure the change touched.
 - **One fact per file**, indexed in `MEMORY.md`, linked to related ones with `[[name]]`.
 - **Not a changelog.** Leave out what the code, the docs or the history already say, and finished work.
