@@ -11,6 +11,14 @@ import type { Played } from '../../common/audio/testing/room.types.ts';
 import type { Playing } from './run.types.ts';
 
 // Shared by the note timing tests: an exercise played, synthesized, and heard by the app's timer.
+
+/** The ways of playing the timing tests try on one string and in a scale box. */
+export const SCENARIOS: Record<string, Playing> = {
+  'fingers lifting': {},
+  'each string ringing on': { ring: 0.3 },
+  'a laptop mic': { lowCutHz: 200, noiseDb: -45 },
+};
+
 const SR = 48000;
 const SIZE = 16384; // the listener's frame: ~0.34 s of audio, every 40 ms
 const HOP = 0.04;

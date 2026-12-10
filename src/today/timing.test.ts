@@ -1,10 +1,8 @@
 import { expect, test } from 'vitest';
 import { matchNotes, planRun, summarize } from './timing.ts';
-import { SCALE_PATTERNS, scaleRun, spiderWalk } from './exercises.ts';
-import { BOX_NUMBERS } from '../learn/scale/scale.ts';
-import { time } from './testing/run.ts';
+import { spiderWalk } from './exercises.ts';
+import { SCENARIOS, time } from './testing/run.ts';
 import type { HeardNote } from './timing.types.ts';
-import type { Playing } from './testing/run.types.ts';
 
 test('a run puts its notes on the beat: eighths at 120 bpm are 0.25 s apart', () => {
   const plan = planRun(spiderWalk(1), { bpm: 120, perBeat: 2 });
@@ -28,12 +26,6 @@ test('each note heard goes to the planned note nearest it; one in the count-in, 
   expect(summarize(results, extras)).toMatchObject({ notes: 44, found: 3, right: 2, medianError: 20, meanOffset: 17, extras: 2 });
 });
 
-const SCENARIOS: Record<string, Playing> = {
-  'fingers lifting': {},
-  'each string ringing on': { ring: 0.3 },
-  'a laptop mic': { lowCutHz: 200, noiseDb: -45 },
-};
-
 for (const [scenario, playing] of Object.entries(SCENARIOS)) {
   test(`single notes are timed to within 10 ms and heard right, quarters to sixteenths at 60 to 120 bpm: ${scenario}`, { timeout: 300_000 }, () => {
     const rows: string[] = [];
@@ -48,33 +40,6 @@ for (const [scenario, playing] of Object.entries(SCENARIOS)) {
         expect(s.right, `${run}: notes heard right`).toBeGreaterThanOrEqual(s.notes - 1);
         expect(s.medianError, `${run}: median timing error, ms`).toBeLessThan(10);
         expect(s.extras, `${run}: notes heard that weren't played`).toBeLessThanOrEqual(1);
-      }
-    }
-    console.info(rows.join('\n'));
-  });
-}
-
-/**
- * Up to two notes of a run may be missed with each string ringing on: on the two lowest
- * strings, a note that starts just as one a step or less away stops ringing, or is picked
- * again while it still rings, brings too little that's new to stand out. A run with two
- * missed is still clean (see isClean).
- */
-const MISSES: Record<string, number> = { 'fingers lifting': 1, 'each string ringing on': 2, 'a laptop mic': 1 };
-
-// A test for each way of playing, so each has the time limit to itself: 40 runs each.
-for (const [scenario, playing] of Object.entries(SCENARIOS)) {
-  test(`a scale box in each pattern is heard right, the notes crossing strings back and forth: ${scenario}`, { timeout: 300_000 }, () => {
-    const rows: string[] = [];
-    for (const pattern of SCALE_PATTERNS) {
-      for (const box of BOX_NUMBERS) {
-        for (const bpm of [60, 100]) {
-          const run = `${scenario}: box ${box} ${pattern} at ${bpm} bpm in eighths`;
-          const s = time(planRun(scaleRun(box, pattern), { bpm, perBeat: 2 }), playing);
-          rows.push(`${run}: right ${s.right}/${s.notes}, error ${s.medianError} ms, extras ${s.extras} ${s.misses.join('; ')}`);
-          expect(s.notes - s.right, `${run}: notes not heard right`).toBeLessThanOrEqual(MISSES[scenario]);
-          expect(s.medianError, `${run}: median timing error, ms`).toBeLessThan(10);
-        }
       }
     }
     console.info(rows.join('\n'));

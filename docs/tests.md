@@ -96,7 +96,7 @@ Strums with simulated fret buzz run alongside clean ones and pick scrapes. Buzzi
 
 ### Note timing
 
-`src/today/timing.test.ts` plays the exercises, synthesized. `timing.across.test.ts` and `timing.held.test.ts` play the spider walk across strings, each note ringing on and the fingers kept down, in two files so that they run side by side. In every test the click comes back through a simulated room and is taken out first, as in the app.
+`src/today/timing.test.ts` plays the exercises, synthesized. The slow ones are cut into files of about half a minute, because Vitest runs files side by side and a file's tests one after the other. The spider walk across strings is in `timing.across.*` (each note ringing on), `timing.held.*` (the fingers kept down) and `timing.wrong.*` (a wrong note), a file for each way back up or fret out. The scale boxes are in `timing.scale.*`, a file for each pattern. In every test the click comes back through a simulated room and is taken out first, as in the app.
 
 | What's played | How | What must hold |
 | --- | --- | --- |
