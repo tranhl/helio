@@ -451,13 +451,14 @@ input[type='range']::-moz-range-thumb {
   border: 2px solid var(--border);
 }
 
+/* The knob fills the track's height, so the track shows around it only as its 2 px border, the width of every other outline. */
 .switch .track::after {
   content: '';
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
   background: var(--muted);
   transition: transform 80ms steps(2), background-color 80ms;
 }
@@ -468,7 +469,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .switch input:checked + .track::after {
-  transform: translateX(14px);
+  transform: translateX(16px);
   background: var(--accent-ink);
 }
 
