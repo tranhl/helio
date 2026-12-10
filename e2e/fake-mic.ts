@@ -1,7 +1,8 @@
 /**
  * Runs in the page before the app (passed to page.addInitScript in fixtures.ts). It stands in
- * for the microphone: getUserMedia returns a stream fed from our own AudioContext, and
- * window.fakeMic.strum() plays a synthesized strum (src/common/audio/testing/synth.ts) into it.
+ * for the microphone: getUserMedia returns a stream fed from our own AudioContext, enumerateDevices
+ * lists it as the one input, and window.fakeMic.strum() plays a synthesized strum
+ * (src/common/audio/testing/synth.ts) into it.
  *
  * Playwright sends the page this function's source, so it must not use anything from outside
  * it: no imports and no module-level values (types aside). It loads the synth by URL instead,
@@ -17,6 +18,10 @@ export function installFakeMic() {
     return { ctx, destination };
   };
 
+  // The one input there is, listed as the browser lists a microphone it's allowed, and the one every stream comes from.
+  const input = { deviceId: 'fake-mic', groupId: 'fake-mic', kind: 'audioinput', label: 'Fake microphone' } as const;
+  navigator.mediaDevices.enumerateDevices = async () => [{ ...input, toJSON: () => input }];
+
   let requests = 0;
   let given: MediaStream | null = null; // the last stream handed to the app
   navigator.mediaDevices.getUserMedia = async () => {
@@ -24,6 +29,9 @@ export function installFakeMic() {
     const { ctx: context } = audio();
     // A new stream each time: the app stops the tracks of the one it had before.
     const stream = context.createMediaStreamDestination();
+    const [track] = stream.stream.getAudioTracks();
+    const settings = track.getSettings.bind(track);
+    track.getSettings = () => ({ ...settings(), deviceId: input.deviceId });
     destination = stream;
     given = stream.stream;
     await context.resume();

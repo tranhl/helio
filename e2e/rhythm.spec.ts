@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import type { Settings } from '../src/settings/settings.types.ts';
 import type { Slot } from '../src/rhythm/rhythm.types.ts';
-import { test, expect } from './fixtures.ts';
+import { test, expect, choose } from './fixtures.ts';
 
 /**
  * Synthesizes every strum of the run the saved settings plan, with `shapes[bar]` the frets
@@ -224,16 +224,16 @@ test('rhythm: a bar with a wrong note is called out', async ({ page }) => {
 test('rhythm: a progression and strumming pattern of your own', async ({ page }) => {
   await page.addInitScript(seed, { progression: 'pop', pattern: 'whole', bpm: 120, repeats: 1 });
   await openRhythm(page);
-  const bars = page.locator('#barEdit li');
+  const bars = page.locator('#barEdit > li');
   const slots = page.locator('#strumEdit button');
   await expect(bars).toHaveCount(4);
 
   // Bars: G – C, from G – D – Em – C.
   await page.getByRole('button', { name: 'Remove bar 4' }).click();
   await page.getByRole('button', { name: 'Remove bar 3' }).click();
-  await page.getByLabel('Bar 2', { exact: true }).selectOption('C');
+  await choose(page.getByLabel('Bar 2', { exact: true }), 'C');
   await expect(bars).toHaveCount(2);
-  await expect(page.locator('#rhythmProgression')).toHaveValue('custom');
+  await expect(page.locator('#rhythmProgression')).toHaveText('Custom');
   await expect(page.getByRole('button', { name: 'Remove bar 1' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add a bar' })).toBeEnabled();
 
@@ -253,14 +253,14 @@ test('rhythm: a progression and strumming pattern of your own', async ({ page })
   await slots.nth(4).click();
   await slots.nth(4).click();
   await expect(slots.nth(4)).toHaveAccessibleName('3: down');
-  await expect(page.locator('#rhythmPattern')).toHaveValue('custom');
+  await expect(page.locator('#rhythmPattern')).toHaveText('Custom');
   await expect(page.locator('#rhythmLane .strum')).toHaveCount(2);
   await expect(page.locator('#rhythmWhere')).toHaveText('G – C, 1× through');
 
   // A preset, then Custom again, brings yours back.
-  await page.locator('#rhythmPattern').selectOption('eighths');
+  await choose(page.locator('#rhythmPattern'), 'Eighth notes');
   await expect(page.locator('#rhythmLane .strum')).toHaveCount(8);
-  await page.locator('#rhythmPattern').selectOption('custom');
+  await choose(page.locator('#rhythmPattern'), 'Custom');
   await expect(page.locator('#rhythmLane .strum')).toHaveCount(2);
 
   const shapes = await page.evaluate(async () => {
@@ -300,7 +300,7 @@ test('rhythm: a strumming pattern in sixteenths', async ({ page }) => {
   await expect(slots).toHaveCount(16);
   await expect(lane).toHaveCount(16);
   await expect(page.locator('#strumEdit .count')).toHaveText([...'1e&a2e&a3e&a4e&a']);
-  await expect(page.locator('#rhythmPattern')).toHaveValue('custom');
+  await expect(page.locator('#rhythmPattern')).toHaveText('Custom');
   await expect(page.locator('#bpmValue')).toHaveText('70 bpm');
   await expect(page.locator('#bpmUp'), 'as fast as sixteenths can be heard').toBeDisabled();
 
@@ -345,13 +345,65 @@ test('rhythm: a pattern of your own saved in eighths loads as it was', async ({ 
   const customPattern: Slot[] = ['D', null, null, 'U', 'D', null, null, 'U'];
   await page.addInitScript(seed, { progression: 'pop', pattern: 'custom', customPattern, bpm: 120 });
   await page.goto('/#rhythm');
-  await expect(page.locator('#rhythmPattern')).toHaveValue('custom');
+  await expect(page.locator('#rhythmPattern')).toHaveText('Custom');
   await expect(page.locator('#gridSeg [aria-pressed="true"]')).toHaveText('Eighths');
   await expect(page.locator('#bpmValue')).toHaveText('120 bpm');
   await expect(page.locator('#rhythmLane li')).toHaveCount(8);
   await expect(page.locator('#rhythmLane .strum')).toHaveCount(4);
   await expect(page.locator('#strumEdit .count')).toHaveText([...'1&2&3&4&']);
   await expect(page.locator('#strumEdit button').nth(3)).toHaveAccessibleName('2 and: up');
+});
+
+test('rhythm: the strumming pattern is picked from its list by keyboard, and Space there starts no run', async ({ page }) => {
+  await page.addInitScript(seed, { progression: 'pop', pattern: 'quarters', repeats: 1 });
+  await page.goto('/#rhythm');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  const pattern = page.locator('#rhythmPattern');
+  const list = page.locator('#rhythmPatternList');
+  const rows = list.locator('.dropdown-pick');
+  await expect(pattern).toHaveAccessibleName('Strumming Quarter notes');
+
+  // Down opens the list on the pattern played. The arrows, Home and End move through it, round its ends.
+  await pattern.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(list).toBeVisible();
+  await expect(rows).toHaveText(['Whole notes', 'Quarter notes', 'Eighth notes', 'D · DU · UDU', 'D · D · DU · D', 'Custom']);
+  await expect(rows.nth(1), 'the pattern played has the focus').toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(rows.nth(2)).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(rows.last()).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(rows.first(), 'down from the last row is the first').toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(rows.last()).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(rows.first()).toBeFocused();
+
+  // Escape closes it and changes nothing. Enter picks, closes it and gives the button its focus back.
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
+  await expect(pattern).toBeFocused();
+  await expect(pattern).toHaveText('Quarter notes');
+  await page.keyboard.press('ArrowDown');
+  await expect(rows.nth(1)).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(rows.nth(2)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(list).toBeHidden();
+  await expect(pattern).toBeFocused();
+  await expect(pattern).toHaveText('Eighth notes');
+  await expect(page.locator('#rhythmLane .strum')).toHaveCount(8);
+
+  // Space on the button opens the list, and Space on a row picks it: neither starts a run.
+  await page.keyboard.press('Space');
+  await expect(list).toBeVisible();
+  await expect(rows.nth(2)).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Space');
+  await expect(list).toBeHidden();
+  await expect(pattern).toHaveText('Quarter notes');
+  await expect(page.locator('#rhythmStart')).toContainText('Start');
 });
 
 test('rhythm: sixteenths fit a phone, in two rows of eight', async ({ page }) => {

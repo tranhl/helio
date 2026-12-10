@@ -120,10 +120,10 @@
       </div>
     </div>
     <div id="tunerMicOn" class="tuner-mic-on" hidden={mic.state !== 'on'}>
-      <label class="row">
-        <span class="row-label">Input</span>
-        <DevicePicker id="tunerDevice" />
-      </label>
+      <div class="row">
+        <span class="row-label" id="tunerDeviceLabel">Input</span>
+        <DevicePicker id="tunerDevice" labelledby="tunerDeviceLabel" />
+      </div>
       <div class="row">
         <span class="row-label">Level</span>
         <div class="meter" title="Input level. Below the line counts as silence.">

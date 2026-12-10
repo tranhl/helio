@@ -15,6 +15,7 @@
   import { ladder } from '../today/ladder.svelte.ts';
   import { navigation } from '../app/navigation.svelte.ts';
   import { FINGERS, isSimple, onOneString, shapeName, simplePattern, SIMPLE_ORDERS, spiderFingers } from '../today/exercises.ts';
+  import Dropdown from '../common/Dropdown.svelte';
   import Icon from '../common/Icon.svelte';
   import Legend from '../common/Legend.svelte';
   import PatternPanel from './PatternPanel.svelte';
@@ -24,7 +25,7 @@
   import StartIcon from '../common/StartIcon.svelte';
   import WalkNeck from '../today/WalkNeck.svelte';
   import { showWhole } from '../common/in-view.ts';
-  import type { FingerOrder, NoteValue, SpiderPattern, SpiderShape } from '../today/today.types.ts';
+  import type { FingerOrder, SpiderPattern, SpiderShape } from '../today/today.types.ts';
 
   const runner = drills.runner;
   const run = $derived(drills.run);
@@ -160,11 +161,14 @@
       </div>
       <div class="control">
         <span class="field-label" id="drillsNotesLabel">Notes to a click</span>
-        <select id="drillsNotes" aria-labelledby="drillsNotesLabel" value={drills.picks.notes} disabled={running} onchange={(e) => drills.set({ notes: e.currentTarget.value as NoteValue })}>
-          {#each NOTE_VALUES as value (value)}
-            <option {value}>{value[0].toUpperCase() + value.slice(1)}</option>
-          {/each}
-        </select>
+        <Dropdown
+          id="drillsNotes"
+          labelledby="drillsNotesLabel"
+          value={drills.picks.notes}
+          options={NOTE_VALUES.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))}
+          disabled={running}
+          onpick={(notes) => drills.set({ notes })}
+        />
       </div>
       <div class="control drills-tempo">
         <span class="field-label" id="drillsTempoLabel">Tempo<span class="drills-tempo-note" class:off={!climbing} id="drillsTempoNote">{' · on the ladder'}</span></span>

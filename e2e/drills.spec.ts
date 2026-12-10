@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.ts';
+import { test, expect, choose } from './fixtures.ts';
 import type { TimingPlan } from '../src/today/timing.types.ts';
 
 declare global {
@@ -21,7 +21,7 @@ test('drills: the spider walk in the order and from the fret picked climbs its o
 
   // From fret 5 in eighths, each order is on the rung Today's spider walk climbs.
   await expect(fret, 'where Drills starts').toHaveText('Fret 5');
-  await page.locator('#drillsNotes').selectOption('eighths');
+  await choose(page.locator('#drillsNotes'), 'Eighths');
   await pattern.getByRole('button', { name: '1 3 2 4' }).click();
   await expect(page.locator('#drillsTempo')).toContainText('88 bpm');
 
@@ -92,7 +92,7 @@ test('drills: the spider walk in the order and from the fret picked climbs its o
   await page.reload();
   await expect(pattern.getByRole('button', { name: '1 4 2 3' })).toHaveAttribute('aria-pressed', 'true');
   await expect(fret).toHaveText('Fret 9');
-  await expect(page.locator('#drillsNotes')).toHaveValue('eighths');
+  await expect(page.locator('#drillsNotes')).toHaveText('Eighths');
   await page.goto('/#today');
   await expect(page.locator('#activityTitle')).toHaveText('1 activity in the last year');
 });
@@ -107,7 +107,7 @@ test('drills: the tempo is set by hand; with the ladder off, runs are played at 
   const ladderOn = page.getByRole('switch', { name: 'Tempo ladder' });
   const onLadder = page.locator('#drillsTempoNote');
   const rung = page.locator('#drillsLadders button', { hasText: '1 2 3 4 Today fret 5 · eighths' });
-  await page.locator('#drillsNotes').selectOption('eighths');
+  await choose(page.locator('#drillsNotes'), 'Eighths');
   await expect(ladderOn).toBeChecked();
   await expect(tempo).toHaveText('100 bpm');
   await expect(onLadder, 'on the ladder, the tempo moves between runs').toBeVisible();
@@ -181,14 +181,14 @@ test('drills: the walk is played in the note value picked, quarters to start wit
   const ladders = page.locator('#drillsLadders button');
 
   // Quarters to start with, a rung of their own, listed beside the one in eighths and marked as the one picked.
-  await expect(notes).toHaveValue('quarters');
+  await expect(notes).toHaveText('Quarters');
   await expect(meter).toHaveText('152 bpm · quarters · 44 notes');
   await expect(tempo).toHaveText('152 bpm');
   await expect(ladders).toHaveText(['1 2 3 4 fret 5 · quarters 152 bpm', '1 2 3 4 Today fret 5 · eighths 100 bpm']);
   await expect(ladders.first()).toHaveAttribute('aria-pressed', 'true');
-  await notes.selectOption('eighths');
+  await choose(notes, 'Eighths');
   await expect(meter).toHaveText('100 bpm · eighths · 44 notes');
-  await notes.selectOption('quarters');
+  await choose(notes, 'Quarters');
 
   // A note to each click, played clean: a step up.
   await page.evaluate(async () => {
@@ -216,11 +216,11 @@ test('drills: the walk is played in the note value picked, quarters to start wit
   await expect(tempo).toHaveText('156 bpm');
 
   // Eighths haven't moved; the note value picked is kept.
-  await notes.selectOption('eighths');
+  await choose(notes, 'Eighths');
   await expect(tempo).toHaveText('100 bpm');
   await page.reload();
   await expect(page.locator('#micBadge')).toHaveText('Listening');
-  await expect(notes).toHaveValue('eighths');
+  await expect(notes).toHaveText('Eighths');
   await expect(tempo).toHaveText('100 bpm');
 });
 
@@ -256,7 +256,7 @@ test('drills: beside the walk, the ladders climbed and the one picked, marked; p
   await expect(rungs).toHaveText(['68 bpm', '64 bpm', '60 bpm']);
   await page.locator('#drillsPattern').getByRole('button', { name: '1 4 2 3' }).click();
   await page.locator('#drillsFretDown').click();
-  await page.locator('#drillsNotes').selectOption('sixteenths');
+  await choose(page.locator('#drillsNotes'), 'Sixteenths');
   await expect(ladders).toHaveText(['1 2 3 4 fret 5 · quarters 64 bpm', '1 4 2 3 fret 4 · sixteenths 60 bpm']);
   await expect(picked).toHaveText('1 4 2 3 fret 4 · sixteenths 60 bpm');
   await faster.click();
@@ -266,7 +266,7 @@ test('drills: beside the walk, the ladders climbed and the one picked, marked; p
   await ladders.first().click();
   await expect(page.locator('#drillsPattern button[aria-pressed="true"]')).toHaveText('1 2 3 4');
   await expect(page.locator('#drillsFret')).toHaveText('Fret 5');
-  await expect(page.locator('#drillsNotes')).toHaveValue('quarters');
+  await expect(page.locator('#drillsNotes')).toHaveText('Quarters');
   await expect(page.locator('#drillsTempo')).toHaveText('64 bpm');
   await expect(picked).toHaveText('1 2 3 4 fret 5 · quarters 64 bpm');
   await expect(ladders).toHaveText(['1 2 3 4 fret 5 · quarters 64 bpm', '1 4 2 3 fret 4 · sixteenths 68 bpm']);
@@ -358,7 +358,7 @@ test('drills: an order of your own, tapped on the dots after Custom…, is playe
   await page.locator('#drillsShape').getByRole('button', { name: 'Two strings' }).click();
   const order = page.locator('#drillsOrder');
   const list = page.locator('#drillsOrderList');
-  const picks = list.locator('.order-pick');
+  const picks = list.locator('.dropdown-pick');
   const squares = page.locator('#drillsShapeNeck');
   const hint = page.locator('#drillsShapeHint');
   const where = page.locator('#drillsWhere');
@@ -435,7 +435,7 @@ test('drills: reversed or mirrored, the way back up changes; a walk across strin
   await page.goto('/#drills');
   await expect(page.locator('#micBadge')).toHaveText('Listening');
   await page.locator('#drillsMode').getByRole('button', { name: 'Advanced' }).click();
-  await page.locator('#drillsNotes').selectOption('eighths');
+  await choose(page.locator('#drillsNotes'), 'Eighths');
   const reverse = page.locator('label.switch', { has: page.locator('#drillsReverse') });
   const mirror = page.locator('label.switch', { has: page.locator('#drillsMirror') });
   const where = page.locator('#drillsWhere');

@@ -1,4 +1,5 @@
 import { test as base, expect } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { installFakeMic } from './fake-mic.ts';
 import type { FakeStrumOptions } from './fake-mic.types.ts';
 import type { TestFixtures } from './fixtures.types.ts';
@@ -57,5 +58,11 @@ export const test = base.extend<TestFixtures>({
     });
   },
 });
+
+/** Picks the row named `name` from a dropdown (Dropdown.svelte), as a player does: opens its list, then clicks the row. */
+export async function choose(dropdown: Locator, name: string) {
+  await dropdown.click();
+  await dropdown.page().locator(`#${await dropdown.getAttribute('aria-controls')}`).getByRole('button', { name, exact: true }).click();
+}
 
 export { expect };

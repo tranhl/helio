@@ -227,7 +227,7 @@ The frame tests check that frames are counted on by the audio they share, whatev
 
 ## End-to-end tests
 
-The tests drive the real app in Chromium. `e2e/fake-mic.ts` replaces the microphone: `getUserMedia` returns a stream that the test plays synthesized strums into.
+The tests drive the real app in Chromium. `e2e/fake-mic.ts` replaces the microphone: `getUserMedia` returns a stream that the test plays synthesized strums into, and it's the one input listed. `choose()` in `e2e/fixtures.ts` picks from a dropdown as a player does: it opens the list and clicks the row.
 
 ### The intro and the microphone (`intro.spec.ts`)
 
@@ -246,6 +246,7 @@ The tests drive the real app in Chromium. `e2e/fake-mic.ts` replaces the microph
 - A run counts down 3 seconds before the first chord, with the seconds left on the Start button and the bar along the stage draining.
 - In Challenge mode, chords played in time are scored right. Chords that time out count as the whole limit (*misses count as 1.0 s*).
 - `Space` starts and stops a run, and `T` opens and closes the tuner, but not while Settings is open.
+- The microphone's **Input** in Settings opens its list over Settings, whole and the input in use marked. `Escape` closes the list, and only the next `Escape` closes Settings.
 - Challenges are shuffled or in the order picked.
 - The side panels fold away, and stay folded after a reload.
 - The screen is kept awake as the app loads. **Keep awake** turned off in Settings lets it go, and stays off after a reload.
@@ -272,6 +273,7 @@ The tests drive the real app in Chromium. `e2e/fake-mic.ts` replaces the microph
 - **Legend** on the stage is hidden until pressed. Escape closes it and gives the button back its focus. Space on the button opens it without starting a run. A run goes on with it open. The progression's chord names keep their case.
 - The count-in counts down its clicks.
 - Switching views stops a run. The view menu works by mouse and keyboard. The tuner button opens the tuner and closes it back to that view.
+- The strumming pattern is picked from its list by keyboard: `↓` opens it on the pattern played, the arrows, `Home` and `End` move through it and round its ends, `Escape` closes it, and `Enter` picks. `Space` opens the list and picks a row, and starts no run.
 
 ### Learn (`learn.spec.ts`, `scale.spec.ts`)
 
@@ -326,6 +328,7 @@ On a touch screen 320, 390 and 768 px wide, and on a phone on its side:
 - The open view menu is on screen. So is Settings, and its content doesn't scroll sideways.
 - With the last setting brought into view, **Close** is still on screen: only the content of Settings scrolls.
 - Drills' pattern editor, open, doesn't scroll sideways. Its shapes, the squares of its neck, **Basic** and **Advanced**, **Preview**, **Order**, and each row of the open list and its **X** are at least 44 px each way. The open list is on screen. **Preview**, tapped with the stage scrolled away, brings the neck back into view.
+- Every other dropdown, and each row of its open list, is at least 44 px each way too: **Notes to a click**, **Progression**, **Strumming**, a bar's chord, and **Input** in the tuner and in Settings. Each open list is on screen with the row picked in view, and the page doesn't scroll sideways.
 
 On a phone on its side, 844 and 667 px wide, and on a phone 320 px wide, a run under way has its whole stage on screen. The test doesn't scroll: **Start** brings the stage into view.
 

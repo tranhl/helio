@@ -228,7 +228,7 @@
   margin-top: auto;
 }
 
-.rhythm-view .controls select {
+.rhythm-view .controls .dropdown-btn {
   min-width: 190px;
 }
 
@@ -367,7 +367,7 @@
   counter-reset: bar;
 }
 
-.bar-edit li {
+.bar-edit > li {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -376,7 +376,7 @@
   counter-increment: bar;
 }
 
-.bar-edit li::before {
+.bar-edit > li::before {
   content: counter(bar);
   font-size: 11px;
   font-weight: 650;
@@ -384,9 +384,11 @@
   min-width: 1.2em;
 }
 
-.bar-edit select {
+/* As wide as the longest chord name, five letters, so a bar keeps its width whatever its chord. */
+.bar-edit .dropdown-btn {
+  gap: 6px;
   height: 32px;
-  min-width: 0;
+  min-width: calc(5ch + 28px);
   padding: 0 4px;
   border: 0;
   background: transparent;
@@ -646,7 +648,7 @@
   }
 }
 
-/* A touch screen: a bar's remove button a fingertip's size (its select is, by controls.css). */
+/* A touch screen: a bar's remove button a fingertip's size, as its dropdown is. */
 @media (pointer: coarse) {
   .bar-remove {
     min-width: 44px;

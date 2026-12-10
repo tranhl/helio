@@ -578,8 +578,9 @@ Some browsers can't keep the screen awake. There the switch is off, and the line
 | `→` | Skip the chord | Chords, in Practice mode |
 | `↑` `↓` | Time per chord, ±0.5 s. Hold `Shift` for ±1 s. | Chords, in Challenge mode |
 | `↓` on the view menu, then `↑` `↓` and `Enter` | Open the menu and pick a view | The view menu |
-| `↓` on **Order**, then `↑` `↓`, `Home` `End` and `Enter` | Open the list and pick an order. `→` reaches a saved order's **X**, and `←` goes back. | Drills, under **Advanced** |
-| `Escape` | Close the **Order** list, or stop entering an order on the dots | Drills, under **Advanced** |
+| `↓` on a dropdown, then `↑` `↓`, `Home` `End` and `Enter` | Open its list and pick from it. In the **Order** list, `→` reaches a saved order's **X**, and `←` goes back. | Every dropdown: **Notes to a click** and **Order** in Drills, **Progression**, **Strumming** and each bar's chord in Rhythm, and **Input** in Settings, the intro and the tuner |
+| `Escape` | Close a dropdown's list. In Settings, the next `Escape` closes Settings. | Every dropdown |
+| `Escape` | Stop entering an order on the dots | Drills, under **Advanced** |
 | `Escape` | Skip the intro | The intro |
 
 `Space` and `T` do nothing while Settings is open.

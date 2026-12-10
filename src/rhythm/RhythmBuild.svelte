@@ -4,11 +4,13 @@
   import { CATEGORIES, CHORDS } from '../common/chords/chords.ts';
   import { EIGHTHS, MAX_BARS, SIXTEENTHS } from './rhythm.ts';
   import { rhythm } from './rhythm.svelte.ts';
+  import Dropdown from '../common/Dropdown.svelte';
   import Segmented from '../common/Segmented.svelte';
   import Icon from '../common/Icon.svelte';
   import { counts, slotIcon, slotLabel } from './text.ts';
 
-  const GROUPS = CATEGORIES.map((category) => ({ ...category, chords: CHORDS.filter((c) => c.category === category.id) }));
+  // Each chord under its kind, as a select's optgroups.
+  const CHORD_OPTIONS = CATEGORIES.flatMap(({ id, label }) => CHORDS.filter((c) => c.category === id).map((chord) => ({ value: chord.id, label: chord.name, group: label })));
   const GRID_OPTIONS = [
     { value: EIGHTHS, label: 'Eighths' },
     { value: SIXTEENTHS, label: 'Sixteenths' },
@@ -22,8 +24,8 @@
   /** Keeps focus in the list after a bar comes or goes. */
   async function focusBar(index: number) {
     await tick();
-    const selects = list.querySelectorAll('select');
-    selects[Math.min(index, selects.length - 1)]?.focus();
+    const dropdowns = list.querySelectorAll<HTMLButtonElement>('.dropdown-btn');
+    dropdowns[Math.min(index, dropdowns.length - 1)]?.focus();
   }
 
   function removeBar(index: number) {
@@ -49,23 +51,15 @@
     <ol class="bar-edit" id="barEdit" aria-labelledby="barEditLabel" bind:this={list}>
       {#each chords as id, i (i)}
         <li data-bar={i}>
-          <select
-            aria-label="Bar {i + 1}"
+          <span id="barChord{i + 1}Label" hidden>Bar {i + 1}</span>
+          <Dropdown
+            id="barChord{i + 1}"
+            labelledby="barChord{i + 1}Label"
             value={id}
+            options={CHORD_OPTIONS}
             disabled={rhythm.running}
-            onchange={(e) => {
-              const chord = e.currentTarget.value;
-              rhythm.editProgression((bars) => (bars[i] = chord));
-            }}
-          >
-            {#each GROUPS as group (group.id)}
-              <optgroup label={group.label}>
-                {#each group.chords as chord (chord.id)}
-                  <option value={chord.id}>{chord.name}</option>
-                {/each}
-              </optgroup>
-            {/each}
-          </select><button
+            onpick={(chord) => rhythm.editProgression((bars) => (bars[i] = chord))}
+          /><button
             type="button"
             class="bar-remove"
             aria-label="Remove bar {i + 1}"

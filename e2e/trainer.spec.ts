@@ -116,6 +116,32 @@ test('Space starts and stops a run, but not while Settings is open', async ({ pa
   await expect(page.locator('#settingsDialog')).toBeHidden();
 });
 
+test("Settings' input opens its list over Settings, whole; Escape closes the list, and only the next one Settings", async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  await page.locator('#settingsBtn').click();
+  const dialog = page.locator('#settingsDialog');
+  const input = page.locator('#micDevice');
+  const list = page.locator('#micDeviceList');
+  await expect(input).toHaveAccessibleName('Input Fake microphone');
+  await input.click();
+  await expect(list).toBeVisible();
+  await expect(list.locator('[aria-pressed="true"]')).toHaveText('Fake microphone');
+  await expect(list).toBeInViewport({ ratio: 1 });
+  const corners = await list.evaluate((el) => {
+    const { left, top, right, bottom } = el.getBoundingClientRect();
+    return [[left + 2, top + 2], [right - 2, top + 2], [left + 2, bottom - 2], [right - 2, bottom - 2]].map(([x, y]) => el.contains(document.elementFromPoint(x, y)));
+  });
+  expect(corners, 'nothing of Settings is drawn over the list, or cuts it off').toEqual([true, true, true, true]);
+
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
+  await expect(dialog, 'the first Escape closes only the list').toBeVisible();
+  await expect(input).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
 test('T opens the tuner from any view and closes it back, but not while Settings is open', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#micBadge')).toHaveText('Listening');

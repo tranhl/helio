@@ -137,8 +137,9 @@ src/app/                    the shell around the views
   export.svelte.ts          Export: everything the browser keeps, as one JSON file
 src/common/                 what every feature uses
   base.css                  colours, resets and type
-  cards.css, controls.css   cards; buttons, switches, steppers and selects
+  cards.css, controls.css   cards; buttons, switches, steppers and dropdowns
   Segmented.svelte          a row of options, one picked
+  Dropdown.svelte           a button naming the value picked, and the list it opens: the app's one dropdown
   Icon.svelte, icons.ts      the icons drawn in or beside text (check, cross, gear, arrows…), by name
   IconText.svelte           a line of text with the icons it names in braces drawn in place
   Check.svelte, Logo.svelte the check mark and the logo

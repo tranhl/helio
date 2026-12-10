@@ -39,6 +39,25 @@ async function expectOnScreen(locator: Locator, width: number, what: string) {
   expect(right, `${what} ends on screen`).toBeLessThanOrEqual(width);
 }
 
+/** Expects each element a fingertip, 44 px, each way. */
+async function fingertip(locator: Locator, what: string) {
+  for (const one of await locator.all()) {
+    const { width, height } = await box(one);
+    expect(width, `${what} is a fingertip wide`).toBeGreaterThanOrEqual(44);
+    expect(height, `${what} is a fingertip tall`).toBeGreaterThanOrEqual(44);
+  }
+}
+
+// Each dropdown but Drills' Order (see its own test below), by where it is.
+const DROPDOWNS = [
+  { hash: '#drills', id: 'drillsNotes', what: 'notes to a click' },
+  { hash: '#rhythm', id: 'rhythmProgression', what: 'the progression' },
+  { hash: '#rhythm', id: 'rhythmPattern', what: 'the strumming' },
+  { hash: '#rhythm', id: 'barChord1', what: "a bar's chord" },
+  { hash: '#tuner', id: 'tunerDevice', what: "the tuner's input" },
+  { hash: '#', id: 'micDevice', what: "Settings' input", settings: true },
+];
+
 for (const screen of SCREENS) {
   test.describe(`on ${screen.name} (${screen.width} x ${screen.height})`, () => {
     test.use({ viewport: { width: screen.width, height: screen.height }, hasTouch: true, isMobile: true });
@@ -90,13 +109,6 @@ for (const screen of SCREENS) {
       await page.goto('/#drills');
       await expect(page.locator('#drillsPatternPanel')).toBeVisible();
       await expect.poll(() => sideways(page), "the editor doesn't scroll sideways").toBe(0);
-      const fingertip = async (locator: Locator, what: string) => {
-        for (const one of await locator.all()) {
-          const { width, height } = await box(one);
-          expect(width, `${what} is a fingertip wide`).toBeGreaterThanOrEqual(44);
-          expect(height, `${what} is a fingertip tall`).toBeGreaterThanOrEqual(44);
-        }
-      };
       await fingertip(page.locator('#drillsView .drills-ladder label.switch'), "the tempo ladder's switch");
       await fingertip(page.locator('#drillsLadderInfo'), "the tempo ladder's explainer");
       await fingertip(page.locator('#drillsMode button'), 'Basic or Advanced');
@@ -121,6 +133,25 @@ for (const screen of SCREENS) {
       await expect(page.locator('#drillsNeck'), 'the neck, whole, for the preview').toBeInViewport({ ratio: 1 });
       await preview.tap();
       await expect(preview).toHaveText('Preview');
+    });
+
+    test('every other dropdown and the rows of its open list are a fingertip each way, and the list is on screen', async ({ page }) => {
+      for (const { hash, id, what, settings } of DROPDOWNS) {
+        await page.goto(`/${hash}`);
+        await expect(page.locator('#micBadge')).toHaveText('Listening');
+        if (settings) await page.locator('#settingsBtn').tap();
+        const dropdown = page.locator(`#${id}`);
+        const list = page.locator(`#${id}List`);
+        await fingertip(dropdown, what);
+        await dropdown.tap();
+        await expect(list).toBeVisible();
+        await expectOnScreen(list, screen.width, `the open list of ${what}`);
+        await expect(list.locator('[aria-pressed="true"]'), `the open list of ${what} marks the one picked`).toBeInViewport({ ratio: 1 });
+        await fingertip(list.locator('button'), `a row of the list of ${what}`);
+        await expect.poll(() => sideways(page), `the open list of ${what} doesn't scroll the page sideways`).toBe(0);
+        await dropdown.tap();
+        await expect(list).toBeHidden();
+      }
     });
   });
 }

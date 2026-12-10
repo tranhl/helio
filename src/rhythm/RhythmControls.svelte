@@ -4,34 +4,36 @@
   import { REPEAT_OPTIONS, clampBpm } from '../settings/settings.ts';
   import { rhythm } from './rhythm.svelte.ts';
   import { settings } from '../settings/settings.svelte.ts';
+  import Dropdown from '../common/Dropdown.svelte';
   import Segmented from '../common/Segmented.svelte';
 
-  const custom = { id: CUSTOM, label: 'Custom' };
+  // A dropdown's rows: the presets, then Custom.
+  const options = (presets: { id: string; label: string }[]) => [...presets, { id: CUSTOM, label: 'Custom' }].map(({ id, label }) => ({ value: id, label }));
   const REPEATS = REPEAT_OPTIONS.map((n) => ({ value: n, label: `${n}×` }));
 </script>
 
 <section class="controls card" aria-label="Rhythm settings">
   <div class="control">
     <span class="field-label" id="rhythmProgressionLabel">Progression</span>
-    <select
+    <Dropdown
       id="rhythmProgression"
-      aria-labelledby="rhythmProgressionLabel"
+      labelledby="rhythmProgressionLabel"
       value={settings.progression}
+      options={options(PROGRESSIONS)}
       disabled={rhythm.running}
-      onchange={(e) => rhythm.set('progression', e.currentTarget.value)}
-    >
-      {#each [...PROGRESSIONS, custom] as option (option.id)}
-        <option value={option.id}>{option.label}</option>
-      {/each}
-    </select>
+      onpick={(id) => rhythm.set('progression', id)}
+    />
   </div>
   <div class="control">
     <span class="field-label" id="rhythmPatternLabel">Strumming</span>
-    <select id="rhythmPattern" aria-labelledby="rhythmPatternLabel" value={settings.pattern} disabled={rhythm.running} onchange={(e) => rhythm.set('pattern', e.currentTarget.value)}>
-      {#each [...PATTERNS, custom] as option (option.id)}
-        <option value={option.id}>{option.label}</option>
-      {/each}
-    </select>
+    <Dropdown
+      id="rhythmPattern"
+      labelledby="rhythmPatternLabel"
+      value={settings.pattern}
+      options={options(PATTERNS)}
+      disabled={rhythm.running}
+      onpick={(id) => rhythm.set('pattern', id)}
+    />
   </div>
   <div class="control">
     <span class="field-label" id="bpmLabel">Tempo</span>

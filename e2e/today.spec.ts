@@ -41,7 +41,7 @@ test('today: the Drills block plays the spider walk in Drills, climbing the ladd
   await expect(page.locator('#drillsPattern button[aria-pressed="true"]'), "the whole pattern is Today's: on one string, plain").toHaveText([...pattern].join(' '));
   await expect(page.locator('#drillsWhere')).toHaveText(`Spider walk · ${[...pattern].join(' ')} · from fret 5`);
   await expect(page.locator('#drillsFret')).toHaveText('Fret 5');
-  await expect(page.locator('#drillsNotes'), "Today's walk is in eighths").toHaveValue('eighths');
+  await expect(page.locator('#drillsNotes'), "Today's walk is in eighths").toHaveText('Eighths');
   await expect(page.locator('#drillsTempo')).toHaveText('120 bpm');
   // On the neck: every note but the high e's is played on the way up and again, on the same fret, on the way back, the second waiting behind the first.
   await expect(page.locator('#drillsNeck .walk-dot')).toHaveCount(44);

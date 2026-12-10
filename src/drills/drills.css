@@ -330,22 +330,6 @@
   cursor: default;
 }
 
-.order-btn .chevron {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-  transition: transform 120ms;
-}
-
-.order-btn[aria-expanded='true'] .chevron {
-  transform: rotate(180deg);
-}
-
 /* A pattern the buttons don't play, picked under Advanced: said quietly beside the label, none of the buttons pressed. */
 .drills-pattern-note {
   color: var(--faint);
@@ -530,123 +514,6 @@
   cursor: default;
 }
 
-/* The order: a button naming it, as the view menu's does; its list opens under it. */
-.order-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  align-self: flex-start;
-  min-width: 160px;
-  height: 40px;
-  padding: 0 12px;
-  background: var(--surface-2);
-  border: 2px solid var(--border);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-
-.order-btn[aria-expanded='true'] {
-  border-color: var(--text);
-}
-
-.order-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-@media (hover: hover) {
-  .order-btn:not(:disabled):hover {
-    border-color: var(--text);
-  }
-}
-
-/* In the top layer, placed by OrderMenu.svelte (see legend.ts), drawn as the view menu is. */
-.order-list {
-  position: absolute;
-  inset: auto;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  background: var(--surface);
-  border: 2px solid var(--text);
-  box-shadow: var(--lift-accent);
-  color: var(--text);
-}
-
-.order-list ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.order-list li {
-  display: flex;
-}
-
-.order-list li + li {
-  border-top: 2px solid var(--border);
-}
-
-.order-list button {
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-}
-
-/* Each order, the one played marked as the view menu marks its view. */
-.order-pick {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 16px 1fr;
-  column-gap: 8px;
-  align-items: center;
-  padding: 9px 12px 9px 8px;
-  font-weight: 700;
-  text-align: left;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.order-pick::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  justify-self: center;
-}
-
-.order-pick[aria-pressed='true']::before {
-  background: var(--accent);
-}
-
-.order-remove {
-  flex: none;
-  width: 40px;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-}
-
-.order-remove .icon {
-  width: 12px;
-  height: 12px;
-}
-
-.order-list button:focus-visible {
-  background: var(--text);
-  color: var(--bg);
-  outline: none;
-}
-
-@media (hover: hover) {
-  .order-list button:hover {
-    background: var(--text);
-    color: var(--bg);
-  }
-}
-
 /* A ladder's shape in its row: a dot for each finger on its string, in a grid of faint ones. */
 .shape-mark {
   display: inline-grid;
@@ -665,9 +532,8 @@
   background: currentColor;
 }
 
-/* A touch screen: the editor's squares and its list's rows a fingertip each way. */
+/* A touch screen: the editor's squares a fingertip each way. */
 @media (pointer: coarse) {
-  .order-btn,
   .drills-preview {
     height: 48px;
   }
@@ -680,14 +546,5 @@
 
   .shape-neck {
     grid-template-rows: auto repeat(4, 46px) auto;
-  }
-
-  .order-pick,
-  .order-remove {
-    min-height: 44px;
-  }
-
-  .order-remove {
-    width: 48px;
   }
 }

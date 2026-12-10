@@ -155,7 +155,7 @@
     if (!(event.target instanceof Element && event.target.closest('button, label.switch'))) return;
     setTimeout(() => {
       const active = document.activeElement;
-      if (active?.closest('#viewMenu, #drillsOrderList')) return; // an open menu keeps focus
+      if (active?.closest('#viewMenu, .dropdown-list')) return; // an open menu or dropdown keeps focus
       if (active instanceof HTMLButtonElement || (active instanceof HTMLInputElement && active.type === 'checkbox')) active.blur();
     }, 0);
   }

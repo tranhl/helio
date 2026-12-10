@@ -1,8 +1,7 @@
-/* Buttons, switches, steppers, segmented controls and selects, and the controls cards. */
+/* Buttons, switches, steppers, segmented controls and dropdowns, and the controls cards. */
 
 button,
-input,
-select {
+input {
   font: inherit;
   color: inherit;
 }
@@ -12,7 +11,6 @@ a,
 button,
 input,
 label,
-select,
 summary {
   touch-action: manipulation;
 }
@@ -119,8 +117,7 @@ summary {
 }
 
 .control .segmented,
-.control .stepper,
-.control select {
+.control .stepper {
   height: 40px;
 }
 
@@ -498,13 +495,161 @@ input[type='range']::-moz-range-thumb {
   font-variant-numeric: tabular-nums;
 }
 
-select {
-  flex: 1;
-  min-width: 0;
+/* A dropdown (Dropdown.svelte): a button naming the value picked, as the view menu's does; its list opens under it. */
+.dropdown-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  align-self: flex-start;
+  min-width: 160px;
+  height: 40px;
+  padding: 0 12px;
   background: var(--surface-2);
   border: 2px solid var(--border);
-  padding: 6px 8px;
-  font-weight: 600;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+/* Words too long for the button end in an ellipsis: the list shows them whole. */
+.dropdown-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Beside a row's label, it takes the rest of the row. */
+.row .dropdown-btn {
+  flex: 1;
+  min-width: 0;
+}
+
+.dropdown-btn .chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  transition: transform 120ms;
+}
+
+.dropdown-btn[aria-expanded='true'] {
+  border-color: var(--text);
+}
+
+.dropdown-btn[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.dropdown-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .dropdown-btn:not(:disabled):hover {
+    border-color: var(--text);
+  }
+}
+
+/* In the top layer, placed by Dropdown.svelte (see legend.ts), drawn as the view menu is, and never wider than the screen. */
+.dropdown-list {
+  position: absolute;
+  inset: auto;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 2px solid var(--text);
+  box-shadow: var(--lift-accent);
+  color: var(--text);
+}
+
+.dropdown-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dropdown-list li {
+  display: flex;
+}
+
+.dropdown-list li + li,
+.dropdown-list ul + .dropdown-group {
+  border-top: 2px solid var(--border);
+}
+
+/* A heading over the rows of one kind, as a select's optgroup, in line with the rows' words. */
+.dropdown-group {
+  margin: 0;
+  padding: 10px 12px 4px 32px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dropdown-list button {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* Each row, the one picked marked as the view menu marks its view. */
+.dropdown-pick {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  column-gap: 8px;
+  align-items: center;
+  padding: 9px 12px 9px 8px;
+  font-weight: 700;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.dropdown-pick::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  justify-self: center;
+}
+
+.dropdown-pick[aria-pressed='true']::before {
+  background: var(--accent);
+}
+
+.dropdown-remove {
+  flex: none;
+  width: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.dropdown-remove .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.dropdown-list button:focus-visible {
+  background: var(--text);
+  color: var(--bg);
+  outline: none;
+}
+
+@media (hover: hover) {
+  .dropdown-list button:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
 }
 
 .stepper {
@@ -559,13 +704,10 @@ select {
   }
 }
 
-/*
- * A touch screen: every control at least 44 px each way, a fingertip's size, and a field's text
- * at 16 px, below which iOS zooms the page in when the field is tapped.
- */
+/* A touch screen: every control at least 44 px each way, a fingertip's size. */
 @media (pointer: coarse) {
   .btn,
-  select {
+  .dropdown-btn {
     min-height: 44px;
   }
 
@@ -581,13 +723,18 @@ select {
   /* A row of controls lines up at the height of one with a border round 44 px buttons. */
   .control .segmented,
   .control .stepper,
-  .control select,
+  .control .dropdown-btn,
   .toggles {
     height: 48px;
   }
 
-  select {
-    font-size: 16px;
+  .dropdown-pick,
+  .dropdown-remove {
+    min-height: 44px;
+  }
+
+  .dropdown-remove {
+    width: 48px;
   }
 
   .switch,

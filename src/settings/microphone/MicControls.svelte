@@ -13,10 +13,10 @@
 </script>
 
 <div class="mic-controls">
-  <label class="row">
-    <span class="row-label">Input</span>
-    <DevicePicker id="{prefix}Device" />
-  </label>
+  <div class="row">
+    <span class="row-label" id="{prefix}DeviceLabel">Input</span>
+    <DevicePicker id="{prefix}Device" labelledby="{prefix}DeviceLabel" />
+  </div>
 
   <div class="meter-wrap">
     <div class="meter" title="Input level (guitar range)">
