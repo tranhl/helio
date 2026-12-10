@@ -87,7 +87,8 @@ test('sync: Drills shows its count-in, and each note as it comes due, on the ref
   await page.goto('/#drills');
   await expect(page.locator('#micBadge')).toHaveText('Listening');
   await page.keyboard.press('Space');
-  await expect(page.locator('#drillsWhere')).toHaveText(/^Note 7 /, { timeout: 8_000 });
+  // Note 7 or any after it: at two notes a second, a look can fall either side of one.
+  await expect(page.locator('#drillsWhere')).toHaveText(/^Note (?:[7-9]|\d\d) /, { timeout: 8_000 });
   await page.keyboard.press('Space');
   await expectInTime(page, 4, 6);
 });
