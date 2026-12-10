@@ -1,8 +1,9 @@
 <!--
   The Drills view, laid out as the Chords view is: the spider walk on the stage with Start, and
-  the legend for the neck at its top right; what it's played in under it (the finger order, the
-  fret, the note value and the tempo), and how the run is going; beside them, the tempo ladder:
-  on or off, the clean runs to its next step, and the ladders climbed (see drills.svelte.ts).
+  the legend for the neck at its top right; what it's played in under it (the finger order, or
+  under Advanced the whole pattern, the fret, the note value and the tempo), and how the run is
+  going; beside them, the tempo ladder: on or off, the clean runs to its next step, and the
+  ladders climbed (see drills.svelte.ts).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -11,14 +12,15 @@
   import { drills } from './drills.svelte.ts';
   import { ladder } from '../today/ladder.svelte.ts';
   import { navigation } from '../app/navigation.svelte.ts';
-  import { spiderFingers, SPIDER_PATTERNS } from '../today/exercises.ts';
+  import { FINGERS, isSimple, onOneString, shapeName, simplePattern, SIMPLE_ORDERS, spiderFingers } from '../today/exercises.ts';
+  import PatternPanel from './PatternPanel.svelte';
   import RunKey from '../today/RunKey.svelte';
   import RunSay from '../today/RunSay.svelte';
   import Segmented from '../common/Segmented.svelte';
   import StartIcon from '../common/StartIcon.svelte';
   import WalkNeck from '../today/WalkNeck.svelte';
   import { showWhole } from '../common/in-view.ts';
-  import type { NoteValue, SpiderPattern } from '../today/today.types.ts';
+  import type { FingerOrder, NoteValue, SpiderPattern, SpiderShape } from '../today/today.types.ts';
 
   const runner = drills.runner;
   const run = $derived(drills.run);
@@ -27,14 +29,33 @@
   const running = $derived(runner.running);
   const bpm = $derived(drills.bpm);
   const climbing = $derived(drills.picks.ladder);
-  const spaced = (pattern: SpiderPattern) => [...pattern].join(' ');
+  const pattern = $derived(drills.picks.pattern);
+  const advanced = $derived(drills.picks.advanced);
+  const spaced = (order: FingerOrder) => [...order].join(' ');
   const rows = $derived(ladderRows(ladder.rungs, drills.exercise));
+
+  /** What a pattern is, in a few words: its order, and its shape and way back where they aren't the plain walk's. */
+  const named = ({ order, strings, reverse, mirror }: SpiderPattern) => [
+    spaced(order),
+    ...(onOneString(strings) ? [] : [shapeName(strings)?.toLowerCase() ?? 'custom shape']),
+    ...(reverse ? ['reversed'] : []),
+    ...(mirror ? ['mirrored'] : []),
+  ];
+
+  /** A ladder row's tags: what changes on the way back, and whether Today climbs it. */
+  const tags = ({ reverse, mirror }: SpiderPattern, today: boolean) => [
+    ...(reverse ? ['Reversed'] : []),
+    ...(mirror ? ['Mirrored'] : []),
+    ...(today ? ['Today'] : []),
+  ];
+
+  /** Parts of a line, each kept whole: it breaks only after a dot, never in a part or before a dot. */
+  const line = (parts: string[]) => parts.map((part) => part.replaceAll(' ', '\u00a0')).join('\u00a0· ');
 
   const where = $derived.by(() => {
     if (runner.now >= 0) return `Note ${runner.now + 1} of ${run.notes.length}`;
     if (running) return 'Count-in';
-    // No-break spaces: the finger order stays on one line, and a dot ends a line rather than starts one.
-    return `Spider walk\u00a0· ${[...drills.picks.pattern].join('\u00a0')}\u00a0· from fret ${drills.picks.fret}`;
+    return line(['Spider walk', ...named(pattern), `from fret ${drills.picks.fret}`]);
   });
   const good = $derived(runner.results.length ? goodNotes(runner.results) : null);
 
@@ -44,13 +65,20 @@
   });
 </script>
 
+<!-- A ladder's shape, drawn small: a dot for each finger (a column each) on its string (a row each, the lowest at the bottom); named for a screen reader. -->
+{#snippet shapeMark(strings: SpiderShape)}
+  <span class="shape-mark" aria-hidden="true"
+    >{#each [3, 2, 1, 0] as string (string)}{#each FINGERS as finger (finger)}<span class:on={strings[finger - 1] === string}></span>{/each}{/each}</span
+  ><span class="sr-only">{shapeName(strings) ?? 'custom shape'}</span>
+{/snippet}
+
 <main class="layout drills-view" id="drillsView" aria-label="Drills" hidden={navigation.view !== 'drills'}>
   <div class="main-col">
     <section class="card drills-stage" class:running id="drillsStage" aria-label="Spider walk" bind:this={stage}>
       <div class="drills-top">
         <span id="drillsWhere">{where}</span>
-        <span id="drillsMeter">{bpm} bpm · {drills.picks.notes} · {run.notes.length} notes</span>
-        <RunKey id="drillsLegend" neck />
+        <span id="drillsMeter">{line([`${bpm} bpm`, drills.picks.notes, `${run.notes.length} notes`])}</span>
+        <RunKey id="drillsLegend" neck across={!onOneString(pattern.strings)} />
       </div>
       <WalkNeck {runner} plan={run} {fingers} id="drillsNeck" />
       <RunSay {runner} verdict={drills.verdict} {fingers} id="drillsSay" />
@@ -66,15 +94,31 @@
 
     <section class="controls card run-options" aria-label="Drill settings">
       <div class="control">
-        <span class="field-label" id="drillsPatternLabel">Finger order</span>
-        <Segmented
-          id="drillsPattern"
-          aria-labelledby="drillsPatternLabel"
-          options={SPIDER_PATTERNS.map((value) => ({ value, label: spaced(value) }))}
-          value={drills.picks.pattern}
-          disabled={running}
-          onpick={(pattern) => drills.set({ pattern })}
-        />
+        <span class="field-label" id="drillsPatternLabel"
+          >{advanced ? 'Pattern' : 'Finger order'}{#if !advanced && !isSimple(pattern)}<span class="drills-pattern-note" id="drillsPatternNote">{' · custom pattern'}</span>{/if}</span
+        >
+        <div class="drills-pattern">
+          <!-- Under Advanced, the order is picked in the editor's list instead. -->
+          {#if !advanced}
+            <Segmented
+              id="drillsPattern"
+              aria-labelledby="drillsPatternLabel"
+              options={SIMPLE_ORDERS.map((value) => ({ value, label: spaced(value) }))}
+              value={isSimple(pattern) ? pattern.order : null}
+              disabled={running}
+              onpick={(order) => order && drills.set({ pattern: simplePattern(order) })}
+            />
+          {/if}
+          <button
+            type="button"
+            class="btn drills-advanced"
+            id="drillsAdvanced"
+            aria-expanded={advanced}
+            aria-controls={advanced ? 'drillsPatternPanel' : undefined}
+            onclick={() => drills.showEditor(!advanced)}
+            >Advanced<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></button
+          >
+        </div>
       </div>
       <div class="control">
         <span class="field-label" id="drillsFretLabel">Index finger on</span>
@@ -106,7 +150,7 @@
           {/each}
         </select>
       </div>
-      <div class="control">
+      <div class="control drills-tempo">
         <span class="field-label" id="drillsTempoLabel">Tempo<span class="drills-tempo-note" class:off={!climbing} id="drillsTempoNote">{' · on the ladder'}</span></span>
         <div class="stepper">
           <button
@@ -128,6 +172,7 @@
           >
         </div>
       </div>
+      {#if advanced}<PatternPanel />{/if}
     </section>
 
     <section class="card drills-score" aria-labelledby="drillsScoreHeading">
@@ -182,7 +227,11 @@
                 disabled={running}
                 onclick={() => drills.set({ pattern: exercise.pattern, fret: exercise.fret, notes: exercise.notes })}
               >
-                <span class="ladder-order">{spaced(exercise.pattern)}{#if today}{' '}<span class="badge">Today</span>{/if}</span>
+                <span class="ladder-order"
+                  >{spaced(exercise.pattern.order)}{#if !onOneString(exercise.pattern.strings)}{' '}{@render shapeMark(exercise.pattern.strings)}{/if}{#each tags(exercise.pattern, today) as tag (tag)}{' '}<span
+                      class="badge">{tag}</span
+                    >{/each}</span
+                >
                 <span class="ladder-where">fret {exercise.fret} · {exercise.notes}</span>
                 <span class="ladder-bpm">{at.bpm} bpm</span>
               </button>

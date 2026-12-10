@@ -388,30 +388,54 @@ The spider walk on its own, with the click, for as long as you like. `#drills` o
 
 | Setting | Choices |
 | --- | --- |
-| Finger order | 1 2 3 4, 1 3 2 4 or 1 4 2 3 |
+| Finger order | 1 2 3 4, 1 3 2 4 or 1 4 2 3. Any other pattern is set under **Advanced**. |
 | Fret the index finger starts on | Any from 1 to 9, with − and +. It starts on 5. |
 | Notes to a click | Quarters, eighths or sixteenths. It starts on quarters. |
 | Tempo | − and + move it by 4 bpm |
 
 The view is laid out as the Chords view is. The stage holds the walk on the neck, with **Start**. The settings are under it, then how the run went. Beside them is the tempo ladder, which is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
 
+The line over the neck names the walk: its finger order, then its shape and what changes on the way back, where they aren't the plain walk's.
+
+### Advanced: a pattern of your own
+
+**Advanced**, beside the finger order, opens the pattern editor under the settings. It stays open or closed until you change it. While it's open, the order is picked in the editor, so the three order buttons are hidden and the setting is named **Pattern**. Every change shows on the stage's neck at once.
+
+A pattern has three parts:
+
+| Part | What it is | How to set it |
+| --- | --- | --- |
+| Shape | The string each finger plays in a group of four notes. Each finger keeps its own fret: the index on the fret picked, the pinky three up. | Pick **One string**, **Two strings**, **Skip a string** or **Diagonal**. Or tap an empty square on the small neck to move that finger to that string. |
+| Order | The order the fingers play in. | Pick it from the **Order** list: seven common orders, then your own, then **Custom…**. |
+| On the way back up | What changes once the walk turns at the high e. | **Reverse the fingers, on the same strings**: each note keeps its string, and the fingers run backwards. **Mirror**: each group of four is played backwards. |
+
+The small neck has a column for each finger, with its fret over it, and a row for each string of the group, the lowest at the bottom. Each finger's dot is numbered by when it's played. A tap on a dot does nothing. The walk starts each group a string higher than the last, from the low E, until the group reaches the high e. Then it comes back a string at a time.
+
+To enter an order of your own, pick **Custom…** from the list. The dots empty to dashed rings. Tap the finger you play first, then second, then third. The fourth fills itself in. The walk doesn't change until the order is whole, and picking from the list, or `Escape`, stops it. A new order is kept in the list for next time. Its **X** removes it, and if you were playing it, the walk goes back to 1 2 3 4.
+
+On one string, reversing and mirroring make the same walk, and the editor says so. Both together make the plain walk.
+
+Closed, **Advanced** keeps the pattern. If the three order buttons don't play it, none is pressed and *custom pattern* shows beside **Finger order**. Press one to play it plain: on one string, in that order, with nothing changed on the way back.
+
+Today's Drills block always opens Drills on the plain walk in the day's order, whatever you played here last.
+
 ### Reading the neck
 
 The walk is drawn on the neck as you look down at it, with the high e on top.
 
-- A square marks each note's string and fret. It's numbered by when it's played on its string, so 1 3 2 4 reads 1 3 2 4 across the frets. The **Now** line under the neck names the finger.
-- The string you're on is shaded.
-- Only the four notes on the string you're on and the four on the next stand out. The rest are drawn quieter until the run is over.
+- A square marks each note's string and fret. It's numbered by when it's played in its group of four, so on one string 1 3 2 4 reads 1 3 2 4 across the frets. The **Now** line under the neck names the finger.
+- The strings of the group you're on are shaded.
+- On one string, only the four notes of the group you're on and the four of the next stand out. Across strings, only the group you're on stands out, because the next one shares its strings. The rest are drawn quieter until the run is over.
 - Where the walk comes back to a note on its way down, the second waits behind the first, offset up and to the right. It slides to the front as its string comes up.
 - Each note is coloured as it's heard. **Legend**, at the stage's top right, says what each colour and mark means.
 
 ### The tempo ladder in Drills
 
-Each order, from each fret, in each note value, climbs its own ladder. The ladder from fret 5 in eighths is the one Today's Drills block climbs, so practice here counts there.
+Each pattern, from each fret, in each note value, climbs its own ladder. Two patterns that make the same walk share one: on one string, reversed and mirrored do. The plain walk's ladders from fret 5 in eighths are the ones Today's Drills block climbs, so practice here counts there.
 
 The **Tempo ladder** card turns the ladder on or off. While it's on, a square fills for each clean run in a row, and a line names the tempo that two clean runs reach. At 160 bpm, the top, the line says so instead.
 
-**Your ladders**, in the same card, lists each ladder you've climbed, and the one picked. A ladder is climbed once its tempo has moved from 60 bpm or a clean run has been played on it. Each row shows the finger order, the fret, the note value and the tempo. The row picked is lit, and the rows from fret 5 in eighths are tagged **Today**. Pick a row to play that ladder. The rows stay in one order, by finger order, then fret, then note value.
+**Your ladders**, in the same card, lists each ladder you've climbed, and the one picked. A ladder is climbed once its tempo has moved from 60 bpm or a clean run has been played on it. Each row shows the finger order, the fret, the note value and the tempo. A shape across strings is drawn small beside the order, and **Reversed** or **Mirrored** says what changes on the way back. The row picked is lit, and the plain walk's rows from fret 5 in eighths are tagged **Today**. Pick a row to play that ladder: its whole pattern, its fret and its note value. The rows stay in one order: by finger order, then shape, then the way back, then fret, then note value.
 
 | Ladder | What − and + do | What a run does |
 | --- | --- | --- |
@@ -519,6 +543,8 @@ Some browsers can't keep the screen awake. There the switch is off, and the line
 | `→` | Skip the chord | Chords, in Practice mode |
 | `↑` `↓` | Time per chord, ±0.5 s. Hold `Shift` for ±1 s. | Chords, in Challenge mode |
 | `↓` on the view menu, then `↑` `↓` and `Enter` | Open the menu and pick a view | The view menu |
+| `↓` on **Order**, then `↑` `↓`, `Home` `End` and `Enter` | Open the list and pick an order. `→` reaches a saved order's **X**, and `←` goes back. | Drills, under **Advanced** |
+| `Escape` | Close the **Order** list, or stop entering an order on the dots | Drills, under **Advanced** |
 | `Escape` | Skip the intro | The intro |
 
 `Space` and `T` do nothing while Settings is open.
@@ -535,8 +561,8 @@ Everything is kept in `localStorage`. It stays on this device, in this browser. 
 | `helio:settings:v1` | Settings |
 | `helio:practice:v1` | The practice log behind the activity grid |
 | `helio:today:v1` | Today's plan |
-| `helio:ladder:v1` | The tempo ladder |
-| `helio:drills:v1` | The picks in Drills |
+| `helio:ladder:v1` | The tempo ladder: a rung for each exercise climbed |
+| `helio:drills:v1` | The picks in Drills, whether **Advanced** is open, and your own finger orders |
 | `helio:learn:v1` and `helio:learn:…:v1` | Which lessons are done, and each lesson's own progress |
 
 The app was renamed twice. Data saved under `chord-dojo:…` or `open-chord-trainer:…` moves to the new keys on the first visit (`src/common/storage.ts`).

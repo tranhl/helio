@@ -51,14 +51,16 @@ export class NoteTimer {
   #a4: number;
   #onsets: OnsetDetector;
   #pending: number[] = []; // notes begun whose pitch can't be read yet
+  #last = -Infinity; // when the last note heard began
 
   constructor(plan: TimingPlan, sampleRate: number, { threshold, gateDb, a4 = 440 }: TimerOptions) {
     this.#plan = plan;
     this.#sampleRate = sampleRate;
     this.#gateDb = gateDb;
     this.#a4 = a4;
-    // Up to 3 kHz, as in the Rhythm view.
-    this.#onsets = new OnsetDetector(sampleRate, { maxHz: 3000, threshold: threshold * NOTE_SHARE, holdOff: HOLD_OFF });
+    // Up to 3 kHz, as in the Rhythm view. Every frame is looked at: an onset is held off by when the
+    // last note began (see hear), so one with no clear start doesn't hide a note just after it.
+    this.#onsets = new OnsetDetector(sampleRate, { maxHz: 3000, threshold: threshold * NOTE_SHARE, holdOff: 0 });
   }
 
   /**
@@ -72,7 +74,11 @@ export class NoteTimer {
       const search = Math.min(0.1, 0.8 * this.#plan.slot); // not back as far as the note before
       const before =
         locateOnset(samples, this.#sampleRate, search) ?? (this.#onsets.lastFlux >= STRONG_ONSET * NOTE_SHARE ? COARSE_ONSET : null);
-      if (before !== null) this.#pending.push(end - before);
+      // A start found again, in the next frame or as notes still ringing beat, is the same note.
+      if (before !== null && end - before > this.#last + HOLD_OFF) {
+        this.#last = end - before;
+        this.#pending.push(this.#last);
+      }
     }
     const done: HeardNote[] = [];
     this.#pending = this.#pending.filter((at) => {

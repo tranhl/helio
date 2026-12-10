@@ -1,5 +1,5 @@
 /** The Drills view's types (see drills.svelte.ts). */
-import type { NoteValue, Rung, SpiderPattern, TimedExercise } from '../today/today.types.ts';
+import type { FingerOrder, NoteValue, Rung, SpiderPattern, TimedExercise } from '../today/today.types.ts';
 
 /** An exercise Drills plays: the spider walk. */
 export type DrillExercise = Extract<TimedExercise, { kind: 'spider' }>;
@@ -10,7 +10,7 @@ export interface LadderRow {
   rung: Rung;
   /** The exercise picked, played next. */
   current: boolean;
-  /** The ladder Today's Drills block climbs too: from SPIDER_FRET, in TODAY_NOTES. */
+  /** The ladder Today's Drills block climbs too: one of its orders from SPIDER_FRET, in TODAY_NOTES. */
   today: boolean;
 }
 
@@ -25,4 +25,8 @@ export interface DrillPicks {
   ladder: boolean;
   /** The tempo played at off the ladder. */
   bpm: number;
+  /** The pattern editor shown (see PatternPanel). */
+  advanced: boolean;
+  /** The orders the player entered in the editor, kept in its list: none of them a common one. */
+  orders: FingerOrder[];
 }

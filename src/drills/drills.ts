@@ -1,46 +1,70 @@
 /** The Drills view's picks, reading them back, and the ladders listed beside the walk. */
-import { ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES, rungOf, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
-import { SPIDER_PATTERNS } from '../today/exercises.ts';
+import { ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES, readLadderKey, rungOf, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
+import { COMMON_ORDERS, isFingerOrder, isSimple, patternCode, plainest, readPattern, simplePattern } from '../today/exercises.ts';
 import type { DrillExercise, DrillPicks, LadderRow } from './drills.types.ts';
-import type { Ladder, Rung } from '../today/today.types.ts';
+import type { Ladder, Rung, TimedExercise } from '../today/today.types.ts';
 
 /** The frets the index finger can start on: the 9th keeps the walk's highest note at the 12th. */
 export const MIN_DRILL_FRET = 1;
 export const MAX_DRILL_FRET = 9;
 
-export const DEFAULT_PICKS: DrillPicks = { pattern: '1234', fret: SPIDER_FRET, notes: 'quarters', ladder: true, bpm: START_BPM };
-
-const DRILL_FRETS = Array.from({ length: MAX_DRILL_FRET - MIN_DRILL_FRET + 1 }, (_, i) => MIN_DRILL_FRET + i);
-
-/** Every exercise Drills plays, in the order their ladders are listed: by finger order, then fret, then note value. */
-const DRILL_EXERCISES: DrillExercise[] = SPIDER_PATTERNS.flatMap((pattern) =>
-  DRILL_FRETS.flatMap((fret) => NOTE_VALUES.map((notes) => ({ kind: 'spider' as const, pattern, fret, notes }))),
-);
+export const DEFAULT_PICKS: DrillPicks = {
+  pattern: simplePattern('1234'),
+  fret: SPIDER_FRET,
+  notes: 'quarters',
+  ladder: true,
+  bpm: START_BPM,
+  advanced: false,
+  orders: [],
+};
 
 /** A whole number from lo to hi, as stored, or the default. */
 const wholeIn = (raw: unknown, lo: number, hi: number, fallback: number) => (Number.isInteger(raw) && Number(raw) >= lo && Number(raw) <= hi ? Number(raw) : fallback);
 
-/** The picks as stored, read back: any that aren't one of the choices are the default. */
+/**
+ * The picks as stored, read back: any that aren't one of the choices are the default. The
+ * pattern is kept as a word (see keptPicks): a finger order alone, as kept before the walk had
+ * patterns, is that order on one string.
+ */
 export function sanitizePicks(raw: unknown): DrillPicks {
   const picks = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
-  const pattern = SPIDER_PATTERNS.find((p) => p === picks.pattern) ?? DEFAULT_PICKS.pattern;
+  const pattern = readPattern(picks.pattern) ?? DEFAULT_PICKS.pattern;
   const fret = wholeIn(picks.fret, MIN_DRILL_FRET, MAX_DRILL_FRET, DEFAULT_PICKS.fret);
   const notes = NOTE_VALUES.find((n) => n === picks.notes) ?? DEFAULT_PICKS.notes;
   const ladder = typeof picks.ladder === 'boolean' ? picks.ladder : DEFAULT_PICKS.ladder;
   const bpm = wholeIn(picks.bpm, MIN_BPM, MAX_BPM, DEFAULT_PICKS.bpm);
-  return { pattern, fret, notes, ladder, bpm };
+  const advanced = typeof picks.advanced === 'boolean' ? picks.advanced : DEFAULT_PICKS.advanced;
+  const orders = Array.isArray(picks.orders) ? [...new Set(picks.orders.filter(isFingerOrder))].filter((order) => !COMMON_ORDERS.includes(order)) : [];
+  return { pattern, fret, notes, ladder, bpm, advanced, orders };
 }
+
+/** The picks as they're kept: the pattern as a word (see patternCode). */
+export const keptPicks = (picks: DrillPicks) => ({ ...picks, pattern: patternCode(picks.pattern) });
 
 /** Whether a ladder has been climbed: its rung moved off the start, or a clean run played there. */
 export const climbed = (rung: Rung) => rung.bpm !== START_BPM || rung.clean > 0;
 
-/** The ladders listed beside the walk: each one climbed, and the one picked whether climbed or not, in a set order. */
+const isDrill = (exercise: TimedExercise | null): exercise is DrillExercise =>
+  exercise?.kind === 'spider' && exercise.fret >= MIN_DRILL_FRET && exercise.fret <= MAX_DRILL_FRET;
+
+/** Where a ladder is listed: by finger order, then shape, then the way back, then fret, then note value. */
+const listedAt = ({ pattern, fret, notes }: DrillExercise) =>
+  [pattern.order, pattern.strings.join(''), Number(pattern.reverse) + 2 * Number(pattern.mirror), String(fret).padStart(2, '0'), NOTE_VALUES.indexOf(notes)].join(' ');
+
+/**
+ * The ladders listed beside the walk: each one climbed, read back from its key, and the one
+ * picked whether climbed or not, in a set order. Each is shown as its key has it (see plainest).
+ */
 export function ladderRows(rungs: Ladder, picked: DrillExercise): LadderRow[] {
   const pickedKey = ladderKey(picked);
-  return DRILL_EXERCISES.flatMap((exercise) => {
+  const others = Object.entries(rungs).flatMap(([key, rung]) => {
+    const exercise = readLadderKey(key);
+    return key !== pickedKey && isDrill(exercise) && climbed(rung) ? [exercise] : [];
+  });
+  const exercises = [...others, { ...picked, pattern: plainest(picked.pattern) }].toSorted((a, b) => (listedAt(a) < listedAt(b) ? -1 : 1));
+  return exercises.map((exercise) => {
     const key = ladderKey(exercise);
-    const rung = rungOf(rungs, key);
-    const current = key === pickedKey;
-    return current || climbed(rung) ? [{ exercise, rung, current, today: exercise.fret === SPIDER_FRET && exercise.notes === TODAY_NOTES }] : [];
+    const today = exercise.fret === SPIDER_FRET && exercise.notes === TODAY_NOTES && isSimple(exercise.pattern);
+    return { exercise, rung: rungOf(rungs, key), current: key === pickedKey, today };
   });
 }

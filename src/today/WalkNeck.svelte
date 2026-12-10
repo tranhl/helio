@@ -1,17 +1,17 @@
 <!--
   The spider walk on the neck, as the player looks down at it (high e on top, as ScaleNeck
-  draws it): each note a square at its string and fret, numbered by when it's played on its
-  string (so the squares read the finger order picked: 1 3 2 4 reads 1 3 2 4 across the frets),
-  outlined when it's the one to play, and coloured by how it went once heard. Only the notes in
-  view stand out (the string being played and the next, see inView); the rest are quieter until
-  the run is over. A place the walk plays twice piles its notes up, the one due there in front (see stackDepths): the next one
+  draws it): each note a square at its string and fret, numbered by when it's played in its
+  group of four (so on one string the squares read the finger order picked: 1 3 2 4 reads 1 3 2 4
+  across the frets), outlined when it's the one to play, and coloured by how it went once heard.
+  Only the notes in view stand out (the group being played, and on one string the next, see
+  groupsInView); the rest are quieter until the run is over. A place the walk plays twice piles its notes up, the one due there in front (see stackDepths): the next one
   waits behind, up and to the right, and slides into place as it comes up; the one played
-  drops behind, down and to the left. The string being played is shaded.
+  drops behind, down and to the left. The strings the group being played is on are shaded.
 -->
 <script lang="ts">
   import { gradeNote } from './timing.ts';
   import { INLAYS, STRING_LABELS, STRING_NAMES } from '../learn/scale/scale.ts';
-  import { inView, orderOnString, stackDepths } from './exercises.ts';
+  import { groupOf, groupsInView, inView, orderInGroup, stackDepths } from './exercises.ts';
   import type { NoteRunner } from './runner.svelte.ts';
   import type { TimingPlan } from './timing.types.ts';
 
@@ -32,6 +32,7 @@
   /** The note to play, for the pile: −1 before a run and while it's counted in, Infinity once it's over. */
   const upto = $derived(runner.now >= 0 ? runner.now : runner.results.length && !runner.running ? Infinity : -1);
   const depths = $derived(stackDepths(plan.notes, upto));
+  const shown = $derived(groupsInView(plan.notes));
   const lo = $derived(Math.min(...plan.notes.map((n) => n.fret)));
   const hi = $derived(Math.max(...plan.notes.map((n) => n.fret)));
   const frets = $derived(Array.from({ length: hi - lo + 3 }, (_, i) => lo - 1 + i));
@@ -41,8 +42,12 @@
     plan.notes.forEach((n, i) => map.set(`${n.string}:${n.fret}`, [...(map.get(`${n.string}:${n.fret}`) ?? []), i]));
     return map;
   });
-  /** The string being played (the first, before a run), shaded; none once it's over. */
-  const current = $derived(upto === Infinity ? null : plan.notes[Math.max(0, upto)].string);
+  /** The strings of the group being played (the first, before a run), shaded; none once it's over. */
+  const hand = $derived.by(() => {
+    if (upto === Infinity) return new Set<number>();
+    const group = groupOf(Math.max(0, upto));
+    return new Set(plan.notes.filter((_, i) => groupOf(i) === group).map((note) => note.string));
+  });
 
   /** How a note went: graded once heard, or once the clock is well past it (or the run over). */
   const grade = (i: number) => {
@@ -57,7 +62,7 @@
     {id}
     data-downbeat={runner.downbeat ?? ''}
     role="img"
-    aria-label="The spider walk on the neck, frets {lo} to {hi}, each note numbered by when it's played on its string"
+    aria-label="The spider walk on the neck, frets {lo} to {hi}, each note numbered by when it's played in its group of four"
     style:--frets={frets.length}
   >
     <span class="neck-corner" style:grid-row={1}></span>
@@ -65,17 +70,17 @@
     {#each STRINGS as string, row (string)}
       <span class="neck-name" style:grid-row={2 + row}>{STRING_NAMES[string]}</span>
       {#each frets as fret (fret)}
-        <span class="neck-cell" class:nut={fret === 0} class:hand={string === current} style:grid-row={2 + row}>
+        <span class="neck-cell" class:nut={fret === 0} class:hand={hand.has(string)} style:grid-row={2 + row}>
           {#each at.get(`${string}:${fret}`) ?? [] as i (i)}
             {@const depth = Math.max(-PILE, Math.min(PILE, depths[i]))}
             <span
               class="walk-dot {grade(i)}"
               class:now={i === runner.now}
-              class:far={!inView(i, upto)}
+              class:far={!inView(i, upto, shown)}
               class:behind={depth !== 0}
               style:--depth={depth}
               style:z-index={i === runner.now ? PILE + 2 : PILE + 1 - Math.abs(depth)}
-              title="{STRING_LABELS[string]} string, fret {fret}, finger {fingers[i]}, played {orderOnString(i)} of 4">{orderOnString(i)}</span
+              title="{STRING_LABELS[string]} string, fret {fret}, finger {fingers[i]}, played {orderInGroup(i)} of 4">{orderInGroup(i)}</span
             >
           {/each}
         </span>

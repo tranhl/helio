@@ -6,7 +6,8 @@
  */
 import { daysBetween } from './log/log.ts';
 import { gradeNote } from './timing.ts';
-import { SCALE_PATTERNS, SPIDER_PATTERNS } from './exercises.ts';
+import { BOX_NUMBERS } from '../learn/scale/scale.ts';
+import { patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern, SIMPLE_ORDERS } from './exercises.ts';
 import type { Block, BlockStatus, DayPlan, DayRecord, ExerciseKind, Ladder, Learned, Length, NoteValue, Rung, RunVerdict, TimedExercise } from './today.types.ts';
 import type { DayKey } from './log/log.types.ts';
 import type { NoteResult } from './timing.types.ts';
@@ -48,7 +49,7 @@ export function buildPlan(day: DayKey, length: Length, learned: Learned): DayPla
     { kind: 'tune', minutes: minutes.tune, status: 'todo' },
     {
       kind: 'spider',
-      pattern: SPIDER_PATTERNS[n % SPIDER_PATTERNS.length],
+      pattern: simplePattern(SIMPLE_ORDERS[n % SIMPLE_ORDERS.length]),
       fret: SPIDER_FRET,
       notes: TODAY_NOTES,
       minutes: minutes.spider + (boxes.length ? 0 : minutes.scale),
@@ -92,12 +93,27 @@ export function sanitizeRecord(raw: unknown, today: DayKey): DayRecord {
 /**
  * The key an exercise's rung is kept under: each spider pattern, and each box in each pattern,
  * climbs on its own; so does the spider walk from any fret but SPIDER_FRET, the stretch there
- * being harder or easier.
+ * being harder or easier, and in any note value but TODAY_NOTES. Two patterns that play the same
+ * notes share a key (see plainest). On one string, the same both ways, it's the order alone, as
+ * it was before the walk had patterns: spider:1324 is Today's, spider:1234.0101rm@7/quarters not.
  */
 export const ladderKey = (exercise: TimedExercise) =>
   exercise.kind === 'spider'
-    ? `spider:${exercise.pattern}${exercise.fret === SPIDER_FRET ? '' : `@${exercise.fret}`}${exercise.notes === TODAY_NOTES ? '' : `/${exercise.notes}`}`
+    ? `spider:${patternCode(plainest(exercise.pattern))}${exercise.fret === SPIDER_FRET ? '' : `@${exercise.fret}`}${exercise.notes === TODAY_NOTES ? '' : `/${exercise.notes}`}`
     : `scale:${exercise.box}:${exercise.pattern}`;
+
+/** The exercise whose rung a key keeps (see ladderKey); null for a key ladderKey doesn't write. */
+export function readLadderKey(key: string): TimedExercise | null {
+  const [, code, fret, notes = TODAY_NOTES] = /^spider:([^@/]+)(?:@(\d+))?(?:\/(\w+))?$/.exec(key) ?? [];
+  const [, box, scale] = /^scale:(\d):(\w+)$/.exec(key) ?? [];
+  const exact = (exercise: TimedExercise) => (ladderKey(exercise) === key ? exercise : null);
+  const pattern = readPattern(code);
+  const value = NOTE_VALUES.find((n) => n === notes);
+  if (pattern && value) return exact({ kind: 'spider', pattern, fret: fret ? Number(fret) : SPIDER_FRET, notes: value });
+  const number = BOX_NUMBERS.find((b) => String(b) === box);
+  const way = SCALE_PATTERNS.find((p) => p === scale);
+  return number && way ? exact({ kind: 'scale', box: number, pattern: way }) : null;
+}
 
 export const rungOf = (ladder: Ladder, key: string): Rung => ladder[key] ?? { bpm: START_BPM, clean: 0 };
 

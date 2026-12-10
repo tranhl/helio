@@ -3,8 +3,34 @@ import type { Countdown } from '../common/countdown.types.ts';
 import type { BoxNumber } from '../learn/scale/scale.types.ts';
 import type { DayKey } from './log/log.types.ts';
 
-/** A spider walk's finger order on each string, index (1) to pinky (4). */
-export type SpiderPattern = '1234' | '1324' | '1423';
+/** A finger: 1 the index to 4 the pinky. */
+export type Finger = 1 | 2 | 3 | 4;
+
+/** The fingers in the order played, written as a word: 1 3 2 4 is '1324'. Each finger once. */
+export type FingerOrder =
+  | '1234' | '1243' | '1324' | '1342' | '1423' | '1432'
+  | '2134' | '2143' | '2314' | '2341' | '2413' | '2431'
+  | '3124' | '3142' | '3214' | '3241' | '3412' | '3421'
+  | '4123' | '4132' | '4213' | '4231' | '4312' | '4321';
+
+/** A string of a spider walk's group of four, counted up from the group's lowest: 0 to 3. */
+export type StringUp = 0 | 1 | 2 | 3;
+
+/** The string each finger plays in a group of four, index first, counted up from the group's lowest (always 0): on one string, 0 0 0 0. */
+export type SpiderShape = readonly [StringUp, StringUp, StringUp, StringUp];
+
+/**
+ * How a spider walk is played: the fingers' order, the string each plays, and what changes on
+ * the way back up. Each finger keeps its fret: the index on the walk's fret, the pinky 3 up.
+ */
+export interface SpiderPattern {
+  order: FingerOrder;
+  strings: SpiderShape;
+  /** Back up, each note keeps its string and the fingers run backwards. */
+  reverse: boolean;
+  /** Back up, each group of four is played backwards. */
+  mirror: boolean;
+}
 
 /**
  * How a scale box is played: straight up and back down; in groups of three or four notes, each

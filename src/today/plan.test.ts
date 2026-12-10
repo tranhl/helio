@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest';
-import { buildPlan, climb, finished, isClean, ladderKey, LENGTHS, planOf, sanitizeLadder, sanitizeRecord, SPIDER_FRET, START_BPM } from './plan.ts';
+import { buildPlan, climb, finished, isClean, ladderKey, LENGTHS, planOf, readLadderKey, sanitizeLadder, sanitizeRecord, SPIDER_FRET, START_BPM } from './plan.ts';
+import { simplePattern } from './exercises.ts';
 import { addDays } from './log/log.ts';
 import type { NoteResult } from './timing.types.ts';
+import type { SpiderPattern, SpiderShape } from './today.types.ts';
 
 const NONE = { boxes: [] };
 
@@ -28,7 +30,11 @@ test('the scale comes in once a box is learned; until then the spider walk has i
 test('from day to day the patterns turn and the boxes learned take turns; the plan ends with rhythm every day', () => {
   const days = Array.from({ length: 8 }, (_, i) => buildPlan(addDays('2026-12-07', i), 20, { boxes: [1, 2] }));
   const spider = days.map((p) => p.blocks.find((b) => b.kind === 'spider'));
-  expect(new Set(spider.map((b) => b?.kind === 'spider' && b.pattern)).size).toBe(3);
+  expect(new Set(spider.map((b) => b?.kind === 'spider' && b.pattern.order)).size).toBe(3);
+  expect(
+    spider.every((b) => b?.kind === 'spider' && b.pattern.strings.join('') === '0000' && !b.pattern.reverse && !b.pattern.mirror),
+    'each on one string, the same both ways',
+  ).toBe(true);
   const scale = days.map((p) => p.blocks.find((b) => b.kind === 'scale')).map((b) => b?.kind === 'scale' && `${b.box} ${b.pattern}`);
   expect(new Set(scale).size).toBe(8); // two boxes × four patterns
   expect(days.map((p) => p.blocks.at(-1)?.kind)).toEqual(Array(8).fill('rhythm'));
@@ -63,18 +69,62 @@ test('the tempo ladder climbs a step after two clean runs in a row, and drops a 
 });
 
 test('each spider pattern climbs its own rung, and so does each fret and note value but the usual ones; each box in each pattern too', () => {
+  const across = (strings: SpiderShape, way: Partial<SpiderPattern> = {}): SpiderPattern => ({ ...simplePattern('1234'), strings, ...way });
   const keys = [
-    ladderKey({ kind: 'spider', pattern: '1324', fret: SPIDER_FRET, notes: 'eighths' }),
-    ladderKey({ kind: 'spider', pattern: '1423', fret: SPIDER_FRET, notes: 'eighths' }),
-    ladderKey({ kind: 'spider', pattern: '1324', fret: 1, notes: 'eighths' }),
-    ladderKey({ kind: 'spider', pattern: '1324', fret: 9, notes: 'eighths' }),
-    ladderKey({ kind: 'spider', pattern: '1324', fret: SPIDER_FRET, notes: 'quarters' }),
-    ladderKey({ kind: 'spider', pattern: '1324', fret: 9, notes: 'sixteenths' }),
+    ladderKey({ kind: 'spider', pattern: simplePattern('1324'), fret: SPIDER_FRET, notes: 'eighths' }),
+    ladderKey({ kind: 'spider', pattern: simplePattern('1423'), fret: SPIDER_FRET, notes: 'eighths' }),
+    ladderKey({ kind: 'spider', pattern: simplePattern('1324'), fret: 1, notes: 'eighths' }),
+    ladderKey({ kind: 'spider', pattern: simplePattern('1324'), fret: 9, notes: 'eighths' }),
+    ladderKey({ kind: 'spider', pattern: simplePattern('1324'), fret: SPIDER_FRET, notes: 'quarters' }),
+    ladderKey({ kind: 'spider', pattern: simplePattern('1324'), fret: 9, notes: 'sixteenths' }),
+    ladderKey({ kind: 'spider', pattern: simplePattern('4321'), fret: SPIDER_FRET, notes: 'eighths' }),
+    ladderKey({ kind: 'spider', pattern: across([0, 1, 0, 1]), fret: SPIDER_FRET, notes: 'eighths' }),
+    ladderKey({ kind: 'spider', pattern: across([0, 1, 0, 1], { reverse: true }), fret: SPIDER_FRET, notes: 'eighths' }),
+    ladderKey({ kind: 'spider', pattern: across([0, 1, 0, 1], { mirror: true }), fret: SPIDER_FRET, notes: 'eighths' }),
+    ladderKey({ kind: 'spider', pattern: across([0, 1, 0, 1], { reverse: true, mirror: true }), fret: 7, notes: 'quarters' }),
+    ladderKey({ kind: 'spider', pattern: across([0, 1, 2, 3]), fret: SPIDER_FRET, notes: 'eighths' }),
     ladderKey({ kind: 'scale', box: 2, pattern: 'threes' }),
     ladderKey({ kind: 'scale', box: 2, pattern: 'thirds' }),
   ];
   expect(new Set(keys).size).toBe(keys.length);
-  expect(keys[0], 'from the usual fret, in eighths: the key kept before frets and note values could be picked').toBe('spider:1324');
+  expect(keys.slice(0, 6), 'one string, the same both ways, in the three orders there were: the keys kept before patterns').toEqual([
+    'spider:1324',
+    'spider:1423',
+    'spider:1324@1',
+    'spider:1324@9',
+    'spider:1324/quarters',
+    'spider:1324@9/sixteenths',
+  ]);
+  expect(keys.slice(6, 11)).toEqual(['spider:4321', 'spider:1234.0101', 'spider:1234.0101r', 'spider:1234.0101m', 'spider:1234.0101rm@7/quarters']);
+
+  // On one string, mirroring plays what reversing does, and both play the walk as it goes down: the same ladder.
+  const one = (way: Partial<SpiderPattern>) => ladderKey({ kind: 'spider', pattern: { ...simplePattern('1324'), ...way }, fret: SPIDER_FRET, notes: 'eighths' });
+  expect(one({ mirror: true })).toBe(one({ reverse: true }));
+  expect(one({ reverse: true, mirror: true }), "Today's").toBe('spider:1324');
+});
+
+test('a ladder key is read back as the exercise it was written for; a key it never writes is not', () => {
+  const kept = [
+    'spider:1234',
+    'spider:1324',
+    'spider:1423@1',
+    'spider:1234/quarters',
+    'spider:1324@8/sixteenths',
+    'spider:4321r@9',
+    'spider:2413.0202m/quarters',
+    'spider:1234.0123rm',
+    'scale:1:straight',
+    'scale:5:thirds',
+  ];
+  for (const key of kept) {
+    const exercise = readLadderKey(key);
+    expect(exercise, key).not.toBeNull();
+    expect(exercise && ladderKey(exercise), key).toBe(key);
+  }
+  expect(readLadderKey('spider:1324@8/sixteenths')).toEqual({ kind: 'spider', pattern: simplePattern('1324'), fret: 8, notes: 'sixteenths' });
+  expect(readLadderKey('spider:1234.0101r')).toEqual({ kind: 'spider', pattern: { order: '1234', strings: [0, 1, 0, 1], reverse: true, mirror: false }, fret: 5, notes: 'eighths' });
+  const unread = ['spider:1234@5', 'spider:1234/eighths', 'spider:1234@07', 'spider:1234m', 'spider:1234.0000', 'spider:1123', 'spider:1234/halves', 'scale:6:threes', 'scale:1:fives', 'bad'];
+  for (const key of unread) expect(readLadderKey(key), key).toBeNull();
 });
 
 test('a run is clean with nine notes in ten right and within 60 ms of the click', () => {

@@ -11,6 +11,7 @@ export function openBlock(block: Block) {
   } else if (block.kind === 'chords') navigation.show('trainer');
   else if (block.kind === 'rhythm') navigation.show('rhythm');
   else if (block.kind === 'spider') {
+    // The whole pattern, whatever was played in Drills last: Today's ladder is the plain walk's.
     drills.set({ pattern: block.pattern, fret: block.fret, notes: block.notes });
     navigation.show('drills');
   } else if (navigation.view !== 'today') navigation.show('today');

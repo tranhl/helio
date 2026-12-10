@@ -11,12 +11,15 @@ test('today: the Drills block plays the spider walk in Drills, climbing the ladd
   page,
   app,
 }) => {
-  // Each spider walk a clean run short of its first step up the ladder, at 120 bpm; Drills left on quarters from fret 1.
+  // Each spider walk a clean run short of its first step up the ladder, at 120 bpm; Drills left on a pattern of its own, in quarters from fret 1.
   await page.addInitScript(() => {
     const rung = { bpm: 120, clean: 1 };
     if (!localStorage.getItem('helio:ladder:v1')) localStorage.setItem('helio:ladder:v1', JSON.stringify({ 'spider:1234': rung, 'spider:1324': rung, 'spider:1423': rung }));
     if (!localStorage.getItem('helio:drills:v1'))
-      localStorage.setItem('helio:drills:v1', JSON.stringify({ pattern: '1234', fret: 1, notes: 'quarters', ladder: true, bpm: 60 }));
+      localStorage.setItem(
+        'helio:drills:v1',
+        JSON.stringify({ pattern: '2413.0123m', fret: 1, notes: 'quarters', ladder: true, bpm: 60, advanced: false, orders: ['2413'] }),
+      );
   });
   await page.goto('/#today');
   await expect(page.locator('#micBadge')).toHaveText('Listening');
@@ -35,7 +38,8 @@ test('today: the Drills block plays the spider walk in Drills, climbing the ladd
   await expect(page).toHaveURL(/#drills$/);
   const banner = page.locator('#todayBanner');
   await expect(banner).toContainText('Drills');
-  await expect(page.locator('#drillsPattern button[aria-pressed="true"]')).toHaveText([...pattern].join(' '));
+  await expect(page.locator('#drillsPattern button[aria-pressed="true"]'), "the whole pattern is Today's: on one string, plain").toHaveText([...pattern].join(' '));
+  await expect(page.locator('#drillsWhere')).toHaveText(`Spider walk · ${[...pattern].join(' ')} · from fret 5`);
   await expect(page.locator('#drillsFret')).toHaveText('Fret 5');
   await expect(page.locator('#drillsNotes'), "Today's walk is in eighths").toHaveValue('eighths');
   await expect(page.locator('#drillsTempo')).toHaveText('120 bpm');
@@ -48,8 +52,8 @@ test('today: the Drills block plays the spider walk in Drills, climbing the ladd
   // The day's walk, each note synthesized first, picked on its own string, and damped as the next is picked.
   await page.evaluate(async (pattern) => {
     const { planRun } = await import('/src/today/timing.ts');
-    const { spiderWalk } = await import('/src/today/exercises.ts');
-    const plan = planRun(spiderWalk(5, pattern as '1234'), { bpm: 120, perBeat: 2 });
+    const { simplePattern, spiderWalk } = await import('/src/today/exercises.ts');
+    const plan = planRun(spiderWalk(5, simplePattern(pattern as '1234')), { bpm: 120, perBeat: 2 });
     const ids: number[] = [];
     for (const [i, note] of plan.notes.entries()) {
       const frets = [-1, -1, -1, -1, -1, -1];

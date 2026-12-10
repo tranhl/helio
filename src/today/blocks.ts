@@ -24,7 +24,7 @@ export function blockGoal(block: Block): string {
     case 'tune':
       return 'Get all six strings in tune.';
     case 'spider':
-      return `The spider walk, fingers ${[...block.pattern].join(' ')} from fret ${block.fret}, every note picked with the click.`;
+      return `The spider walk, fingers ${[...block.pattern.order].join(' ')} from fret ${block.fret}, every note picked with the click.`;
     case 'scale':
       return `Box ${block.box} of G major ${SCALE_PATTERN_NAMES[block.pattern]}, every note picked with the click. ${CLIMB}`;
     case 'chords':

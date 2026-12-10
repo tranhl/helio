@@ -24,9 +24,16 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Where the run is, on the left; what it's played in and the legend, on the right. */
+/*
+ * Where the run is, on the left; what it's played in and the legend, on the right. A long
+ * pattern's name takes two lines rather than the tempo and notes.
+ */
 .drills-top > :first-child {
   margin-right: auto;
+}
+
+#drillsMeter {
+  flex: none;
 }
 
 .drills-stage .neck-wrap,
@@ -256,4 +263,365 @@
 
 .ladder-row:disabled {
   cursor: default;
+}
+
+/* The finger order's buttons and, beside them, Advanced, which opens the pattern editor under them. */
+.drills-pattern {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.drills-advanced {
+  height: 40px;
+}
+
+.drills-advanced[aria-expanded='true'] {
+  border-color: var(--text);
+}
+
+.drills-advanced .chevron,
+.order-btn .chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  transition: transform 120ms;
+}
+
+:is(.drills-advanced, .order-btn)[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+/* A pattern the buttons don't play, picked under Advanced: said quietly beside the label, none of the buttons pressed. */
+.drills-pattern-note {
+  color: var(--faint);
+}
+
+/*
+ * Beside the settings' three columns, the rest of the card's width, empty but for the pattern
+ * editor, which spans it all: spanning a column that takes what's left, it widens none of the
+ * three. Tempo stays under the finger order. The finger order with Advanced beside it is wider
+ * than the Chords view's first column, so the columns take a wider card here: under it, the
+ * settings wrap as they fit.
+ */
+@container (min-width: 620px) and (max-width: 759.98px) {
+  .drills-view .controls.run-options {
+    display: flex;
+  }
+}
+
+@container (min-width: 760px) {
+  .drills-view .controls.run-options {
+    grid-template-columns: repeat(3, max-content) minmax(0, 1fr);
+  }
+
+  .drills-view .run-options .drills-tempo {
+    grid-column: 1;
+  }
+}
+
+/*
+ * The pattern editor (PatternPanel.svelte): a row of the settings card of its own, under the
+ * rest. On a wide card, the shapes and the small neck on the left, the order and the way back on
+ * the right.
+ */
+.pattern-panel {
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px 32px;
+  padding-top: 14px;
+  border-top: 2px solid var(--border);
+}
+
+@container (min-width: 620px) {
+  .pattern-panel {
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .pattern-panel > :nth-child(1) {
+    grid-column: 1 / -1;
+  }
+
+  .pattern-panel > :nth-child(2) {
+    grid-row: 2 / 4;
+  }
+}
+
+/* The hint wraps to the small neck's width, and doesn't set it: the neck stays put as the hint's words change. */
+.pattern-panel .hint {
+  width: 0;
+  min-width: 100%;
+  margin: 0;
+}
+
+/* Too narrow for the four shapes in a row: two by two, each half the card wide. */
+@container (max-width: 480px) {
+  #drillsShape {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-self: stretch;
+    height: auto;
+  }
+
+  #drillsShape button:nth-child(3) {
+    border-left: 0;
+  }
+
+  #drillsShape button:nth-child(n + 3) {
+    border-top: 2px solid var(--border);
+  }
+}
+
+/*
+ * A string of the group across each finger's fret, the fret wire at its right: the frets'
+ * numbers over it, as on the stage's neck, and the fingers' names under it.
+ */
+.shape-neck {
+  display: grid;
+  grid-template-columns: auto repeat(4, 46px);
+  grid-template-rows: auto repeat(4, 40px) auto;
+  justify-content: start;
+  align-items: center;
+  row-gap: 2px;
+}
+
+.shape-string,
+.shape-fret,
+.shape-finger {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.shape-string {
+  padding-right: 10px;
+  text-align: right;
+}
+
+.shape-fret,
+.shape-finger {
+  padding: 2px 0;
+  text-align: center;
+}
+
+.shape-fret {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.shape-cell {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-right: 2px solid var(--surface-3);
+  background: linear-gradient(var(--faint), var(--faint)) center / 100% 2px no-repeat;
+  cursor: pointer;
+}
+
+.shape-cell:disabled {
+  cursor: default;
+}
+
+.shape-cell .walk-dot {
+  --depth: 0;
+}
+
+/* While an order is entered, the dots empty to dashed rings, each filled in as it's tapped. */
+.walk-dot.pending {
+  border-style: dashed;
+}
+
+.shape-neck.entering .shape-cell:not(:has(.walk-dot)) {
+  opacity: 0.4;
+}
+
+.pattern-panel.running .shape-neck {
+  opacity: 0.5;
+}
+
+@media (hover: hover) {
+  .shape-cell:not(:disabled):hover {
+    background-color: var(--accent-soft);
+  }
+
+  .shape-cell:not(:disabled):hover .walk-dot {
+    border-color: var(--accent);
+  }
+}
+
+.shape-cell:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.pattern-back {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The order: a button naming it, as the view menu's does; its list opens under it. */
+.order-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  align-self: flex-start;
+  min-width: 160px;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.order-btn[aria-expanded='true'] {
+  border-color: var(--text);
+}
+
+.order-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .order-btn:not(:disabled):hover {
+    border-color: var(--text);
+  }
+}
+
+/* In the top layer, placed by OrderMenu.svelte (see legend.ts), drawn as the view menu is. */
+.order-list {
+  position: absolute;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 2px solid var(--text);
+  box-shadow: var(--lift-accent);
+  color: var(--text);
+}
+
+.order-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-list li {
+  display: flex;
+}
+
+.order-list li + li {
+  border-top: 2px solid var(--border);
+}
+
+.order-list button {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* Each order, the one played marked as the view menu marks its view. */
+.order-pick {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  column-gap: 8px;
+  align-items: center;
+  padding: 9px 12px 9px 8px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.order-pick::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  justify-self: center;
+}
+
+.order-pick[aria-pressed='true']::before {
+  background: var(--accent);
+}
+
+.order-remove {
+  flex: none;
+  width: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.order-remove .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.order-list button:focus-visible {
+  background: var(--text);
+  color: var(--bg);
+  outline: none;
+}
+
+@media (hover: hover) {
+  .order-list button:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+}
+
+/* A ladder's shape in its row: a dot for each finger on its string, in a grid of faint ones. */
+.shape-mark {
+  display: inline-grid;
+  grid-template-columns: repeat(4, 4px);
+  grid-template-rows: repeat(4, 4px);
+  gap: 1px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.shape-mark span {
+  background: color-mix(in oklab, currentColor 22%, transparent);
+}
+
+.shape-mark span.on {
+  background: currentColor;
+}
+
+/* A touch screen: the editor's squares and its list's rows a fingertip each way. */
+@media (pointer: coarse) {
+  .drills-advanced,
+  .order-btn {
+    height: 48px;
+  }
+
+  .shape-neck {
+    grid-template-rows: auto repeat(4, 46px) auto;
+  }
+
+  .order-pick,
+  .order-remove {
+    min-height: 44px;
+  }
+
+  .order-remove {
+    width: 48px;
+  }
 }

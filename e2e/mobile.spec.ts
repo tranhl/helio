@@ -81,6 +81,34 @@ for (const screen of SCREENS) {
       await page.locator('#settingsClose').tap();
       await expect(dialog).toBeHidden();
     });
+
+    test("Drills' pattern editor fits the width; its squares, buttons and list rows are a fingertip each", async ({ page }) => {
+      await page.addInitScript(() => {
+        if (!localStorage.getItem('helio:drills:v1'))
+          localStorage.setItem('helio:drills:v1', JSON.stringify({ pattern: '2413.0101r', fret: 5, notes: 'quarters', ladder: true, bpm: 60, advanced: true, orders: ['2413'] }));
+      });
+      await page.goto('/#drills');
+      await expect(page.locator('#drillsPatternPanel')).toBeVisible();
+      await expect.poll(() => sideways(page), "the editor doesn't scroll sideways").toBe(0);
+      const fingertip = async (locator: Locator, what: string) => {
+        for (const one of await locator.all()) {
+          const { width, height } = await box(one);
+          expect(width, `${what} is a fingertip wide`).toBeGreaterThanOrEqual(44);
+          expect(height, `${what} is a fingertip tall`).toBeGreaterThanOrEqual(44);
+        }
+      };
+      await fingertip(page.locator('#drillsAdvanced'), 'Advanced');
+      await fingertip(page.locator('#drillsShape button'), 'a shape');
+      await fingertip(page.locator('#drillsShapeNeck button'), "a square on the editor's neck");
+      await fingertip(page.locator('#drillsOrder'), 'the order');
+      await page.locator('#drillsOrder').tap();
+      const list = page.locator('#drillsOrderList');
+      await expect(list).toBeVisible();
+      await expectOnScreen(list, screen.width, 'the open list of orders');
+      await fingertip(list.locator('button'), 'a row of the list, or its X');
+      await page.locator('#drillsOrder').tap();
+      await expect(list).toBeHidden();
+    });
   });
 }
 
@@ -131,6 +159,23 @@ for (const screen of SHORT) {
       }
 
       await page.goto('/#drills');
+      await page.locator('#drillsStart').tap();
+      await expectAllOnScreen({
+        'the neck': page.locator('#drillsNeck'),
+        'the note to play': page.locator('#drillsSay'),
+        'where the walk is': page.locator('#drillsWhere'),
+        'the bar along the foot': page.locator('#drillsStage .progress'),
+        Stop: stop,
+      });
+
+      // A pattern of its own across strings, set under Advanced (its name, over the neck before Start, the longest there is): the same.
+      await stop.tap();
+      await page.evaluate(() =>
+        localStorage.setItem('helio:drills:v1', JSON.stringify({ pattern: '2413.0102rm', fret: 7, notes: 'sixteenths', ladder: true, bpm: 60, advanced: true, orders: [] })),
+      );
+      await page.reload();
+      await expect(page.locator('#micBadge')).toHaveText('Listening');
+      await expect(page.locator('#drillsWhere')).toHaveText('Spider walk · 2 4 1 3 · custom shape · reversed · mirrored · from fret 7');
       await page.locator('#drillsStart').tap();
       await expectAllOnScreen({
         'the neck': page.locator('#drillsNeck'),

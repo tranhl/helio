@@ -91,15 +91,19 @@ Strums with simulated fret buzz run alongside clean ones and pick scrapes. Buzzi
 
 ### Note timing
 
-`src/today/timing.test.ts` plays the exercises, synthesized. In every test the click comes back through a simulated room and is taken out first, as in the app.
+`src/today/timing.test.ts` plays the exercises, synthesized, and `timing.across.test.ts` the spider walk across strings. In every test the click comes back through a simulated room and is taken out first, as in the app.
 
 | What's played | How | What must hold |
 | --- | --- | --- |
 | The spider walk | 60 to 120 bpm, in quarters, eighths and sixteenths. With fingers lifting, with each string ringing on into the next, and through a laptop mic. | Every note but at most one is heard right, within 10 ms of when it was played |
 | All five scale boxes, in all four patterns | 60 and 100 bpm, the same way | The same, with up to two notes missed when each string rings on |
+| The spider walk across strings: Two strings, Skip a string and Diagonal, each plain, reversed, mirrored and both | 60 to 120 bpm, in eighths and sixteenths. With each note ringing on for 0.3 s, and with the fingers kept down, each note ringing till its string is picked again. | Timed within 10 ms. In eighths at most one note, in sixteenths at most three, not heard right. At most one note heard that wasn't played, two with the fingers kept down. |
+| The same walks, every other pair of notes a fret up or down, the fingers kept down | 80 bpm in eighths and 120 bpm in sixteenths | No wrong note is heard as the one planned, its octave below ringing included |
 | A click three times as loud as the pick, with the player 40 ms behind it | Heard back through the speakers | The click is taken for the pick when left in, and isn't once the canceller has taken it out |
 
 Why two misses are allowed: on the two lowest strings, a note that starts just as one a step away stops ringing brings too little that's new to stand out.
+
+Why three are allowed across strings in sixteenths: a note picked just after a higher string brings little to the pick's band, 1.5 to 6 kHz, over that string still ringing there. Once, at 120 bpm on two strings, an E3 is heard an octave low, the B3 ringing on cancelling its 3rd and 6th harmonics. Three missed of the diagonal's 20 notes leaves a run short of clean, so these runs can step down when played well.
 
 ### The echo canceller
 
@@ -179,8 +183,11 @@ The frame tests check that frames are counted on by the audio they share, whatev
 
 **The exercises.**
 
-- The spider walk has its three finger orders, bounces off the high e back on the same frets, and names the finger for each note.
-- The right notes are in view, and the right note is in front where the walk comes back to one.
+- The spider walk has its three finger orders, bounces off the high e back on the same frets, and names the finger for each note. On one string, each of the 24 orders, from every fret, is the walk it always was.
+- Each shape is walked as written, down and back: its notes, its first and top groups, and the first group back. Reversed, mirrored and both are checked note by note against tabs, the reversed diagonal among them.
+- On one string, reversed and mirrored are the same walk, and both together the plain one. Of every pattern, two share a ladder only if they make the same walk.
+- A pattern's code reads back as the pattern, and nothing else reads as one. Moving a finger keeps the lowest string at the bottom.
+- The right notes are in view, and the right note is in front where the walk comes back to one. Across strings, only the group being played is in view.
 - Every scale pattern stays in its box, starts and ends on its lowest note, and never plays a note twice running.
 
 **The plan.**
@@ -192,9 +199,10 @@ The frame tests check that frames are counted on by the audio they share, whatev
 **The tempo ladder.**
 
 - It climbs and drops as it should, and a clean run is judged right.
-- Each pattern, each fret but 5, and each note value but eighths climbs a ladder of its own.
-- Drills' picks are read back safely.
-- Drills lists each ladder climbed and the one picked, by finger order, then fret, then note value, and tags the ones Today climbs.
+- Each pattern, each fret but 5, and each note value but eighths climbs a ladder of its own. The keys saved before the pattern editor are unchanged.
+- Each ladder's key reads back as its exercise, and a key no exercise writes reads as nothing.
+- Drills' picks are read back safely, those saved before the pattern editor included.
+- Drills lists each ladder climbed, read back from its key, and the one picked: by finger order, then shape, then the way back, then fret, then note value. It tags the plain walk's from fret 5 in eighths, the ones Today climbs.
 
 **The streak and the practice log.**
 
@@ -266,7 +274,7 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 
 ### Today (`today.spec.ts`)
 
-- The Drills block opens Drills on the day's spider walk in eighths. The walk is drawn on the neck, with its first two strings standing out and the notes it comes back to piled behind.
+- The Drills block opens Drills on the day's spider walk in eighths, plain, though Drills was left on a pattern of its own. The walk is drawn on the neck, with its first two strings standing out and the notes it comes back to piled behind.
 - Played clean, the walk climbs the tempo ladder and adds to the grid.
 - The Chords block is played in its own view, with the bar there, and is done by a Chords run.
 - The day is kept across a reload.
@@ -287,6 +295,11 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 - The ladders climbed are listed beside the walk, the one picked marked. With nothing climbed, the list says what it's for. Picking a row sets its finger order, fret and note value. A run under way locks the list.
 - The walk is played in the note value picked, quarters to start with. Quarters climb a rung of their own while eighths stay put. The note value is kept across a reload.
 - **Legend**, on the neck's card, opens its two groups, **Notes** and **Timing**, and what makes a run clean. A click elsewhere closes it.
+- **Advanced** opens the pattern editor in place of the order buttons, and is kept open or closed across a reload. Each shape changes the walk on the stage, with only its first group standing out. A tap on an empty square moves a finger, the lowest string kept at the bottom.
+- Closed on a pattern the order buttons don't play, none is pressed and *custom pattern* is said. Pressing one plays it plain.
+- **Custom…** empties the dots, and the order tapped on them is played once whole, kept in the list, and kept across a reload. Picking from the list stops an order being entered. The list opens and moves from the keyboard. A saved order's **X** removes it, and the walk played in it goes back to 1 2 3 4.
+- On one string, reversed and mirrored make the same walk, and both together the plain one, on Today's ladder. Across strings, the four ways make four walks.
+- Reversed, two strings across, played clean, climbs a ladder of its own. It's listed beside Today's, with its shape and **Reversed**. Picking a row sets the whole pattern, fret and note value.
 
 ### Phones and tablets (`mobile.spec.ts`)
 
@@ -296,12 +309,13 @@ On a touch screen 320, 390 and 768 px wide, and on a phone on its side:
 - The view menu, tuner and Settings buttons are on screen, and at least 44 px each way.
 - The open view menu is on screen. So is Settings, and its content doesn't scroll sideways.
 - With the last setting brought into view, **Close** is still on screen: only the content of Settings scrolls.
+- Drills' pattern editor, open, doesn't scroll sideways. Its shapes, the squares of its neck, **Advanced**, **Order**, and each row of the open list and its **X** are at least 44 px each way. The open list is on screen.
 
 On a phone on its side, 844 and 667 px wide, and on a phone 320 px wide, a run under way has its whole stage on screen. The test doesn't scroll: **Start** brings the stage into view.
 
 - Chords: the chord, its chart, the bar running down and **Stop**.
 - Rhythm, on its side only: the chord, its chart, the strums, where the run is, the bar and **Stop**.
-- Drills: the neck, the note to play, where the walk is, the bar and **Stop**.
+- Drills: the neck, the note to play, where the walk is, the bar and **Stop**. The same for a pattern of its own across strings, its long name over the neck before **Start**.
 - The tuner, on its side only, scrolled to: the note, the needle, what to do and the strings.
 
 Each stage is checked as soon as its run starts, during the count-in. The first chord, the lane and the neck already show then.

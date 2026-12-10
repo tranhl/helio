@@ -1,21 +1,10 @@
 import { expect, test } from 'vitest';
-import { clickSound } from '../rhythm/metronome.ts';
-import { magnitudeSpectrum } from '../common/audio/fft.ts';
-import { bandLevelDb } from '../common/audio/chroma.ts';
-import { ONSET_THRESHOLD } from '../common/audio/listener.ts';
-import { matchNotes, NoteTimer, planRun, summarize } from './timing.ts';
+import { matchNotes, planRun, summarize } from './timing.ts';
 import { SCALE_PATTERNS, scaleRun, spiderWalk } from './exercises.ts';
 import { BOX_NUMBERS } from '../learn/scale/scale.ts';
-import { EchoCanceller } from '../common/audio/echo.ts';
-import { heardBack, roomPath } from '../common/audio/testing/room.ts';
-import { mulberry32, strum } from '../common/audio/testing/synth.ts';
-import type { HeardNote, TimingPlan } from './timing.types.ts';
-import type { Played } from '../common/audio/testing/room.types.ts';
-
-const SR = 48000;
-const SIZE = 16384; // the listener's frame: ~0.34 s of audio, every 40 ms
-const HOP = 0.04;
-const LEAD = 0.5; // seconds of silence before the count-in
+import { time } from './testing/run.ts';
+import type { HeardNote } from './timing.types.ts';
+import type { Playing } from './testing/run.types.ts';
 
 test('a run puts its notes on the beat: eighths at 120 bpm are 0.25 s apart', () => {
   const plan = planRun(spiderWalk(1), { bpm: 120, perBeat: 2 });
@@ -38,96 +27,6 @@ test('each note heard goes to the planned note nearest it; one in the count-in, 
   expect(extras.map((e) => e.at)).toEqual([-0.8, 1.2]);
   expect(summarize(results, extras)).toMatchObject({ notes: 44, found: 3, right: 2, medianError: 20, meanOffset: 17, extras: 2 });
 });
-
-/** How the spider walk is played and heard in a test. */
-interface Playing {
-  /** Seconds either side of its time each note is picked, at most. */
-  jitter?: number;
-  seed?: number;
-  /**
-   * Seconds the last note on a string keeps ringing once the next string's first note begins:
-   * 0 is the finger lifting as it's picked. The next note picked on the same string cuts it off.
-   */
-  ring?: number;
-  /** A laptop mic's low cut, and background noise (see strum()). */
-  lowCutHz?: number;
-  noiseDb?: number;
-  /** Seconds after its time every note is picked: a player behind the beat. */
-  late?: number;
-  /** How loud the click comes back through the speakers: 1 (the default) is about as loud as the pick. */
-  click?: number;
-  /** The click is left in the audio, not taken out of it first as the app does (see echo.ts). */
-  leftIn?: boolean;
-}
-
-const ECHO_DELAY = 0.062; // seconds from a click being played to the mic hearing it, and what the browser makes of it
-const ECHO_REPORTED = 0.045;
-
-/**
- * A run played into a recording, with the count-in and the click, heard back through the
- * speakers and a room. Returns the recording, when each note really was played, and the clicks
- * as the app played them.
- */
-function play(
-  plan: TimingPlan,
-  { jitter = 0.01, seed = 1, ring = 0, lowCutHz = 0, noiseDb = -60, late = 0, click = 1 }: Playing,
-): { audio: Float32Array; played: number[]; t0: number; clicks: Played[] } {
-  const t0 = LEAD + 4 * plan.beat;
-  const audio = new Float32Array(Math.ceil((t0 + plan.length + 1) * SR));
-  const rand = mulberry32(seed);
-  const played = plan.notes.map((note) => note.at + late + (2 * rand() - 1) * jitter);
-  plan.notes.forEach((note, i) => {
-    const next = plan.notes[i + 1];
-    // A string rings on past a crossing, but stops when it's picked again.
-    const again = plan.notes.findIndex((later, j) => j > i && later.string === note.string);
-    const until = Math.min(
-      (played[i + 1] ?? played[i] + 0.5) - played[i] + (next && next.string !== note.string ? ring : 0),
-      again < 0 ? Infinity : played[again] - played[i],
-    );
-    const frets = [-1, -1, -1, -1, -1, -1];
-    frets[note.string] = note.fret;
-    const options = { sampleRate: SR, offset: 0, length: Math.round((until + 0.1) * SR), seed: seed * 100 + i, pick: 0.4, strumMs: 0, lowCutHz, noiseDb };
-    const sound = strum(frets, options);
-    const from = Math.round((t0 + played[i]) * SR);
-    for (let j = 0; j < sound.length && from + j < audio.length; j++) {
-      const t = j / SR;
-      audio[from + j] += sound[j] * (t > until ? Math.exp(-(t - until) * 60) : 1);
-    }
-  });
-  // Each click is played early by the delay, so it reaches the mic on the beat; the accent peaks at 0.1 there.
-  const clicks: Played[] = [];
-  for (let beat = -4; beat * plan.beat <= plan.length; beat++) {
-    clicks.push({ sound: clickSound(beat % 4 === 0, SR), at: Math.round((t0 + beat * plan.beat - ECHO_DELAY) * SR) / SR, level: (0.1 / 0.6) * click });
-  }
-  heardBack(clicks, audio.length, { delay: ECHO_DELAY, path: roomPath() }).forEach((v, i) => (audio[i] += v));
-  return { audio, played, t0, clicks };
-}
-
-/**
- * Runs the timer over a run played, a frame at a time, as the app does: the app's own sounds
- * taken out of each frame first. Judged against when each note was really played, so the
- * timer's error isn't mixed up with the player's; with the notes it missed or heard wrong. The
- * extras are counted from the first note on: in the count-in nothing is asked for, and its
- * first clicks, not yet learned, may be heard.
- */
-function time(plan: TimingPlan, playing: Playing = {}) {
-  const { audio, played, t0, clicks } = play(plan, playing);
-  const timer = new NoteTimer(plan, SR, { threshold: ONSET_THRESHOLD.acoustic, gateDb: -50 });
-  const canceller = playing.leftIn ? null : new EchoCanceller(SR);
-  if (canceller) canceller.latency = ECHO_REPORTED;
-  for (const click of clicks) canceller?.played(click.sound, click.at, click.level);
-  for (let now = SIZE / SR; now < audio.length / SR; now += HOP) {
-    const end = Math.round(now * SR);
-    const window = audio.slice(end - SIZE, end);
-    canceller?.clean(window, end);
-    timer.hear(window, now - t0, bandLevelDb(magnitudeSpectrum(window), SR) > -50);
-  }
-  const asPlayed = { ...plan, notes: plan.notes.map((note, i) => ({ ...note, at: played[i] })) };
-  const { results, extras: all } = matchNotes(asPlayed, timer.heard);
-  const extras = all.filter((extra) => extra.at > -plan.slot / 2);
-  const misses = results.flatMap(({ note, heard }, i) => (heard?.midi === note.midi ? [] : [`${i}: ${heard ? `heard ${heard.midi}` : 'missed'}`]));
-  return { ...summarize(results, extras), misses };
-}
 
 const SCENARIOS: Record<string, Playing> = {
   'fingers lifting': {},
