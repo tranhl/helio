@@ -19,6 +19,8 @@ export const ICONS: Record<IconName, string> = {
   'chevron-left': '<path d="M15 4.5L7.5 12l7.5 7.5" />',
   'chevron-right': '<path d="M9 4.5l7.5 7.5L9 19.5" />',
   dot: '<rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none" />',
+  play: '<path d="M7 4v16l13-8z" fill="currentColor" stroke="none" />',
+  stop: '<rect x="5.5" y="5.5" width="13" height="13" fill="currentColor" stroke="none" />',
   // An explainer's button's: an i, its dot square.
   info: '<rect x="9.5" y="2" width="5" height="5" fill="currentColor" stroke="none" /><path d="M12 10.5v11.5" stroke-width="5" stroke-linecap="butt" />',
   infinity:

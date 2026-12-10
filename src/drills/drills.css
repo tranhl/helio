@@ -351,6 +351,23 @@
   color: var(--faint);
 }
 
+/* Preview, beside the pattern it shows: as tall as the choices next to it, and as wide whether it says Preview or Stop. */
+.drills-preview {
+  align-self: flex-end;
+  min-width: 116px;
+  height: 40px;
+  padding: 0 14px;
+}
+
+.drills-preview .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.drills-preview[aria-pressed='true'] {
+  border-color: var(--text);
+}
+
 /*
  * The pattern editor (PatternPanel.svelte): a row of the pattern's card of its own, under Basic
  * and Advanced. On a wide card, the shapes and the small neck on the left, the order and the way
@@ -650,7 +667,8 @@
 
 /* A touch screen: the editor's squares and its list's rows a fingertip each way. */
 @media (pointer: coarse) {
-  .order-btn {
+  .order-btn,
+  .drills-preview {
     height: 48px;
   }
 

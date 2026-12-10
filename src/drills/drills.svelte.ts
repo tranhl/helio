@@ -18,6 +18,8 @@ import type { Frame } from '../common/audio/listener.types.ts';
 import type { FingerOrder, Rung, RunVerdict } from '../today/today.types.ts';
 
 const PICKS_KEY = storageKey('drills:v1');
+/** How long a preview stays on each note: the whole walk in a few seconds, whatever the tempo. */
+const PREVIEW_STEP_MS = 180;
 
 class Drills {
   picks = $state<DrillPicks>(sanitizePicks(readJson(PICKS_KEY)));
@@ -26,6 +28,9 @@ class Drills {
   /** Runs played to the end on this visit. */
   runs = $state(0);
   runner = new NoteRunner((run) => this.#ran(run));
+  /** The note a preview is on (see togglePreview), or null with none under way. */
+  preview = $state<number | null>(null);
+  #previewTimer = 0;
 
   get exercise(): DrillExercise {
     const { pattern, fret, notes } = this.picks;
@@ -54,6 +59,7 @@ class Drills {
    */
   set(picks: Partial<DrillPicks>) {
     if (this.runner.running) return;
+    this.#endPreview();
     this.picks = { ...this.picks, ...picks, ...(picks.pattern && { pattern: plainest(picks.pattern) }) };
     this.runner.clear();
     this.verdict = null;
@@ -97,12 +103,35 @@ class Drills {
 
   /** Space: starts or stops a run. */
   toggle() {
+    this.#endPreview();
     if (this.runner.running) this.runner.stop('Stopped.');
     else this.runner.start(this.run);
   }
 
   stop(message = '') {
+    this.#endPreview();
     this.runner.stop(message);
+  }
+
+  /**
+   * Starts a preview, or stops the one under way: the neck steps through the run's notes, one
+   * after the other, to show how the pattern is played. Nothing sounds, nothing is listened for
+   * and nothing is kept. A run, or another pick, ends it.
+   */
+  togglePreview() {
+    if (this.preview !== null) return this.#endPreview();
+    if (this.runner.running) return;
+    const last = this.run.notes.length - 1;
+    this.preview = 0;
+    this.#previewTimer = window.setInterval(() => {
+      if (this.preview === null || this.preview >= last) this.#endPreview();
+      else this.preview += 1;
+    }, PREVIEW_STEP_MS);
+  }
+
+  #endPreview() {
+    clearInterval(this.#previewTimer);
+    this.preview = null;
   }
 
   frame(frame: Frame) {

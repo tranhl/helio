@@ -10,6 +10,9 @@
   A place the walk plays twice piles its notes up, the one due there in front (see stackDepths):
   the next one waits behind, up and to the right, and slides into place as it comes up; the one
   played drops behind, down and to the left.
+
+  Given `preview`, a note's place in the plan, the neck shows the walk as it stands when that note
+  is the one to play, whatever the runner holds, and grades nothing: a preview steps through it.
 -->
 <script lang="ts">
   import { gradeNote } from './timing.ts';
@@ -23,17 +26,23 @@
     plan: TimingPlan;
     /** The finger for each note (1 the index to 4 the pinky). */
     fingers: number[];
+    /** The note a preview is on, shown as the one to play; null with no preview. */
+    preview?: number | null;
     id: string;
   }
 
-  let { runner, plan, fingers, id }: Props = $props();
+  let { runner, plan, fingers, preview = null, id }: Props = $props();
 
   const STRINGS = [5, 4, 3, 2, 1, 0];
   const PILE = 2; // notes shown behind the front one, either way; more sit under the last
 
-  const notes = $derived(runner.results.length ? runner.results : plan.notes.map((note) => ({ note, heard: null })));
+  // A preview stands in for the run: its note is the one to play, and no result shows.
+  const results = $derived(preview === null ? runner.results : []);
+  const now = $derived(preview ?? runner.now);
+  const running = $derived(preview === null && runner.running);
+  const notes = $derived(results.length ? results : plan.notes.map((note) => ({ note, heard: null })));
   /** The note to play, for the pile: −1 before a run and while it's counted in, Infinity once it's over. */
-  const upto = $derived(runner.now >= 0 ? runner.now : runner.results.length && !runner.running ? Infinity : -1);
+  const upto = $derived(now >= 0 ? now : results.length && !running ? Infinity : -1);
   const depths = $derived(stackDepths(plan.notes, upto));
   const lo = $derived(Math.min(...plan.notes.map((n) => n.fret)));
   const hi = $derived(Math.max(...plan.notes.map((n) => n.fret)));
@@ -54,7 +63,7 @@
   /** How a note went: graded once heard, or once the clock is well past it (or the run over). */
   const grade = (i: number) => {
     const result = notes[i];
-    return result.heard || (runner.results.length && (!runner.running || i < runner.now - 1)) ? gradeNote(result) : '';
+    return result.heard || (results.length && (!running || i < now - 1)) ? gradeNote(result) : '';
   };
 </script>
 
@@ -77,11 +86,11 @@
             {@const depth = Math.max(-PILE, Math.min(PILE, depths[i]))}
             <span
               class="walk-dot {grade(i)}"
-              class:now={i === runner.now}
+              class:now={i === now}
               class:far={!inView(i, upto)}
               class:behind={depth !== 0}
               style:--depth={depth}
-              style:z-index={i === runner.now ? PILE + 2 : PILE + 1 - Math.abs(depth)}
+              style:z-index={i === now ? PILE + 2 : PILE + 1 - Math.abs(depth)}
               title="{STRING_LABELS[string]} string, fret {fret}, finger {fingers[i]}, played {orderInGroup(i)} of 4">{orderInGroup(i)}</span
             >
           {/each}

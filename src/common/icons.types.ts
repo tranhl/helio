@@ -14,6 +14,8 @@ export type IconName =
   | 'chevron-right'
   | 'dot'
   | 'info'
+  | 'play'
+  | 'stop'
   | 'infinity'
   | 'sun'
   | 'moon';

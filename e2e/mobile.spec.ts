@@ -100,6 +100,7 @@ for (const screen of SCREENS) {
       await fingertip(page.locator('#drillsView .drills-ladder label.switch'), "the tempo ladder's switch");
       await fingertip(page.locator('#drillsLadderInfo'), "the tempo ladder's explainer");
       await fingertip(page.locator('#drillsMode button'), 'Basic or Advanced');
+      await fingertip(page.locator('#drillsPreview'), 'Preview');
       await fingertip(page.locator('#drillsShape button'), 'a shape');
       await fingertip(page.locator('#drillsShapeNeck button'), "a square on the editor's neck");
       await fingertip(page.locator('#drillsOrder'), 'the order');
@@ -110,6 +111,16 @@ for (const screen of SCREENS) {
       await fingertip(list.locator('button'), 'a row of the list, or its X');
       await page.locator('#drillsOrder').tap();
       await expect(list).toBeHidden();
+
+      // Preview, tapped with the stage scrolled off the top, brings back the neck it's watched on.
+      const preview = page.locator('#drillsPreview');
+      await preview.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+      await expect(page.locator('#drillsNeck')).not.toBeInViewport({ ratio: 1 });
+      await preview.tap();
+      await expect(preview).toHaveText('Stop');
+      await expect(page.locator('#drillsNeck'), 'the neck, whole, for the preview').toBeInViewport({ ratio: 1 });
+      await preview.tap();
+      await expect(preview).toHaveText('Preview');
     });
   });
 }

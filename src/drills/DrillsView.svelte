@@ -1,7 +1,8 @@
 <!--
   The Drills view, laid out as the Chords view is: the spider walk on the stage with Start, and
   the legend for the neck at its top right; under it the pattern, in a card of its own (Basic or
-  Advanced: a finger order, or the whole pattern in the editor), then what it's played in (the
+  Advanced: a finger order, or the whole pattern in the editor; and Preview, which steps the
+  stage's neck through the pattern's notes), then what it's played in (the
   fret, the note value and the tempo), and how the run is going; beside them, the tempo ladder:
   on or off, drawn as the rung you're on between the one above and the one below, and the ladders
   climbed (see drills.svelte.ts).
@@ -34,6 +35,7 @@
   const climbing = $derived(drills.picks.ladder);
   const pattern = $derived(drills.picks.pattern);
   const advanced = $derived(drills.picks.advanced);
+  const previewing = $derived(drills.preview !== null);
   const spaced = (order: FingerOrder) => [...order].join(' ');
   const rows = $derived(ladderRows(ladder.rungs, drills.exercise));
 
@@ -57,14 +59,16 @@
 
   const where = $derived.by(() => {
     if (runner.now >= 0) return `Note ${runner.now + 1} of ${run.notes.length}`;
+    if (drills.preview !== null) return line(['Preview', `note ${drills.preview + 1} of ${run.notes.length}`]);
     if (running) return 'Count-in';
     return line(['Spider walk', ...named(pattern), `from fret ${drills.picks.fret}`]);
   });
   const good = $derived(runner.results.length ? goodNotes(runner.results) : null);
 
+  // A run or a preview is watched on the stage's neck, so the stage is brought into view for it.
   let stage: HTMLElement;
   $effect(() => {
-    if (running) untrack(() => showWhole(stage));
+    if (running || previewing) untrack(() => showWhole(stage));
   });
 </script>
 
@@ -83,7 +87,7 @@
         <span id="drillsMeter">{line([`${bpm} bpm`, drills.picks.notes, `${run.notes.length} notes`])}</span>
         <RunKey id="drillsLegend" neck across={!onOneString(pattern.strings)} />
       </div>
-      <WalkNeck {runner} plan={run} {fingers} id="drillsNeck" />
+      <WalkNeck {runner} plan={run} {fingers} preview={drills.preview} id="drillsNeck" />
       <RunSay {runner} verdict={drills.verdict} neck id="drillsSay" />
       <button type="button" class="btn primary start" class:running id="drillsStart" onclick={() => drills.toggle()}>
         <StartIcon countdown={runner.countdown} />
@@ -124,9 +128,11 @@
             onpick={(order) => order && drills.set({ pattern: simplePattern(order) })}
           />
         </div>
-      {:else}
-        <PatternPanel />
       {/if}
+      <button type="button" class="btn ghost drills-preview" id="drillsPreview" aria-pressed={previewing} disabled={running} onclick={() => drills.togglePreview()}>
+        <Icon name={previewing ? 'stop' : 'play'} />{previewing ? 'Stop' : 'Preview'}
+      </button>
+      {#if advanced}<PatternPanel />{/if}
     </section>
 
     <section class="controls card run-options" aria-label="Drill settings">

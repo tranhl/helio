@@ -391,6 +391,7 @@ The spider walk on its own, with the click, for as long as you like. `#drills` o
 | --- | --- |
 | Pattern, in a card of its own | **Basic** or **Advanced**. Basic plays the walk on one string in the finger order picked. Advanced opens the [pattern editor](#advanced-a-pattern-of-your-own). |
 | Finger order, on Basic | 1 2 3 4, 1 3 2 4 or 1 4 2 3. Any other pattern is set under **Advanced**. |
+| Preview | Shows on the stage's neck how the pattern is played. See [below](#preview-the-pattern). |
 | Fret the index finger starts on | Any from 1 to 9, with − and +. It starts on 5. |
 | Notes to a click | Quarters, eighths or sixteenths. It starts on quarters. |
 | Tempo | − and + move it by 4 bpm |
@@ -420,6 +421,12 @@ On one string, mirroring would make the same walk as reversing, so **Mirror** is
 **Basic** keeps the pattern set under **Advanced**. If the three order buttons don't play it, none is pressed and *custom pattern* shows beside **Finger order**. Press one to play it plain: on one string, in that order, with nothing changed on the way back.
 
 Today's Drills block always opens Drills on the plain walk in the day's order, whatever you played here last.
+
+### Preview the pattern
+
+**Preview**, in the **Pattern** card, shows how the pattern is played before you play it. The stage's neck steps through every note in the order played, a few a second, with the note it's on outlined and its group of four shaded. The stage's heading counts the notes. On a phone or tablet, the stage scrolls into view if it isn't.
+
+Nothing sounds, nothing is listened for, and no run is counted. The button reads **Stop** while the preview runs. Press it to end the preview, or change the pattern, fret or note value, or start a run. Left alone, the preview ends after the last note.
 
 ### Reading the neck
 

@@ -520,6 +520,76 @@ test('drills: reversed or mirrored, the way back up changes; a walk across strin
   await expect(tempo).toHaveText('124 bpm');
 });
 
+test('drills: Preview steps the neck through the pattern, one note after the other, with no run; Stop, another pick or a run ends it', async ({ page }) => {
+  await page.goto('/#drills');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  const preview = page.locator('#drillsPreview');
+  const where = page.locator('#drillsWhere');
+  const now = page.locator('#drillsNeck .walk-dot.now');
+  /** The note the preview is on, as the stage's heading counts it, and the square outlined on the neck, read together. */
+  const shown = () =>
+    page.evaluate(() => ({
+      note: Number(/note\s(\d+)\sof/.exec(document.getElementById('drillsWhere')?.textContent ?? '')?.[1] ?? 0),
+      title: document.querySelector('#drillsNeck .walk-dot.now')?.getAttribute('title') ?? '',
+    }));
+  await expect(page.locator('#drillsView .drills-pattern').locator('#drillsPattern, #drillsPreview'), 'beside the finger order').toHaveCount(2);
+  await expect(preview).toHaveText('Preview');
+  await expect(preview).toHaveAttribute('aria-pressed', 'false');
+  await expect(now).toHaveCount(0);
+
+  // It walks the notes in the order played: the low E's four, then on to the A string. The squares keep their numbers.
+  await preview.click();
+  await expect(preview).toHaveText('Stop');
+  await expect(preview).toHaveAttribute('aria-pressed', 'true');
+  await expect(where).toHaveText(/^Preview\s·\snote\s\d+\sof\s44$/);
+  await expect(now).toHaveCount(1);
+  await expect.poll(async () => (await shown()).note, 'it moves on from the low E string').toBeGreaterThan(4);
+  const at = await shown();
+  const strings = ['low E', 'A', 'D', 'G', 'B', 'high e'];
+  const finger = ((at.note - 1) % 4) + 1;
+  expect(at.note, 'still on the way down').toBeLessThanOrEqual(24);
+  expect(at.title).toBe(`${strings[Math.floor((at.note - 1) / 4)]} string, fret ${4 + finger}, finger ${finger}, played ${finger} of 4`);
+  await expect(page.locator('#drillsNeck .neck-cell.hand'), 'the group being shown is shaded').toHaveCount(4);
+
+  // Stop ends it where it is: the neck as before a run, nothing counted.
+  await preview.click();
+  await expect(preview).toHaveText('Preview');
+  await expect(now).toHaveCount(0);
+  await expect(where).toHaveText('Spider walk · 1 2 3 4 · from fret 5');
+  await expect(page.locator('#drillsRuns')).toHaveText('0');
+
+  // Another pick ends it too, and it then shows the pattern picked.
+  await preview.click();
+  await expect(now).toHaveCount(1);
+  await page.locator('#drillsPattern').getByRole('button', { name: '1 3 2 4' }).click();
+  await expect(preview).toHaveText('Preview');
+  await expect(now).toHaveCount(0);
+  await preview.click();
+  await expect.poll(async () => (await shown()).note).toBeGreaterThan(1);
+  const second = await shown();
+  expect(second.note, 'still in the first group').toBeLessThanOrEqual(4);
+  expect(second.title, 'in 1 3 2 4, the ring finger is played second').toBe(`low E string, fret ${[5, 7, 6, 8][second.note - 1]}, finger ${[1, 3, 2, 4][second.note - 1]}, played ${second.note} of 4`);
+
+  // Left alone, it reaches the last note and ends.
+  await expect(where).toHaveText(/note\s4[0-4]\sof/, { timeout: 12_000 });
+  await expect(preview).toHaveText('Preview', { timeout: 5_000 });
+  await expect(now).toHaveCount(0);
+  await expect(page.locator('#drillsSay'), 'nothing was played, so nothing is said').toHaveText('');
+
+  // Under Advanced it stays in the card's first row. A run ends a preview, and there is none during one.
+  await page.locator('#drillsMode').getByRole('button', { name: 'Advanced' }).click();
+  await expect(preview).toBeVisible();
+  await preview.click();
+  await expect(now).toHaveCount(1);
+  await expect(preview, 'a click leaves no focus on the button, so Space is the run’s').not.toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(preview).toBeDisabled();
+  await expect(preview).toHaveText('Preview');
+  await expect(where).toHaveText(/Count-in|Note/);
+  await page.keyboard.press('Space');
+  await expect(preview).toBeEnabled();
+});
+
 test('drills: the Legend on the neck’s card opens what its notes and colours mean, and a click elsewhere closes it', async ({ page }) => {
   await page.goto('/#drills');
   const legend = page.locator('#drillsStage #drillsLegend');
