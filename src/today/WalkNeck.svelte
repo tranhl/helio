@@ -3,17 +3,18 @@
   draws it): each note a square at its string and fret, numbered by when it's played in its
   group of four (so on one string the squares read the finger order picked: 1 3 2 4 reads 1 3 2 4
   across the frets), outlined when it's the one to play, and coloured by how it went once heard.
-  Only the notes in view stand out (the group being played, and on one string the next, see
-  groupsInView); the rest are quieter until the run is over. A place the walk plays twice piles its notes up, the one due there in front (see stackDepths): the next one
-  waits behind, up and to the right, and slides into place as it comes up; the one played
-  drops behind, down and to the left. The places of the group being played are shaded, each
-  note's string at its fret: on one string a bar from the index finger's fret to the pinky's,
-  across strings a square a note (on the diagonal, a staircase).
+  Only the notes in view stand out, the group being played and the next (see inView); the rest
+  are quieter until the run is over. The places of the group being played are shaded, each
+  note's string at its fret, which tells it from the next: on one string a bar from the index
+  finger's fret to the pinky's, across strings a square a note (on the diagonal, a staircase).
+  A place the walk plays twice piles its notes up, the one due there in front (see stackDepths):
+  the next one waits behind, up and to the right, and slides into place as it comes up; the one
+  played drops behind, down and to the left.
 -->
 <script lang="ts">
   import { gradeNote } from './timing.ts';
   import { INLAYS, STRING_LABELS, STRING_NAMES } from '../learn/scale/scale.ts';
-  import { groupOf, groupsInView, inView, orderInGroup, stackDepths } from './exercises.ts';
+  import { groupOf, inView, orderInGroup, stackDepths } from './exercises.ts';
   import type { NoteRunner } from './runner.svelte.ts';
   import type { TimingPlan } from './timing.types.ts';
 
@@ -34,7 +35,6 @@
   /** The note to play, for the pile: −1 before a run and while it's counted in, Infinity once it's over. */
   const upto = $derived(runner.now >= 0 ? runner.now : runner.results.length && !runner.running ? Infinity : -1);
   const depths = $derived(stackDepths(plan.notes, upto));
-  const shown = $derived(groupsInView(plan.notes));
   const lo = $derived(Math.min(...plan.notes.map((n) => n.fret)));
   const hi = $derived(Math.max(...plan.notes.map((n) => n.fret)));
   const frets = $derived(Array.from({ length: hi - lo + 3 }, (_, i) => lo - 1 + i));
@@ -78,7 +78,7 @@
             <span
               class="walk-dot {grade(i)}"
               class:now={i === runner.now}
-              class:far={!inView(i, upto, shown)}
+              class:far={!inView(i, upto)}
               class:behind={depth !== 0}
               style:--depth={depth}
               style:z-index={i === runner.now ? PILE + 2 : PILE + 1 - Math.abs(depth)}

@@ -452,7 +452,7 @@
   color: var(--grade);
 }
 
-/* Off the two strings in view: as solid, but quieter, a grade only a tint. */
+/* Off the two groups in view: as solid, but quieter, a grade only a tint. */
 :is(.walk-dot, .key-swatch).far {
   border-color: var(--border);
   color: var(--faint);

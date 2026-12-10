@@ -425,8 +425,8 @@ The walk is drawn on the neck as you look down at it, with the high e on top.
 
 - A square marks each note's string and fret. It's numbered by when it's played in its group of four, so on one string 1 3 2 4 reads 1 3 2 4 across the frets. The **Now** line under the neck names the finger.
 - The places of the group you're on are shaded, each note's string at its fret. On one string that's a bar from the index finger's fret to the pinky's. Across strings it's a square for each note, so on **Diagonal** it's a staircase. Before a run, the first group's places are shaded.
-- On one string, only the four notes of the group you're on and the four of the next stand out. Across strings, only the group you're on stands out, because the next one shares its strings. The rest are drawn quieter until the run is over.
-- Where the walk comes back to a note on its way down, the second waits behind the first, offset up and to the right. It slides to the front as its string comes up.
+- Only the four notes of the group you're on and the four of the next stand out, on every shape. The shading tells the two apart. The rest are drawn quieter until the run is over.
+- Where the walk comes back to a note on its way down, the second waits behind the first, offset up and to the right. It slides to the front as its group comes up.
 - Each note is coloured as it's heard. **Legend**, at the stage's top right, says what each colour and mark means.
 
 ### The tempo ladder in Drills

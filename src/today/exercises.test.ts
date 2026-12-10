@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest';
 import {
-  groupsInView,
   inView,
   isFingerOrder,
   orderInGroup,
@@ -190,12 +189,6 @@ test('the notes in view are the four of the group being played and the four of t
   expect(shown(10)).toEqual([8, 9, 10, 11, 12, 13, 14, 15]);
   expect(shown(41), 'the last group: nothing after it').toEqual([40, 41, 42, 43]);
   expect(shown(Infinity), 'after a run: every note').toHaveLength(44);
-
-  // Across strings, the next group would share strings with the one being played: that one alone.
-  const twoStrings = spiderWalk(5, pattern('1234', [0, 1, 0, 1]));
-  expect(groupsInView(spiderWalk(5)), 'on one string').toBe(2);
-  expect(groupsInView(twoStrings), 'across strings').toBe(1);
-  expect([...twoStrings.keys()].filter((i) => inView(i, 5, groupsInView(twoStrings)))).toEqual([4, 5, 6, 7]);
 });
 
 test('a place played twice shows the note due there in front: the first, then the second as it comes up', () => {
@@ -222,6 +215,19 @@ test('where both notes at a place are in view, the sooner is in front', () => {
   expect([depths[first], depths[second]]).toEqual([0, 1]);
   const played = stackDepths(walk, first + 1);
   expect([played[first], played[second]]).toEqual([-1, 0]);
+});
+
+test('across strings, where the next group comes back to a place of the one being played, the note due there is in front', () => {
+  // Two strings, reversed: at the turn, the top group, then the strings below it, the fingers backwards.
+  const walk = spiderWalk(5, pattern('1234', [0, 1, 0, 1], { reverse: true }));
+  expect(frets(walk.slice(16, 24))).toBe('4:5 5:6 4:7 5:8 3:8 4:7 3:6 4:5');
+  const pile = (now: number, notes: number[]) => notes.map((i) => stackDepths(walk, now)[i]);
+  // The G string, fret 7, notes 18 and 21; fret 5, notes 16 and 23.
+  expect(pile(15, [18, 21]), 'before the turn, the next group not yet in view').toEqual([0, 1]);
+  expect(pile(17, [18, 21]), "the top group's still to play there: in front").toEqual([0, 1]);
+  expect(pile(19, [18, 21]), "played, the next group's comes to the front").toEqual([-1, 0]);
+  expect(pile(17, [16, 23]), "played, the next group's in front, its group still to come").toEqual([-1, 0]);
+  expect(pile(22, [16, 23])).toEqual([-1, 0]);
 });
 
 test('each note is numbered by when it is played in its group: across the frets, 1 3 2 4 reads 1 3 2 4, and 1 4 2 3 reads 1 3 4 2', () => {

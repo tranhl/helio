@@ -115,21 +115,14 @@ export const groupOf = (i: number): number => Math.floor(i / GROUP);
 export const orderInGroup = (i: number): number => (i % GROUP) + 1;
 
 /**
- * The groups of a spider walk in view at once: on one string, the one being played and the next,
- * a string further on; across strings, where the next would share strings with it and read as
- * one with it, the one being played alone.
- */
-export const groupsInView = (walk: Place[]) => (walk.every((place, i) => place.string === walk[i - (i % GROUP)].string) ? 2 : 1);
-
-/**
  * Whether note `i` of a spider walk is in view, with note `now` the one to play (−1 before a
- * run, Infinity after): the four of the group being played, and those of the next while
- * `groups` is 2 (see groupsInView). Before a run, the first group's, or two; after it, every note.
+ * run, Infinity after): the four of the group being played and the four of the next. Before a
+ * run, the first two groups'; after it, every note.
  */
-export function inView(i: number, now: number, groups = 2): boolean {
+export function inView(i: number, now: number): boolean {
   if (now === Infinity) return true;
   const ahead = groupOf(i) - groupOf(Math.max(0, now));
-  return ahead >= 0 && ahead < groups;
+  return ahead === 0 || ahead === 1;
 }
 
 /**
@@ -139,7 +132,6 @@ export function inView(i: number, now: number, groups = 2): boolean {
  * it's in view; until then the last one played there, or the first, before any is.
  */
 export function stackDepths(places: Place[], now: number): number[] {
-  const groups = groupsInView(places);
   const at = new Map<string, number[]>();
   places.forEach((place, i) => {
     const key = `${place.string}:${place.fret}`;
@@ -147,7 +139,7 @@ export function stackDepths(places: Place[], now: number): number[] {
   });
   const depths = Array<number>(places.length);
   for (const notes of at.values()) {
-    const due = notes.filter((i) => i <= now || inView(i, now, groups)); // the first few, in order
+    const due = notes.filter((i) => i <= now || inView(i, now)); // the first few, in order
     const next = due.findIndex((i) => i >= now);
     const front = next >= 0 ? next : Math.max(0, due.length - 1);
     notes.forEach((i, k) => (depths[i] = k - front));

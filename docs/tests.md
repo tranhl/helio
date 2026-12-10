@@ -187,7 +187,7 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - Each shape is walked as written, down and back: its notes, its first and top groups, and the first group back. Reversed, mirrored and both are checked note by note against tabs, the reversed diagonal among them.
 - On one string, reversed and mirrored are the same walk, and both together the plain one. Of every pattern, two share a ladder only if they make the same walk.
 - A pattern's code reads back as the pattern, and nothing else reads as one. Moving a finger keeps the lowest string at the bottom.
-- The right notes are in view, and the right note is in front where the walk comes back to one. Across strings, only the group being played is in view.
+- The notes in view are the group being played and the next, on every shape. The right note is in front where the walk comes back to one, at the turn across strings too.
 - Every scale pattern stays in its box, starts and ends on its lowest note, and never plays a note twice running.
 
 **The plan.**
@@ -295,7 +295,7 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 - The ladders climbed are listed beside the walk, the one picked marked. With nothing climbed, the list says what it's for. Picking a row sets its finger order, fret and note value. A run under way locks the list.
 - The walk is played in the note value picked, quarters to start with. Quarters climb a rung of their own while eighths stay put. The note value is kept across a reload.
 - **Legend**, on the neck's card, opens its two groups, **Notes** and **Timing**, and what makes a run clean. A click elsewhere closes it.
-- **Advanced** opens the pattern editor in place of the order buttons, and is kept open or closed across a reload. Each shape changes the walk on the stage, with only its first group standing out and only that group's places shaded. A tap on an empty square moves a finger, the lowest string kept at the bottom.
+- **Advanced** opens the pattern editor in place of the order buttons, and is kept open or closed across a reload. Each shape changes the walk on the stage, with its first two groups standing out and only the first group's places shaded. A tap on an empty square moves a finger, the lowest string kept at the bottom.
 - Closed on a pattern the order buttons don't play, none is pressed and *custom pattern* is said. Pressing one plays it plain.
 - **Custom…** empties the dots, and the order tapped on them is played once whole, kept in the list, and kept across a reload. Picking from the list stops an order being entered. The list opens and moves from the keyboard. A saved order's **X** removes it, and the walk played in it goes back to 1 2 3 4.
 - On one string, reversed and mirrored make the same walk, and both together the plain one, on Today's ladder. Across strings, the four ways make four walks.
