@@ -196,6 +196,23 @@ test('history saved under the old app name carries over', async ({ page }) => {
   expect(keys).not.toContain('chord-dojo:runs:v1');
 });
 
+test('past runs are rows of a table under its headings, at any width, and a run with no remark has no blank row', async ({ page }) => {
+  const run = { started: Date.now() - 60_000, seconds: 30, mode: 'challenge', limit: 2.5, order: 'sequential', hard: true, planned: 2, complete: true };
+  const played = { chords: ['C', 'G'], results: ['correct', 'correct'], times: [1.2, 1.4] };
+  const runs = [{ ...run, ...played, started: run.started - 60_000, hard: false }, { ...run, ...played }];
+  await page.addInitScript((saved) => localStorage.setItem('helio:runs:v1', JSON.stringify(saved)), runs);
+  await page.goto('/');
+  const table = page.getByRole('table', { name: 'Recent runs' });
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(table.getByRole('columnheader'), `the headings, ${width} px wide`).toHaveText(['When', 'Chords', 'Mode', 'Per change', 'Accuracy']);
+    const rows = table.getByRole('row');
+    await expect(rows, "the headings, the two runs, and the older run's remark").toHaveCount(4);
+    await expect(rows.nth(1).getByRole('cell')).toHaveText([/\d{1,2}:\d{2}/, '2 chords in order', 'Challenge 2.5 s', '1.3 s per change', '100%']);
+    await expect(rows.nth(3)).toHaveText('no buzz check');
+  }
+});
+
 test('a run counts down 3 seconds before the first chord, the seconds left on the Start button and the bar along the stage draining', async ({ page, app }) => {
   await app.open('challenge');
   await app.start();

@@ -159,7 +159,8 @@
                   >{summary.scored ? percent(summary.accuracy) : formatClock(record.seconds)}</td
                 >
               </tr>
-              <tr class="run-more">
+              <!-- The strip is drawn for the eye only, so with no remark the row says nothing: a screen reader skips it. -->
+              <tr class="run-more" aria-hidden={remarks.length ? undefined : true}>
                 <td colspan="5">
                   <div class="run-line">
                     <ol class="run-strip" aria-hidden="true">

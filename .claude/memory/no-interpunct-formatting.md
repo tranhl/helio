@@ -19,5 +19,6 @@ A list of past runs is a table with headings, not a run-on line. Text that can't
 
 - New UI with several things on one line starts from those classes. Text built in `.ts` for such a line is returned as parts (`HeardLine`, `VerdictLine`, `RunSetup`), not as one string.
 - A lesson kicker with facts is held to the intro text's width (`.kicker.ends` in `learn.css`), so the facts end where the text below does, not at the page's edge.
+- Chords' runs table is laid out as blocks at 600 px and under (`history.css`). It keeps its table roles there: tested in Chromium (`e2e/trainer.spec.ts`), and Safari keeps them from version 17, by Adrian Roselli's notes (read 2026-12-11, not tested here: Playwright's WebKit isn't installed). So it needs no explicit ARIA roles. A row that holds only the drawn strip is `aria-hidden`.
 - The one dot that stays is a strum pattern's rest (`D·DU·UDU` in `src/rhythm/rhythm.ts`): it is notation.
 - Mind [[no-uppercase-chord-names]] when a fact holds a chord: `.kicker` and `.field-label` are uppercase.

@@ -258,6 +258,7 @@ The tests drive the real app in Chromium. `e2e/fake-mic.ts` replaces the microph
 - The screen is kept awake as the app loads. **Keep awake** turned off in Settings lets it go, and stays off after a reload.
 - A screen lock the browser refuses is asked for again at the next key or click, and then kept.
 - History saved under the old app name carries over.
+- Past runs are rows of a table under its headings, at desktop and phone width, and a run with no remark has no blank row for a screen reader.
 - A run of barre chords alone shows the chord's name, where it is played and its chart. It counts the barre G (E shape, fret 3), with a check, and not the open G, and keeps the name and place when `H` hides the chart.
 - The barre chords picked survive a reload.
 
