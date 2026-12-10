@@ -91,19 +91,19 @@ Strums with simulated fret buzz run alongside clean ones and pick scrapes. Buzzi
 
 ### Note timing
 
-`src/today/timing.test.ts` plays the exercises, synthesized, and `timing.across.test.ts` the spider walk across strings. In every test the click comes back through a simulated room and is taken out first, as in the app.
+`src/today/timing.test.ts` plays the exercises, synthesized. `timing.across.test.ts` and `timing.held.test.ts` play the spider walk across strings, each note ringing on and the fingers kept down, in two files so that they run side by side. In every test the click comes back through a simulated room and is taken out first, as in the app.
 
 | What's played | How | What must hold |
 | --- | --- | --- |
 | The spider walk | 60 to 120 bpm, in quarters, eighths and sixteenths. With fingers lifting, with each string ringing on into the next, and through a laptop mic. | Every note but at most one is heard right, within 10 ms of when it was played |
 | All five scale boxes, in all four patterns | 60 and 100 bpm, the same way | The same, with up to two notes missed when each string rings on |
-| The spider walk across strings: Two strings, Skip a string and Diagonal, each plain, reversed, mirrored and both | 60 to 120 bpm, in eighths and sixteenths. With each note ringing on for 0.3 s, and with the fingers kept down, each note ringing till its string is picked again. | Timed within 10 ms. In eighths at most one note, in sixteenths at most three, not heard right. At most one note heard that wasn't played, two with the fingers kept down. |
+| The spider walk across strings: Two strings, Skip a string and Diagonal, each plain, reversed, mirrored and both | 60 to 120 bpm, in eighths and sixteenths. With each note ringing on for 0.3 s, and with the fingers kept down, each note ringing till its string is picked again. | Timed within 10 ms. Each time the run goes down and back, in eighths at most one note, in sixteenths at most three, not heard right. Each time down and back, at most one note heard that wasn't played, two with the fingers kept down. |
 | The same walks, every other pair of notes a fret up or down, the fingers kept down | 80 bpm in eighths and 120 bpm in sixteenths | No wrong note is heard as the one planned, its octave below ringing included |
 | A click three times as loud as the pick, with the player 40 ms behind it | Heard back through the speakers | The click is taken for the pick when left in, and isn't once the canceller has taken it out |
 
 Why two misses are allowed: on the two lowest strings, a note that starts just as one a step away stops ringing brings too little that's new to stand out.
 
-Why three are allowed across strings in sixteenths: a note picked just after a higher string brings little to the pick's band, 1.5 to 6 kHz, over that string still ringing there. Once, at 120 bpm on two strings, an E3 is heard an octave low, the B3 ringing on cancelling its 3rd and 6th harmonics. Three missed of the diagonal's 20 notes leaves a run short of clean, so these runs can step down when played well.
+Why three are allowed across strings in sixteenths: a note picked just after a higher string brings little to the pick's band, 1.5 to 6 kHz, over that string still ringing there. Once, at 120 bpm on two strings, an E3 is heard an octave low, the B3 ringing on cancelling its 3rd and 6th harmonics. The times down and back after the first miss more than the first. On the diagonal in sixteenths at 120 bpm, with the fingers kept down, nine of its 52 notes are missed. That leaves a run short of clean, so such a run can step down when played well.
 
 ### The echo canceller
 
@@ -183,8 +183,9 @@ The frame tests check that frames are counted on by the audio they share, whatev
 
 **The exercises.**
 
-- The spider walk has its three finger orders, bounces off the high e back on the same frets, and names the finger for each note. On one string, each of the 24 orders, from every fret, is the walk it always was.
+- The spider walk has its three finger orders, bounces off the high e back on the same frets, and names the finger for each note. On one string, each of the 24 orders, from every fret, plain, reversed and mirrored, is the walk it always was.
 - Each shape is walked as written, down and back: its notes, its first and top groups, and the first group back. Reversed, mirrored and both are checked note by note against tabs, the reversed diagonal among them.
+- A shape that turns sooner than one string goes down and back again, bouncing off the low E, till its run is about as long: 44 notes on one string, 36 on a shape that spans two strings, 52 on three or four.
 - On one string, reversed and mirrored are the same walk, and both together the plain one. Of every pattern, two share a ladder only if they make the same walk.
 - A pattern's code reads back as the pattern, and nothing else reads as one. Moving a finger keeps the lowest string at the bottom.
 - The notes in view are the group being played and the next, on every shape. The right note is in front where the walk comes back to one, at the turn across strings too.

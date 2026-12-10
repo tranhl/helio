@@ -65,32 +65,57 @@ test('a spider pattern puts the fingers down in its order, and on the way back t
   expect(frets(spiderWalk(5, simplePattern('1423')).slice(0, 4))).toBe('0:5 0:8 0:6 0:7');
 });
 
-test('on one string, the same both ways, every order from every fret is the walk as Drills played it before it had patterns', () => {
-  // Then: each string low E to high e in the order, then straight back from the B string in the same order.
-  const before = (fret: number, order: string) => {
-    const across = (strings: number[]) => strings.flatMap((string) => [...order].map((finger) => ({ string, fret: fret + Number(finger) - 1 })));
-    return [...across([0, 1, 2, 3, 4, 5]), ...across([4, 3, 2, 1, 0])];
+test('on one string, every order from every fret, reversed and mirrored too, is the walk Today plays: once down and back', () => {
+  // Each string low E to high e in the order, then straight back from the B string: in the order, or backwards when reversed or mirrored (not both).
+  const today = (fret: number, order: string, backwards: boolean) => {
+    const across = (strings: number[], fingers: string[]) => strings.flatMap((string) => fingers.map((finger) => ({ string, fret: fret + Number(finger) - 1 })));
+    return [...across([0, 1, 2, 3, 4, 5], [...order]), ...across([4, 3, 2, 1, 0], backwards ? [...order].toReversed() : [...order])];
   };
-  for (const order of ORDERS) for (let fret = 1; fret <= 9; fret++) expect(spiderWalk(fret, simplePattern(order)), `${order} from fret ${fret}`).toEqual(before(fret, order));
+  for (const order of ORDERS)
+    for (let fret = 1; fret <= 9; fret++)
+      for (const reverse of [false, true])
+        for (const mirror of [false, true])
+          expect(spiderWalk(fret, pattern(order, [0, 0, 0, 0], { reverse, mirror })), `${order}${reverse ? 'r' : ''}${mirror ? 'm' : ''} from fret ${fret}`).toEqual(
+            today(fret, order, reverse !== mirror),
+          );
 });
 
 test('each shape goes down a string at a time till its top string is the high e, the top group once, then back up to the low E', () => {
+  // `turn`: the top group's first note.
   const shapes = [
-    { name: 'One string', notes: 44, first: '0:5 0:6 0:7 0:8', top: '5:5 5:6 5:7 5:8', back: '4:5 4:6 4:7 4:8' },
-    { name: 'Two strings', notes: 36, first: '0:5 1:6 0:7 1:8', top: '4:5 5:6 4:7 5:8', back: '3:5 4:6 3:7 4:8' },
-    { name: 'Skip a string', notes: 28, first: '0:5 2:6 0:7 2:8', top: '3:5 5:6 3:7 5:8', back: '2:5 4:6 2:7 4:8' },
-    { name: 'Diagonal', notes: 20, first: '0:5 1:6 2:7 3:8', top: '2:5 3:6 4:7 5:8', back: '1:5 2:6 3:7 4:8' },
+    { name: 'One string', notes: 44, turn: 20, first: '0:5 0:6 0:7 0:8', top: '5:5 5:6 5:7 5:8', back: '4:5 4:6 4:7 4:8' },
+    { name: 'Two strings', notes: 36, turn: 16, first: '0:5 1:6 0:7 1:8', top: '4:5 5:6 4:7 5:8', back: '3:5 4:6 3:7 4:8' },
+    { name: 'Skip a string', notes: 52, turn: 12, first: '0:5 2:6 0:7 2:8', top: '3:5 5:6 3:7 5:8', back: '2:5 4:6 2:7 4:8' },
+    { name: 'Diagonal', notes: 52, turn: 8, first: '0:5 1:6 2:7 3:8', top: '2:5 3:6 4:7 5:8', back: '1:5 2:6 3:7 4:8' },
   ];
   expect(SHAPES.map((shape) => shape.name)).toEqual(shapes.map((shape) => shape.name));
-  for (const [i, { name, notes, first, top, back }] of shapes.entries()) {
+  for (const [i, { name, notes, turn, first, top, back }] of shapes.entries()) {
     const walk = spiderWalk(5, pattern('1234', SHAPES[i].strings));
-    const turn = notes / 2 - 2; // the top group's first note
     expect(walk, name).toHaveLength(notes);
     expect(frets(walk.slice(0, 4)), `${name}: the first group`).toBe(first);
     expect(frets(walk.slice(turn, turn + 4)), `${name}: the top group`).toBe(top);
     expect(frets(walk.slice(turn + 4, turn + 8)), `${name}: the first group back up`).toBe(back);
     expect(frets(walk.slice(-4)), `${name}: the last group, where the walk began`).toBe(first);
   }
+});
+
+test('a shape that turns sooner than one string goes down and back again till its run is about as long, bouncing off the low E as off the high e', () => {
+  // By the shape's highest string: on one string, once down and back; one string up, once; two up, twice; three up, three times.
+  const notes = [44, 36, 52, 52];
+  for (const strings of ALL_SHAPES) expect(spiderWalk(5, pattern('1234', strings)), strings.join('')).toHaveLength(notes[Math.max(...strings)]);
+  // The diagonal reversed, back up to the A string, then the low E's group once, as on the way back, then down again from the A string.
+  const walk = spiderWalk(5, pattern('1234', [0, 1, 2, 3], { reverse: true }));
+  expect(tab(walk, 5, [3, 4, 5])).toBe(
+    [
+      'B|----------1-|------------|----------4-|',
+      'G|-------2----|----------1-|-------3----|',
+      'D|----3-------|-------2----|----2-------|',
+      'A|-4----------|----3-------|-1----------|',
+      'E|------------|-4----------|------------|',
+    ].join('\n'),
+  );
+  expect(walk.slice(20, 32), 'the second time down and back is the first again, from the A string').toEqual(walk.slice(4, 16));
+  expect(walk.slice(-4), 'the walk ends on the low E').toEqual(walk.slice(16, 20));
 });
 
 test('the diagonal reversed: back up, each note keeps its string and the fingers run backwards', () => {

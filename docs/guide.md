@@ -409,7 +409,7 @@ A pattern has three parts:
 | Order | The order the fingers play in. | Pick it from the **Order** list: seven common orders, then your own, then **Custom…**. |
 | On the way back up | What changes once the walk turns at the high e. | **Reverse the fingers, on the same strings**: each note keeps its string, and the fingers run backwards. **Mirror**: each group of four is played backwards. |
 
-The small neck has a column for each finger, with its fret over it, and a row for each string of the group, the lowest at the bottom. Each finger's dot is numbered by when it's played. A tap on a dot does nothing. The walk starts each group a string higher than the last, from the low E, until the group reaches the high e. Then it comes back a string at a time.
+The small neck has a column for each finger, with its fret over it, and a row for each string of the group, the lowest at the bottom. Each finger's dot is numbered by when it's played. A tap on a dot does nothing. The walk starts each group a string higher than the last, from the low E, until the group reaches the high e. Then it comes back a string at a time. A shape that spans three strings, such as **Skip a string**, goes down and back twice, and one that spans four, such as **Diagonal**, three times. So a run is about as long on any shape as on one string. Each time the walk comes back to the low E, it plays that group once, as on the way back, then starts down again from the next string.
 
 To enter an order of your own, pick **Custom…** from the list. The dots empty to dashed rings. Tap the finger you play first, then second, then third. The fourth fills itself in. The walk doesn't change until the order is whole, and picking from the list, or `Escape`, stops it. A new order is kept in the list for next time. Its **X** removes it, and if you were playing it, the walk goes back to 1 2 3 4.
 
@@ -426,7 +426,7 @@ The walk is drawn on the neck as you look down at it, with the high e on top.
 - A square marks each note's string and fret. It's numbered by when it's played in its group of four, so on one string 1 3 2 4 reads 1 3 2 4 across the frets. The **Now** line under the neck names the finger.
 - The places of the group you're on are shaded, each note's string at its fret. On one string that's a bar from the index finger's fret to the pinky's. Across strings it's a square for each note, so on **Diagonal** it's a staircase. Before a run, the first group's places are shaded.
 - Only the four notes of the group you're on and the four of the next stand out, on every shape. The shading tells the two apart. The rest are drawn quieter until the run is over.
-- Where the walk comes back to a note on its way down, the second waits behind the first, offset up and to the right. It slides to the front as its group comes up.
+- Where the walk plays a note more than once, the ones still to come wait behind the one in front, offset up and to the right. Each slides to the front as its group comes up.
 - Each note is coloured as it's heard. **Legend**, at the stage's top right, says what each colour and mark means.
 
 ### The tempo ladder in Drills

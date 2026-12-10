@@ -83,23 +83,32 @@ export function readPattern(code: unknown): SpiderPattern | null {
   return Math.min(...strings) === 0 && patternCode(pattern) === code ? pattern : null;
 }
 
+/** Where the walk on one string turns: its top group is on the high e, five strings up. */
+const ONE_STRING_TOP = 5;
+
 /**
  * The spider walk, in groups of four notes: in each, the fingers in the pattern's order, each on
  * its fret (the index on `fret`, the pinky on `fret + 3`) and its string in the pattern's shape.
  * The groups go down across the strings a string at a time, from the low E till the group's
  * highest string is the high e; then back up to the low E, as the pattern has it on the way back.
- * The top group is played once, at the turn. On one string, the same both ways: each string
- * fingered in the pattern's order, low E to high e and back, the high e once.
+ * The top group is played once, at the turn. A shape that turns sooner than one string goes down
+ * and back again, as many times as brings its run nearest the walk on one string's length (a tie
+ * the longer): it bounces off the low E as off the high e, the low E's group played once, as on
+ * the way back, then down again from the next string. On one string, the same both ways: each
+ * string fingered in the pattern's order, low E to high e and back, the high e once.
  */
 export function spiderWalk(fret: number, pattern: SpiderPattern = simplePattern('1234')): Place[] {
   const down = fingersOf(pattern.order).map((finger) => ({ finger, string: pattern.strings[finger - 1] }));
   // Back up, reversed: each note keeps its string, and the fingers run backwards. Mirrored: each group is played backwards.
   const reversed = pattern.reverse ? down.map((step, k) => ({ ...step, finger: down[3 - k].finger })) : down;
   const up = pattern.mirror ? reversed.toReversed() : reversed;
-  const top = 5 - Math.max(...pattern.strings); // the lowest string of the group at the turn
+  const top = ONE_STRING_TOP - Math.max(...pattern.strings); // the lowest string of the group at the turn
+  // Down and back as many times as bring top × laps, and so the run's length, nearest one string's; a tie rounds up, to the longer run.
+  const laps = Math.round(ONE_STRING_TOP / top);
   const groups = (steps: typeof down, bases: number[]) => bases.flatMap((base) => steps.map(({ finger, string }) => ({ string: base + string, fret: fret + finger - 1 })));
-  const bases = Array.from({ length: top + 1 }, (_, i) => i);
-  return [...groups(down, bases), ...groups(up, bases.slice(0, -1).toReversed())];
+  const above = Array.from({ length: top }, (_, i) => i + 1); // the lowest string of each group after the low E's, to the top
+  const lap = [...groups(down, above), ...groups(up, above.map((base) => top - base))]; // down from the second group, then back to the low E
+  return [...groups(down, [0]), ...Array.from({ length: laps }, () => lap).flat()];
 }
 
 /** The finger (1 the index to 4 the pinky) for each note of a spider walk from `fret`. */

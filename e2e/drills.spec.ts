@@ -271,8 +271,8 @@ test('drills: Advanced opens the pattern editor, and stays open; its shapes and 
   // and only the places of the one being played are shaded.
   for (const [shape, notes, first, two] of [
     ['Two strings', 36, ['2', '4', '1', '3'], ['2', '4', '1', '2', '3', '4', '1', '3']],
-    ['Skip a string', 28, ['2', '4', '1', '3'], ['2', '4', '2', '4', '1', '3', '1', '3']],
-    ['Diagonal', 20, ['4', '3', '2', '1'], ['4', '3', '4', '2', '3', '1', '2', '1']],
+    ['Skip a string', 52, ['2', '4', '1', '3'], ['2', '4', '2', '4', '1', '3', '1', '3']],
+    ['Diagonal', 52, ['4', '3', '2', '1'], ['4', '3', '4', '2', '3', '1', '2', '1']],
   ] as const) {
     await shapes.getByRole('button', { name: shape }).click();
     await expect(where).toHaveText(`Spider walk · 1 2 3 4 · ${shape.toLowerCase()} · from fret 5`);
