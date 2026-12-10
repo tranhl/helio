@@ -162,7 +162,6 @@ for (const screen of SHORT) {
       await page.locator('#drillsStart').tap();
       await expectAllOnScreen({
         'the neck': page.locator('#drillsNeck'),
-        'the note to play': page.locator('#drillsSay'),
         'where the walk is': page.locator('#drillsWhere'),
         'the bar along the foot': page.locator('#drillsStage .progress'),
         Stop: stop,
@@ -179,7 +178,6 @@ for (const screen of SHORT) {
       await page.locator('#drillsStart').tap();
       await expectAllOnScreen({
         'the neck': page.locator('#drillsNeck'),
-        'the note to play': page.locator('#drillsSay'),
         'where the walk is': page.locator('#drillsWhere'),
         'the bar along the foot': page.locator('#drillsStage .progress'),
         Stop: stop,

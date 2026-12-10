@@ -36,7 +36,7 @@
     </button>
   </div>
   <NoteStrip {runner} plan={run} id="todayStrip" />
-  <RunSay {runner} verdict={today.verdict} fingers={null} id="todaySay" />
+  <RunSay {runner} verdict={today.verdict} id="todaySay" />
   <div class="progress" aria-hidden="true">
     <div class="progress-fill" style:transform="scaleX({runner.progress.toFixed(4)})"></div>
   </div>

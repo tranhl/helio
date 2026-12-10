@@ -1,12 +1,13 @@
 <!--
   What a timed exercise says under its notes: how it counts in, until the first note is due;
-  then the note to play now (with its finger, on the spider walk); and once a run is over, how
-  it went and the ladder's step after it.
+  then the note to play now; and once a run is over, how it went and the ladder's step after it.
+  Under a neck, which shows the note to play itself, it says only how a run went, and anything
+  in the way of one: until there's that to say it is out of sight, there for a screen reader.
 -->
 <script lang="ts">
   import { BPM_STEP, MAX_BPM } from './plan.ts';
   import { COUNT_IN } from './timing.ts';
-  import { FINGERS, STRING_LABELS } from '../learn/scale/scale.ts';
+  import { STRING_LABELS } from '../learn/scale/scale.ts';
   import IconText from '../common/IconText.svelte';
   import type { NoteRunner } from './runner.svelte.ts';
   import type { RunVerdict } from './today.types.ts';
@@ -15,30 +16,31 @@
     runner: NoteRunner;
     /** How the last run went, or null. */
     verdict: RunVerdict | null;
-    /** Each note's finger, on the spider walk. */
-    fingers: number[] | null;
+    /** Whether the notes are on a neck, which shows the one to play. */
+    neck?: boolean;
     id: string;
   }
 
-  let { runner, verdict, fingers, id }: Props = $props();
+  let { runner, verdict, neck = false, id }: Props = $props();
   const next = $derived(runner.now >= 0 ? runner.results[runner.now]?.note : null);
-  const step = $derived(verdict?.step);
+  const went = $derived(next || runner.running ? null : verdict);
+  const step = $derived(went?.step);
 </script>
 
-<p class="say" class:good={!runner.running && verdict?.clean} {id} aria-live="polite">
-  {#if next}
-    Now: {STRING_LABELS[next.string]} string, fret {next.fret}{fingers ? `, ${FINGERS[fingers[runner.now] - 1]} finger` : ''}.
-  {:else if runner.running || !verdict}
-    {COUNT_IN} clicks count you in, then play a note on each.
-  {:else}
-    {verdict.good} of {verdict.notes} right and in time: {verdict.clean ? 'clean.' : 'not clean yet.'}
+<p class="say" class:good={went?.clean} class:sr-only={neck && !went && !runner.status} {id} aria-live="polite">
+  {#if went}
+    {went.good} of {went.notes} right and in time: {went.clean ? 'clean.' : 'not clean yet.'}
     {#if step && step.to.bpm > step.from.bpm}
       Up to {step.to.bpm} bpm.
     {:else if step && step.to.bpm < step.from.bpm}
       Back to {step.to.bpm} bpm.
-    {:else if step && verdict.clean}
+    {:else if step && went.clean}
       One more clean run and it's {Math.min(step.to.bpm + BPM_STEP, MAX_BPM)} bpm.
     {/if}
+  {:else if next && !neck}
+    Now: {STRING_LABELS[next.string]} string, fret {next.fret}.
+  {:else if !neck}
+    {COUNT_IN} clicks count you in, then play a note on each.
   {/if}
   {#if runner.status}<span class="hint"><IconText text={runner.status} /></span>{/if}
 </p>

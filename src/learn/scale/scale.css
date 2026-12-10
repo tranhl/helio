@@ -199,6 +199,12 @@
   font-weight: 700;
 }
 
+/* Out of sight with nothing to say (see RunSay.svelte): no box left behind. */
+.say.sr-only {
+  padding: 0;
+  border: 0;
+}
+
 .say.wrong {
   border-color: var(--bad);
   color: var(--bad);

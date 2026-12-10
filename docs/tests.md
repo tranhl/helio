@@ -302,15 +302,15 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 ### Drills (`drills.spec.ts`)
 
 - The spider walk, in the order and from the fret picked, is played at its own rung and climbs it when played clean. The same order from fret 5 shares Today's rung.
-- The fret steps from 1 to 9 and no further. Drills starts on fret 5, in quarters.
+- The fret steps from 1 to 9 and no further. Drills starts on fret 5, in quarters. A change of fret leaves the neck's shading where it is, with nothing fading across it.
 - The picks can't change during a run, and are kept across a reload.
-- The run counts on the grid, and the count-in counts down its clicks.
+- The run counts on the grid, and the count-in counts down its clicks. Before a run, nothing is said under the neck, and the line takes no room there.
 - The tempo set by hand is kept across a reload with the ladder off. Runs are played at it without moving the ladder.
 - With the ladder on, setting the tempo moves the rung and starts its clean runs over. **Tempo** says *on the ladder* only while it's on.
 - The ladders climbed are listed beside the walk, the one picked marked. With nothing climbed, the list says what it's for. Picking a row sets its finger order, fret and note value. A run under way locks the list.
 - The walk is played in the note value picked, quarters to start with. Quarters climb a rung of their own while eighths stay put. The note value is kept across a reload.
 - **Legend**, on the neck's card, opens its two groups, **Notes** and **Timing**, and what makes a run clean. A click elsewhere closes it.
-- **Advanced** opens the pattern editor in place of the order buttons, and is kept open or closed across a reload. Each shape changes the walk on the stage, with its first two groups standing out and only the first group's places shaded. A tap on an empty square moves a finger, the lowest string kept at the bottom.
+- **Advanced** opens the pattern editor in place of the order buttons, and is kept open or closed across a reload. Each shape changes the walk on the stage, with its first two groups standing out and only the first group's places shaded. An empty square shows the ghost of a dot, and a square with its dot none. A tap on an empty square moves a finger, the lowest string kept at the bottom.
 - Closed on a pattern the order buttons don't play, none is pressed and *custom pattern* is said. Pressing one plays it plain.
 - **Custom…** empties the dots, and the order tapped on them is played once whole, kept in the list, and kept across a reload. Picking from the list stops an order being entered. The list opens and moves from the keyboard. A saved order's **X** removes it, and the walk played in it goes back to 1 2 3 4.
 - On one string, reversed and mirrored make the same walk, and both together the plain one, on Today's ladder. Across strings, the four ways make four walks.
@@ -330,7 +330,7 @@ On a phone on its side, 844 and 667 px wide, and on a phone 320 px wide, a run u
 
 - Chords: the chord, its chart, the bar running down and **Stop**.
 - Rhythm, on its side only: the chord, its chart, the strums, where the run is, the bar and **Stop**.
-- Drills: the neck, the note to play, where the walk is, the bar and **Stop**. The same for a pattern of its own across strings, its long name over the neck before **Start**.
+- Drills: the neck, where the walk is, the bar and **Stop**. The same for a pattern of its own across strings, its long name over the neck before **Start**.
 - The tuner, on its side only, scrolled to: the note, the needle, what to do and the strings.
 
 Each stage is checked as soon as its run starts, during the count-in. The first chord, the lane and the neck already show then.

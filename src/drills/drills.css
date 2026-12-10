@@ -110,7 +110,7 @@
   }
 }
 
-/* A phone on its side: the neck on the left; Start, and the note to play now, down the right. */
+/* A phone on its side: the neck on the left; Start, and how the run went, down the right. */
 @media (orientation: landscape) and (max-height: 500px) {
   .drills-stage {
     display: grid;

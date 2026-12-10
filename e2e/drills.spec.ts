@@ -79,7 +79,8 @@ test('drills: the spider walk in the order and from the fret picked climbs its o
   for (let i = 0; i < 4; i++) await higher.click();
   await expect(fret).toHaveText('Fret 5');
   await expect(page.locator('#drillsTempo')).toContainText('60 bpm');
-  await expect(page.locator('#drillsSay'), 'before Start, what the count-in is').toHaveText('4 clicks count you in, then play a note on each.');
+  await expect(page.locator('#drillsSay'), 'before a run, nothing is said under the neck').toHaveText('');
+  await expect(page.locator('#drillsSay'), 'and the line takes no room there').toHaveClass(/sr-only/);
   await expect(page.locator('#drillsStart .countdown-count')).toHaveCount(0);
 
   // Fret 9 is the highest: its walk's highest note is at the 12th.

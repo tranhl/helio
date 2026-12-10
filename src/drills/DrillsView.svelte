@@ -81,7 +81,7 @@
         <RunKey id="drillsLegend" neck across={!onOneString(pattern.strings)} />
       </div>
       <WalkNeck {runner} plan={run} {fingers} id="drillsNeck" />
-      <RunSay {runner} verdict={drills.verdict} {fingers} id="drillsSay" />
+      <RunSay {runner} verdict={drills.verdict} neck id="drillsSay" />
       <button type="button" class="btn primary start" class:running id="drillsStart" onclick={() => drills.toggle()}>
         <StartIcon countdown={runner.countdown} />
         <span>{running ? 'Stop' : 'Start'}</span>
