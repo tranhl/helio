@@ -64,8 +64,10 @@
   cursor: pointer;
 }
 
-.sb-cell:hover {
-  border-color: var(--muted);
+@media (hover: hover) {
+  .sb-cell:hover {
+    border-color: var(--muted);
+  }
 }
 
 .sb-cell.played {
@@ -111,5 +113,34 @@
 @media (max-width: 640px) {
   .sb-cells {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/*
+ * The narrowest phones: the charts as wide as two to a row allows, and their names under the
+ * strings and fingers in larger type, so they still come out at 11 px.
+ */
+@media (pointer: coarse) and (max-width: 360px) {
+  .sb-row {
+    padding-inline: 12px;
+  }
+
+  .sb-cells {
+    gap: 8px;
+  }
+
+  .sb-cell {
+    padding-inline: 4px;
+  }
+
+  .sb-cell .chord-diagram :is(.cd-label, .cd-base, .cd-finger) {
+    font-size: 11.6px;
+  }
+}
+
+/* A phone on its side: four to a row leaves each chart under its drawn size, so the same larger type. */
+@media (pointer: coarse) and (min-width: 641px) and (max-width: 760px) {
+  .sb-cell .chord-diagram :is(.cd-label, .cd-base, .cd-finger) {
+    font-size: 12.4px;
   }
 }

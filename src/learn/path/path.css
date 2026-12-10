@@ -174,6 +174,18 @@
   .lesson-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* The paths, a row each and each as wide, when the two don't fit side by side. */
+  .path-tabs a {
+    flex: 1 1 auto;
+  }
+}
+
+/* A touch screen: a path's tab a fingertip tall. */
+@media (pointer: coarse) {
+  .path-tabs a {
+    min-height: 44px;
+  }
 }
 
 /* The paths, to switch between. */
@@ -197,9 +209,11 @@
   text-transform: uppercase;
 }
 
-.path-tabs a:hover {
-  border-color: var(--text);
-  color: var(--text);
+@media (hover: hover) {
+  .path-tabs a:hover {
+    border-color: var(--text);
+    color: var(--text);
+  }
 }
 
 .path-tabs a[aria-current='page'] {

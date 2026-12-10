@@ -4,6 +4,7 @@
   colours of the lane and the results.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { CHORD_MAP, chordOf } from '../common/chords/chords.ts';
   import { chordDiagramSVG } from '../common/chords/diagram.ts';
   import { SIXTEENTHS } from './rhythm.ts';
@@ -16,6 +17,7 @@
   import RhythmKey from './RhythmKey.svelte';
   import RhythmResults from './RhythmResults.svelte';
   import { barText, counts, slotIcon, slotLabel } from './text.ts';
+  import { showWhole } from '../common/in-view.ts';
 
   const position = $derived(rhythm.running ? rhythm.position : null);
   const done = $derived(!rhythm.running && rhythm.result !== null);
@@ -47,6 +49,11 @@
     const strum = slot ? slot.strum : Boolean(pattern.slots[i]);
     return ['slot', labels[i].beat ? 'on' : 'off', strum ? 'strum' : '', slot?.now ? 'now' : '', slot?.grade ?? ''].join(' ').trim();
   };
+
+  let stage: HTMLElement;
+  $effect(() => {
+    if (rhythm.running) untrack(() => showWhole(stage));
+  });
 </script>
 
 <section
@@ -57,6 +64,7 @@
   id="rhythmStage"
   aria-label="Rhythm"
   data-downbeat={rhythm.downbeat ?? undefined}
+  bind:this={stage}
 >
   <div class="rhythm-top">
     <span class="rhythm-where" id="rhythmWhere">{where}</span>

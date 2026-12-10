@@ -61,8 +61,10 @@
   transition: transform 120ms;
 }
 
-.side-panel > summary:hover .chevron {
-  stroke: var(--text);
+@media (hover: hover) {
+  .side-panel > summary:hover .chevron {
+    stroke: var(--text);
+  }
 }
 
 .side-panel[open] .chevron {
@@ -87,4 +89,12 @@
       padding: 14px 12px 32px;
       gap: 12px;
     }
+}
+
+/* A touch screen: a card's head is a fingertip tall to fold it, its padding taken back by its margin. */
+@media (pointer: coarse) {
+  .side-panel > summary {
+    padding-block: 13px;
+    margin-block: -13px;
+  }
 }

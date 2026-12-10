@@ -296,7 +296,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  max-width: 1040px;
+  width: min(1040px, 100% - 48px); /* in from the screen's edges as the views are */
   margin: 16px auto 0;
   padding: 10px 16px;
   border: 2px solid var(--accent);
@@ -355,6 +355,11 @@
  * its finger. Where the walk comes back to a place its notes pile up, each a step up and to the
  * right of the one in front, and slide along as the one due there changes.
  */
+/* Narrower frets than the scale necks', so a walk's six fit a phone without scrolling. */
+.walk-neck {
+  min-width: calc(28px + var(--frets) * 36px);
+}
+
 .walk-neck .neck-cell {
   height: 40px;
   transition: background-color 80ms ease;
@@ -483,6 +488,18 @@
     var(--accent-soft);
 }
 
+/* A phone: the goal on a line of its own, under the block's name. */
+@media (max-width: 600px) {
+  .today-banner {
+    width: calc(100% - 24px);
+    margin-top: 12px;
+  }
+
+  .today-banner .banner-goal {
+    flex-basis: 100%;
+  }
+}
+
 @media (max-width: 760px) {
   .today-block {
     grid-template-columns: 36px 1fr;
@@ -495,5 +512,35 @@
 
   .timing-strip {
     grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* A touch screen: the activity grid's days at 11 px. */
+@media (pointer: coarse) {
+  .activity-days {
+    font-size: 11px;
+  }
+}
+
+/* A phone: the number beside the block's name, and its goal, time and buttons across the block under them. */
+@media (max-width: 600px) {
+  .today-block {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 8px 12px;
+    padding: 12px;
+  }
+
+  .block-text {
+    display: contents;
+  }
+
+  .block-text p,
+  .block-time,
+  .block-actions {
+    grid-column: 1 / -1;
+  }
+
+  .block-text p {
+    margin-top: -4px;
   }
 }

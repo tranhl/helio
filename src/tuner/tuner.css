@@ -224,8 +224,10 @@
   cursor: pointer;
 }
 
-.string:hover {
-  border-color: var(--border-strong);
+@media (hover: hover) {
+  .string:hover {
+    border-color: var(--border-strong);
+  }
 }
 
 .string-name {
@@ -305,4 +307,86 @@
       gap: 8px;
       padding: 8px;
     }
+}
+
+/* A small phone upright: the note and the gauge shorter, so the strings are on screen too. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .tuner-name {
+    font-size: 64px;
+  }
+
+  .gauge {
+    height: 48px;
+    margin-top: 4px;
+  }
+}
+
+/*
+ * A phone on its side: the note on the left, the gauge and what to do on the right, the strings
+ * across the foot.
+ */
+@media (orientation: landscape) and (max-height: 500px) {
+  /* The note's column as wide as the widest (G♯4), so the gauge holds still as the note changes. */
+  .tuner {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    grid-template-areas:
+      'top top'
+      'note gauge'
+      'note scale'
+      'hz readout'
+      'mic mic'
+      'strings strings';
+    align-items: center;
+    gap: 8px 32px;
+  }
+
+  .tuner-top {
+    grid-area: top;
+  }
+
+  .tuner-note {
+    grid-area: note;
+    justify-self: center;
+    margin-top: 0;
+  }
+
+  .tuner-name {
+    font-size: 96px;
+  }
+
+  .tuner-hz {
+    grid-area: hz;
+    text-align: center;
+  }
+
+  .gauge {
+    grid-area: gauge;
+    margin-top: 0;
+  }
+
+  .gauge-scale {
+    grid-area: scale;
+  }
+
+  .tuner-readout {
+    grid-area: readout;
+    margin-top: 0;
+  }
+
+  .tuner-mic {
+    grid-area: mic;
+  }
+
+  .strings {
+    grid-area: strings;
+    margin-top: 4px;
+  }
+}
+
+/* A touch screen: every string a fingertip tall, Auto's row included. */
+@media (pointer: coarse) {
+  .string {
+    min-height: 44px;
+  }
 }

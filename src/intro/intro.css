@@ -255,8 +255,10 @@
   text-transform: uppercase;
 }
 
-.intro-choice:hover {
-  border-color: var(--border-strong);
+@media (hover: hover) {
+  .intro-choice:hover {
+    border-color: var(--border-strong);
+  }
 }
 
 .intro-choice[aria-pressed='true'] {
@@ -269,12 +271,17 @@
   color: var(--bg);
 }
 
+/* The step's buttons: at its foot, and kept in view there on the dialog's ground while a step too tall for the screen scrolls under them. */
 .intro-actions {
+  position: sticky;
+  bottom: 0;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
   margin-top: auto;
   padding-top: 8px;
+  background: var(--surface);
+  box-shadow: 0 48px 0 var(--surface); /* and over the dialog's padding below, at any safe-area inset */
 }
 
 .intro-actions .btn {
@@ -307,11 +314,76 @@
     box-shadow: none;
   }
 
+  /* Each label on one line: two buttons too wide for one line take a line each. */
+  .intro-actions {
+    flex-wrap: wrap;
+  }
+
+  .intro-actions .btn {
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+
   .intro-actions .btn:not(.ghost) {
     flex: 1;
   }
 
   .intro-again {
     text-align: center;
+  }
+}
+
+/*
+ * A phone on its side: little height, so the dialog takes the width instead, and what a step
+ * lists goes side by side. The microphone step's button, and every step's own, stay on screen.
+ */
+@media (orientation: landscape) and (max-height: 500px) {
+  .intro {
+    width: min(800px, calc(100vw - 24px));
+    max-height: calc(100dvh - 16px);
+    padding: 14px 24px 16px;
+  }
+
+  .intro[open],
+  .intro-step {
+    gap: 12px;
+  }
+
+  .intro-art {
+    display: none;
+  }
+
+  .intro-step h2 {
+    font-size: 26px;
+  }
+
+  .intro-lead {
+    font-size: 15px;
+  }
+
+  .intro-views,
+  .intro-tips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .intro-views li {
+    padding: 8px 12px;
+  }
+
+  .intro-choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Turn on the microphone, and what the browser will do, on one line. */
+  .intro-mic {
+    padding: 10px 14px;
+  }
+
+  .intro-mic > [data-mic='off'] {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
   }
 }

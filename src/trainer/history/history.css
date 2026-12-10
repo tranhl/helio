@@ -105,9 +105,14 @@
   background: var(--accent);
 }
 
-.trend-col:hover .trend-bar,
 .trend-col:focus-visible .trend-bar {
   background: var(--text);
+}
+
+@media (hover: hover) {
+  .trend-col:hover .trend-bar {
+    background: var(--text);
+  }
 }
 
 .trend-col:focus-visible {

@@ -114,8 +114,10 @@
   cursor: pointer;
 }
 
-.lb-parts button:hover:not(:disabled) {
-  border-color: var(--text);
+@media (hover: hover) {
+  .lb-parts button:hover:not(:disabled) {
+    border-color: var(--text);
+  }
 }
 
 .lb-parts button:disabled {
@@ -162,5 +164,21 @@
   .lb-parts button {
     width: 34px;
     height: 34px;
+  }
+}
+
+/* A phone on its side: the bar lower and slimmer, so it covers less of the little height there is. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .lesson-bar {
+    bottom: 8px;
+    padding-block: 4px;
+  }
+}
+
+/* A touch screen: a part's button a fingertip's size. */
+@media (pointer: coarse) {
+  .lb-parts button {
+    width: 44px;
+    height: 44px;
   }
 }

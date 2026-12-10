@@ -533,6 +533,23 @@
   }
 }
 
+/* A phone: the neck map's six choices of what to show, in two rows of three, each wide enough for a fingertip. */
+@media (max-width: 400px) {
+  #mapShow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+
+  #mapShow button:nth-child(3n + 1) {
+    border-left: 0;
+  }
+
+  #mapShow button:nth-child(n + 4) {
+    border-top: 2px solid var(--border);
+  }
+}
+
 /* The path page: the neck in G, and why. */
 .scale-path-more {
   display: flex;
@@ -547,4 +564,34 @@
 
 .scale-path-more > section:last-child {
   flex: 1 1 280px;
+}
+
+/* A touch screen: the fingers' names at 11 px. */
+@media (pointer: coarse) {
+  .neck-finger {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
+
+/* A phone, where the neck scrolls anyway: frets under the fingers' names wide enough for MIDDLE. */
+@media (pointer: coarse) and (max-width: 600px) {
+  .neck:has(.neck-finger) {
+    min-width: calc(28px + var(--frets) * 44px);
+  }
+}
+
+/*
+ * A phone on its side: the strings closer, so a part's neck and what it says fit the screen above
+ * the lesson bar (see lessons.css). Not the spider walk's neck, which has its own (today.css).
+ */
+@media (orientation: landscape) and (max-height: 500px) {
+  .neck:not(.walk-neck) .neck-cell {
+    height: 28px;
+  }
+
+  .neck-dot {
+    min-width: 24px;
+    height: 24px;
+  }
 }

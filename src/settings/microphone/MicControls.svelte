@@ -27,8 +27,8 @@
   </div>
 
   <div class="row">
-    <label class="row-label" for="{prefix}Gate">Noise gate</label>
-    <input type="range" id="{prefix}Gate" min="-80" max="-20" step="1" value={settings.gateDb} oninput={(e) => mic.setGate(Number(e.currentTarget.value))} />
+    <span class="row-label" id="{prefix}GateLabel">Noise gate</span>
+    <input type="range" id="{prefix}Gate" aria-labelledby="{prefix}GateLabel" min="-80" max="-20" step="1" value={settings.gateDb} oninput={(e) => mic.setGate(Number(e.currentTarget.value))} />
     <output id="{prefix}GateValue" for="{prefix}Gate">{settings.gateDb} dB</output>
   </div>
   <button type="button" class="btn small" id="{prefix}Calibrate" disabled={mic.calibrating} onclick={() => mic.calibrate()}

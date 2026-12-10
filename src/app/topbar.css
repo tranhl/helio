@@ -54,6 +54,14 @@ kbd .icon {
   height: 11px;
 }
 
+/* A touch screen with nothing that hovers has no keyboard: no key caps, nor the words about keys (.key-hint). */
+@media (hover: none) and (pointer: coarse) {
+  kbd,
+  .key-hint {
+    display: none;
+  }
+}
+
 body[data-view='tuner'] .keys,
 body[data-view='rhythm'] .keys,
 body[data-view='learn'] .keys,
@@ -62,10 +70,14 @@ body[data-view='drills'] .keys {
   visibility: hidden; /* the Chords tab's shortcuts */
 }
 
-/* In a lesson: the way back to the Learn path. */
+/*
+ * In a lesson: the way back to the Learn path. It may take half the gap after its column, no more:
+ * too long for that, it's cut short rather than run under Tuner and Settings.
+ */
 .crumb {
   justify-self: start;
   min-width: 0;
+  max-width: calc(100% + 12px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -77,8 +89,10 @@ body[data-view='drills'] .keys {
   text-decoration: none;
 }
 
-.crumb:hover {
-  color: var(--accent);
+@media (hover: hover) {
+  .crumb:hover {
+    color: var(--accent);
+  }
 }
 
 .crumb span {
@@ -106,16 +120,28 @@ body[data-view='drills'] .keys {
   cursor: pointer;
 }
 
-.view-btn:hover,
 .view-btn[aria-expanded='true'] {
   border-color: var(--text);
   background: var(--text);
   color: var(--bg);
 }
 
-.view-btn:hover .chevron,
+@media (hover: hover) {
+  .view-btn:hover {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
+  }
+}
+
 .view-btn[aria-expanded='true'] .chevron {
   stroke: var(--bg);
+}
+
+@media (hover: hover) {
+  .view-btn:hover .chevron {
+    stroke: var(--bg);
+  }
 }
 
 .view-btn .chevron {
@@ -180,11 +206,18 @@ body[data-view='drills'] .keys {
   background: var(--accent);
 }
 
-.view-list [role='menuitemradio']:hover,
 .view-list [role='menuitemradio']:focus-visible {
   background: var(--text);
   color: var(--bg);
   outline: none;
+}
+
+@media (hover: hover) {
+  .view-list [role='menuitemradio']:hover {
+    background: var(--text);
+    color: var(--bg);
+    outline: none;
+  }
 }
 
 .view-item-name {
@@ -193,39 +226,57 @@ body[data-view='drills'] .keys {
   text-transform: uppercase;
 }
 
-/* The shortcut hints need a wide bar. */
+/* Tuner and Settings keep the bar's last column, with or without the shortcuts before them. */
+.top-actions {
+  grid-column: -2;
+}
+
+/* The shortcut hints need a wide bar. Narrower, they go, and take no room. */
 @media (max-width: 1000px) {
   .keys {
-      visibility: hidden;
+      display: none;
     }
 }
 
 @media (max-width: 600px) {
   .topbar {
-      padding: 12px 16px;
+      position: relative; /* the view menu hangs from the bar */
+      grid-template-columns: minmax(0, auto) auto 1fr; /* the shortcuts are hidden; Tuner and Settings sit at the end */
+      gap: 13px 8px;
+      padding: 12px; /* the views' own edge */
     }
 
-  .keys {
-      display: none;
-    }
-
+  /* The way back to the path, on a line of its own, wrapping rather than running off. */
   .crumb {
       grid-column: 1 / -1;
       grid-row: 2;
+      white-space: normal;
     }
 
-  .topbar {
-      grid-template-columns: minmax(0, auto) auto 1fr; /* the shortcuts are hidden; Tuner and Settings sit at the end */
+  /* The view menu spans the bar under it, not just the button. */
+  .view-menu {
+      position: static;
     }
 
-  .topbar {
-      gap: 12px;
+  .view-list {
+      left: 12px;
+      right: 12px;
+      min-width: 0;
+    }
+
+  .view-btn {
+      gap: 6px;
+      padding-inline: 12px 8px;
+    }
+
+  .top-actions {
+      gap: 6px;
     }
 
   .brand {
       min-width: 0;
       font-size: 15px;
-      gap: 8px;
+      gap: 6px;
     }
 
   .brand span {
@@ -239,4 +290,20 @@ body[data-view='drills'] .keys {
       width: 24px;
       height: 24px;
     }
+}
+
+/*
+ * A touch screen: the view button and its items a fingertip tall. The way back to the path keeps
+ * its look; the room to hit it grows round it, taken back by its margin, into the bar's gap.
+ */
+@media (pointer: coarse) {
+  .view-btn,
+  .view-list [role='menuitemradio'] {
+    min-height: 44px;
+  }
+
+  .crumb {
+    padding-block: 13px;
+    margin-block: -13px;
+  }
 }

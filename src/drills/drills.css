@@ -48,6 +48,100 @@
   gap: 14px;
 }
 
+@media (max-width: 600px) {
+  /* The Chords stage's padding at this width, which the bar along the foot (.progress) reaches across. */
+  .drills-stage {
+    padding: 16px 14px 0;
+  }
+
+  /* Where the run is beside the legend, and the tempo and notes on a line under them. */
+  .drills-top {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  #drillsWhere {
+    flex: 1 1 0;
+  }
+
+  #drillsMeter {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+/*
+ * A short screen: the stage one screen tall, as the Chords view's is (see stage.css), the neck's
+ * strings as far apart as the room left them allows (cqh: that room's height), as far as a walk's
+ * square (26 px) apart at least.
+ */
+@media (orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-height: 700px) {
+  .drills-stage {
+    height: calc(100svh - 16px);
+    min-height: 0;
+    gap: 10px;
+  }
+
+  .drills-stage .say {
+    padding: 8px 10px;
+  }
+
+  .drills-stage .neck-wrap {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+    align-content: safe center;
+  }
+
+  .drills-stage .walk-neck {
+    row-gap: 2px;
+  }
+
+  /* Six strings under the frets' numbers (a line of 11 px type), 2 px apart. */
+  .drills-stage .walk-neck .neck-cell {
+    height: clamp(26px, (100cqh - 17px - 12px) / 6, 40px);
+  }
+}
+
+/* A phone on its side: the neck on the left; Start, and the note to play now, down the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .drills-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 26%);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'top start'
+      'neck say'
+      'neck .'
+      'progress progress';
+    gap: 10px 16px;
+    padding: 12px 16px 0;
+  }
+
+  .drills-top {
+    grid-area: top;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .drills-stage .neck-wrap {
+    grid-area: neck;
+  }
+
+  .drills-stage .say {
+    grid-area: say;
+  }
+
+  .drills-stage .start {
+    grid-area: start;
+  }
+
+  .drills-stage .progress {
+    grid-area: progress;
+    margin-inline: -16px;
+  }
+}
+
 /* The ladder: a row for each finger order, a column for each fret, the tempo it's at in each. */
 .drills-ladder {
   display: flex;
@@ -111,8 +205,10 @@
   color: var(--text);
 }
 
-.ladder-table button:not(:disabled):hover {
-  border-color: var(--text);
+@media (hover: hover) {
+  .ladder-table button:not(:disabled):hover {
+    border-color: var(--text);
+  }
 }
 
 .ladder-table button[aria-pressed='true'] {
@@ -123,4 +219,11 @@
 
 .ladder-table button:disabled {
   cursor: default;
+}
+
+/* A touch screen: a rung of the ladder a fingertip tall (as wide as the frets leave it). */
+@media (pointer: coarse) {
+  .ladder-table button {
+    min-height: 44px;
+  }
 }

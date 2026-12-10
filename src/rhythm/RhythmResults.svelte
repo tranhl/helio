@@ -20,7 +20,7 @@
   );
 </script>
 
-<p class="results-head"><strong>{complete ? 'Run complete' : 'Run stopped'}</strong>{` · ${progression.label} · ${pattern.label} · ${bpm} bpm`}</p>
+<p class="results-head"><strong>{complete ? 'Run complete' : 'Run stopped'}</strong>{`\u00a0· ${progression.label}\u00a0· ${pattern.label}\u00a0· ${bpm}\u00a0bpm`}</p>
 <div class="results-hero">
   <div class="hero-stat">
     <span class="hero-value">{summary.onBeat === null ? '–' : `${Math.round(summary.onBeat * 100)}%`}</span><span class="hero-label"

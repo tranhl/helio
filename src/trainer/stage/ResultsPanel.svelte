@@ -32,7 +32,7 @@
 
 <div class="results">
   <p class="results-head">
-    <strong>{complete ? 'Run complete' : 'Stopped early'}</strong>{` · ${runSetup(record)} · ${summary.played} chord${summary.played === 1 ? '' : 's'}`}
+    <strong>{complete ? 'Run complete' : 'Stopped early'}</strong>{`\u00a0· ${runSetup(record)}\u00a0· ${summary.played}\u00a0chord${summary.played === 1 ? '' : 's'}`}
   </p>
   <div class="results-hero">
     <div class="hero-stat">

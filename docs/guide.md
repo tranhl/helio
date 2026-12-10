@@ -66,6 +66,8 @@ In Challenge mode, the bar under the clock shrinks and turns red in the last qua
 
 Every tool counts in the same way. The seconds or clicks left show as a number on the Start button, and the bar along the foot of the stage drains to nothing. Each number shows as its tick or click is heard (see [Drawing in time with what's heard](timing.md#drawing-in-time-with-whats-heard)).
 
+On a phone or a tablet, in Chords, Rhythm and Drills, **Start** scrolls the stage into view when part of it is off screen. On a phone on its side, or a small phone, each stage is one screen tall, and the chord or the neck takes the room there is. How a run went scrolls inside the stage, so **Start** stays on screen.
+
 When a run ends, the stage shows how it went at a glance:
 
 - accuracy
@@ -115,7 +117,7 @@ How a barre chord is shown and judged:
 
 ### On the stage
 
-- **Start / Stop** sits under the chord. What the run will be is shown there before you start.
+- **Start / Stop** sits under the chord. What the run will be is shown there before you start. On a phone on its side, **Start / Stop** sits at the top right instead, with the clock and the live feedback under it.
 - **Live feedback.** An indicator shows whether what you're playing right now matches.
 - **Next chord.** The next chord waits, faded, to the right of the current one. At each change the chords slide along like a carousel. **Show → Next** turns it off.
 - **Hide the chart** with `H` or **Show → Chart**, to practise from chord names only.
@@ -206,7 +208,7 @@ Every run that shows a result is saved in this browser: a run played to the end,
 - a chart of the strums on the beat in recent runs
 - the last 8 runs, each with its progression, pattern and tempo, and a dot for every strum in the legend's colours
 
-Hover a dot to see its bar, its chord and how far off the strum was. **Legend**, beside **Export**, says what the colours mean.
+Hover a dot, or tap it on a touch screen, to see its bar, its chord and how far off the strum was. **Legend**, beside **Export**, says what the colours mean.
 
 **Export** downloads everything the app keeps, the Chords history included, as JSON. **Clear** deletes the Rhythm runs only.
 
@@ -376,7 +378,7 @@ Once the block you're on is done or skipped, the plan moves on by itself five se
 - an exercise run in Today or Drills
 - finishing the day's plan
 
-Hover a square to see what was done and for how long. The first time the grid loads, the Chords runs and lessons finished before it existed fill it in.
+Hover a square, or tap it, to see what was done and for how long. The first time the grid loads, the Chords runs and lessons finished before it existed fill it in.
 
 ## Drills
 

@@ -36,9 +36,11 @@
   cursor: pointer;
 }
 
-.link:hover {
-  color: var(--text);
-  text-decoration: underline;
+@media (hover: hover) {
+  .link:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
 }
 
 .chips {
@@ -57,9 +59,11 @@
   cursor: pointer;
 }
 
-.chip:hover {
-  border-color: var(--text);
-  color: var(--text);
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--text);
+    color: var(--text);
+  }
 }
 
 .chip[aria-pressed='true'] {
@@ -81,4 +85,16 @@
 
 .fret-range .stepper output {
   min-width: 3em;
+}
+
+/* A touch screen: a chip a fingertip tall, and a text link with room round it to hit. */
+@media (pointer: coarse) {
+  .chip {
+    min-height: 44px;
+  }
+
+  .link {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }

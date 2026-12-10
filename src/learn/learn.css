@@ -74,6 +74,12 @@
     padding: 24px 16px 48px;
   }
 
+  /* The short lines over a title, as the titles (see base.css): even lines, no word alone. */
+  .kicker,
+  .interactive-tag {
+    text-wrap: balance;
+  }
+
   .learn-title,
   .learn-title.small {
     font-size: 40px;

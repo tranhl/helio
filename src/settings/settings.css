@@ -2,7 +2,7 @@
 
 .modal {
   width: min(520px, calc(100vw - 24px));
-  max-height: min(820px, calc(100vh - 48px));
+  max-height: min(820px, calc(100dvh - 48px)); /* dvh: the visible page, above a phone browser's toolbar */
   padding: 0;
   background: var(--surface);
   color: var(--text);
@@ -59,4 +59,25 @@
 /* Room for the longest label, Responsiveness. */
 .modal .row .row-label {
   width: 128px;
+}
+
+/* A phone: each setting's name above it (see controls.css), and a row of choices across the width. */
+@media (max-width: 480px) {
+  .modal-body {
+    padding: 16px 16px 20px;
+  }
+
+  .modal .row .row-label {
+    width: 100%;
+  }
+
+  .modal .row .segmented {
+    flex: 1;
+  }
+
+  /* Shares alike, but never narrower than its word: on the smallest phone Distorted takes more. */
+  .modal .row .segmented button {
+    flex: 1;
+    min-width: max-content;
+  }
 }

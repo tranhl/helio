@@ -3,6 +3,7 @@
   microphone hears, and Start. Between runs it shows what Start will do, or how the last run went.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { mic } from '../../common/audio/mic.svelte.ts';
   import { runChordIds, settings } from '../../settings/settings.svelte.ts';
   import { trainer } from '../trainer.svelte.ts';
@@ -14,9 +15,15 @@
   import Icon from '../../common/Icon.svelte';
   import IconText from '../../common/IconText.svelte';
   import { VERDICT_MARK, verdictText } from './verdict.ts';
+  import { showWhole } from '../../common/in-view.ts';
 
   const idle = $derived(!trainer.running);
   const progress = $derived(trainer.progress.value);
+
+  let stage: HTMLElement;
+  $effect(() => {
+    if (trainer.running) untrack(() => showWhole(stage));
+  });
 </script>
 
 <section
@@ -28,6 +35,7 @@
   class:no-chart={!settings.showChart}
   id="stage"
   aria-label="Practice"
+  bind:this={stage}
 >
   <div class="stage-top">
     <div class="stage-left">

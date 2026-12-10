@@ -64,7 +64,7 @@
       >
     {:else}
       <span class="drill-note small">Ready?</span>
-      <span class="drill-where">{RUN_LENGTH} notes. Press Start, or Space</span>
+      <span class="drill-where">{RUN_LENGTH} notes. Press Start<span class="key-hint">, or Space</span></span>
     {/if}
   </div>
 

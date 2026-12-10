@@ -76,3 +76,23 @@
   stroke-width: 1.4;
   stroke-dasharray: 2.5 2;
 }
+
+/*
+ * A touch screen, held at arm's length: the names under the strings, the top fret's number and the
+ * fingers in larger type, at least 11 px as the charts are drawn on a phone. A fret number of two
+ * digits now reaches past the chart's left edge, so the chart doesn't clip it.
+ */
+@media (pointer: coarse) {
+  .chord-diagram {
+    overflow: visible;
+  }
+
+  .cd-label,
+  .chord-diagram .cd-base {
+    font-size: 10.5px;
+  }
+
+  .cd-finger {
+    font-size: 11px;
+  }
+}

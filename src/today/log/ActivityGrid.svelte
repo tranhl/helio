@@ -1,7 +1,7 @@
 <!--
   The activity grid: a square for each day of the last year, a column a week, darker the
-  more was finished that day (see log.ts), and the streak of days practised. Hovering a day says
-  what was done.
+  more was finished that day (see log.ts), and the streak of days practised. Hovering a day, or
+  tapping it, says what was done.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
@@ -53,6 +53,16 @@
     hover = { cell, x, y: box.top - frame.top, side };
   }
 
+  // A finger leaves a day as it lifts: its tip stays up until the next touch somewhere else, or
+  // until the finger scrolls the grid instead (the browser cancels its pointer).
+  function onpointerleave(event: PointerEvent) {
+    if (event.pointerType === 'mouse') hover = null;
+  }
+
+  function onpointerdown(event: PointerEvent) {
+    if (!(event.target instanceof Element && event.target.closest('#activityGrid [data-day]'))) hover = null;
+  }
+
   // This week is at the right: on a narrow screen, keep it in view. The grid is drawn while
   // Today is hidden, with no width, so this waits for it to have one (and follows a rotation).
   onMount(() => {
@@ -61,6 +71,8 @@
     return () => observer.disconnect();
   });
 </script>
+
+<svelte:document {onpointerdown} />
 
 <div class="activity" bind:this={root}>
   <div class="activity-head">
@@ -89,7 +101,8 @@
         role="img"
         aria-label="{plural(totals.year, ['activity', 'activities'])} in the last year, {totals.today} today."
         {onpointerover}
-        onpointerleave={() => (hover = null)}
+        {onpointerleave}
+        onpointercancel={() => (hover = null)}
       >
         {#each grid.weeks as week (week[0].day)}
           {#each week as cell (cell.day)}

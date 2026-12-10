@@ -12,9 +12,10 @@
 
 <section class="controls card" aria-label="Rhythm settings">
   <div class="control">
-    <label class="field-label" for="rhythmProgression">Progression</label>
+    <span class="field-label" id="rhythmProgressionLabel">Progression</span>
     <select
       id="rhythmProgression"
+      aria-labelledby="rhythmProgressionLabel"
       value={settings.progression}
       disabled={rhythm.running}
       onchange={(e) => rhythm.set('progression', e.currentTarget.value)}
@@ -25,8 +26,8 @@
     </select>
   </div>
   <div class="control">
-    <label class="field-label" for="rhythmPattern">Strumming</label>
-    <select id="rhythmPattern" value={settings.pattern} disabled={rhythm.running} onchange={(e) => rhythm.set('pattern', e.currentTarget.value)}>
+    <span class="field-label" id="rhythmPatternLabel">Strumming</span>
+    <select id="rhythmPattern" aria-labelledby="rhythmPatternLabel" value={settings.pattern} disabled={rhythm.running} onchange={(e) => rhythm.set('pattern', e.currentTarget.value)}>
       {#each [...PATTERNS, custom] as option (option.id)}
         <option value={option.id}>{option.label}</option>
       {/each}

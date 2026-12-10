@@ -37,9 +37,15 @@ body {
   margin: 0;
 }
 
+/* iOS Safari would set the text larger in landscape; the type is sized for both. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 /* A faint blueprint grid behind everything. */
 body {
-  min-height: 100vh;
+  min-height: 100dvh; /* the visible page: 100vh runs under a phone browser's toolbar */
   background-color: var(--bg);
   background-image:
     linear-gradient(var(--grid) 1px, transparent 1px),
@@ -87,6 +93,15 @@ p {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* A phone: a heading that wraps breaks into even lines, no word left alone on the last. */
+@media (max-width: 600px) {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

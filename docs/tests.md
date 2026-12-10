@@ -285,6 +285,26 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 - The walk is played in the note value picked. Quarters climb a rung of their own while eighths stay put. The note value is kept across a reload.
 - **Legend**, on the neck's card, opens its two groups, **Notes** and **Timing**, and what makes a run clean. A click elsewhere closes it.
 
+### Phones and tablets (`mobile.spec.ts`)
+
+On a touch screen 320, 390 and 768 px wide, and on a phone on its side:
+
+- No view scrolls sideways: Today, Drills, Chords, Rhythm, both Learn paths, a lesson and the tuner.
+- The view menu, tuner and Settings buttons are on screen, and at least 44 px each way.
+- The open view menu is on screen. So is Settings, and its content doesn't scroll sideways.
+- With the last setting brought into view, **Close** is still on screen: only the content of Settings scrolls.
+
+On a phone on its side, 844 and 667 px wide, and on a phone 320 px wide, a run under way has its whole stage on screen. The test doesn't scroll: **Start** brings the stage into view.
+
+- Chords: the chord, its chart, the bar running down and **Stop**.
+- Rhythm, on its side only: the chord, its chart, the strums, where the run is, the bar and **Stop**.
+- Drills: the neck, the note to play, where the walk is, the bar and **Stop**.
+- The tuner, on its side only, scrolled to: the note, the needle, what to do and the strings.
+
+Each stage is checked as soon as its run starts, during the count-in. The first chord, the lane and the neck already show then.
+
+On a phone, a tap shows a title's text, which has no hover to show it, and the next touch puts it away. So does a day on the activity grid. With a mouse, a title is left to the browser.
+
 ### Timing (`sync.spec.ts`, `echo.spec.ts`)
 
 - Each number of a count-in, in Chords, Rhythm and Drills, reaches the screen within a refresh of its click, as the browser says it's heard. So does each note lit as due in Drills.

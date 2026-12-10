@@ -402,8 +402,10 @@
   cursor: pointer;
 }
 
-.bar-remove:hover:not(:disabled) {
-  color: var(--accent);
+@media (hover: hover) {
+  .bar-remove:hover:not(:disabled) {
+    color: var(--accent);
+  }
 }
 
 .strum-edit {
@@ -430,8 +432,10 @@
   cursor: pointer;
 }
 
-.strum-slot:hover:not(:disabled) {
-  border-color: var(--border-strong);
+@media (hover: hover) {
+  .strum-slot:hover:not(:disabled) {
+    border-color: var(--border-strong);
+  }
 }
 
 .strum-slot.strum {
@@ -471,7 +475,7 @@
   }
 
   .rhythm-diagram {
-    width: 110px;
+    width: 126px; /* its finger numbers 11 px on a touch screen (see chord-diagram.css) */
   }
 
   .rhythm-chords {
@@ -494,8 +498,157 @@
 }
 
 @media (max-width: 600px) {
+  /* The Chords stage's padding at this width, which the bar along the foot (.progress) reaches across. */
+  .rhythm-stage {
+    padding: 16px 14px 0;
+  }
+
+  /* Where the run is beside the legend, and how the last bar went on a line under them. */
+  .rhythm-top {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .rhythm-where {
+    flex: 1 1 0;
+  }
+
+  .rhythm-last {
+    order: 1;
+    flex-basis: 100%;
+  }
+
   .rhythm-strip {
     grid-row: 2;
     grid-column: 1 / -1;
+  }
+}
+
+/*
+ * A short screen: the stage one screen tall, as the Chords view's is (see stage.css), the chord
+ * sized to the room the lane and Start leave it (cqh: that room's height). How a run went scrolls
+ * inside the stage.
+ */
+@media (orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-height: 700px) {
+  .rhythm-stage {
+    height: calc(100svh - 16px);
+    min-height: 0;
+    gap: 12px;
+  }
+
+  .rhythm-play {
+    flex: 1;
+    min-height: 0;
+    gap: 12px;
+  }
+
+  .rhythm-chords {
+    flex: 1;
+    align-self: stretch;
+    min-height: 0;
+    container-type: size;
+  }
+
+  .rhythm-name {
+    font-size: min(72px, 50cqh);
+  }
+
+  /* Upright, "then D" is on a line under the chord. */
+  .rhythm-diagram {
+    width: min(126px, (100cqh - 41px) / 1.1);
+  }
+
+  .rhythm-results {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+/*
+ * A phone on its side: where the run is above the chord, Start beside them and anything the app
+ * has to say under it; the lane across the stage, all sixteen sixteenths in a row.
+ */
+@media (orientation: landscape) and (max-height: 500px) {
+  .rhythm-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 26%);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'top start'
+      'chords status'
+      'lane lane'
+      'progress progress';
+    gap: 10px 16px;
+    padding: 12px 16px 0;
+  }
+
+  .rhythm-top {
+    grid-area: top;
+    align-self: center;
+  }
+
+  .rhythm-play {
+    display: contents;
+  }
+
+  .rhythm-chords {
+    grid-area: chords;
+    flex-direction: row;
+    gap: 22px;
+  }
+
+  .rhythm-diagram {
+    width: min(150px, 100cqh / 1.1);
+  }
+
+  .lane {
+    grid-area: lane;
+    justify-self: center;
+  }
+
+  .lane .slot {
+    padding: 6px 0 5px;
+  }
+
+  .lane .arrow {
+    font-size: 24px;
+  }
+
+  .lane.sixteenths {
+    grid-template-columns: repeat(16, 1fr);
+    gap: 3px;
+  }
+
+  .lane.sixteenths .arrow {
+    font-size: 20px;
+  }
+
+  .rhythm-results {
+    grid-area: 2 / 1 / 4 / -1;
+    align-self: stretch;
+    padding-bottom: 12px;
+  }
+
+  .rhythm-stage .status {
+    grid-area: status;
+    align-self: start;
+  }
+
+  .rhythm-stage .start {
+    grid-area: start;
+  }
+
+  .rhythm-stage .progress {
+    grid-area: progress;
+    margin-inline: -16px;
+  }
+}
+
+/* A touch screen: a bar's remove button a fingertip's size (its select is, by controls.css). */
+@media (pointer: coarse) {
+  .bar-remove {
+    min-width: 44px;
+    min-height: 44px;
   }
 }

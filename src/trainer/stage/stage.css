@@ -517,19 +517,167 @@
     }
 
   .stage-actions kbd {
-      display: none; /* no keyboard on a phone */
+      display: none; /* too narrow for the key caps beside Start and Skip */
     }
 
   .ready-title {
       font-size: 28px;
+      text-wrap: balance;
     }
 
   .hero-value {
       font-size: 30px;
+      white-space: nowrap;
+    }
+
+  /* The run's numbers one to a row, each beside what it counts: three columns leave each label a word wide. */
+  .results-hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+  .hero-stat {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-items: center;
+      justify-items: start;
+      column-gap: 12px;
+      padding: 10px 14px;
+      text-align: left;
+    }
+
+  .hero-value {
+      grid-row: 1 / span 2;
     }
 
   .cb-row {
       grid-template-columns: 3.8em minmax(0, 1fr) 3.2em 3.6em;
       gap: 8px;
     }
+}
+
+/*
+ * A short screen (a phone on its side, or a small one upright): the stage is one screen tall, its
+ * yellow shadow on screen too, so a phone propped up on a stand shows all of it. svh is the screen
+ * with the browser's bars showing, so the stage fits as they come and go. The chord takes the room
+ * left (cqh: the carousel's height), and what doesn't fit between runs scrolls inside the stage.
+ */
+@media (orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-height: 700px) {
+  .stage {
+    height: calc(100svh - 16px);
+    min-height: 0;
+  }
+
+  .stage-panel {
+    min-height: 0;
+    overflow-y: auto;
+    justify-content: safe center;
+  }
+
+  .carousel {
+    container-type: size;
+    min-height: 0;
+  }
+
+  .chord-name {
+    font-size: min(clamp(80px, 11vw, 136px), 24cqh);
+  }
+
+  /* The chart under the name (0.9 of its size tall) and, on a barre chord, the line saying where. */
+  .chord-chart {
+    width: min(250px, 58cqw, (100cqh - 21.6cqh - 6px) / 1.2);
+  }
+
+  .slide:has(.chord-position) .chord-chart {
+    width: min(250px, 58cqw, (100cqh - 21.6cqh - 39px) / 1.2);
+  }
+
+  .stage.no-chart .chord-name {
+    font-size: min(clamp(110px, 20vw, 240px), 80cqh);
+  }
+}
+
+/*
+ * A phone on its side: the chord on the left, the full height of the screen; down the right,
+ * Start (Stop), the clock and the count, the last chord's verdict and what the microphone hears;
+ * the bar along the foot. Between runs what Start will do, or how the last run went, is on the left.
+ */
+@media (orientation: landscape) and (max-height: 500px) {
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 26%);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'main actions'
+      'main top'
+      'main status'
+      'main live'
+      'main .'
+      'progress progress';
+    gap: 10px 16px;
+    padding: 12px 16px 0;
+  }
+
+  .stage-panel,
+  .carousel {
+    grid-area: main;
+    align-self: stretch;
+  }
+
+  .carousel {
+    margin-inline: -16px 0;
+  }
+
+  .stage-bottom {
+    display: contents;
+  }
+
+  .stage-actions {
+    grid-area: actions;
+    flex-wrap: wrap;
+  }
+
+  .stage-actions .btn {
+    flex: 1;
+  }
+
+  .stage-top {
+    grid-area: top;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 6px;
+    min-height: 0;
+  }
+
+  .stage .status {
+    grid-area: status;
+    text-align: left;
+  }
+
+  .live {
+    grid-area: live;
+  }
+
+  .stage .progress {
+    grid-area: progress;
+    margin-inline: -16px;
+  }
+
+  .ready-title {
+    font-size: 36px;
+    text-wrap: balance;
+  }
+
+  .stage.results .stage-panel {
+    padding: 0 0 12px;
+  }
+
+  .hero-value {
+    font-size: 30px;
+  }
+
+  .hero-stat {
+    padding: 8px;
+  }
 }

@@ -6,6 +6,7 @@
   drills.svelte.ts).
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { BPM_STEP, CLEAN_TO_CLIMB, goodNotes, MAX_BPM, MIN_BPM, NOTE_VALUES, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
   import { DRILL_FRETS } from './drills.ts';
   import { drills } from './drills.svelte.ts';
@@ -17,6 +18,7 @@
   import Segmented from '../common/Segmented.svelte';
   import StartIcon from '../common/StartIcon.svelte';
   import WalkNeck from '../today/WalkNeck.svelte';
+  import { showWhole } from '../common/in-view.ts';
   import type { NoteValue, SpiderPattern } from '../today/today.types.ts';
 
   const runner = drills.runner;
@@ -31,14 +33,20 @@
   const where = $derived.by(() => {
     if (runner.now >= 0) return `Note ${runner.now + 1} of ${run.notes.length}`;
     if (running) return 'Count-in';
-    return `Spider walk · ${spaced(drills.picks.pattern)} · from fret ${drills.picks.fret}`;
+    // No-break spaces: the finger order stays on one line, and a dot ends a line rather than starts one.
+    return `Spider walk\u00a0· ${[...drills.picks.pattern].join('\u00a0')}\u00a0· from fret ${drills.picks.fret}`;
   });
   const good = $derived(runner.results.length ? goodNotes(runner.results) : null);
+
+  let stage: HTMLElement;
+  $effect(() => {
+    if (running) untrack(() => showWhole(stage));
+  });
 </script>
 
 <main class="layout drills-view" id="drillsView" aria-label="Drills" hidden={navigation.view !== 'drills'}>
   <div class="main-col">
-    <section class="card drills-stage" class:running id="drillsStage" aria-label="Spider walk">
+    <section class="card drills-stage" class:running id="drillsStage" aria-label="Spider walk" bind:this={stage}>
       <div class="drills-top">
         <span id="drillsWhere">{where}</span>
         <span id="drillsMeter">{bpm} bpm · {drills.picks.notes} · {run.notes.length} notes</span>
@@ -80,8 +88,8 @@
         />
       </div>
       <div class="control">
-        <label class="field-label" for="drillsNotes">Notes to a click</label>
-        <select id="drillsNotes" value={drills.picks.notes} disabled={running} onchange={(e) => drills.set({ notes: e.currentTarget.value as NoteValue })}>
+        <span class="field-label" id="drillsNotesLabel">Notes to a click</span>
+        <select id="drillsNotes" aria-labelledby="drillsNotesLabel" value={drills.picks.notes} disabled={running} onchange={(e) => drills.set({ notes: e.currentTarget.value as NoteValue })}>
           {#each NOTE_VALUES as value (value)}
             <option {value}>{value[0].toUpperCase() + value.slice(1)}</option>
           {/each}

@@ -88,10 +88,11 @@
     <section class="modal-section" aria-labelledby="soundHeading">
       <h3 class="sub-head" id="soundHeading">Sound cues</h3>
       <div class="row">
-        <label class="row-label" for="volume">Volume</label>
+        <span class="row-label" id="volumeLabel">Volume</span>
         <input
           type="range"
           id="volume"
+          aria-labelledby="volumeLabel"
           min="0"
           max="1"
           step="0.05"

@@ -185,3 +185,10 @@
   color: var(--text);
   margin-left: 4px;
 }
+
+/* A touch screen: the note names under the bars at 11 px. */
+@media (pointer: coarse) {
+  .chroma-label {
+    font-size: 11px;
+  }
+}

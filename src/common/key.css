@@ -59,6 +59,14 @@
   gap: 12px;
 }
 
+/* A title's text, tapped (TapTip.svelte): one line or two, read at arm's length. */
+.tap-tip {
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 18px;
+}
+
 .legend-label {
   margin: 0 0 6px;
   font-size: 10px;
@@ -127,4 +135,11 @@
 .key-swatch.missed {
   border-color: var(--grade);
   color: var(--grade);
+}
+
+/* A touch screen: the legend's headings at 11 px, as the app's other labels. */
+@media (pointer: coarse) {
+  .legend-label {
+    font-size: 11px;
+  }
 }

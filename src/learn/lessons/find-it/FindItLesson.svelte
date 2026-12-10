@@ -72,7 +72,7 @@
       >
     {:else}
       <span class="drill-note small">Ready?</span>
-      <span class="drill-where">{RUN_LENGTH} chords. Press Start, or Space</span>
+      <span class="drill-where">{RUN_LENGTH} chords. Press Start<span class="key-hint">, or Space</span></span>
     {/if}
   </div>
 

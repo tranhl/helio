@@ -231,8 +231,10 @@
   cursor: pointer;
 }
 
-.fret-picker button:hover {
-  border-color: var(--text);
+@media (hover: hover) {
+  .fret-picker button:hover {
+    border-color: var(--text);
+  }
 }
 
 .fret-picker button[aria-pressed='true'] {
@@ -476,6 +478,14 @@
     padding: 18px;
   }
 
+  /*
+   * A row that wraps on a phone: what follows a spacer starts its line at the left, rather than
+   * pushed along it by a spacer that has wrapped with it.
+   */
+  .play-row .spacer {
+    display: none;
+  }
+
   .shape-chart {
     width: 130px;
   }
@@ -501,7 +511,36 @@
     flex-direction: column;
   }
 
+  /* The low E string in two rows, frets 0 to 6 and 7 to 12, room in each for its note and number. */
+  .root-strip {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
   .sum-op {
     line-height: 1;
+  }
+}
+
+/* A touch screen: the E shape's names, fret and fingers at least 11 px (the charts are 128 wide in their own units). */
+@media (pointer: coarse) {
+  .sc-name,
+  .sc-name.note,
+  .sc-base,
+  .sc-finger {
+    font-size: 11px;
+  }
+
+  .sum-term .shape-chart {
+    width: 130px;
+  }
+
+  .fp-fret,
+  .root-strip span {
+    font-size: 11px;
+  }
+
+  /* Room for the thirteen frets a fingertip wide, or a line of their own below the chart. */
+  .slide-frets {
+    flex-basis: calc(13 * 44px + 12 * 3px);
   }
 }

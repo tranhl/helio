@@ -1,0 +1,180 @@
+import type { Locator, Page } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
+
+// Phones and a tablet, upright and on their side, with a touch screen: the styles for a
+// fingertip (pointer: coarse, hover: none) are the ones checked.
+const SCREENS = [
+  { name: 'a small phone', width: 320, height: 568 },
+  { name: 'a phone', width: 390, height: 844 },
+  { name: 'a tablet', width: 768, height: 1024 },
+  { name: 'a phone on its side', width: 844, height: 390 },
+];
+
+// Each view by its address, and what's on show once it's there. Chords is the page with none.
+const VIEWS = [
+  { name: 'Chords', hash: '#', shown: '#trainerView' },
+  { name: 'Today', hash: '#today', shown: '#todayView' },
+  { name: 'Drills', hash: '#drills', shown: '#drillsView' },
+  { name: 'Rhythm', hash: '#rhythm', shown: '#rhythmView' },
+  { name: 'Learn, the barre chords path', hash: '#learn', shown: '#learnView a[aria-current=page]:has-text("Barre chords")' },
+  { name: 'Learn, the major scale path', hash: '#learn/major-scale', shown: '#learnView a[aria-current=page]:has-text("The major scale")' },
+  { name: 'a lesson', hash: '#learn/two-shapes', shown: '#lessonCrumb' },
+  { name: 'Tuner', hash: '#tuner', shown: '#tunerView' },
+];
+
+/** How far the page scrolls sideways, in px. */
+const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** Where an element is on screen, in px. */
+const box = (locator: Locator) =>
+  locator.evaluate((el) => {
+    const { left, right, width, height } = el.getBoundingClientRect();
+    return { left, right, width, height };
+  });
+
+/** Expects an element wholly on a screen `width` wide. */
+async function expectOnScreen(locator: Locator, width: number, what: string) {
+  const { left, right } = await box(locator);
+  expect(left, `${what} starts on screen`).toBeGreaterThanOrEqual(0);
+  expect(right, `${what} ends on screen`).toBeLessThanOrEqual(width);
+}
+
+for (const screen of SCREENS) {
+  test.describe(`on ${screen.name} (${screen.width} x ${screen.height})`, () => {
+    test.use({ viewport: { width: screen.width, height: screen.height }, hasTouch: true, isMobile: true });
+
+    test('every view fits the width, and the top bar and Settings are on screen and a fingertip wide', async ({ page }) => {
+      for (const view of VIEWS) {
+        await page.goto(`/${view.hash}`);
+        await expect(page.locator(view.shown)).toBeVisible();
+        await expect.poll(() => sideways(page), `${view.name} doesn't scroll sideways`).toBe(0);
+      }
+
+      for (const { id, what } of [
+        { id: '#viewBtn', what: 'the view menu' },
+        { id: '#tunerBtn', what: 'the tuner button' },
+        { id: '#settingsBtn', what: 'the Settings button' },
+      ]) {
+        const button = page.locator(id);
+        await expectOnScreen(button, screen.width, what);
+        const { width, height } = await box(button);
+        expect(width, `${what} is a fingertip wide`).toBeGreaterThanOrEqual(44);
+        expect(height, `${what} is a fingertip tall`).toBeGreaterThanOrEqual(44);
+      }
+
+      await page.locator('#viewBtn').tap();
+      await expect(page.locator('#viewMenu')).toBeVisible();
+      await expectOnScreen(page.locator('#viewMenu'), screen.width, 'the open view menu');
+      await page.locator('#viewBtn').tap();
+      await expect(page.locator('#viewMenu')).toBeHidden();
+
+      await page.locator('#settingsBtn').tap();
+      const dialog = page.locator('#settingsDialog');
+      await expect(dialog).toBeVisible();
+      await expectOnScreen(dialog, screen.width, 'Settings');
+      const body = dialog.locator('.modal-body');
+      expect(await body.evaluate((el) => el.scrollWidth - el.clientWidth), "Settings' content doesn't scroll sideways").toBe(0);
+      // The last control brought into view, as a keyboard or a screen reader brings it: only the
+      // content scrolls, so the title and the Close button stay where they were.
+      await page.locator('#replayIntro').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await expect(page.locator('#settingsClose'), 'Close is still on screen at the end of Settings').toBeInViewport({ ratio: 1 });
+      await page.locator('#settingsClose').tap();
+      await expect(dialog).toBeHidden();
+    });
+  });
+}
+
+/** Expects each of `things` wholly on screen, none of it cut off or scrolled away. */
+async function expectAllOnScreen(things: Record<string, Locator>) {
+  for (const [what, locator] of Object.entries(things)) await expect(locator, `${what} is on screen`).toBeInViewport({ ratio: 1 });
+}
+
+// A guitarist props the phone up and plays. On a short screen, once Start is tapped, what they
+// play from is all on screen from the count-in on: what to play, how far the run has got, and
+// Stop. The test doesn't scroll: Start brings the stage into view. The tuner has no Start, so
+// it's scrolled to.
+const SHORT = [
+  { name: 'a phone on its side', width: 844, height: 390, all: true },
+  { name: 'a small phone on its side', width: 667, height: 375, all: true },
+  { name: 'a small phone', width: 320, height: 568, all: false }, // Chords and Drills
+];
+
+for (const screen of SHORT) {
+  test.describe(`on ${screen.name} (${screen.width} x ${screen.height})`, () => {
+    test.use({ viewport: { width: screen.width, height: screen.height }, hasTouch: true, isMobile: true });
+
+    test('a run under way, its stage all on screen: Chords, Rhythm, Drills and the tuner', async ({ page }) => {
+      const stop = page.getByRole('button', { name: 'Stop' });
+
+      await page.goto('/');
+      await expect(page.locator('#micBadge')).toHaveText('Listening');
+      await page.locator('#startBtn').tap();
+      const chord = page.locator('#stage .slide[data-pos=current]');
+      await expectAllOnScreen({
+        'the chord': chord.locator('.chord-name'),
+        'its chart': chord.locator('.chord-chart'),
+        'the bar running down': page.locator('#stage .progress'),
+        Stop: stop,
+      });
+
+      if (screen.all) {
+        await page.goto('/#rhythm');
+        await page.locator('#rhythmStart').tap();
+        await expectAllOnScreen({
+          'the chord': page.locator('#rhythmName'),
+          'its chart': page.locator('#rhythmDiagram'),
+          'the strums': page.locator('#rhythmLane'),
+          'where the run is': page.locator('#rhythmWhere'),
+          'the bar along the foot': page.locator('#rhythmStage .progress'),
+          Stop: stop,
+        });
+      }
+
+      await page.goto('/#drills');
+      await page.locator('#drillsStart').tap();
+      await expectAllOnScreen({
+        'the neck': page.locator('#drillsNeck'),
+        'the note to play': page.locator('#drillsSay'),
+        'where the walk is': page.locator('#drillsWhere'),
+        'the bar along the foot': page.locator('#drillsStage .progress'),
+        Stop: stop,
+      });
+
+      if (screen.all) {
+        await page.goto('/#tuner');
+        await page.locator('#tuner').evaluate((tuner) => tuner.scrollIntoView());
+        await expectAllOnScreen({
+          'the note': page.locator('#tunerName'),
+          'the needle': page.locator('#tunerNeedle'),
+          'what to do': page.locator('#tunerReadout'),
+          'the strings': page.locator('#tunerStrings'),
+        });
+      }
+    });
+  });
+}
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("a tap shows a title's text, which no hover can, and the next touch puts it away", async ({ page }) => {
+    await page.goto('/#today');
+    await page.locator('#activityStreak').tap();
+    await expect(page.locator('#tapTip')).toHaveText("Days you practised, in a row. A day off between two doesn't break it.");
+    await expectOnScreen(page.locator('#tapTip'), 390, 'the tip');
+    await page.locator('#todayPlanTitle').tap();
+    await expect(page.locator('#tapTip')).toBeHidden();
+
+    // So does a day on the activity grid, whose tip a mouse opens by hovering.
+    await page.locator('#activityGrid .cell.today').tap();
+    await expect(page.locator('#activityTip')).toContainText(' on ');
+    await page.locator('#todayPlanTitle').tap();
+    await expect(page.locator('#activityTip')).toBeHidden();
+  });
+});
+
+test('with a mouse, a title is left to the browser', async ({ page }) => {
+  await page.goto('/#today');
+  await page.locator('#activityStreak').click();
+  await expect(page.locator('#tapTip')).toBeHidden();
+});
