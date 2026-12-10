@@ -242,6 +242,15 @@ test('drills: beside the walk, the ladders climbed and the one picked, marked; p
   await expect(rungs.first().locator('.pip.on')).toHaveCount(0);
   await expect(page.locator('#drillsView .drills-ladder .hint'), 'no sentences in the card').toHaveCount(0);
 
+  // The i beside the card's name says what the ladder does; a click elsewhere closes it.
+  const info = page.getByRole('button', { name: 'About the tempo ladder' });
+  const about = page.locator('#drillsLadderInfoPopover');
+  await expect(about).toBeHidden();
+  await info.click();
+  await expect(about).toHaveText("Two clean runs in a row raise the tempo by 4 bpm. A run that isn't clean lowers it by 4. Each pattern, fret and note value keeps a tempo of its own.");
+  await page.locator('#drillsLadderHeading').click();
+  await expect(about).toBeHidden();
+
   // A tempo set on the ladder moves its rung: it stays listed, in its place, once another is picked.
   await faster.click();
   await expect(rungs).toHaveText(['68 bpm', '64 bpm', '60 bpm']);

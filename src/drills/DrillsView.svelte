@@ -15,6 +15,7 @@
   import { navigation } from '../app/navigation.svelte.ts';
   import { FINGERS, isSimple, onOneString, shapeName, simplePattern, SIMPLE_ORDERS, spiderFingers } from '../today/exercises.ts';
   import Icon from '../common/Icon.svelte';
+  import Legend from '../common/Legend.svelte';
   import PatternPanel from './PatternPanel.svelte';
   import RunKey from '../today/RunKey.svelte';
   import RunSay from '../today/RunSay.svelte';
@@ -202,6 +203,9 @@
     <section class="card drills-ladder" aria-labelledby="drillsLadderHeading">
       <div class="card-head">
         <h2 id="drillsLadderHeading">Tempo ladder</h2>
+        <Legend id="drillsLadderInfo" info="About the tempo ladder">
+          Two clean runs in a row raise the tempo by {BPM_STEP} bpm. A run that isn't clean lowers it by {BPM_STEP}. Each pattern, fret and note value keeps a tempo of its own.
+        </Legend>
         <label class="switch">
           <input
             type="checkbox"
@@ -214,7 +218,7 @@
           /><span class="track"></span>
         </label>
       </div>
-      <!-- The ladder drawn, in place of words: the rung you're on, the one above with a square to fill for each clean run it takes, and the one below, which a run that isn't clean drops to. -->
+      <!-- The ladder drawn, in place of words (those are in the i's popover): the rung you're on, the one above with a square to fill for each clean run it takes, and the one below, which a run that isn't clean drops to. -->
       <ol class="rungs" class:off={!climbing} id="drillsRungs" aria-hidden="true">
         {#if rung.bpm < MAX_BPM}
           <li class="rung" title="Two clean runs in a row: up {BPM_STEP} bpm">
@@ -232,7 +236,7 @@
       </ol>
       <p class="ladder-climb sr-only">
         {#if climbing}
-          <span id="drillsClean">{rung.clean} of {CLEAN_TO_CLIMB} clean runs, {bpm < MAX_BPM ? `then ${Math.min(bpm + BPM_STEP, MAX_BPM)} bpm` : `and ${MAX_BPM} bpm is the top`}</span>. Two clean runs in a row: up {BPM_STEP} bpm. A run that isn't clean: down {BPM_STEP}.
+          <span id="drillsClean">{rung.clean} of {CLEAN_TO_CLIMB} clean runs, {bpm < MAX_BPM ? `then ${Math.min(bpm + BPM_STEP, MAX_BPM)} bpm` : `and ${MAX_BPM} bpm is the top`}</span>
         {:else}
           Runs are played at the tempo set, and leave the ladder as it is.
         {/if}

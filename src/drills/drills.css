@@ -169,9 +169,14 @@
   margin: 0;
 }
 
-/* The switch sits in the card's head, with no words of its own: the head names it. */
+/* In the card's head: its name, the i that explains the ladder, and at the right the switch, with no words of its own. */
+.drills-ladder .card-head {
+  justify-content: flex-start;
+}
+
 .drills-ladder .card-head .switch {
   flex: none;
+  margin-left: auto;
 }
 
 /*

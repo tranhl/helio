@@ -98,6 +98,7 @@ for (const screen of SCREENS) {
         }
       };
       await fingertip(page.locator('#drillsView .drills-ladder label.switch'), "the tempo ladder's switch");
+      await fingertip(page.locator('#drillsLadderInfo'), "the tempo ladder's explainer");
       await fingertip(page.locator('#drillsMode button'), 'Basic or Advanced');
       await fingertip(page.locator('#drillsShape button'), 'a shape');
       await fingertip(page.locator('#drillsShapeNeck button'), "a square on the editor's neck");

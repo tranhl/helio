@@ -19,6 +19,8 @@ export const ICONS: Record<IconName, string> = {
   'chevron-left': '<path d="M15 4.5L7.5 12l7.5 7.5" />',
   'chevron-right': '<path d="M9 4.5l7.5 7.5L9 19.5" />',
   dot: '<rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none" />',
+  // An explainer's button's: an i, its dot square.
+  info: '<rect x="9.5" y="2" width="5" height="5" fill="currentColor" stroke="none" /><path d="M12 10.5v11.5" stroke-width="5" stroke-linecap="butt" />',
   infinity:
     '<path d="M12 12c-2-3-3.8-4.5-5.5-4.5a4.5 4.5 0 0 0 0 9c1.7 0 3.5-1.5 5.5-4.5s3.8-4.5 5.5-4.5a4.5 4.5 0 0 1 0 9c-1.7 0-3.5-1.5-5.5-4.5z" />',
   // The theme button's: a ring and eight square rays, and a crescent cut from a ring.

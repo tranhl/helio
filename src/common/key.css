@@ -12,6 +12,24 @@
   border-color: var(--text);
 }
 
+/* An explainer's button (Legend.svelte, given info): an i in a small square, beside what it explains. */
+.info-btn {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--muted);
+}
+
+.info-btn .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.info-btn[aria-expanded='true'] {
+  border-color: var(--text);
+}
+
 /* Two swatches beside two lines. */
 .legend-icon {
   width: 14px;
@@ -59,8 +77,9 @@
   gap: 12px;
 }
 
-/* A title's text, tapped (TapTip.svelte): one line or two, read at arm's length. */
-.tap-tip {
+/* A title's text, tapped (TapTip.svelte), or an explainer's: a line or a few, read at arm's length. */
+.tap-tip,
+.info-pop {
   padding: 10px 12px;
   color: var(--text);
   font-size: 13px;
@@ -137,9 +156,19 @@
   color: var(--grade);
 }
 
-/* A touch screen: the legend's headings at 11 px, as the app's other labels. */
+/* A touch screen: the legend's headings at 11 px, as the app's other labels, and an explainer's button a fingertip each way. */
 @media (pointer: coarse) {
   .legend-label {
     font-size: 11px;
+  }
+
+  .info-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .info-btn .icon {
+    width: 20px;
+    height: 20px;
   }
 }
