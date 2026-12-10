@@ -59,8 +59,13 @@
 
   const on = $derived(mic.state === 'on');
   const badge = $derived(on ? (audio.running ? 'Listening' : 'Paused') : mic.state === 'pending' ? 'Asking…' : 'Off');
+  /** The chord heard, and how well it matched, said quietly beside it. */
   const hearing = $derived(
-    !live.heard ? '—' : live.heard.score >= CONFIDENT_MATCH ? `${chordLabel(chordOf(live.heard.id))} · ${Math.round(live.heard.score * 100)}% match` : 'not sure',
+    !live.heard
+      ? { name: '—' }
+      : live.heard.score >= CONFIDENT_MATCH
+        ? { name: chordLabel(chordOf(live.heard.id)), match: `${Math.round(live.heard.score * 100)}% match` }
+        : { name: 'not sure' },
   );
 </script>
 
@@ -131,7 +136,9 @@
       {#if on}
         <div class="detect-view">
           <ChromaBars />
-          <p class="hearing">Hearing <strong id="hearing">{hearing}</strong></p>
+          <p class="hearing">
+            Hearing <strong id="hearing">{hearing.name}</strong>{#if hearing.match}{' '}<span class="note">{hearing.match}</span>{/if}
+          </p>
         </div>
       {/if}
       <div class="row">

@@ -28,6 +28,11 @@
   font-size: 11px;
 }
 
+/* A kicker with its facts at the far end: held to the lede's measure, so the facts end where the text below does. */
+.kicker.ends {
+  max-width: 700px;
+}
+
 .learn-title {
   margin: 0;
   font-family: var(--font-display);

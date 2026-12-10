@@ -32,6 +32,7 @@ export const PAIRS: Pair[] = [
   ...on('accent', [{ tint: 'accent-soft', over: 'bg' }], 4.5, "the tone alert's icon"),
   ...on('accent', [{ tint: 'accent-soft', over: 'surface' }], 4.5, 'a buzzy or slow verdict on the stage'),
   ...on('good', [{ tint: 'good-soft', over: 'surface' }], 4.5, "a clean verdict on the stage, the tuner's in-tune zone"),
+  ...on('muted', [{ tint: 'good-soft', over: 'surface' }], 4.5, "a clean verdict's time on the stage"),
   ...on('bad', [{ tint: 'bad-soft', over: 'surface' }], 4.5, 'a wrong verdict on the stage'),
 
   // Marks and lines.

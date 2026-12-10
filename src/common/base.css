@@ -175,3 +175,41 @@ p {
   width: 18px;
   height: 18px;
 }
+
+/*
+ * The parts of a line told apart by space, weight and alignment, never by a dot between them.
+ * .ends: a label or heading at the line's start, and what goes with it at its far end, or on the
+ * next line when there's no room. .facts: a strip of facts, each kept whole, the strip breaking
+ * only between two; a figure in one (<b>) in the text's colour, its unit as quiet as the strip.
+ * .note: the quieter part, a label's note or a verdict's time.
+ */
+.ends {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 16px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
+}
+
+.facts > * {
+  white-space: nowrap;
+}
+
+.facts b,
+.note b {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.note {
+  color: var(--muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}

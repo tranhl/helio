@@ -11,7 +11,7 @@
   const inOrder = $derived(settings.mode === 'challenge' && settings.order === 'sequential');
   // In order, the run loops through the chords in the order they were picked.
   const chords = $derived(inOrder ? settings.pool.map(chordOf) : CHORDS.filter((chord) => settings.pool.includes(chord.id)));
-  /** The barre chords, described as they were picked: "14 barre chords · E shape · Major, Minor · frets 1–7". */
+  /** The barre chords, described as they were picked, as facts: "14 barre chords", "E shape", "Major, Minor", "frets 1–7". */
   const barre = $derived.by(() => {
     const { shapes, qualities, from, to } = settings.barre;
     const n = barreChords(settings.barre).length;
@@ -21,18 +21,9 @@
       shapes.length > 1 ? `${shapes.join(' and ')} shapes` : `${shapes[0]} shape`,
       qualities.map((q) => BARRE_QUALITIES[q].label).join(', '),
       from === to ? `fret ${from}` : `frets ${from}–${to}`,
-    ].join(' · ');
+    ];
   });
-  const setup = $derived(
-    [
-      settings.mode === 'practice' ? 'Practice · no time limit' : `Challenge · ${formatSeconds(settings.timeLimit)} per chord`,
-      settings.runLength ? `${settings.runLength} chords` : 'endless',
-      settings.mode === 'challenge' && settings.runLength ? `up to ${formatClock((settings.timeLimit + GRACE) * settings.runLength)}` : null,
-      buzzDetectionOn() ? null : 'no buzz check',
-    ]
-      .filter(Boolean)
-      .join(' · '),
-  );
+  const challenge = $derived(settings.mode === 'challenge');
 </script>
 
 <div class="ready">
@@ -40,13 +31,19 @@
     <p class="ready-title">No chords picked</p>
   {:else}
     <p class="ready-title">Ready when you are</p>
-    <p class="ready-setup">{setup}</p>
+    <p class="ready-setup facts">
+      <span>{challenge ? 'Challenge' : 'Practice'}</span>
+      <span>{#if challenge}<b>{formatSeconds(settings.timeLimit)}</b> per chord{:else}no time limit{/if}</span>
+      <span>{#if settings.runLength}<b>{settings.runLength}</b> chords{:else}endless{/if}</span>
+      {#if challenge && settings.runLength}<span>up to <b>{formatClock((settings.timeLimit + GRACE) * settings.runLength)}</b></span>{/if}
+      {#if !buzzDetectionOn()}<span>no buzz check</span>{/if}
+    </p>
     <ul class="ready-chords" aria-label="Chords in this run">
       {#each chords as chord (chord.id)}
         <li>{chord.name}</li>
       {/each}
       {#if barre}
-        <li class="ready-barre" id="readyBarre">{barre}</li>
+        <li class="ready-barre facts" id="readyBarre">{#each barre as fact, i (i)}{i ? ' ' : ''}<span>{fact}</span>{/each}</li>
       {/if}
     </ul>
     {#if mic.state === 'failed'}

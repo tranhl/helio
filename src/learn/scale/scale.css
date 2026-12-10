@@ -31,6 +31,11 @@
   color: var(--accent-ink);
 }
 
+/* A new box's note, on the yellow block: in its ink, lighter. */
+.neck-band.on .note {
+  color: inherit;
+}
+
 .neck-band.done {
   background: var(--good);
   border-color: var(--good);
@@ -332,6 +337,13 @@
   text-transform: uppercase;
 }
 
+/* How much of it is done, beside it in its own case. */
+.run-title .note {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .clean-runs {
   display: inline-flex;
   align-items: center;
@@ -380,14 +392,18 @@
 }
 
 .climb-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   color: var(--muted);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+
+/* The status, its check mark before it; how many went wrong in the part under way at the far end. */
+.climb-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .climb-parts li.now .climb-status {

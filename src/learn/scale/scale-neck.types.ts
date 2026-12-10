@@ -12,9 +12,10 @@ export interface NeckDot extends Place {
   ring?: boolean;
 }
 
-/** A stretch of frets named above the neck, frets `lo` to `hi`, in lane 1 or 2. */
+/** A stretch of frets named above the neck, frets `lo` to `hi`, in lane 1 or 2; `note` said quietly at its far end ("new"). */
 export interface NeckBand {
   label: string;
+  note?: string;
   lo: number;
   hi: number;
   lane: 1 | 2;

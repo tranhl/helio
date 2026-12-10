@@ -11,6 +11,7 @@ import { progress } from '../../learn.svelte.ts';
 import type { ClimbNote, ClimbPart } from './climb.types.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
 import type { LessonId } from '../../learn.types.ts';
+import type { HeardLine } from '../../lessons/lesson-bar.types.ts';
 
 export const SCALE_CLIMB = 'scale-climb' satisfies LessonId;
 
@@ -28,7 +29,7 @@ class Climb {
   wrong = $state<number[]>(PARTS.map(() => 0)); // wrong notes, by part
   feedback = $state(''); // what the last wrong note was
   ended = $state.raw<{ wrong: number } | null>(null); // how the climb before went
-  heard = $state(''); // what the listening bar says was heard
+  heard = $state<HeardLine | null>(null); // what the listening bar says was heard
 
   #ear = new NoteEar();
 
@@ -40,7 +41,7 @@ class Climb {
   /** Starts the climb afresh. */
   open() {
     this.ended = null;
-    this.heard = '';
+    this.heard = null;
     this.restart();
   }
 
@@ -54,7 +55,7 @@ class Climb {
   frame(frame: Frame) {
     const note = this.#ear.hear(frame);
     if (!note) return;
-    this.heard = `Heard ${noteName(note.midi, G_MAJOR)}`;
+    this.heard = { name: noteName(note.midi, G_MAJOR) };
     if (!note.fresh) return;
     const { at } = this;
     const verdict = judge(note.midi, CLIMB[at].midi, G_MAJOR, at > 0 ? CLIMB[at - 1].midi : null);

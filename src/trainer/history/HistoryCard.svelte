@@ -21,7 +21,8 @@
   const TREND_RUNS = 30;
   const RESULT_LABEL: Record<Result, string> = { correct: 'right', slow: 'too slow', wrong: 'wrong', buzz: 'buzzing', silent: 'nothing heard', skipped: 'skipped' };
   const STATUS_LABEL: Record<CardStatus, string> = { missed: 'Needs work', learning: 'Learning', solid: 'Solid', new: 'Not scored yet' };
-  const ORDER_LABEL: Record<string, string | undefined> = { random: 'Shuffle', sequential: 'In order', focus: 'Focus' };
+  // After the count of chords: "12 shuffled".
+  const ORDER_LABEL: Record<string, string | undefined> = { random: 'shuffled', sequential: 'in order', focus: 'focus' };
   const RANK: Record<CardStatus, number> = { missed: 0, learning: 1, new: 2, solid: 3 };
   /** The ticks of a run's strip, then the squares of the chords' chips. */
   const LEGEND: LegendGroup[] = [
@@ -53,12 +54,11 @@
       .reverse()
       .map((record) => {
         const summary = runSummary(record);
-        const bits = [`${summary.played} chord${summary.played === 1 ? '' : 's'}`, runSetup(record)];
-        if (record.mode !== 'practice') bits.push(ORDER_LABEL[record.order] ?? record.order);
-        if (summary.averageTime !== null) bits.push(`${formatSeconds(summary.averageTime)} per change`);
-        if (!record.hard) bits.push('no buzz check');
-        if (!record.complete && record.planned) bits.push('stopped early');
-        return { record, summary, meta: bits.join(' · ') };
+        const order = record.mode === 'practice' ? null : (ORDER_LABEL[record.order] ?? record.order);
+        const remarks: string[] = [];
+        if (!record.hard) remarks.push('no buzz check');
+        if (!record.complete && record.planned) remarks.push('stopped early');
+        return { record, summary, setup: runSetup(record), order, remarks };
       }),
   );
 
@@ -69,10 +69,12 @@
     timed.map((record) => {
       const summary = runSummary(record);
       const value = summary.averageTime ?? 0; // every run here has one (see timed)
+      const { mode, limit } = runSetup(record);
       return {
         value: formatSeconds(value),
+        label: 'per change',
         height: value / top,
-        detail: `per change · ${summary.correct}/${summary.scored} right · ${formatWhen(record.started)} · ${runSetup(record)}`,
+        facts: [`${summary.correct}/${summary.scored} right`, formatWhen(record.started), limit ? `${mode} ${limit}` : mode],
       };
     }),
   );
@@ -132,23 +134,47 @@
       <TrendChart id="trend" caption="Average change time per run" axis={[`${top} s`, `${top / 2} s`, '0 s']} columns={trend} />
 
       <div>
-        <h3 class="sub-head">Recent runs</h3>
-        <ol class="run-list" id="runList">
-          {#each recent as { record, summary, meta } (record)}
-            <li class="run-item">
-              <div class="run-main"><span class="run-when">{formatWhen(record.started)}</span><span class="run-meta">{meta}</span></div>
-              <ol class="run-strip" aria-hidden="true">
-                {#each record.chords as _, i (i)}
-                  {@const t = tick(record, i)}
-                  <li class={t.result ?? 'unscored'} title={t.title}></li>
-                {/each}
-              </ol>
-              <span class="run-score" title={summary.scored ? `${summary.correct} of ${summary.scored} right` : 'Not scored'}
-                >{summary.scored ? percent(summary.accuracy) : formatClock(record.seconds)}</span
-              >
-            </li>
+        <h3 class="sub-head" id="runListHeading">Recent runs</h3>
+        <!-- A run a group of two rows: its figures under the headings, then how each chord went and any remark. On a phone each run stacks, its figures as facts. -->
+        <table class="run-table" id="runList" aria-labelledby="runListHeading">
+          <thead>
+            <tr>
+              <th scope="col">When</th>
+              <th scope="col">Chords</th>
+              <th scope="col">Mode</th>
+              <th scope="col" class="num">Per change</th>
+              <th scope="col" class="num">Accuracy</th>
+            </tr>
+          </thead>
+          {#each recent as { record, summary, setup, order, remarks } (record)}
+            <tbody>
+              <tr class="run-figures">
+                <td class="run-when">{formatWhen(record.started)}</td>
+                <td><b>{summary.played}</b>{' '}<span class="run-unit">chord{summary.played === 1 ? '' : 's'}</span>{order ? ` ${order}` : ''}</td>
+                <td>{setup.mode}{#if setup.limit}{' '}<b>{setup.limit}</b>{/if}</td>
+                <td class="num"
+                  >{#if summary.averageTime === null}–{:else}<b>{formatSeconds(summary.averageTime)}</b>{' '}<span class="run-unit">per change</span>{/if}</td
+                >
+                <td class="num run-score" title={summary.scored ? `${summary.correct} of ${summary.scored} right` : 'Not scored'}
+                  >{summary.scored ? percent(summary.accuracy) : formatClock(record.seconds)}</td
+                >
+              </tr>
+              <tr class="run-more">
+                <td colspan="5">
+                  <div class="run-line">
+                    <ol class="run-strip" aria-hidden="true">
+                      {#each record.chords as _, i (i)}
+                        {@const t = tick(record, i)}
+                        <li class={t.result ?? 'unscored'} title={t.title}></li>
+                      {/each}
+                    </ol>
+                    {#each remarks as remark, i (i)}{i ? ' ' : ''}<span>{remark}</span>{/each}
+                  </div>
+                </td>
+              </tr>
+            </tbody>
           {/each}
-        </ol>
+        </table>
       </div>
 
       <div id="chordProgressWrap" hidden={!hasCards}>

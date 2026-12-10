@@ -54,14 +54,12 @@
     ...(mirror ? [{ icon: 'mirror', name: 'Mirrored', title: 'Mirrored on the way back up' } as const] : []),
   ];
 
-  /** Parts of a line, each kept whole: it breaks only after a dot, never in a part or before a dot. */
-  const line = (parts: string[]) => parts.map((part) => part.replaceAll(' ', '\u00a0')).join('\u00a0· ');
-
-  const where = $derived.by(() => {
-    if (runner.now >= 0) return `Note ${runner.now + 1} of ${run.notes.length}`;
-    if (drills.preview !== null) return line(['Preview', `note ${drills.preview + 1} of ${run.notes.length}`]);
-    if (running) return 'Count-in';
-    return line(['Spider walk', ...named(pattern), `from fret ${drills.picks.fret}`]);
+  /** Where the stage is: a heading, and the facts of what it shows (the pattern and the fret it's walked from). */
+  const where = $derived.by((): { head: string; facts: string[] } => {
+    if (runner.now >= 0) return { head: `Note ${runner.now + 1} of ${run.notes.length}`, facts: [] };
+    if (drills.preview !== null) return { head: 'Preview', facts: [`note ${drills.preview + 1} of ${run.notes.length}`] };
+    if (running) return { head: 'Count-in', facts: [] };
+    return { head: 'Spider walk', facts: [...named(pattern), `from fret ${drills.picks.fret}`] };
   });
   const good = $derived(runner.results.length ? goodNotes(runner.results) : null);
 
@@ -83,8 +81,12 @@
   <div class="main-col">
     <section class="card drills-stage" class:running id="drillsStage" aria-label="Spider walk" bind:this={stage}>
       <div class="drills-top">
-        <span id="drillsWhere">{where}</span>
-        <span id="drillsMeter">{line([`${bpm} bpm`, drills.picks.notes, `${run.notes.length} notes`])}</span>
+        <span class="facts" id="drillsWhere"
+          ><strong>{where.head}</strong>{#each where.facts as fact, i (i)}{' '}<span>{fact}</span>{/each}</span
+        >
+        <span class="facts" id="drillsMeter"
+          ><span><b>{bpm}</b> bpm</span> <span><b>{drills.picks.notes}</b></span> <span><b>{run.notes.length}</b> notes</span></span
+        >
         <RunKey id="drillsLegend" neck across={!onOneString(pattern.strings)} />
       </div>
       <WalkNeck {runner} plan={run} {fingers} preview={drills.preview} id="drillsNeck" />
@@ -116,8 +118,9 @@
       <!-- Under Advanced, the order is picked in the editor's list instead. -->
       {#if !advanced}
         <div class="control">
-          <span class="field-label" id="drillsPatternLabel"
-            >Finger order{#if !isSimple(pattern)}<span class="drills-pattern-note" id="drillsPatternNote">{' · custom pattern'}</span>{/if}</span
+          <span class="field-label ends" id="drillsPatternLabel"
+            ><span>Finger order</span
+            >{#if !isSimple(pattern)}{' '}<span class="note drills-pattern-note" id="drillsPatternNote">custom pattern</span>{/if}</span
           >
           <Segmented
             id="drillsPattern"
@@ -170,7 +173,9 @@
         />
       </div>
       <div class="control drills-tempo">
-        <span class="field-label" id="drillsTempoLabel">Tempo<span class="drills-tempo-note" class:off={!climbing} id="drillsTempoNote">{' · on the ladder'}</span></span>
+        <span class="field-label ends" id="drillsTempoLabel"
+          ><span>Tempo</span> <span class="note drills-tempo-note" class:off={!climbing} id="drillsTempoNote">on the ladder</span></span
+        >
         <div class="stepper">
           <button
             type="button"
@@ -268,7 +273,7 @@
                       {title}><Icon name={icon} /><span class="sr-only">{name}</span></span
                     >{/each}{#if today}{' '}<span class="badge">Today</span>{/if}</span
                 >
-                <span class="ladder-where">fret {exercise.fret} · {exercise.notes}</span>
+                <span class="ladder-where facts"><span>fret {exercise.fret}</span> <span>{exercise.notes}</span></span>
                 <span class="ladder-bpm">{at.bpm} bpm</span>
               </button>
             </li>

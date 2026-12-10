@@ -55,6 +55,11 @@
   height: 16px;
 }
 
+/* A note or chord found: the time it took after it, quiet. */
+.drill-last .note {
+  margin-left: 6px;
+}
+
 .drill-last.miss {
   padding-left: 10px;
   border-color: var(--bad);

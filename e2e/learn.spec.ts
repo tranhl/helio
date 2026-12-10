@@ -25,7 +25,7 @@ test('learn: lesson 0 hears the open E, follows the shape up the neck, and is do
   await page.waitForTimeout(600);
   await strum(page, OPEN_E);
   await expect(page.locator('#part1Heard')).toBeVisible();
-  await expect(page.locator('#lessonHeard')).toHaveText('Heard E · open E');
+  await expect(page.locator('#lessonHeard')).toHaveText('Heard E, open E');
   await expect(page.getByRole('button', { name: /^Part 1/ })).toHaveClass(/played/);
 
   // Part 2: the chart follows the shape, and the frets can be picked by hand.
@@ -34,7 +34,7 @@ test('learn: lesson 0 hears the open E, follows the shape up the neck, and is do
   await expect(page.locator('#slideChord')).toHaveText('A');
   await expect(page.locator('#slideCaption')).toHaveText('A, barre on fret 5');
   await expect(page.getByRole('img', { name: /^A major, the E shape .* fret 5\. Play this/ })).toBeVisible();
-  await expect(page.locator('#lessonHeard')).toHaveText('Heard A · E shape, fret 5');
+  await expect(page.locator('#lessonHeard')).toHaveText('Heard A, E shape, fret 5');
   await page.getByRole('button', { name: 'Fret 3: G' }).click();
   await expect(page.locator('#slideChord')).toHaveText('G');
   await expect(page.locator('#slideWhere')).toContainText('on fret 3');
@@ -117,7 +117,7 @@ test('learn: lesson 1 asks for a note on a string, says where a wrong one is, an
 
   await page.waitForTimeout(900);
   await pluckA(page, fret);
-  await expect(page.locator('#drillLast')).toContainText(`${name} ·`);
+  await expect(page.locator('#drillLast')).toHaveText(new RegExp(`^${name} \\d+\\.\\d s$`));
   await expect(page.locator('#drillCount')).toHaveText('2 / 20');
   await expect(page.locator('#drillFeedback')).toBeHidden();
 
@@ -167,7 +167,7 @@ test('learn: lesson 2 asks for each shape in turn, hears it anywhere on the neck
   // The E shape's major, at fret 5: the row's charts follow it there, and the next shape is asked for.
   await strum(page, barre('E-major', 5));
   await expect(page.locator('#shape-E-major')).toHaveClass(/played/);
-  await expect(page.locator('#lessonHeard')).toHaveText('Heard A · E shape, fret 5');
+  await expect(page.locator('#lessonHeard')).toHaveText('Heard A, E shape, fret 5');
   await expect(page.locator('#shapeFretE')).toHaveText('fret 5');
   await expect(page.locator('#shape-E-minor')).toHaveAccessibleName('Am, the E shape at fret 5');
   await expect(page.locator('#shape-E-minor')).toHaveClass(/asked/);
@@ -178,14 +178,14 @@ test('learn: lesson 2 asks for each shape in turn, hears it anywhere on the neck
   await page.waitForTimeout(600);
   await strum(page, barre('A-minor', 3));
   await expect(page.locator('#shape-A-minor')).toHaveClass(/played/);
-  await expect(page.locator('#lessonHeard')).toHaveText('Heard Cm · A shape, fret 3');
+  await expect(page.locator('#lessonHeard')).toHaveText('Heard Cm, A shape, fret 3');
 
   // The E shape at fret 8 sounds as the A shape at fret 3 does: asked for the A shape, it counts.
   await page.locator('#shape-A-major').click();
   await page.waitForTimeout(600);
   await strum(page, barre('E-major', 8));
   await expect(page.locator('#shape-A-major')).toHaveClass(/played/);
-  await expect(page.locator('#lessonHeard')).toHaveText('Heard C · A shape, fret 3');
+  await expect(page.locator('#lessonHeard')).toHaveText('Heard C, A shape, fret 3');
   await expect(page.locator('#shapesPlayed')).toHaveText('3 of 8 played');
 
   // Kept: after a reload, and on the path.
@@ -262,7 +262,7 @@ test('learn: lesson 3 names a chord, gives hints one at a time, and counts it fo
   await expect(page.locator('#findCount')).toHaveText('1 / 10');
   await page.waitForTimeout(600);
   await strum(page, places[1]);
-  await expect(page.locator('#findLast')).toContainText(`${name} ·`);
+  await expect(page.locator('#findLast')).toHaveText(new RegExp(`^${name} \\d+\\.\\d s$`));
   await expect(page.locator('#findCount')).toHaveText('2 / 10');
 
   // Stopped, the run says how it went; only a run played to its end can be the best.
@@ -281,10 +281,10 @@ test('learn: a clean run of lesson 3, every chord found without a hint, finishes
     const { name, places } = await findTarget(page);
     await page.waitForTimeout(600);
     await strum(page, places[i % 2]);
-    await expect(page.locator('#findLast')).toContainText(`${name} ·`);
+    await expect(page.locator('#findLast')).toHaveText(new RegExp(`^${name} \\d+\\.\\d s$`));
   }
   await expect(page.locator('#findSummary')).toHaveText('10 of 10');
-  await expect(page.locator('#findBest')).toHaveText(/^Best run 10 of 10 · \d+\.\d s$/);
+  await expect(page.locator('#findBest')).toHaveText(/^Best run 10 of 10 \d+\.\d s$/);
   await page.getByRole('link', { name: 'All lessons' }).click();
   await expect(page.locator('#findItCard')).toContainText('Done');
   await expect(page.locator('#findItMeta')).toHaveText('Best run: 10 of 10');

@@ -51,8 +51,10 @@ test('every shape is heard where it is played, under every playing condition, an
 test('the listening bar names both shapes where they sound alike, or the one asked for', () => {
   const heard = hear(barreChordAt('E', 'major', 8).frets);
   if (!heard) throw new Error('Nothing heard');
-  expect(describeHeard(heard)).toMatch(/^Heard C · (E shape, fret 8 or A shape, fret 3|A shape, fret 3 or E shape, fret 8)$/);
-  expect(describeHeard(heard, (f) => f.chord.position?.shape === 'A')).toBe('Heard C · A shape, fret 3');
+  const both = describeHeard(heard);
+  expect(both.name).toBe('C');
+  expect(both.where).toMatch(/^(E shape, fret 8 or A shape, fret 3|A shape, fret 3 or E shape, fret 8)$/);
+  expect(describeHeard(heard, (f) => f.chord.position?.shape === 'A')).toEqual({ name: 'C', where: 'A shape, fret 3' });
 });
 
 test('an open chord is heard as itself, and the open A chords as the E shape at fret 5 too', () => {
@@ -71,14 +73,14 @@ test('an open chord is heard as itself, and the open A chords as the E shape at 
     expect(shapesHeard(heard).map((s) => `${s.id} at ${s.fret}`), id).toEqual([`E-${quality} at 5`]);
   }
   const heard = hear(chordOf('Em').frets);
-  expect(heard && describeHeard(heard)).toBe('Heard Em · open chord');
+  expect(heard && describeHeard(heard)).toEqual({ name: 'Em', where: 'open chord' });
 });
 
 test('a string that does not ring still counts, unless it tells the quality', () => {
   // G minor, E shape at fret 3: the A string muted under the barre.
   const lowA = hear(barreChordAt('E', 'minor', 3).frets, { seed: 1, muted: [1] });
   expect(shapesHeard(lowA).map((s) => s.id)).toEqual(['E-minor']);
-  expect(lowA && describeHeard(lowA)).toBe("Heard Gm · E shape, fret 3 · the A string isn't ringing");
+  expect(lowA && describeHeard(lowA)).toEqual({ name: 'Gm', where: 'E shape, fret 3', problem: "the A string isn't ringing" });
   // Without its G string, the shape can't say minor from major.
   expect(shapesHeard(hear(barreChordAt('E', 'minor', 3).frets, { seed: 1, muted: [3] }))).toEqual([]);
 });

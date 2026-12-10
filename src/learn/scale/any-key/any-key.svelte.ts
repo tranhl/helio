@@ -14,6 +14,7 @@ import { storageKey } from '../../../common/storage.ts';
 import type { AnyKeyOptions, Ask, Saved } from './any-key.types.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
 import type { LessonId } from '../../learn.types.ts';
+import type { HeardLine } from '../../lessons/lesson-bar.types.ts';
 
 export const SCALE_ANY_KEY = 'scale-any-key' satisfies LessonId;
 export const ROUND = 10;
@@ -54,7 +55,7 @@ class AnyKey {
   elapsed = $state(0); // seconds into the round
   summary = $state.raw<{ seconds: number; hints: number } | null>(null); // the round just ended
   status = $state(''); // why a round didn't start, or why it stopped
-  heard = $state(''); // what the listening bar says was heard
+  heard = $state<HeardLine | null>(null); // what the listening bar says was heard
 
   #ear = new NoteEar();
   #startedAt = 0;
@@ -130,7 +131,7 @@ class AnyKey {
     const note = this.#ear.hear(frame);
     if (!note) return;
     const { ask } = this;
-    this.heard = `Heard ${noteName(note.midi, ask?.key ?? KEYS[0])}`;
+    this.heard = { name: noteName(note.midi, ask?.key ?? KEYS[0]) };
     if (!note.fresh || this.phase !== 'playing' || !ask) return;
     const last = this.played.at(-1) ?? null;
     if (last === null) {

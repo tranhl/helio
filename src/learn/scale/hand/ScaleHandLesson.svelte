@@ -11,6 +11,7 @@
   import { BUILD, BUILD_HAND, buildStep, handAt, placesOf, placesText, TOP, TWINS } from './hand.ts';
   import { scaleHand as lesson } from './scale-hand.svelte.ts';
   import Check from '../../../common/Check.svelte';
+  import Icon from '../../../common/Icon.svelte';
   import LessonBar from '../../lessons/LessonBar.svelte';
   import ScaleNeck from '../ScaleNeck.svelte';
   import Segmented from '../../../common/Segmented.svelte';
@@ -58,7 +59,7 @@
   <a class="btn small ghost lesson-back" href="#learn/major-scale" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
   </a>
-  <span class="kicker">Lesson 1 · 3 ideas · about 10 minutes</span>
+  <div class="kicker ends"><span>Lesson 1</span> <span class="facts"><span>3 ideas</span> <span><Icon name="clock" /> 10 min</span></span></div>
   <span class="interactive-tag"><span aria-hidden="true"></span>Interactive lesson: have your guitar ready</span>
   <h1 class="learn-title small">The scale under one hand</h1>
   <p class="learn-lede">
@@ -185,4 +186,4 @@
   </div>
 </section>
 
-<LessonBar heard={lesson.heard || 'Play the circled note in part 2.'} />
+<LessonBar heard={lesson.heard ?? 'Play the circled note in part 2.'} />

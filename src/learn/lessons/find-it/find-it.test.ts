@@ -19,9 +19,9 @@ test('chords are named as the library names them, and drawn from the roots and q
 });
 
 test('each chord is in both shapes, with the barre at fret 1 to 12', () => {
-  expect(where(targetOf(7, 'minor'))).toEqual(['Gm E shape · fret 3', 'Gm A shape · fret 10']);
-  expect(where(targetOf(4, 'major')), 'E: fret 12, not the open chord').toEqual(['E E shape · fret 12', 'E A shape · fret 7']);
-  expect(where(targetOf(9, 'dom7'))).toEqual(['A7 E shape · fret 5', 'A7 A shape · fret 12']);
+  expect(where(targetOf(7, 'minor'))).toEqual(['Gm E shape, fret 3', 'Gm A shape, fret 10']);
+  expect(where(targetOf(4, 'major')), 'E: fret 12, not the open chord').toEqual(['E E shape, fret 12', 'E A shape, fret 7']);
+  expect(where(targetOf(9, 'dom7'))).toEqual(['A7 E shape, fret 5', 'A7 A shape, fret 12']);
 });
 
 test('a chord is found in either shape, and not in the other quality or as the open chord', () => {

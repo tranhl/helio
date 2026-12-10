@@ -5,12 +5,13 @@
  * which of the eight is played, with the barre at any fret, and is done once all eight are.
  */
 import { BARRE_SHAPE_IDS, BARRE_SHAPES } from '../../../common/chords/barre.ts';
-import { CHORD_MAP, chordOf, STRING_MIDI } from '../../../common/chords/chords.ts';
+import { CHORD_MAP, chordOf, positionText, STRING_MIDI } from '../../../common/chords/chords.ts';
 import { buildTemplates, describeStrings, hearVoicing } from '../../../common/audio/chroma.ts';
 import { storageKey } from '../../../common/storage.ts';
 import type { Strictness } from '../../../common/audio/chroma.types.ts';
 import type { BarreShape, Chord } from '../../../common/chords/chords.types.ts';
 import type { ChordHeard, Fit, LessonShape, Moved, PlayedShape, ShapeQuality } from './two-shapes.types.ts';
+import type { HeardLine } from '../lesson-bar.types.ts';
 
 export const SHAPE_QUALITIES: readonly ShapeQuality[] = ['major', 'minor', 'dom7', 'min7'];
 
@@ -57,21 +58,23 @@ export function shapesHeard(heard: ChordHeard | null): PlayedShape[] {
   return heard.fits.flatMap((fit) => shapeOf(fit) ?? []);
 }
 
-const whereOf = ({ position }: Chord) => (position ? `${position.shape} shape, fret ${position.fret}` : 'open chord');
+const whereOf = ({ position }: Chord) => (position ? positionText(position) : 'open chord');
 
 /**
- * What the listening bar says was heard: "Heard Gm · E shape, fret 3", and which strings don't
- * ring. Where the strings can't tell, every voicing it could be ("E shape, fret 8 or A shape, fret
- * 3"), or given `chosen`, the one of those it picks.
+ * What the listening bar says was heard: the chord, Gm; where, E shape, fret 3; and which strings
+ * don't ring. Where the strings can't tell, every voicing it could be ("E shape, fret 8 or A shape,
+ * fret 3"), or given `chosen`, the one of those it picks.
  */
-export function describeHeard({ placed, fits }: ChordHeard, chosen: (fit: Fit) => boolean = () => false): string {
+export function describeHeard({ placed, fits }: ChordHeard, chosen: (fit: Fit) => boolean = () => false): HeardLine {
   const [best] = fits;
-  if (!placed) return `Heard ${best.chord.name}`;
+  if (!placed) return { name: best.chord.name };
   const shown = fits.filter(chosen);
   const named = shown.length ? shown : fits;
   const { missing } = named[0];
-  const quiet = missing.length ? ` · ${describeStrings(missing)} ${missing.length > 1 ? "aren't" : "isn't"} ringing` : '';
-  return `Heard ${best.chord.name} · ${named.map((f) => whereOf(f.chord)).join(' or ')}${quiet}`;
+  const where = named.map((f) => whereOf(f.chord)).join(' or ');
+  return missing.length
+    ? { name: best.chord.name, where, problem: `${describeStrings(missing)} ${missing.length > 1 ? "aren't" : "isn't"} ringing` }
+    : { name: best.chord.name, where };
 }
 
 const ROLES: Record<number, string> = { 0: 'R', 3: '♭3', 4: '3', 7: '5', 10: '♭7' };

@@ -10,6 +10,7 @@ import { NoteEar } from '../../../common/audio/note-ear.ts';
 import { progress } from '../../learn.svelte.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
 import type { LessonId } from '../../learn.types.ts';
+import type { HeardLine } from '../../lessons/lesson-bar.types.ts';
 
 export const SCALE_HAND = 'scale-hand' satisfies LessonId;
 
@@ -19,7 +20,7 @@ class ScaleHand {
   built = $state(false); // every note of box 1 played
   hand = $state(2); // the fret the index finger is on, in part 3
   feedback = $state(''); // what a wrong note was, in the build
-  heard = $state(''); // what the listening bar says was heard
+  heard = $state<HeardLine | null>(null); // what the listening bar says was heard
 
   #ear = new NoteEar();
 
@@ -27,7 +28,7 @@ class ScaleHand {
   open() {
     this.twin = 50;
     this.hand = 2;
-    this.heard = '';
+    this.heard = null;
     this.restart();
   }
 
@@ -52,7 +53,7 @@ class ScaleHand {
   frame(frame: Frame) {
     const note = this.#ear.hear(frame);
     if (!note) return;
-    this.heard = `Heard ${noteName(note.midi, G_MAJOR)}`;
+    this.heard = { name: noteName(note.midi, G_MAJOR) };
     if (!note.fresh || this.built) return;
     const verdict = judge(note.midi, BUILD[this.step - 1].midi, G_MAJOR, this.step > 1 ? BUILD[this.step - 2].midi : null);
     if (verdict.kind === 'wrong') this.feedback = verdict.message;

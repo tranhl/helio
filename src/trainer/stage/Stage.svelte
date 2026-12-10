@@ -14,7 +14,7 @@
   import ResultsPanel from './ResultsPanel.svelte';
   import Icon from '../../common/Icon.svelte';
   import IconText from '../../common/IconText.svelte';
-  import { VERDICT_MARK, verdictText } from './verdict.ts';
+  import { VERDICT_MARK, verdictLine } from './verdict.ts';
   import { showWhole } from '../../common/in-view.ts';
 
   const idle = $derived(!trainer.running);
@@ -43,7 +43,9 @@
       <span class="run-count" id="runCount">{trainer.runCount}</span>
     </div>
     <div class="last-verdict {trainer.lastVerdict?.result ?? ''}" id="lastVerdict" aria-live="polite">
-      {#if trainer.lastVerdict}{@const mark = VERDICT_MARK[trainer.lastVerdict.result]}{#if mark}<Icon name={mark} />{/if}{verdictText(trainer.lastVerdict)}{/if}
+      {#if trainer.lastVerdict}{@const mark = VERDICT_MARK[trainer.lastVerdict.result]}{@const { words, time } = verdictLine(trainer.lastVerdict)}{#if mark}<Icon
+            name={mark}
+          />{/if}<span>{words}</span>{#if time}{' '}<span class="note">{time}</span>{/if}{/if}
     </div>
   </div>
   <p class="status" id="status"><IconText text={trainer.status} /></p>

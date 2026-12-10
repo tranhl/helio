@@ -93,6 +93,23 @@
   font-size: 13px;
 }
 
+/* What was heard: the chord or note heavy, where it was played quiet beside it, a problem in the warning colour. A long part may wrap: the bar is narrow on a phone. */
+.lb-said {
+  column-gap: 12px;
+}
+
+.lb-said > :not(:first-child) {
+  white-space: normal;
+}
+
+.lb-said b {
+  font-size: 15px;
+}
+
+.lb-problem {
+  color: var(--accent);
+}
+
 .lb-parts {
   display: flex;
   align-items: center;

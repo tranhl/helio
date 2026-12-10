@@ -25,7 +25,7 @@
 
 <div class="today-run">
   <div class="play-row">
-    <span class="field-label" id="todayTempo">{rung.bpm} bpm · eighths · {run.notes.length} notes</span>
+    <span class="field-label facts" id="todayTempo"><span><b>{rung.bpm}</b> bpm</span> <span><b>Eighths</b></span> <span><b>{run.notes.length}</b> notes</span></span>
     <span class="spacer"></span>
     <RunKey id="todayLegend" neck={false}>
       The block is done once its {block.minutes} minutes are up and the run under way ends, or when you say.

@@ -13,6 +13,7 @@ import { storageKey } from '../../../common/storage.ts';
 import type { BoxLessonId, Clean, RunEnd } from './box-drill.types.ts';
 import type { BoxNumber, Note } from '../scale.types.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
+import type { HeardLine } from '../../lessons/lesson-bar.types.ts';
 
 /** Each lesson's boxes. */
 export const BOX_LESSONS: Record<BoxLessonId, BoxNumber[]> = { 'scale-box-1': [1], 'scale-box-2': [2], 'scale-boxes-3-5': [3, 4, 5] };
@@ -40,7 +41,7 @@ class BoxDrill {
   wrong = $state(0); // wrong notes this run
   feedback = $state(''); // what the last wrong note was
   ended = $state.raw<RunEnd | null>(null); // how the run before went
-  heard = $state(''); // what the listening bar says was heard
+  heard = $state<HeardLine | null>(null); // what the listening bar says was heard
   clean = $state(loadClean()); // clean runs, by box
 
   #ear = new NoteEar();
@@ -64,7 +65,7 @@ class BoxDrill {
     this.lesson = lesson;
     const boxes = BOX_LESSONS[lesson];
     this.pick(boxes.find((box) => this.cleanRuns(box) < CLEAN_RUNS) ?? boxes[0]);
-    this.heard = '';
+    this.heard = null;
   }
 
   pick(box: BoxNumber) {
@@ -77,7 +78,7 @@ class BoxDrill {
   frame(frame: Frame) {
     const note = this.#ear.hear(frame);
     if (!note) return;
-    this.heard = `Heard ${noteName(note.midi, G_MAJOR)}`;
+    this.heard = { name: noteName(note.midi, G_MAJOR) };
     if (!note.fresh) return;
     const { run, at } = this;
     const verdict = judge(note.midi, run[at].midi, G_MAJOR, at > 0 ? run[at - 1].midi : null);

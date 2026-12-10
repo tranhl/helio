@@ -35,7 +35,7 @@
         const lane = lo > ends[0] ? 1 : 2;
         ends[lane - 1] = hi;
         const kind = show === box.number ? 'on' : known.includes(box.number) ? 'known' : 'later';
-        return { label: `Box ${box.number}${known.includes(box.number) ? '' : ' · new'}`, lo: Math.max(lo, 0), hi, lane, kind };
+        return { label: `Box ${box.number}`, note: known.includes(box.number) ? undefined : 'new', lo: Math.max(lo, 0), hi, lane, kind };
       });
   });
   const dots = $derived(

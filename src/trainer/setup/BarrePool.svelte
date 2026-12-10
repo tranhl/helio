@@ -19,12 +19,10 @@
 
   /** "E shape: F to B": the roots at each end of the range, for each shape picked. */
   const span = $derived(
-    barre.shapes
-      .map((shape) => {
-        const root = (fret: number) => ROOTS[(STRING_MIDI[BARRE_SHAPES[shape].rootString] + fret) % 12];
-        return `${shape} shape: ${barre.from === barre.to ? root(barre.from) : `${root(barre.from)} to ${root(barre.to)}`}`;
-      })
-      .join(' · '),
+    barre.shapes.map((shape) => {
+      const root = (fret: number) => ROOTS[(STRING_MIDI[BARRE_SHAPES[shape].rootString] + fret) % 12];
+      return `${shape} shape: ${barre.from === barre.to ? root(barre.from) : `${root(barre.from)} to ${root(barre.to)}`}`;
+    }),
   );
 </script>
 
@@ -94,6 +92,6 @@
     </div>
   </div>
   {#if barre.shapes.length}
-    <p class="hint" id="barreHint">{span}</p>
+    <p class="hint facts" id="barreHint">{#each span as fact, i (i)}{i ? ' ' : ''}<span>{fact}</span>{/each}</p>
   {/if}
 </SidePanel>

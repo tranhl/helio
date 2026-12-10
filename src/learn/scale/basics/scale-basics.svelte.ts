@@ -12,6 +12,7 @@ import { settings } from '../../../settings/settings.svelte.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
 import type { Key } from '../scale.types.ts';
 import type { LessonId } from '../../learn.types.ts';
+import type { HeardLine } from '../../lessons/lesson-bar.types.ts';
 
 export const SCALE_BASICS = 'scale-basics' satisfies LessonId;
 /** The keys to start on, by fret on the low E string: F, G, A and C. */
@@ -26,7 +27,7 @@ class ScaleBasics {
   playing = $state(-1); // the note the app is playing (0–7), or -1
   at = $state(0); // notes of the run up and down played so far
   feedback = $state(''); // what a wrong note was
-  heard = $state(''); // what the listening bar says was heard
+  heard = $state<HeardLine | null>(null); // what the listening bar says was heard
   played = $state(false); // the run played to its end
 
   #ear = new NoteEar();
@@ -47,7 +48,7 @@ class ScaleBasics {
   open() {
     this.#stopPlaying();
     this.root = 3;
-    this.heard = '';
+    this.heard = null;
     this.#restart();
   }
 
@@ -73,7 +74,7 @@ class ScaleBasics {
     if (!note || (audioContext()?.currentTime ?? 0) < this.#quietUntil) return;
     const fret = note.midi - OPEN[0];
     const name = noteName(note.midi, this.key);
-    this.heard = fret >= 0 && fret <= 24 ? `Heard ${name} · fret ${fret} on the low E string` : `Heard ${name}`;
+    this.heard = fret >= 0 && fret <= 24 ? { name, where: `fret ${fret} on the low E string` } : { name };
     if (!note.fresh || this.played) return;
     const { run, at } = this;
     const verdict = judge(note.midi, run[at], this.key, at > 0 ? run[at - 1] : null);

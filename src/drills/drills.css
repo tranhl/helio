@@ -36,6 +36,12 @@
   flex: none;
 }
 
+/* The stage's heading, alone in the text's colour; what it shows follows as facts. */
+#drillsWhere strong {
+  color: var(--text);
+  font-weight: 800;
+}
+
 .drills-stage .neck-wrap,
 .drills-stage .say {
   align-self: stretch;

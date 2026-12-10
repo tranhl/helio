@@ -10,6 +10,7 @@
   import { INLAYS, noteName, OPEN, scaleNames, SOLFEGE } from '../scale.ts';
   import { ONE_STRING, scaleBasics as lesson, START_FRETS } from './scale-basics.svelte.ts';
   import Check from '../../../common/Check.svelte';
+  import Icon from '../../../common/Icon.svelte';
   import LessonBar from '../../lessons/LessonBar.svelte';
   import Segmented from '../../../common/Segmented.svelte';
 
@@ -28,7 +29,7 @@
   <a class="btn small ghost lesson-back" href="#learn/major-scale" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
   </a>
-  <span class="kicker">Start here · about 5 minutes</span>
+  <div class="kicker ends"><span>Start here</span> <span class="facts"><span><Icon name="clock" /> 5 min</span></span></div>
   <span class="interactive-tag"><span aria-hidden="true"></span>Interactive lesson: have your guitar ready</span>
   <h1 class="learn-title small">What a scale is</h1>
   <p class="learn-lede">
@@ -137,4 +138,4 @@
   </div>
 </section>
 
-<LessonBar heard={lesson.heard || 'Play a note on the low E string.'} />
+<LessonBar heard={lesson.heard ?? 'Play a note on the low E string.'} />

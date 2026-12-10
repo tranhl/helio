@@ -7,6 +7,7 @@
 
   let { report }: { report: RunReport } = $props();
   const { record, complete, summary, best, previousTime, chords: rows } = $derived(report);
+  const setup = $derived(runSetup(record));
 
   const delta = $derived.by(() => {
     if (summary.averageTime === null || previousTime === null) return null;
@@ -31,8 +32,12 @@
 </script>
 
 <div class="results">
-  <p class="results-head">
-    <strong>{complete ? 'Run complete' : 'Stopped early'}</strong>{`\u00a0· ${runSetup(record)}\u00a0· ${summary.played}\u00a0chord${summary.played === 1 ? '' : 's'}`}
+  <p class="results-head ends">
+    <strong>{complete ? 'Run complete' : 'Stopped early'}</strong>
+    <span class="facts">
+      <span>{setup.mode}{#if setup.limit}{' '}<b>{setup.limit}</b>{/if}</span>
+      <span><b>{summary.played}</b> chord{summary.played === 1 ? '' : 's'}</span>
+    </span>
   </p>
   <div class="results-hero">
     <div class="hero-stat">
@@ -40,14 +45,14 @@
     </div>
     <div class="hero-stat">
       <span class="hero-value">{summary.averageTime === null ? '–' : formatSeconds(summary.averageTime)}</span><span class="hero-label"
-        >{summary.timedOut && challenge ? `average change · misses count as ${formatSeconds(challenge)}` : 'average change'}</span
+        >average change{#if summary.timedOut && challenge}{' '}<span class="note">misses count as {formatSeconds(challenge)}</span>{/if}</span
       >{#if delta}<span class="hero-delta" class:good={delta.good}>{delta.text}</span>{/if}
     </div>
     <div class="hero-stat"><span class="hero-value">{best}</span><span class="hero-label">best streak</span></div>
   </div>
   <div class="results-chords">
-    <h3 class="sub-head">
-      {challenge ? `By chord · average change out of ${formatSeconds(challenge)}` : 'By chord · average change'}
+    <h3 class="sub-head ends">
+      <span>By chord</span> <span class="note">{challenge ? `average change out of ${formatSeconds(challenge)}` : 'average change'}</span>
     </h3>
     <ol class="chord-bars">
       {#each rows as row (row.id)}

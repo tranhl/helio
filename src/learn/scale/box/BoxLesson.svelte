@@ -67,7 +67,7 @@
   <a class="btn small ghost lesson-back" href="#learn/major-scale" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
   </a>
-  <span class="kicker">Lesson {lesson.no} · G major · up and back down</span>
+  <div class="kicker ends"><span>Lesson {lesson.no}</span> <span class="facts"><span>G major</span> <span>up and back down</span></span></div>
   <h1 class="learn-title small">{lesson.title}</h1>
   <p class="learn-lede">{lesson.lede}</p>
 </div>
@@ -102,7 +102,7 @@
   {/if}
   <div class="part-text">
     <h2 id="boxTitle">Box {drill.box}</h2>
-    <span class="field-label" id="boxMeta">G major · frets {span.lo}–{span.hi} · {drill.notes.length} notes</span>
+    <span class="field-label facts" id="boxMeta"><span><b>G major</b></span> <span>frets <b>{span.lo}–{span.hi}</b></span> <span><b>{drill.notes.length}</b> notes</span></span>
     <p>{EXPLAIN[drill.box]}</p>
   </div>
   <ScaleNeck
@@ -160,4 +160,4 @@
   {/if}
 </section>
 
-<LessonBar heard={drill.heard || 'Play the circled note.'} />
+<LessonBar heard={drill.heard ?? 'Play the circled note.'} />

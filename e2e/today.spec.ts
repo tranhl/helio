@@ -39,7 +39,7 @@ test('today: the Drills block plays the spider walk in Drills, climbing the ladd
   const banner = page.locator('#todayBanner');
   await expect(banner).toContainText('Drills');
   await expect(page.locator('#drillsPattern button[aria-pressed="true"]'), "the whole pattern is Today's: on one string, plain").toHaveText([...pattern].join(' '));
-  await expect(page.locator('#drillsWhere')).toHaveText(`Spider walk · ${[...pattern].join(' ')} · from fret 5`);
+  await expect(page.locator('#drillsWhere')).toHaveText(`Spider walk ${[...pattern].join(' ')} from fret 5`);
   await expect(page.locator('#drillsFret')).toHaveText('Fret 5');
   await expect(page.locator('#drillsNotes'), "Today's walk is in eighths").toHaveText('Eighths');
   await expect(page.locator('#drillsTempo')).toHaveText('120 bpm');
@@ -103,7 +103,7 @@ test('today: the Drills block plays the spider walk in Drills, climbing the ladd
   await expect(page.locator('#todayPlanTitle')).toContainText('2 of 4 done');
   await page.locator('#activityGrid .cell.today').hover();
   await expect(page.locator('#activityTip')).toContainText('2 activities on');
-  await expect(page.locator('#activityTip')).toContainText('1 exercise run, 1 Chords run');
+  await expect(page.locator('#activityTip')).toContainText('1 exercise run 1 Chords run');
 });
 
 test('today: a block skipped can be taken back, and the plan is done once every block is done or skipped', async ({ page }) => {

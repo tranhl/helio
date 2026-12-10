@@ -39,7 +39,7 @@
 
   <section class="lesson-part today-part" aria-labelledby="todayPlanTitle">
     <div class="play-row">
-      <h2 class="run-title" id="todayPlanTitle">Today's plan&nbsp;· {done} of {plan.blocks.length} done</h2>
+      <h2 class="run-title ends" id="todayPlanTitle"><span>Today's plan</span> <span class="note"><b>{done}</b> of {plan.blocks.length} done</span></h2>
       <span class="spacer"></span>
       <Segmented
         id="todayLength"

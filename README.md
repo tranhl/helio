@@ -137,7 +137,7 @@ src/app/                    the shell around the views
   dialogs.svelte.ts         which dialogs are open
   export.svelte.ts          Export: everything the browser keeps, as one JSON file
 src/common/                 what every feature uses
-  base.css                  colours, resets and type
+  base.css                  colours, resets and type; .ends, .facts and .note, for the parts of a line
   cards.css, controls.css   cards; buttons, switches, steppers and dropdowns
   Segmented.svelte          a row of options, one picked
   Dropdown.svelte           a button naming the value picked, and the list it opens: the app's one dropdown

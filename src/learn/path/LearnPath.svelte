@@ -57,7 +57,7 @@
 <PathTabs />
 
 <div class="learn-head">
-  <span class="kicker">Learn · Path 1</span>
+  <div class="kicker ends"><span>Learn</span> <span>Path 1</span></div>
   <h1 class="learn-title">Barre chords</h1>
   <p class="learn-lede">
     Two shapes, and the notes on two strings, give you every major, minor, 7 and m7 chord on the neck. Learn the parts, then put them together.

@@ -99,7 +99,7 @@ Every chord you play is timed from when it appeared to the strum that played it.
 
 ### Which chords
 
-**Open chords.** There are 30, with finger numbers and highlighted root notes: major, minor, 7, m7, maj7, sus2, sus4 and add9. The presets are Beginner 8, CAGED, G·C·D·Em, 7ths and All.
+**Open chords.** There are 30, with finger numbers and highlighted root notes: major, minor, 7, m7, maj7, sus2, sus4 and add9. The presets are Beginner 8, CAGED, G – C – D – Em, 7ths and All.
 
 **Barre chords.** The **Barre chords** card adds them to a run, beside the open chords picked in the Chords card or instead of them. You pick three things, and the app makes every chord that matches, up to 144.
 
@@ -111,7 +111,7 @@ Every chord you play is timed from when it appeared to the strum that played it.
 
 How a barre chord is shown and judged:
 
-- On the stage it shows its name, where it is played (*E shape · fret 3*) and its chart. Up the neck, the chart names its top fret.
+- On the stage it shows its name, where it is played (*E shape, fret 3*) and its chart. Up the neck, the chart names its top fret.
 - Everywhere else it is named with its place, *G (E shape, fret 3)*, so it isn't taken for the open G.
 - Only that voicing counts. An open G played for it is heard as a stray B ringing.
 - History and spaced repetition keep each barre chord apart from the open chord of the same name.
@@ -131,7 +131,7 @@ Every run you finish or stop is saved in this browser, together with your settin
 
 - totals
 - a chart of the average change time for recent runs
-- a chord-by-chord strip for each run
+- a table of recent runs: when, how many chords, the mode, the average change and the accuracy, with a chord-by-chord strip for each
 - where each chord stands (needs work, learning or solid), with its average change time
 
 **Legend**, beside **Export**, says what each colour in the run strips and on the chords means. **Export** downloads everything the app keeps, the Rhythm runs included, as JSON. **Clear** deletes the Chords runs and chord progress. It keeps your settings and your Rhythm runs.
@@ -233,7 +233,7 @@ On a path, the first lesson not yet done stands out. Progress is kept in this br
 Every lesson has two things:
 
 - **All lessons**, at the top, leads back to the path.
-- A bar floats at the foot of the lesson. It shows that the app is listening, how loud, and what it heard (*Heard G · E shape, fret 3*, or which string isn't ringing). It also leads back or on to each part.
+- A bar floats at the foot of the lesson. It shows that the app is listening, how loud, and what it heard and where (*Heard G*, *E shape, fret 3*), or which string isn't ringing. It also leads back or on to each part.
 
 ### The barre chords path
 

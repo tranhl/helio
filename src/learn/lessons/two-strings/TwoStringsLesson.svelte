@@ -34,7 +34,7 @@
   <a class="btn small ghost lesson-back" href="#learn" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
   </a>
-  <span class="kicker">Lesson 1 · {TARGETS.length} notes · timed</span>
+  <div class="kicker ends"><span>Lesson 1</span> <span class="facts"><span>{TARGETS.length} notes</span> <span>timed</span></span></div>
   <h1 class="learn-title small">Notes on two strings</h1>
   <p class="learn-lede">
     Every barre chord's root sits on the low E or A string. A note comes up with its string: find it there before the time runs out.
@@ -48,7 +48,7 @@
     <span class="spacer"></span>
     {#if drill.last}
       <span class="drill-last" class:miss={!drill.last.right} id="drillLast">
-        {#if drill.last.right}<Check />{drill.last.name} · {formatSeconds(drill.last.seconds)}{:else}{drill.last.name}: time's up{/if}
+        {#if drill.last.right}<Check /><span>{drill.last.name}</span> <span class="note">{formatSeconds(drill.last.seconds)}</span>{:else}{drill.last.name}: time's up{/if}
       </span>
     {/if}
   </div>
@@ -141,4 +141,4 @@
 </div>
 <p class="hint">Pick the note on its own, as the tuner hears it. The app hears the note, not the string, so the same pitch played on another string counts too.</p>
 
-<LessonBar heard={drill.heard || 'Play a note.'} />
+<LessonBar heard={drill.heard ?? 'Play a note.'} />

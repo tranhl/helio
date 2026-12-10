@@ -106,7 +106,7 @@
 <PathTabs />
 
 <div class="learn-head">
-  <span class="kicker">Learn · Path 2</span>
+  <div class="kicker ends"><span>Learn</span> <span>Path 2</span></div>
   <h1 class="learn-title">The major scale</h1>
   <p class="learn-lede">
     Seven notes that sound right together: do, re, mi. On the guitar you play them in boxes: the notes your hand reaches without moving. Five boxes cover the

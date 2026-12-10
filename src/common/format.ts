@@ -1,4 +1,5 @@
 /** Numbers and times, as the page shows them. */
+import type { RunSetup } from './format.types.ts';
 
 export const formatSeconds = (seconds: number) => `${seconds.toFixed(1)} s`;
 
@@ -28,8 +29,8 @@ export function formatWhen(ms: number): string {
 
 export const percent = (value: number | null) => (value === null ? '–' : `${Math.round(value * 100)}%`);
 
-/** How a run was set up, e.g. "Challenge · 3.0 s" or "Practice". Runs saved by the metronome version had no limit, but a tempo. */
-export function runSetup(record: { mode?: string; limit: number | null; bpm?: number; beats?: number }): string {
-  if (record.limit === null) return `${record.bpm} BPM × ${record.beats}`; // from the metronome version
-  return record.mode === 'practice' ? 'Practice' : `Challenge · ${formatSeconds(record.limit)}`;
+/** How a run was set up: Challenge and its 3.0 s, or Practice. Runs saved by the metronome version had no limit, but a tempo. */
+export function runSetup(record: { mode?: string; limit: number | null; bpm?: number; beats?: number }): RunSetup {
+  if (record.limit === null) return { mode: `${record.bpm} BPM × ${record.beats}`, limit: null }; // from the metronome version
+  return record.mode === 'practice' ? { mode: 'Practice', limit: null } : { mode: 'Challenge', limit: formatSeconds(record.limit) };
 }

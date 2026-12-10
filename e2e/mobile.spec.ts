@@ -218,7 +218,7 @@ for (const screen of SHORT) {
       );
       await page.reload();
       await expect(page.locator('#micBadge')).toHaveText('Listening');
-      await expect(page.locator('#drillsWhere')).toHaveText('Spider walk · 2 4 1 3 · custom shape · reversed · mirrored · from fret 7');
+      await expect(page.locator('#drillsWhere')).toHaveText('Spider walk 2 4 1 3 custom shape reversed mirrored from fret 7');
       await page.locator('#drillsStart').tap();
       await expectAllOnScreen({
         'the neck': page.locator('#drillsNeck'),

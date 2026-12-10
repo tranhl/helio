@@ -21,11 +21,12 @@
   const level = $derived(live.buzzLevel);
   const threshold = $derived(currentBuzzThreshold());
   const learned = $derived(settings.buzzBaseline.length);
+  const learning = $derived(learned < BASELINE_MIN_SAMPLES); // and how far, said at the line's far end
   const status = $derived(
     !shown
       ? ''
-      : learned < BASELINE_MIN_SAMPLES
-      ? `Learning your clean sound · ${learned}/${BASELINE_MIN_SAMPLES}`
+      : learning
+      ? 'Learning your clean sound'
       : level == null
         ? ''
         : level > threshold
@@ -57,7 +58,7 @@
           <div class="meter-gate" id="buzzMark" style:left="{buzzPercent(threshold)}%"></div>
         </div>
       </div>
-      <p class="hint" id="buzzStatus">{status}</p>
+      <p class="hint ends" id="buzzStatus"><span>{status}</span>{#if learning}{' '}<span class="note">{learned}/{BASELINE_MIN_SAMPLES}</span>{/if}</p>
     {/if}
     <div class="row">
       <span class="row-label" id="buzzSensLabel">Sensitivity</span>

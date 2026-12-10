@@ -17,11 +17,11 @@
 
   let figure: HTMLElement;
   let tipEl: HTMLDivElement;
-  let tip = $state<{ value: string; detail: string; left: number; top: number } | null>(null); // for the column hovered or focused
+  let tip = $state<(TrendColumn & { left: number; top: number }) | null>(null); // for the column hovered or focused
 
   async function showTip(event: { currentTarget: HTMLElement }, column: TrendColumn) {
     const col = event.currentTarget;
-    tip = { value: column.value, detail: column.detail, left: 0, top: 0 };
+    tip = { ...column, left: 0, top: 0 };
     // Place it once it has its size: just above the column, inside the figure.
     await tick();
     const box = figure.getBoundingClientRect();
@@ -56,7 +56,7 @@
                 type="button"
                 class="trend-col"
                 style:--v={column.height.toFixed(3)}
-                aria-label="{column.value} {column.detail}"
+                aria-label="{column.value} {column.label}, {column.facts.join(', ')}"
                 onpointerenter={(e) => showTip(e, column)}
                 onfocus={(e) => showTip(e, column)}
                 onpointerleave={() => (tip = null)}
@@ -83,6 +83,8 @@
     style:left={tip ? `${tip.left}px` : undefined}
     style:top={tip ? `${tip.top}px` : undefined}
   >
-    {#if tip}<strong>{tip.value}</strong> {tip.detail}{/if}
+    {#if tip}<span class="facts"
+        ><span><strong>{tip.value}</strong> {tip.label}</span>{#each tip.facts as fact, i (i)}{' '}<span>{fact}</span>{/each}</span
+      >{/if}
   </div>
 </figure>

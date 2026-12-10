@@ -1,15 +1,16 @@
 <!--
   The bar that floats at the foot of a lesson: whether the app is listening, how loud, and
-  what it heard (`heard`, as the lesson says it); and, given `played`, the lesson's parts, to
-  go back or on to one.
+  what it heard (`heard`, laid out in its parts, or before anything is, the lesson's words for
+  what to do); and, given `played`, the lesson's parts, to go back or on to one.
 -->
 <script lang="ts">
   import { audio } from '../../common/audio/audio.svelte.ts';
   import { mic } from '../../common/audio/mic.svelte.ts';
   import Icon from '../../common/Icon.svelte';
+  import type { HeardLine } from './lesson-bar.types.ts';
 
   interface Props {
-    heard: string;
+    heard: HeardLine | string;
     part?: number;
     /** Whether each part has been played. */
     played?: boolean[] | null;
@@ -44,7 +45,14 @@
         {#each { length: 5 } as _, i (i)}<span class:lit={i < lit} style:height="{6 + i * 3}px"></span>{/each}
       </span>
     {/if}
-    <span class="lb-heard" id="lessonHeard" role="status">{text}</span>
+    <!-- A status read out as one line: the commas between its parts are for a screen reader, the space is for the eye. -->
+    <span class="lb-heard" id="lessonHeard" role="status"
+      >{#if typeof text === 'string'}{text}{:else}<span class="facts lb-said"
+          ><span>Heard <b>{text.name}</b></span
+          >{#if text.where}<span class="sr-only">,</span> <span class="note">{text.where}</span>{/if}{#if text.problem}<span class="sr-only">,</span>
+            <span class="lb-problem">{text.problem}</span>{/if}</span
+        >{/if}</span
+    >
     {#if canTurnOn}
       <button type="button" class="btn small" id="lessonMicOn" onclick={() => mic.request()}>{mic.state === 'off' ? 'Turn on' : 'Try again'}</button>
     {/if}

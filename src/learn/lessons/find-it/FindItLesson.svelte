@@ -43,7 +43,7 @@
   <a class="btn small ghost lesson-back" href="#learn" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
   </a>
-  <span class="kicker">Lesson 3 · {RUN_LENGTH} chords · timed</span>
+  <div class="kicker ends"><span>Lesson 3</span> <span class="facts"><span>{RUN_LENGTH} chords</span> <span>timed</span></span></div>
   <h1 class="learn-title small">Find it</h1>
   <p class="learn-lede">A chord comes up. Play it as a barre chord, in either shape, anywhere on the neck.</p>
 </div>
@@ -55,7 +55,7 @@
     <span class="spacer"></span>
     {#if drill.last}
       <span class="drill-last" class:miss={!drill.last.found} id="findLast">
-        {#if drill.last.found}<Check />{drill.last.name} · {formatSeconds(drill.last.seconds)}{:else}{drill.last.name}: time's up{/if}
+        {#if drill.last.found}<Check /><span>{drill.last.name}</span> <span class="note">{formatSeconds(drill.last.seconds)}</span>{:else}{drill.last.name}: time's up{/if}
       </span>
     {/if}
   </div>
@@ -139,14 +139,14 @@
 
 <div class="drill-foot">
   {#if drill.best}
-    <span class="drill-solid" id="findBest"
-      >Best run <strong>{drill.best.found} of {drill.best.asked}</strong>{drill.best.seconds !== null ? ` · ${formatSeconds(drill.best.seconds)}` : ''}{drill.best
-        .hints
-        ? ` · ${drill.best.hints} hint${drill.best.hints > 1 ? 's' : ''}`
-        : ''}</span
+    <span class="drill-solid facts" id="findBest"
+      ><span>Best run <strong>{drill.best.found} of {drill.best.asked}</strong></span
+      >{#if drill.best.seconds !== null}{' '}<span>{formatSeconds(drill.best.seconds)}</span>{/if}{#if drill.best.hints}{' '}<span
+          >{drill.best.hints} hint{drill.best.hints > 1 ? 's' : ''}</span
+        >{/if}</span
     >
   {/if}
   {#if drill.status}<span class="hint" id="findStatus" role="status"><IconText text={drill.status} /></span>{/if}
 </div>
 
-<LessonBar heard={drill.heard || 'Play a chord.'} />
+<LessonBar heard={drill.heard ?? 'Play a chord.'} />

@@ -155,15 +155,15 @@ export function chordOf(id: string): Chord {
 /** The library's barre chord of this shape and quality with the barre at `fret` (BARRE_FRET_MIN to BARRE_FRET_MAX). */
 export const barreChordAt = (shape: BarreShape, category: Category, fret: number): Chord => chordOf(barreId(shape, category, fret));
 
-/** Where a barre chord is played: "E shape · fret 3". */
-export const positionText = ({ shape, fret }: BarrePosition) => `${shape} shape · fret ${fret}`;
+/** Where a barre chord is played: "E shape, fret 3". */
+export const positionText = ({ shape, fret }: BarrePosition) => `${shape} shape, fret ${fret}`;
 
 /**
  * The chord's name wherever it is named apart from its chart: "G", or "G (E shape, fret 3)"
  * for a barre chord, so that it can't be taken for the open chord of the same name.
  */
 export function chordLabel(chord: Chord): string {
-  return chord.position ? `${chord.name} (${chord.position.shape} shape, fret ${chord.position.fret})` : chord.name;
+  return chord.position ? `${chord.name} (${positionText(chord.position)})` : chord.name;
 }
 
 /** The barre chords a selection picks, in the library's order. */

@@ -326,7 +326,7 @@ test('rhythm: a strumming pattern in sixteenths', async ({ page }) => {
 
   const results = page.locator('#rhythmResults');
   await expect(results).toBeVisible({ timeout: 15_000 });
-  await expect(results).toContainText('Custom (D··U·D··D··U·D··) · 70 bpm');
+  await expect(results).toContainText('Custom (D··U·D··D··U·D··) 70 bpm');
   await expect(results).toContainText('12 of 12 heard');
   await expect(results).toContainText('2/2');
   await expect(results.locator('.bar-results li').first().locator('.dot')).toHaveCount(6);

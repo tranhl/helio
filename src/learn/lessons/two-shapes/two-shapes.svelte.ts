@@ -14,6 +14,7 @@ import type { BarreShape } from '../../../common/chords/chords.types.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
 import type { LessonId } from '../../learn.types.ts';
 import type { PlayedShape } from './two-shapes.types.ts';
+import type { HeardLine } from '../lesson-bar.types.ts';
 
 export const TWO_SHAPES = 'two-shapes' satisfies LessonId;
 /** Frames in a row that must agree before the lesson acts on what it hears (≈0.12 s). */
@@ -26,7 +27,7 @@ class TwoShapesLesson {
   asked = $state(this.#nextAfter(null)); // the shape asked for, by id
   frets = $state<Record<BarreShape, number>>({ E: START_FRET, A: START_FRET });
   now = $state<string | null>(null); // the shape heard last, by id, if it was one of the eight
-  heard = $state(''); // what the listening bar says was heard
+  heard = $state<HeardLine | null>(null); // what the listening bar says was heard
 
   #key: string | null = null; // what the last frames heard, to see they agree
   #count = 0;
@@ -39,7 +40,7 @@ class TwoShapesLesson {
   reset() {
     this.asked = this.#nextAfter(null);
     this.now = null;
-    this.heard = '';
+    this.heard = null;
     this.#key = null;
   }
 

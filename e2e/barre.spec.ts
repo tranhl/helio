@@ -23,14 +23,14 @@ async function pickBarreG(page: Page) {
 test('a run of barre chords alone: the barre G counts, the open G does not', async ({ page, app }) => {
   await app.open('practice');
   await pickBarreG(page);
-  await expect(page.locator('#readyBarre')).toHaveText('1 barre chord · E shape · Major · fret 3');
+  await expect(page.locator('#readyBarre')).toHaveText('1 barre chord E shape Major fret 3');
 
   await app.start();
   const chord = await app.waitForChord();
   expect(chord.id).toBe('barre-E-major-3');
   const slide = page.locator('#carousel .slide[data-pos="current"]');
   await expect(slide.locator('.chord-name')).toHaveText('G');
-  await expect(slide.locator('.chord-position')).toHaveText('E shape · fret 3');
+  await expect(slide.locator('.chord-position')).toHaveText('E shape, fret 3');
   await expect(slide.locator('.chord-chart svg')).toHaveAttribute('aria-label', 'G chord: 3 5 5 4 3 3');
   await expect(page.locator('#chordAnnounce')).toHaveText('G (E shape, fret 3)');
 

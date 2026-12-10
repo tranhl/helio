@@ -35,7 +35,7 @@
   <a class="btn small ghost lesson-back" href="#learn" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
   </a>
-  <span class="kicker">Lesson 2 · {LESSON_SHAPES.length} shapes</span>
+  <div class="kicker ends"><span>Lesson 2</span> <span>{LESSON_SHAPES.length} shapes</span></div>
   <h1 class="learn-title small">The two shapes</h1>
   <p class="learn-lede">
     The E shape has its root on the low E string, the A shape on the A string. Move a finger or two and each makes four chords. Play all eight, with the
@@ -89,4 +89,4 @@
   {#if lesson.done}<a class="btn primary" href="#learn/find-it" id="shapesNext">Next: Find it</a>{/if}
 </div>
 
-<LessonBar heard={lesson.heard || 'Play the shape marked.'} />
+<LessonBar heard={lesson.heard ?? 'Play the shape marked.'} />

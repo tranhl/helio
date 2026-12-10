@@ -86,7 +86,7 @@ export function bandLevelDb(mag: Float32Array, sampleRate: number): number {
   const hi = Math.min(mag.length - 1, Math.floor(MAX_FREQ / binHz));
   let sum = 0;
   for (let k = lo; k <= hi; k++) sum += mag[k] * mag[k];
-  // Hann window: a sine of amplitude A spreads A² · 1.5 over its bins, and its mean square is A²/2.
+  // Hann window: a sine of amplitude A spreads 1.5 A² over its bins, and its mean square is A²/2.
   return 10 * Math.log10(sum / 3 + 1e-12);
 }
 

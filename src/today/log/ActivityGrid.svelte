@@ -32,13 +32,13 @@
   const plural = (n: number, [one, many]: [string, string]) => `${n} ${n === 1 ? one : many}`;
   const dateLabel = (key: string) => dateOf(key).toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
-  /** What a day's square says on hover: its activities, what they were, and the time they took. */
-  function describe(cell: Cell): { head: string; detail: string } {
+  /** What a day's square says on hover: its activities, then as facts what they were and the time they took. */
+  function describe(cell: Cell): { head: string; detail: string[] } {
     const counts = practice.log[cell.day]?.counts ?? {};
     const parts = (Object.keys(NAMES) as Activity[]).filter((a) => counts[a]).map((a) => plural(counts[a] ?? 0, NAMES[a]));
     const minutes = Math.round(cell.seconds / 60);
     const head = `${cell.count ? plural(cell.count, ['activity', 'activities']) : 'No activities'} on ${dateLabel(cell.day)}`;
-    return { head, detail: [parts.join(', '), minutes ? `${minutes} min` : ''].filter(Boolean).join(' · ') };
+    return { head, detail: minutes ? [...parts, `${minutes} min`] : parts };
   }
 
   function onpointerover(event: PointerEvent) {
@@ -77,7 +77,9 @@
 <div class="activity" bind:this={root}>
   <div class="activity-head">
     <h2 id="activityTitle">{plural(totals.year, ['activity', 'activities'])} in the last year</h2>
-    <span class="activity-week" id="activityWeek">Practised {totals.week} of the last 7 days · {totals.today} today</span>
+    <span class="activity-week facts" id="activityWeek"
+      ><span>Practised <b>{totals.week}</b> of the last 7 days</span> <span><b>{totals.today}</b> today</span></span
+    >
     <span class="streak" class:lit={streak.today} id="activityStreak" title="Days you practised, in a row. A day off between two doesn't break it.">
       <strong>{streak.days}</strong> day streak
     </span>
@@ -116,7 +118,7 @@
     {@const text = describe(hover.cell)}
     <div class="activity-tip {hover.side}" id="activityTip" style:left="{hover.x}px" style:top="{hover.y}px">
       <strong>{text.head}</strong>
-      {#if text.detail}<span>{text.detail}</span>{/if}
+      {#if text.detail.length}<span class="facts">{#each text.detail as fact, i (i)}{i ? ' ' : ''}<span>{fact}</span>{/each}</span>{/if}
     </div>
   {/if}
 </div>

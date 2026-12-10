@@ -186,6 +186,11 @@
   margin-left: 4px;
 }
 
+/* How well the chord heard matched, quiet beside it. */
+.hearing .note {
+  margin-left: 8px;
+}
+
 /* A touch screen: the note names under the bars at 11 px. */
 @media (pointer: coarse) {
   .chroma-label {

@@ -27,6 +27,7 @@ import { NoteEar } from '../../../common/audio/note-ear.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
 import type { LessonId } from '../../learn.types.ts';
 import type { DrillOptions, LastNote, Mark, NotesOption, Phase, Place, Result, RightNote, StringId, StringsOption, Summary, Target } from './two-strings.types.ts';
+import type { HeardLine } from '../lesson-bar.types.ts';
 
 export const TWO_STRINGS = 'two-strings' satisfies LessonId;
 /** Seconds a note not found stays on show, at its place, before the next. */
@@ -57,7 +58,7 @@ class TwoStringsDrill {
   last = $state.raw<LastNote | null>(null); // the note before
   summary = $state.raw<Summary | null>(null); // the run just ended
   status = $state(''); // why a run didn't start, or why it stopped
-  heard = $state(''); // what the listening bar says was heard
+  heard = $state<HeardLine | null>(null); // what the listening bar says was heard
 
   #asked = 0; // when the note went up
   #deadline = 0;
@@ -151,7 +152,7 @@ class TwoStringsDrill {
     const asked = this.note?.string ?? 'E';
     const place = placeOf(midi, asked);
     const name = judgeNote(midi, this.note ?? TARGETS[0]).name;
-    this.heard = place ? `Heard ${name} · fret ${place.fret} on the ${STRINGS[place.string].label} string` : `Heard ${name}`;
+    this.heard = place ? { name, where: `fret ${place.fret} on the ${STRINGS[place.string].label} string` } : { name };
     if (!fresh || this.phase !== 'playing' || !this.note) return;
     const verdict = judgeNote(midi, this.note);
     if (verdict.right) {

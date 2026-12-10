@@ -10,9 +10,11 @@
   import { describeStrings } from '../../../common/audio/chroma.ts';
   import { basics } from './basics.svelte.ts';
   import Check from '../../../common/Check.svelte';
+  import Icon from '../../../common/Icon.svelte';
   import LessonBar from '../LessonBar.svelte';
   import ShapeChart from './ShapeChart.svelte';
   import type { Heard } from './basics.types.ts';
+  import type { HeardLine } from '../lesson-bar.types.ts';
 
   const parts: (HTMLElement | null)[] = []; // each part's section
 
@@ -47,15 +49,15 @@
         ? [{ finger: true, text: 'on fret 12' }, { text: 'E again,' }, { text: 'an octave up' }]
         : [{ text: 'E shape' }, { finger: true, text: `on fret ${basics.fret}` }],
   );
-  /** What the listening bar says was heard. */
-  function said(heard: Heard | null) {
+  /** What the listening bar says was heard, or before anything is, what to do. */
+  function said(heard: Heard | null): HeardLine | string {
     if (!heard) return 'Play something.';
-    if ('chord' in heard) return `Heard ${heard.chord}`;
-    const chord = LOW_E_NOTES[heard.fret];
-    if (!heard.placed) return `Heard ${chord}, but not the E shape`;
+    if ('chord' in heard) return { name: heard.chord };
+    const name = LOW_E_NOTES[heard.fret];
+    if (!heard.placed) return { name, problem: 'not the E shape' };
     const where = heard.fret === 0 ? 'open E' : `E shape, fret ${heard.fret}`;
-    const quiet = heard.missing.length ? ` · ${describeStrings(heard.missing)} ${heard.missing.length > 1 ? "aren't" : "isn't"} ringing` : '';
-    return `Heard ${chord} · ${where}${quiet}`;
+    if (!heard.missing.length) return { name, where };
+    return { name, where, problem: `${describeStrings(heard.missing)} ${heard.missing.length > 1 ? "aren't" : "isn't"} ringing` };
   }
 
   /** Part 3's examples: the same shape, named by the note under the index finger. */
@@ -68,7 +70,7 @@
   <a class="btn small ghost lesson-back" href="#learn" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
   </a>
-  <span class="kicker">Start here · 3 ideas · about 5 minutes</span>
+  <div class="kicker ends"><span>Start here</span> <span class="facts"><span>3 ideas</span> <span><Icon name="clock" /> 5 min</span></span></div>
   <span class="interactive-tag"><span aria-hidden="true"></span>Interactive lesson: have your guitar ready</span>
   <h1 class="learn-title small">How barre chords work</h1>
   <p class="learn-lede">
@@ -131,7 +133,7 @@
       </span>
     </div>
     <div class="slide-frets">
-      <span class="field-label">Move the shape · the low E string</span>
+      <span class="field-label ends"><span>Move the shape</span> <span class="note">the low E string</span></span>
       <div class="fret-picker" id="fretPicker">
         {#each LOW_E_NOTES as note, n (n)}
           <button type="button" aria-pressed={n === basics.fret ? 'true' : 'false'} aria-label="Fret {n}: {note}" onclick={() => basics.pick(n)}>

@@ -32,9 +32,10 @@
   <div class="neck" {id} role="img" aria-label={label} style:--frets={frets.length}>
     {#each bands as band (band.label)}
       <span
-        class="neck-band {band.kind}"
+        class="neck-band ends {band.kind}"
         style:grid-row={band.lane}
-        style:grid-column="{band.lo - from + 2} / {band.hi - from + 3}">{band.label}</span
+        style:grid-column="{band.lo - from + 2} / {band.hi - from + 3}"
+        ><span>{band.label}</span>{#if band.note}{' '}<span class="note">{band.note}</span>{/if}</span
       >
     {/each}
     <span class="neck-corner" style:grid-row={3}></span>

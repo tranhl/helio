@@ -41,11 +41,12 @@
       .map(({ record, summary }) => ({
         value: percent(summary.onBeat),
         height: summary.onBeat ?? 0, // every run here has one (see the filter)
-        detail: `on the beat · ${summary.clean}/${summary.bars} clean bars · ${formatWhen(record.started)} · ${record.bpm} bpm`,
+        label: 'on the beat',
+        facts: [`${summary.clean}/${summary.bars} clean bars`, formatWhen(record.started), `${record.bpm} bpm`],
       })),
   );
 
-  const dotTitle = (bar: number, chordId: string, offset: number | null) => `Bar ${bar + 1}, ${chordOf(chordId).name} · ${strumTitle(offset)}`;
+  const dotTitle = (bar: number, chordId: string, offset: number | null) => `Bar ${bar + 1}, ${chordOf(chordId).name}, ${strumTitle(offset)}`;
 
   function clearRuns() {
     const ok = window.confirm('Delete all saved Rhythm runs from this browser? Your Chords history and your settings are kept. This can’t be undone.');
