@@ -294,6 +294,11 @@ test('drills: Advanced opens the pattern editor, and stays open; its shapes and 
   }
   await expect(page.locator('#drillsBackNote'), 'across strings, the two differ').toHaveCount(0);
 
+  // An empty square shows the ghost of a dot, as one that can be tapped; a square with its dot, none.
+  const ghost = (name: string) => squares.getByRole('button', { name }).evaluate((square) => getComputedStyle(square, '::before').content !== 'none');
+  expect(await ghost('Index finger, fret 5, three up, empty'), 'an empty square').toBe(true);
+  expect(await ghost('Index finger, fret 5, lowest string, played first'), 'a square with its dot').toBe(false);
+
   // A tap on an empty square moves a finger there, the lowest string kept at the bottom; a tap on a dot does nothing.
   await squares.getByRole('button', { name: 'Index finger, fret 5, three up, empty' }).click();
   await expect(squares.getByRole('button', { name: 'Index finger, fret 5, two up, played first' })).toBeDisabled();

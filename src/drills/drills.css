@@ -436,6 +436,17 @@
   --depth: 0;
 }
 
+/* An empty square that can be tapped: the ghost of the dot it would take. */
+.shape-cell:not(:disabled):not(:has(.walk-dot))::before {
+  content: '';
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
 /* While an order is entered, the dots empty to dashed rings, each filled in as it's tapped. */
 .walk-dot.pending {
   border-style: dashed;
@@ -454,7 +465,8 @@
     background-color: var(--accent-soft);
   }
 
-  .shape-cell:not(:disabled):hover .walk-dot {
+  .shape-cell:not(:disabled):hover .walk-dot,
+  .shape-cell:not(:disabled):hover::before {
     border-color: var(--accent);
   }
 }
