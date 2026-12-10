@@ -47,7 +47,9 @@ test('today: the Drills block plays the spider walk in Drills, climbing the ladd
   await expect(page.locator('#drillsNeck .walk-dot')).toHaveCount(44);
   await expect(page.locator('#drillsNeck .walk-dot.behind')).toHaveCount(20);
   await expect(page.locator('#drillsNeck .walk-dot:not(.far)'), 'the first two strings stand out').toHaveCount(8);
-  await expect(page.locator('#drillsNeck .neck-cell.hand'), 'the low E, the first string played, is shaded: frets 4 to 9').toHaveCount(6);
+  // Shaded: the first group's places, the low E from fret 5 to 8, each numbered by when it's played.
+  await expect(page.locator('#drillsNeck .neck-cell.hand')).toHaveCount(4);
+  await expect(page.locator('#drillsNeck .neck-cell.hand .walk-dot:not(.behind)')).toHaveText(['1', '2', '3', '4'].map((finger) => String(pattern.indexOf(finger) + 1)));
 
   // The day's walk, each note synthesized first, picked on its own string, and damped as the next is picked.
   await page.evaluate(async (pattern) => {

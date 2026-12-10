@@ -479,7 +479,7 @@
     0 0 0 4px var(--accent);
 }
 
-/* The string you're on, shaded as on the neck, its string running through. */
+/* A place under your fingers, shaded as on the neck, its string running through. */
 .key-swatch.hand {
   width: 28px;
   border: 0;

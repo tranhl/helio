@@ -6,7 +6,9 @@
   Only the notes in view stand out (the group being played, and on one string the next, see
   groupsInView); the rest are quieter until the run is over. A place the walk plays twice piles its notes up, the one due there in front (see stackDepths): the next one
   waits behind, up and to the right, and slides into place as it comes up; the one played
-  drops behind, down and to the left. The strings the group being played is on are shaded.
+  drops behind, down and to the left. The places of the group being played are shaded, each
+  note's string at its fret: on one string a bar from the index finger's fret to the pinky's,
+  across strings a square a note (on the diagonal, a staircase).
 -->
 <script lang="ts">
   import { gradeNote } from './timing.ts';
@@ -42,11 +44,11 @@
     plan.notes.forEach((n, i) => map.set(`${n.string}:${n.fret}`, [...(map.get(`${n.string}:${n.fret}`) ?? []), i]));
     return map;
   });
-  /** The strings of the group being played (the first, before a run), shaded; none once it's over. */
+  /** The places of the group being played (the first, before a run), by 'string:fret', shaded; none once it's over. */
   const hand = $derived.by(() => {
-    if (upto === Infinity) return new Set<number>();
+    if (upto === Infinity) return new Set<string>();
     const group = groupOf(Math.max(0, upto));
-    return new Set(plan.notes.filter((_, i) => groupOf(i) === group).map((note) => note.string));
+    return new Set(plan.notes.filter((_, i) => groupOf(i) === group).map((note) => `${note.string}:${note.fret}`));
   });
 
   /** How a note went: graded once heard, or once the clock is well past it (or the run over). */
@@ -62,7 +64,7 @@
     {id}
     data-downbeat={runner.downbeat ?? ''}
     role="img"
-    aria-label="The spider walk on the neck, frets {lo} to {hi}, each note numbered by when it's played in its group of four"
+    aria-label="The spider walk on the neck, frets {lo} to {hi}, each note numbered by when it's played in its group of four, the places of the group being played shaded"
     style:--frets={frets.length}
   >
     <span class="neck-corner" style:grid-row={1}></span>
@@ -70,7 +72,7 @@
     {#each STRINGS as string, row (string)}
       <span class="neck-name" style:grid-row={2 + row}>{STRING_NAMES[string]}</span>
       {#each frets as fret (fret)}
-        <span class="neck-cell" class:nut={fret === 0} class:hand={hand.has(string)} style:grid-row={2 + row}>
+        <span class="neck-cell" class:nut={fret === 0} class:hand={hand.has(`${string}:${fret}`)} style:grid-row={2 + row}>
           {#each at.get(`${string}:${fret}`) ?? [] as i (i)}
             {@const depth = Math.max(-PILE, Math.min(PILE, depths[i]))}
             <span

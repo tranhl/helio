@@ -29,7 +29,7 @@
         ? [
             { swatch: '', digit: '1', text: across ? 'Order in its group of four' : 'Order on its string' },
             { swatch: 'now', digit: '1', text: 'Play now' },
-            { swatch: 'hand', text: across ? "Strings you're on" : "String you're on" },
+            { swatch: 'hand', text: 'Under your fingers' },
             { swatch: 'far', digit: '1', text: across ? 'Other groups' : 'Other strings' },
           ]
         : [{ swatch: 'strip', digit: '5', text: 'Fret' }],

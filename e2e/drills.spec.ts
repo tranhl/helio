@@ -267,7 +267,7 @@ test('drills: Advanced opens the pattern editor, and stays open; its shapes and 
   await expect(shapes.locator('[aria-pressed="true"]')).toHaveText('One string');
   await expect(page.locator('#drillsBackNote')).toHaveText('On one string the two do the same thing.');
 
-  // Each shape is a walk of its own; across strings, only the group of four being played stands out.
+  // Each shape is a walk of its own; across strings, only the group of four being played stands out, and its places are shaded.
   for (const [shape, notes, first] of [
     ['Two strings', 36, ['2', '4', '1', '3']],
     ['Skip a string', 28, ['2', '4', '1', '3']],
@@ -277,6 +277,8 @@ test('drills: Advanced opens the pattern editor, and stays open; its shapes and 
     await expect(where).toHaveText(`Spider walk · 1 2 3 4 · ${shape.toLowerCase()} · from fret 5`);
     await expect(meter).toHaveText(`60 bpm · quarters · ${notes} notes`);
     await expect(page.locator('#drillsNeck .walk-dot:not(.far)')).toHaveText(first);
+    await expect(page.locator('#drillsNeck .neck-cell.hand')).toHaveCount(4);
+    await expect(page.locator('#drillsNeck .neck-cell.hand .walk-dot:not(.behind)')).toHaveText(first);
   }
   await expect(page.locator('#drillsBackNote'), 'across strings, the two differ').toHaveCount(0);
 

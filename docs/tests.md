@@ -274,7 +274,7 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 
 ### Today (`today.spec.ts`)
 
-- The Drills block opens Drills on the day's spider walk in eighths, plain, though Drills was left on a pattern of its own. The walk is drawn on the neck, with its first two strings standing out and the notes it comes back to piled behind.
+- The Drills block opens Drills on the day's spider walk in eighths, plain, though Drills was left on a pattern of its own. The walk is drawn on the neck, with its first two strings standing out, the first group's four frets on the low E shaded, and the notes it comes back to piled behind.
 - Played clean, the walk climbs the tempo ladder and adds to the grid.
 - The Chords block is played in its own view, with the bar there, and is done by a Chords run.
 - The day is kept across a reload.
@@ -295,7 +295,7 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 - The ladders climbed are listed beside the walk, the one picked marked. With nothing climbed, the list says what it's for. Picking a row sets its finger order, fret and note value. A run under way locks the list.
 - The walk is played in the note value picked, quarters to start with. Quarters climb a rung of their own while eighths stay put. The note value is kept across a reload.
 - **Legend**, on the neck's card, opens its two groups, **Notes** and **Timing**, and what makes a run clean. A click elsewhere closes it.
-- **Advanced** opens the pattern editor in place of the order buttons, and is kept open or closed across a reload. Each shape changes the walk on the stage, with only its first group standing out. A tap on an empty square moves a finger, the lowest string kept at the bottom.
+- **Advanced** opens the pattern editor in place of the order buttons, and is kept open or closed across a reload. Each shape changes the walk on the stage, with only its first group standing out and only that group's places shaded. A tap on an empty square moves a finger, the lowest string kept at the bottom.
 - Closed on a pattern the order buttons don't play, none is pressed and *custom pattern* is said. Pressing one plays it plain.
 - **Custom…** empties the dots, and the order tapped on them is played once whole, kept in the list, and kept across a reload. Picking from the list stops an order being entered. The list opens and moves from the keyboard. A saved order's **X** removes it, and the walk played in it goes back to 1 2 3 4.
 - On one string, reversed and mirrored make the same walk, and both together the plain one, on Today's ladder. Across strings, the four ways make four walks.
