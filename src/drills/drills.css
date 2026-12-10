@@ -169,11 +169,62 @@
   margin: 0;
 }
 
-.ladder-climb {
+/* The switch sits in the card's head, with no words of its own: the head names it. */
+.drills-ladder .card-head .switch {
+  flex: none;
+}
+
+/*
+ * The ladder, drawn: the rung you're on, lit, between the one above (an arrow up, and a square
+ * to fill for each clean run it takes) and the one below (an arrow down, and the one run that
+ * isn't clean that drops to it). Off, it's dimmed and its squares are empty.
+ */
+.rungs {
   display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 2px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.rung {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
+  column-gap: 10px;
+  min-height: 36px;
+  padding: 0 12px;
+  color: var(--muted);
   font-size: 13px;
+}
+
+.rung + .rung {
+  border-top: 2px solid var(--border);
+}
+
+.rung > .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.rung.now {
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rung-mark {
+  width: 8px;
+  height: 8px;
+  justify-self: center;
+  background: var(--accent);
+}
+
+.rungs.off {
+  opacity: 0.45;
 }
 
 /* A square for each clean run the next step takes, filled for each played. */
@@ -184,14 +235,27 @@
 }
 
 .pip {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border: 2px solid var(--border);
 }
 
 .pip.on {
   background: var(--good);
   border-color: var(--good);
+}
+
+/* The one run that isn't clean: crossed. */
+.pip.miss {
+  display: grid;
+  place-items: center;
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.pip.miss .icon {
+  width: 8px;
+  height: 8px;
 }
 
 .ladder-list ul {
@@ -201,10 +265,6 @@
   margin: 7px 0 0;
   padding: 0;
   list-style: none;
-}
-
-.ladder-list .hint {
-  margin-top: 8px;
 }
 
 /* A ladder: its finger order over its fret and note value, its tempo on the right. */
@@ -581,6 +641,12 @@
 @media (pointer: coarse) {
   .order-btn {
     height: 48px;
+  }
+
+  /* The ladder's switch, alone in the card's head: a fingertip wide too. */
+  .drills-ladder .card-head .switch {
+    min-width: 44px;
+    justify-content: flex-end;
   }
 
   .shape-neck {

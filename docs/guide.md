@@ -436,7 +436,7 @@ The walk is drawn on the neck as you look down at it, with the high e on top.
 
 Each pattern, from each fret, in each note value, climbs its own ladder. Two patterns that make the same walk share one: on one string, reversed and mirrored do. The plain walk's ladders from fret 5 in eighths are the ones Today's Drills block climbs, so practice here counts there.
 
-The **Tempo ladder** card turns the ladder on or off. While it's on, a square fills for each clean run in a row, and a line names the tempo that two clean runs reach. At 160 bpm, the top, the line says so instead.
+The switch at the top of the **Tempo ladder** card turns the ladder on or off. Under it the ladder is drawn as three rungs. The middle one, lit, is the tempo you're on. The one above is the tempo two clean runs in a row reach, and a square on it fills for each clean run. The one below, with a crossed square, is where a run that isn't clean drops to. At 160 bpm, the top, there's no rung above, and at 40 bpm none below. With the ladder off, the rungs are dimmed.
 
 **Your ladders**, in the same card, lists each ladder you've climbed, and the one picked. A ladder is climbed once its tempo has moved from 60 bpm or a clean run has been played on it. Each row shows the finger order, the fret, the note value and the tempo. A shape across strings is drawn small beside the order, and **Reversed** or **Mirrored** says what changes on the way back. The row picked is lit, and the plain walk's rows from fret 5 in eighths are tagged **Today**. Pick a row to play that ladder: its whole pattern, its fret and its note value. The rows stay in one order: by finger order, then shape, then the way back, then fret, then note value.
 

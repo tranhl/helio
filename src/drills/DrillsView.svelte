@@ -2,17 +2,19 @@
   The Drills view, laid out as the Chords view is: the spider walk on the stage with Start, and
   the legend for the neck at its top right; under it the pattern, in a card of its own (Basic or
   Advanced: a finger order, or the whole pattern in the editor), then what it's played in (the
-  fret, the note value and the tempo), and how the run is going; beside them, the tempo ladder: on or off, the clean runs to its next step, and the
-  ladders climbed (see drills.svelte.ts).
+  fret, the note value and the tempo), and how the run is going; beside them, the tempo ladder:
+  on or off, drawn as the rung you're on between the one above and the one below, and the ladders
+  climbed (see drills.svelte.ts).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import { BPM_STEP, CLEAN_TO_CLIMB, goodNotes, ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES } from '../today/plan.ts';
-  import { climbed, ladderRows, MAX_DRILL_FRET, MIN_DRILL_FRET } from './drills.ts';
+  import { ladderRows, MAX_DRILL_FRET, MIN_DRILL_FRET } from './drills.ts';
   import { drills } from './drills.svelte.ts';
   import { ladder } from '../today/ladder.svelte.ts';
   import { navigation } from '../app/navigation.svelte.ts';
   import { FINGERS, isSimple, onOneString, shapeName, simplePattern, SIMPLE_ORDERS, spiderFingers } from '../today/exercises.ts';
+  import Icon from '../common/Icon.svelte';
   import PatternPanel from './PatternPanel.svelte';
   import RunKey from '../today/RunKey.svelte';
   import RunSay from '../today/RunSay.svelte';
@@ -200,27 +202,41 @@
     <section class="card drills-ladder" aria-labelledby="drillsLadderHeading">
       <div class="card-head">
         <h2 id="drillsLadderHeading">Tempo ladder</h2>
+        <label class="switch">
+          <input
+            type="checkbox"
+            role="switch"
+            id="drillsLadderOn"
+            aria-labelledby="drillsLadderHeading"
+            checked={climbing}
+            disabled={running}
+            onchange={(e) => drills.useLadder(e.currentTarget.checked)}
+          /><span class="track"></span>
+        </label>
       </div>
-      <label class="switch">
-        <input
-          type="checkbox"
-          role="switch"
-          id="drillsLadderOn"
-          aria-labelledby="drillsLadderHeading"
-          checked={climbing}
-          disabled={running}
-          onchange={(e) => drills.useLadder(e.currentTarget.checked)}
-        /><span class="track"></span><span>{climbing ? 'Speeds up when clean' : 'Off'}</span>
-      </label>
-      {#if climbing}
-        <p class="ladder-climb">
-          <span class="pips" aria-hidden="true">{#each { length: CLEAN_TO_CLIMB }, i}<span class="pip" class:on={i < rung.clean}></span>{/each}</span>
-          <span id="drillsClean">{rung.clean} of {CLEAN_TO_CLIMB} clean runs, {bpm < MAX_BPM ? `then ${Math.min(bpm + BPM_STEP, MAX_BPM)} bpm` : `and ${MAX_BPM} bpm is the top`}</span>
-        </p>
-      {:else}
-        <p class="ladder-climb">Runs are played at the tempo set, and leave the ladder as it is.</p>
-      {/if}
-      <p class="hint">Two clean runs in a row: up {BPM_STEP} bpm. A run that isn't clean: down {BPM_STEP}.</p>
+      <!-- The ladder drawn, in place of words: the rung you're on, the one above with a square to fill for each clean run it takes, and the one below, which a run that isn't clean drops to. -->
+      <ol class="rungs" class:off={!climbing} id="drillsRungs" aria-hidden="true">
+        {#if rung.bpm < MAX_BPM}
+          <li class="rung" title="Two clean runs in a row: up {BPM_STEP} bpm">
+            <Icon name="arrow-up" /><span>{rung.bpm + BPM_STEP} bpm</span>
+            <span class="pips">{#each { length: CLEAN_TO_CLIMB }, i}<span class="pip" class:on={climbing && i < rung.clean}></span>{/each}</span>
+          </li>
+        {/if}
+        <li class="rung now"><span class="rung-mark"></span><span>{rung.bpm} bpm</span></li>
+        {#if rung.bpm > MIN_BPM}
+          <li class="rung" title="A run that isn't clean: down {BPM_STEP} bpm">
+            <Icon name="arrow-down" /><span>{rung.bpm - BPM_STEP} bpm</span>
+            <span class="pip miss"><Icon name="cross" /></span>
+          </li>
+        {/if}
+      </ol>
+      <p class="ladder-climb sr-only">
+        {#if climbing}
+          <span id="drillsClean">{rung.clean} of {CLEAN_TO_CLIMB} clean runs, {bpm < MAX_BPM ? `then ${Math.min(bpm + BPM_STEP, MAX_BPM)} bpm` : `and ${MAX_BPM} bpm is the top`}</span>. Two clean runs in a row: up {BPM_STEP} bpm. A run that isn't clean: down {BPM_STEP}.
+        {:else}
+          Runs are played at the tempo set, and leave the ladder as it is.
+        {/if}
+      </p>
       <div class="ladder-list">
         <span class="field-label" id="drillsLaddersLabel">Your ladders</span>
         <ul id="drillsLadders" aria-labelledby="drillsLaddersLabel">
@@ -244,7 +260,6 @@
             </li>
           {/each}
         </ul>
-        {#if !rows.some((row) => climbed(row.rung))}<p class="hint" id="drillsLaddersEmpty">Ladders you climb are listed here.</p>{/if}
       </div>
     </section>
   </aside>

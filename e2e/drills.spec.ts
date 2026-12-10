@@ -230,14 +230,21 @@ test('drills: beside the walk, the ladders climbed and the one picked, marked; p
   const picked = page.locator('#drillsLadders button[aria-pressed="true"]');
   const faster = page.locator('#drillsFaster');
 
-  // Nothing climbed yet: the ladder picked, and what the list is for.
+  // Nothing climbed yet: the ladder picked.
   await expect(ladders).toHaveText(['1 2 3 4 fret 5 · quarters 60 bpm']);
   await expect(picked).toHaveCount(1);
-  await expect(page.locator('#drillsLaddersEmpty')).toBeVisible();
+
+  // The ladder is drawn, not described: the rung picked between the one above, a square to fill for each clean run, and the one below.
+  const rungs = page.locator('#drillsRungs .rung');
+  await expect(rungs).toHaveText(['64 bpm', '60 bpm', '56 bpm']);
+  await expect(rungs.nth(1)).toHaveClass(/now/);
+  await expect(rungs.first().locator('.pip')).toHaveCount(2);
+  await expect(rungs.first().locator('.pip.on')).toHaveCount(0);
+  await expect(page.locator('#drillsView .drills-ladder .hint'), 'no sentences in the card').toHaveCount(0);
 
   // A tempo set on the ladder moves its rung: it stays listed, in its place, once another is picked.
   await faster.click();
-  await expect(page.locator('#drillsLaddersEmpty')).toBeHidden();
+  await expect(rungs).toHaveText(['68 bpm', '64 bpm', '60 bpm']);
   await page.locator('#drillsPattern').getByRole('button', { name: '1 4 2 3' }).click();
   await page.locator('#drillsFretDown').click();
   await page.locator('#drillsNotes').selectOption('sixteenths');
