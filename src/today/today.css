@@ -357,11 +357,19 @@
  */
 /* Narrower frets than the scale necks', so a walk's six fit a phone without scrolling. */
 .walk-neck {
+  --cell: 40px; /* a string's height */
+  --step: clamp(3px, var(--cell) / 8, 5px); /* from a note in a pile to the next: less where the strings are closer */
   min-width: calc(28px + var(--frets) * 36px);
+  /*
+   * Room under the low E's row for its pile: a note played there sits up to two steps down from
+   * its place, and the margin round a square (26 px) in its cell takes in part of that. Without
+   * the rest the pile is cut off at the neck's foot, and the neck scrolls up and down.
+   */
+  padding-bottom: max(0px, 2 * var(--step) - (var(--cell) - 26px) / 2);
 }
 
 .walk-neck .neck-cell {
-  height: 40px;
+  height: var(--cell);
   transition: background-color 80ms ease;
 }
 
@@ -377,7 +385,7 @@
   color: var(--text);
   font-size: 12px;
   font-weight: 800;
-  transform: translate(calc(var(--depth) * 5px), calc(var(--depth) * -5px));
+  transform: translate(calc(var(--depth) * var(--step, 5px)), calc(var(--depth) * -1 * var(--step, 5px)));
   transition:
     transform 240ms cubic-bezier(0.22, 0.8, 0.24, 1),
     background-color 120ms ease,

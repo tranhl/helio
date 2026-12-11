@@ -106,35 +106,54 @@
     align-content: safe center;
   }
 
+  /*
+   * Six strings under the frets' numbers (a line of 11 px type), 2 px apart, and under them the
+   * room for the low E's pile, 13 px less a quarter of a string's height (see today.css, where a
+   * step is an eighth of it): five and three quarter strings' height, and 42 px.
+   */
   .drills-stage .walk-neck {
+    --cell: clamp(26px, (100cqh - 42px) / 5.75, 40px);
     row-gap: 2px;
-  }
-
-  /* Six strings under the frets' numbers (a line of 11 px type), 2 px apart. */
-  .drills-stage .walk-neck .neck-cell {
-    height: clamp(26px, (100cqh - 17px - 12px) / 6, 40px);
   }
 }
 
-/* A phone on its side: the neck on the left; Start, and how the run went, down the right. */
+/*
+ * A phone on its side: the neck on the left, where the run is and the legend over it; Start, what
+ * the run is played in and how it went, down the right. The top line's parts are placed one by
+ * one (its box is gone), so a long pattern's name takes a line or two beside Start, not the
+ * neck's room.
+ */
 @media (orientation: landscape) and (max-height: 500px) {
   .drills-stage {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(180px, 26%);
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto minmax(180px, 26%);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
     grid-template-areas:
-      'top start'
-      'neck say'
-      'neck .'
-      'progress progress';
+      'where legend start'
+      'neck neck meter'
+      'neck neck say'
+      'neck neck .'
+      'progress progress progress';
     gap: 10px 16px;
     padding: 12px 16px 0;
   }
 
   .drills-top {
-    grid-area: top;
-    flex-wrap: wrap;
-    row-gap: 4px;
+    display: contents;
+  }
+
+  #drillsWhere {
+    grid-area: where;
+    align-self: center;
+  }
+
+  #drillsLegend {
+    grid-area: legend;
+    align-self: center;
+  }
+
+  #drillsMeter {
+    grid-area: meter;
   }
 
   .drills-stage .neck-wrap {

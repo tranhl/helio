@@ -602,6 +602,56 @@ test('drills: Preview steps the neck through the pattern, one note after the oth
   await expect(preview).toBeEnabled();
 });
 
+test("drills: a place the walk plays three times piles its notes whole on the neck, which doesn't scroll up and down, on a desktop or a small phone on its side", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('helio:drills:v1'))
+      localStorage.setItem('helio:drills:v1', JSON.stringify({ pattern: '1234.0123rm', fret: 5, notes: 'sixteenths', ladder: true, bpm: 60, advanced: false, orders: [] }));
+  });
+  await page.goto('/#drills');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  const wrap = page.locator('#drillsStage .neck-wrap');
+  const scroll = () => wrap.evaluate((el) => el.scrollHeight - el.clientHeight);
+  /**
+   * A whole preview, watched frame by frame until its piles have slid back: the most the neck could
+   * scroll up and down, the furthest a square passed its foot, and the deepest a note on the low E
+   * sat behind the one in front.
+   */
+  const watchPreview = () =>
+    page.evaluate(
+      () =>
+        new Promise<{ scroll: number; past: number; behind: number }>((resolve) => {
+          const neck = document.querySelector('#drillsStage .neck-wrap')!;
+          const button = document.getElementById('drillsPreview')!;
+          const worst = { scroll: 0, past: -1000, behind: 0 };
+          let over = 0; // when the preview ended
+          button.click();
+          const frame = (at: number) => {
+            const foot = neck.getBoundingClientRect().bottom;
+            const squares = [...neck.querySelectorAll<HTMLElement>('.walk-dot')];
+            worst.scroll = Math.max(worst.scroll, neck.scrollHeight - neck.clientHeight);
+            worst.past = Math.max(worst.past, ...squares.map((square) => square.getBoundingClientRect().bottom - foot));
+            worst.behind = Math.min(worst.behind, ...squares.filter((square) => square.title.startsWith('low E')).map((square) => Number(square.style.getPropertyValue('--depth'))));
+            if (button.getAttribute('aria-pressed') !== 'true') over ||= at;
+            if (over && at - over > 300) resolve(worst);
+            else requestAnimationFrame(frame);
+          };
+          requestAnimationFrame(frame);
+        }),
+    );
+
+  for (const [what, width, height] of [['a desktop', 1280, 720], ['a small phone on its side', 667, 320]] as const) {
+    await page.setViewportSize({ width, height });
+    // Before a run, under the pattern's name at its longest.
+    await expect(page.locator('#drillsWhere')).toHaveText('Spider walk 1 2 3 4 diagonal reversed mirrored from fret 5');
+    expect(await scroll(), `on ${what}, before a run`).toBe(0);
+    // The walk comes back over the low E twice: the notes played there sit two steps down from the one in front.
+    const worst = await watchPreview();
+    expect(worst.behind, 'two notes behind the one in front, on the low E').toBe(-2);
+    expect(worst.scroll, `on ${what}, through a preview`).toBe(0);
+    expect(worst.past, `on ${what}, no square is cut off at the neck's foot`).toBeLessThanOrEqual(0.5);
+  }
+});
+
 test('drills: the Legend on the neck’s card opens what its notes and colours mean, and a click elsewhere closes it', async ({ page }) => {
   await page.goto('/#drills');
   const legend = page.locator('#drillsStage #drillsLegend');

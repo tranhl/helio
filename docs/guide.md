@@ -398,7 +398,7 @@ The spider walk on its own, with the click, for as long as you like. `#drills` o
 
 The view is laid out as the Chords view is. The stage holds the walk on the neck, with **Start**. Under it is the pattern, then the other settings, then how the run went. Beside them is the tempo ladder, which is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
 
-The line over the neck names the walk: its finger order, then its shape and what changes on the way back, where they aren't the plain walk's.
+The line over the neck names the walk: its finger order, then its shape and what changes on the way back, where they aren't the plain walk's. Beside it are the tempo, the note value and how many notes the run has. On a phone on its side those sit under **Start** instead, so a long name leaves the neck its room.
 
 ### Advanced: a pattern of your own
 
@@ -435,7 +435,7 @@ The walk is drawn on the neck as you look down at it, with the high e on top.
 - A square marks each note's string and fret. It's numbered by when it's played in its group of four, so on one string 1 3 2 4 reads 1 3 2 4 across the frets. Hover a square, or tap it on a touch screen, for its finger.
 - The places of the group you're on are shaded, each note's string at its fret. On one string that's a bar from the index finger's fret to the pinky's. Across strings it's a square for each note, so on **Diagonal** it's a staircase. Before a run, the first group's places are shaded.
 - Only the four notes of the group you're on and the four of the next stand out, on every shape. The shading tells the two apart. The rest are drawn quieter until the run is over.
-- Where the walk plays a note more than once, the ones still to come wait behind the one in front, offset up and to the right. Each slides to the front as its group comes up.
+- Where the walk plays a note more than once, the ones still to come wait behind the one in front, offset up and to the right. Each slides to the front as its group comes up. The ones played drop behind, down and to the left. However deep a pile gets, it stays whole on the neck, and the neck doesn't scroll up and down.
 - Each note is coloured as it's heard. **Legend**, at the stage's top right, says what each colour and mark means.
 - Once a run is over, a line under the neck says how many notes were right and in time, whether that's clean, and where the tempo goes. The line is gone when you change a setting. Before a run it shows only if something is in the way, such as a microphone that isn't on.
 
