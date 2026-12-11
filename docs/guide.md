@@ -398,7 +398,7 @@ The spider walk on its own, with the click, for as long as you like. `#drills` o
 
 The view is laid out as the Chords view is. The stage holds the walk on the neck, with **Start**. Under it is the pattern, then the other settings, then how the run went. Beside them is the tempo ladder, which is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
 
-The line over the neck names the walk: its finger order, then its shape and what changes on the way back, where they aren't the plain walk's. Beside it are the tempo, the note value and how many notes the run has. On a phone on its side those sit under **Start** instead, so a long name leaves the neck its room.
+The line over the neck names the walk: its finger order, then its shape and what changes on the way back, where they aren't the plain walk's, then the fret it's walked from. The shape has its small drawing before it, and **Reverse** and **Mirror** have their icons, as they do under **Your ladders**. Beside the line are the tempo, the note value and how many notes the run has, and **Legend**. A walk whose line doesn't fit beside them has the line to itself, and they go under it. On a phone on its side the tempo and notes sit under **Start** instead, so a long name leaves the neck its room.
 
 ### Advanced: a pattern of your own
 
@@ -445,7 +445,7 @@ Each pattern, from each fret, in each note value, climbs its own ladder. Two pat
 
 The switch at the top of the **Tempo ladder** card turns the ladder on or off, and the **i** beside the card's name says what the ladder does. Under them the ladder is drawn as three rungs. The middle one, lit, is the tempo you're on. The one above is the tempo two clean runs in a row reach, and a square on it fills for each clean run. The one below, with a crossed square, is where a run that isn't clean drops to. At 160 bpm, the top, there's no rung above, and at 40 bpm none below. With the ladder off, the rungs are dimmed.
 
-**Your ladders**, in the same card, lists each ladder you've climbed, and the one picked. A ladder is climbed once its tempo has moved from 60 bpm or a clean run has been played on it. Each row shows the finger order, the fret, the note value and the tempo. A shape across strings is drawn small beside the order, and the **Reverse** and **Mirror** switches' icons mark what changes on the way back. The row picked is lit, and the plain walk's rows from fret 5 in eighths are tagged **Today**. Pick a row to play that ladder: its whole pattern, its fret and its note value. The rows stay in one order: by finger order, then shape, then the way back, then fret, then note value.
+**Your ladders**, in the same card, lists each ladder you've climbed, and the one picked. A ladder is climbed once its tempo has moved from 60 bpm or a clean run has been played on it. Each row has the finger order over the fret at the left, and the tempo over the note value at the right. A shape across strings is drawn small beside the order, and the **Reverse** and **Mirror** switches' icons mark what changes on the way back. The row picked is lit, and the plain walk's rows from fret 5 in eighths are tagged **Today**. Pick a row to play that ladder: its whole pattern, its fret and its note value. The rows stay in one order: by finger order, then shape, then the way back, then fret, then note value.
 
 | Ladder | What − and + do | What a run does |
 | --- | --- | --- |

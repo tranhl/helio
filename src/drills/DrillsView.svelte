@@ -40,26 +40,21 @@
   const spaced = (order: FingerOrder) => [...order].join(' ');
   const rows = $derived(ladderRows(ladder.rungs, drills.exercise));
 
-  /** What a pattern is, in a few words: its order, and its shape and way back where they aren't the plain walk's. */
-  const named = ({ order, strings, reverse, mirror }: SpiderPattern) => [
-    spaced(order),
-    ...(onOneString(strings) ? [] : [shapeName(strings)?.toLowerCase() ?? 'custom shape']),
-    ...(reverse ? ['reversed'] : []),
-    ...(mirror ? ['mirrored'] : []),
-  ];
-
-  /** What changes on a ladder's way back, as its row marks it: each with the icon its switch has in the pattern editor. */
+  /** What changes on a walk's way back, as the stage's line and a ladder's row mark it: each with the icon its switch has in the pattern editor. */
   const waysBack = ({ reverse, mirror }: SpiderPattern) => [
     ...(reverse ? [{ icon: 'reverse', name: 'Reversed', title: 'Reversed on the way back up' } as const] : []),
     ...(mirror ? [{ icon: 'mirror', name: 'Mirrored', title: 'Mirrored on the way back up' } as const] : []),
   ];
 
-  /** Where the stage is: a heading, and the facts of what it shows (the pattern and the fret it's walked from). */
-  const where = $derived.by((): { head: string; facts: string[] } => {
-    if (runner.now >= 0) return { head: `Note ${runner.now + 1} of ${run.notes.length}`, facts: [] };
-    if (drills.preview !== null) return { head: 'Preview', facts: [`note ${drills.preview + 1} of ${run.notes.length}`] };
-    if (running) return { head: 'Count-in', facts: [] };
-    return { head: 'Spider walk', facts: [...named(pattern), `from fret ${drills.picks.fret}`] };
+  /**
+   * Where the stage is: a heading and, under a preview, the note it's at. Between runs the heading
+   * is the walk's, and the pattern and the fret it's walked from follow it as facts (see the markup).
+   */
+  const where = $derived.by((): { head: string; note?: string; walk?: true } => {
+    if (runner.now >= 0) return { head: `Note ${runner.now + 1} of ${run.notes.length}` };
+    if (drills.preview !== null) return { head: 'Preview', note: `note ${drills.preview + 1} of ${run.notes.length}` };
+    if (running) return { head: 'Count-in' };
+    return { head: 'Spider walk', walk: true };
   });
   const good = $derived(runner.results.length ? goodNotes(runner.results) : null);
 
@@ -70,24 +65,32 @@
   });
 </script>
 
-<!-- A ladder's shape, drawn small: a dot for each finger (a column each) on its string (a row each, the lowest at the bottom); named for a screen reader. -->
+<!-- A walk's shape, drawn small: a dot for each finger (a column each) on its string (a row each, the lowest at the bottom). -->
 {#snippet shapeMark(strings: SpiderShape)}
   <span class="shape-mark" aria-hidden="true"
     >{#each [3, 2, 1, 0] as string (string)}{#each FINGERS as finger (finger)}<span class:on={strings[finger - 1] === string}></span>{/each}{/each}</span
-  ><span class="sr-only">{shapeName(strings) ?? 'custom shape'}</span>
+  >
 {/snippet}
 
 <main class="layout drills-view" id="drillsView" aria-label="Drills" hidden={navigation.view !== 'drills'}>
   <div class="main-col">
     <section class="card drills-stage" class:running id="drillsStage" aria-label="Spider walk" bind:this={stage}>
       <div class="drills-top">
+        <!-- The walk's facts each start at something that marks them: the order and the fret's number in the text's colour, the shape and each way back at the mark they have in a ladder's row. -->
         <span class="facts" id="drillsWhere"
-          ><strong>{where.head}</strong>{#each where.facts as fact, i (i)}{' '}<span>{fact}</span>{/each}</span
+          ><strong>{where.head}</strong
+          >{#if where.walk}{' '}<b>{spaced(pattern.order)}</b
+            >{#if !onOneString(pattern.strings)}{' '}<span>{@render shapeMark(pattern.strings)}{shapeName(pattern.strings)?.toLowerCase() ?? 'custom shape'}</span
+              >{/if}{#each waysBack(pattern) as { icon, name } (icon)}{' '}<span><Icon name={icon} />{name.toLowerCase()}</span>{/each}{' '}<span
+              >from fret <b>{drills.picks.fret}</b></span
+            >{:else if where.note}{' '}<span>{where.note}</span>{/if}</span
         >
-        <span class="facts" id="drillsMeter"
-          ><span><b>{bpm}</b> bpm</span> <span><b>{drills.picks.notes}</b></span> <span><b>{run.notes.length}</b> notes</span></span
-        >
-        <RunKey id="drillsLegend" neck across={!onOneString(pattern.strings)} />
+        <div class="drills-how">
+          <span class="facts" id="drillsMeter"
+            ><span><b>{bpm}</b> bpm</span> <span><b>{drills.picks.notes}</b></span> <span><b>{run.notes.length}</b> notes</span></span
+          >
+          <RunKey id="drillsLegend" neck across={!onOneString(pattern.strings)} />
+        </div>
       </div>
       <WalkNeck {runner} plan={run} {fingers} preview={drills.preview} id="drillsNeck" />
       <RunSay {runner} verdict={drills.verdict} neck id="drillsSay" />
@@ -268,12 +271,13 @@
                 onclick={() => drills.set({ pattern: exercise.pattern, fret: exercise.fret, notes: exercise.notes })}
               >
                 <span class="ladder-order"
-                  >{spaced(exercise.pattern.order)}{#if !onOneString(exercise.pattern.strings)}{' '}{@render shapeMark(exercise.pattern.strings)}{/if}{#each waysBack(exercise.pattern) as { icon, name, title } (icon)}{' '}<span
+                  >{spaced(exercise.pattern.order)}{#if !onOneString(exercise.pattern.strings)}{' '}{@render shapeMark(exercise.pattern.strings)}<span class="sr-only">{shapeName(exercise.pattern.strings) ?? 'custom shape'}</span>{/if}{#each waysBack(exercise.pattern) as { icon, name, title } (icon)}{' '}<span
                       class="way-mark"
                       {title}><Icon name={icon} /><span class="sr-only">{name}</span></span
                     >{/each}{#if today}{' '}<span class="badge">Today</span>{/if}</span
                 >
-                <span class="ladder-where facts"><span>fret {exercise.fret}</span> <span>{exercise.notes}</span></span>
+                <span class="ladder-fret">fret {exercise.fret}</span>
+                <span class="ladder-notes">{exercise.notes}</span>
                 <span class="ladder-bpm">{at.bpm} bpm</span>
               </button>
             </li>

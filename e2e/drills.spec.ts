@@ -652,6 +652,83 @@ test("drills: a place the walk plays three times piles its notes whole on the ne
   }
 });
 
+test("drills: the stage's line sets a walk's facts apart, the shape and each way back at its mark, and takes a line of its own over the tempo and the legend when it doesn't fit beside them; a ladder's row has a fact at each corner", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('helio:drills:v1'))
+      localStorage.setItem('helio:drills:v1', JSON.stringify({ pattern: '1234.0123rm', fret: 5, notes: 'sixteenths', ladder: true, bpm: 60, advanced: false, orders: [] }));
+  });
+  await page.goto('/#drills');
+  const where = page.locator('#drillsWhere');
+  /** Where the top line's parts are: each fact of the walk's, the tempo and notes, and the legend. */
+  const laidOut = () =>
+    page.evaluate(() => {
+      const box = (el: Element) => el.getBoundingClientRect();
+      const where = document.getElementById('drillsWhere')!;
+      const facts = [...where.children].map(box);
+      const [meter, legend, top] = [box(document.getElementById('drillsMeter')!), box(document.getElementById('drillsLegend')!), box(where.parentElement!)];
+      return {
+        tallest: Math.max(...facts.map((fact) => fact.height)), // a fact broken over two lines is twice a line tall
+        lines: new Set(facts.map((fact) => Math.round(fact.top + fact.height / 2))).size,
+        whereBottom: box(where).bottom,
+        factsEnd: Math.max(...facts.map((fact) => fact.right)) - top.left,
+        whereMiddle: box(where).top + box(where).height / 2,
+        meter: { left: meter.left - top.left, top: meter.top, middle: meter.top + meter.height / 2 },
+        legend: { right: top.right - legend.right, top: legend.top },
+      };
+    });
+
+  // A walk across strings, reversed and mirrored: each fact whole, the shape's and the ways back's at their marks.
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await expect(where).toHaveText('Spider walk 1 2 3 4 diagonal reversed mirrored from fret 5');
+  await expect(where.locator('span', { hasText: 'diagonal' }).locator('.shape-mark'), "the shape's drawing before its name").toBeVisible();
+  for (const way of ['reversed', 'mirrored']) await expect(where.locator('span', { hasText: way }).locator('svg'), `the icon before ${way}`).toBeVisible();
+
+  // Too long to fit beside the tempo: a line of its own, the tempo and notes under its start, the legend under its end.
+  let top = await laidOut();
+  expect(top.tallest, 'each fact on one line').toBeLessThan(24);
+  expect(top.lines, 'the facts on one line').toBe(1);
+  expect(top.meter.top, 'the tempo and notes under the line').toBeGreaterThanOrEqual(top.whereBottom);
+  expect(top.legend.top, 'the legend under the line').toBeGreaterThanOrEqual(top.whereBottom);
+  expect(top.meter.left, 'the tempo at the start').toBeLessThan(1);
+  expect(top.legend.right, 'the legend at the end').toBeLessThan(1);
+
+  // On a small phone the facts take the lines they need, none of them broken.
+  await page.setViewportSize({ width: 320, height: 568 });
+  top = await laidOut();
+  expect(top.tallest, 'each fact on one line, on a small phone').toBeLessThan(24);
+  expect(top.meter.top, 'the tempo and notes under the facts').toBeGreaterThanOrEqual(top.whereBottom);
+
+  // The row of the ladder picked: the order over the fret at the left, the tempo over the note value at the right.
+  await page.setViewportSize({ width: 1100, height: 900 });
+  const row = page.locator('#drillsLadders button[aria-pressed="true"]');
+  await expect(row).toHaveText('1 2 3 4 Diagonal Reversed Mirrored fret 5 sixteenths 60 bpm');
+  const corners = await row.evaluate((button) => {
+    /** Where a part's text is, which is narrower than the room the part has. */
+    const box = (name: string) => {
+      const text = document.createRange();
+      text.selectNodeContents(button.querySelector(`.ladder-${name}`)!);
+      return text.getBoundingClientRect();
+    };
+    const [order, fret, notes, bpm] = ['order', 'fret', 'notes', 'bpm'].map(box);
+    return { left: fret.left - order.left, right: bpm.right - notes.right, under: fret.top - order.bottom, level: notes.top - fret.top, apart: notes.left - fret.right };
+  });
+  expect(Math.abs(corners.left), 'the fret under the order').toBeLessThan(1);
+  expect(Math.abs(corners.right), 'the note value under the tempo').toBeLessThan(1);
+  expect(corners.under, 'the fret on the second line').toBeGreaterThanOrEqual(0);
+  expect(Math.abs(corners.level), 'the note value on the fret’s line').toBeLessThan(1);
+  expect(corners.apart, 'the fret and the note value at the row’s two ends').toBeGreaterThan(60);
+
+  // The plain walk fits: one line, the tempo and notes level with it, at the right with the legend.
+  await page.locator('#drillsPattern').getByRole('button', { name: '1 2 3 4' }).click();
+  await expect(where).toHaveText('Spider walk 1 2 3 4 from fret 5');
+  top = await laidOut();
+  expect(Math.abs(top.meter.middle - top.whereMiddle), 'the tempo level with the walk').toBeLessThan(8);
+  expect(top.meter.left, 'the tempo after the walk').toBeGreaterThan(top.factsEnd);
+  expect(top.legend.right, 'the legend at the end').toBeLessThan(1);
+});
+
 test('drills: the Legend on the neck’s card opens what its notes and colours mean, and a click elsewhere closes it', async ({ page }) => {
   await page.goto('/#drills');
   const legend = page.locator('#drillsStage #drillsLegend');
