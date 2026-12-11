@@ -12,4 +12,5 @@
 - [Legend at the top right](legend-top-right.md) — the Drills stage's Legend stays there at every width; the line beside it wraps
 - [Note timing windows](note-timing-windows.md) — notes are green within 21 ms and blue within 42, strums keep 30 and 60; the timer reads a note about 7 ms early
 - [No unicode symbols](no-unicode-symbols.md) — marks, arrows and dots in the UI are SVG icons or words, not glyphs; note names and punctuation stay
+- [Research before audio processing](research-before-audio-dsp.md) — search how the field solves it, report the sources, build on a trusted technique
 - [Captures folder](captures-folder.md) — helioDiagnose() files go in captures/ (git-ignored); Downloads is unreadable
