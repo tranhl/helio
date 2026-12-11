@@ -154,10 +154,10 @@ test('strums are timed to within a few milliseconds', () => {
   }
   errors.sort((a, b) => a - b);
   const ms = (s: number) => `${(s * 1000).toFixed(1)} ms`;
-  console.info(`strum timing error: median ${ms(errors[errors.length >> 1])}, worst ${ms(errors[errors.length - 1])}`);
+  console.info(`strum timing error: median ${ms(errors[errors.length >> 1])}, nine in ten within ${ms(errors[Math.floor(errors.length * 0.9)])}, worst ${ms(errors[errors.length - 1])}`);
   expect(misses, 'strums missed or heard twice').toEqual([]);
-  expect(errors[errors.length >> 1], 'median error').toBeLessThan(0.008);
-  expect(errors[Math.floor(errors.length * 0.9)], '90th percentile').toBeLessThan(0.015);
+  expect(errors[errors.length >> 1], 'median error').toBeLessThan(0.002);
+  expect(errors[Math.floor(errors.length * 0.9)], '90th percentile').toBeLessThan(0.012);
   expect(errors[errors.length - 1], 'worst error (a slow up strum, spread over 50 ms)').toBeLessThan(0.025);
 });
 
@@ -184,9 +184,11 @@ test('the metronome, heard back through the speakers, is never taken for a strum
   const { strums, extras } = heard(canceller);
   expect(extras, 'clicks heard as strums').toEqual([]);
   const errors = strums.map((s) => s.offset !== null && Math.round(Math.abs(s.offset) * 1000));
+  console.info(`strums behind a click, timing errors (ms): ${errors}`);
   expect(errors.every((ms) => ms !== false && ms <= 12), `timing errors (ms): ${errors}`).toBe(true);
   // Left in, the click is what each strum behind it is timed to.
   const early = heard().strums.map((s) => s.offset !== null && Math.round(s.offset * 1000));
+  console.info(`strums behind a click left in, timed (ms): ${early}`);
   expect(early.every((ms) => ms !== false && ms <= -15), `timing errors with the click left in (ms): ${early}`).toBe(true);
 });
 

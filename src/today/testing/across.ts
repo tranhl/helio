@@ -59,7 +59,7 @@ const ACROSS_EXTRAS: Record<keyof typeof ACROSS_SCENARIOS, number> = { 'each not
 
 /** The test of the walk across strings in every shape with one way back, played one way, in eighths and sixteenths at 60 to 120 bpm. */
 export function testAcross(scenario: keyof typeof ACROSS_SCENARIOS, way: keyof typeof WAYS) {
-  test(`the spider walk across strings, ${way}, is timed to within 10 ms and heard right, eighths and sixteenths at 60 to 120 bpm: ${scenario}`, { timeout: 300_000 }, () => {
+  test(`the spider walk across strings, ${way}, is timed to within 3 ms and heard right, eighths and sixteenths at 60 to 120 bpm: ${scenario}`, { timeout: 300_000 }, () => {
     const rows: string[] = [];
     for (const pattern of acrossBy(way)) {
       const laps = LAPS[shapeName(pattern.strings) ?? ''];
@@ -69,7 +69,7 @@ export function testAcross(scenario: keyof typeof ACROSS_SCENARIOS, way: keyof t
           const s = time(planRun(spiderWalk(1, pattern), { bpm, perBeat }), ACROSS_SCENARIOS[scenario]);
           rows.push(`${run}: right ${s.right}/${s.notes}, error ${s.medianError} ms, extras ${s.extras} ${s.misses.join('; ')}`);
           expect(s.notes - s.right, `${run}: notes not heard right`).toBeLessThanOrEqual(ACROSS_MISSES[perBeat] * laps);
-          expect(s.medianError, `${run}: median timing error, ms`).toBeLessThan(10);
+          expect(s.medianError, `${run}: median timing error, ms`).toBeLessThan(3);
           expect(s.extras, `${run}: notes heard that weren't played`).toBeLessThanOrEqual(ACROSS_EXTRAS[scenario] * laps);
         }
       }

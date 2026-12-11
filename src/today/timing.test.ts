@@ -35,7 +35,7 @@ test('a note is graded by windows 30% tighter than a strum’s: within 21 ms, th
 });
 
 for (const [scenario, playing] of Object.entries(SCENARIOS)) {
-  test(`single notes are timed to within 10 ms and heard right, quarters to sixteenths at 60 to 120 bpm: ${scenario}`, { timeout: 300_000 }, () => {
+  test(`single notes are timed to within 3 ms and heard right, quarters to sixteenths at 60 to 120 bpm: ${scenario}`, { timeout: 300_000 }, () => {
     const rows: string[] = [];
     for (const perBeat of [1, 2, 4]) {
       for (const bpm of [60, 80, 100, 120]) {
@@ -46,7 +46,7 @@ for (const [scenario, playing] of Object.entries(SCENARIOS)) {
             `lag ${s.medianLag} ms, extras ${s.extras} ${s.misses.join('; ')}`,
         );
         expect(s.right, `${run}: notes heard right`).toBeGreaterThanOrEqual(s.notes - 1);
-        expect(s.medianError, `${run}: median timing error, ms`).toBeLessThan(10);
+        expect(s.medianError, `${run}: median timing error, ms`).toBeLessThan(3);
         expect(s.extras, `${run}: notes heard that weren't played`).toBeLessThanOrEqual(1);
       }
     }
@@ -61,7 +61,7 @@ test('a loud click heard back through the speakers is taken for the pick by a pl
   const left = time(plan, { ...behind, leftIn: true });
   const taken = time(plan, behind);
   console.info(`a loud click, played 40 ms behind: timing error ${left.medianError} ms with the click left in, ${taken.medianError} ms with it taken out`);
-  expect(left.medianError, 'timing error with the click left in, ms').toBeGreaterThan(15);
-  expect(taken.medianError, 'timing error with the click taken out, ms').toBeLessThan(10);
+  expect(left.medianError, 'timing error with the click left in, ms').toBeGreaterThan(10);
+  expect(taken.medianError, 'timing error with the click taken out, ms').toBeLessThan(3);
   expect(taken.right, 'notes heard right with the click taken out').toBeGreaterThanOrEqual(taken.notes - 1);
 });

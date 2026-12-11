@@ -12,15 +12,22 @@ Frames come every 40 ms, which is too coarse to time a strum. So on the frame th
 
 1. It band-passes the last 0.1 s of audio to the pick-attack band, 1.5 to 6 kHz.
 2. It measures the energy in 1 ms blocks.
-3. It finds the step up: the next 10 ms against the 20 ms before.
-4. It takes the strum to begin at the first step nearly as big as the biggest. A louder string later in the strum then doesn't pull the time late.
+3. **The trigger.** It finds the step up: the next 10 ms against the 20 ms before. It takes the first step nearly as big as the biggest. A louder string later in the strum then doesn't pull the time late.
+4. **The picker.** A step that looks 10 ms ahead is already big 10 ms before the attack. So the trigger doesn't give the start: it gives the 10 ms the start is in. In that stretch the picker takes the sample that best splits the audio into two parts, each of one loudness: what came before, and the attack.
 
-On synthesized strums the median error is about 5 ms.
+A single note is placed the same way (`NoteTimer` in `src/today/timing.ts`).
+
+On synthesized sound the median error is under a millisecond, for strums and for single notes, clean or through an amp. A note out of silence is placed within half a millisecond of where it begins.
+
+**Where the method comes from.** Seismology and ultrasonic testing read an arrival time in the same two stages. A short average over a long one (their STA/LTA, the step here) finds the arrival reliably but times it crudely. A picker then pins it. The picker here is the AIC picker in the form Maeda gave it in 1985 (*Zisin* 38, 365–379), which Kurz, Grosse and Reinhardt carried to acoustic emissions and ultrasound in "Strategies for reliable automatic onset time picking of acoustic emissions and of ultrasound signals in concrete" (*Ultrasonics* 43, 2005, 538–546). At each sample k of a stretch n samples long it works out k ln(mean square before) + (n − k) ln(mean square after), and takes the sample where that is least. Its known weakness is a faint arrival in noise, and [a 2024 reassessment](https://doi.org/10.1121/10.0024337) finds that it leans on the stretch it is given. Here the trigger chooses that stretch.
+
+Until December 2026 step 4 was missing, and the first big step was taken as the start. Every note read about 7 ms early, and a note out of silence 9 ms.
 
 Two things to know:
 
 - **The click sounds like a pick.** The metronome's click is in the same band as a pick's attack, so nothing here tells them apart. A click heard back through the speakers is [taken out of the audio first](#taking-the-apps-own-sounds-out-of-whats-heard).
 - **Latency is the browser's estimate.** Expected strum times allow for the audio output and input latency the browser reports. If every strum leans the same way by a similar amount, that estimate may be off for your setup.
+- **An up strum over a ringing chord can be placed a string late.** The trigger takes the first step within 60% of the biggest. When the first string's step is smaller than that, under a chord still ringing, the strum is placed on its next string: 10 to 25 ms late, by how far apart the strings are struck. In the synthesized strums of `src/rhythm/rhythm.test.ts` that is about one strum in eight, in the hard conditions: a noisy room, a quiet mic, a slow strum, and up strums through an amp.
 
 ## Drawing in time with what's heard
 
@@ -95,7 +102,7 @@ Some browsers hand the same audio back a little changed each time a page reads i
 
 | Case | Click left in | Click taken out |
 | --- | --- | --- |
-| Note timing. The click is three times as loud as the pick, and the player is 40 ms behind it. | Median error 24 ms. The timer times the click. | Median error 7 ms |
+| Note timing. The click is three times as loud as the pick, and the player is 40 ms behind it. | Median error 15 ms. The timer times the click. | Median error 0 ms |
 | Rhythm. The click is as loud as the pick's attack, and each strum is 20 to 40 ms behind a click. | Each strum is timed at least 15 ms early | Each strum is timed within 12 ms |
 
 ### What it doesn't do

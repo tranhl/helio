@@ -28,7 +28,7 @@ export function testScale(pattern: ScalePattern) {
           const s = time(planRun(scaleRun(box, pattern), { bpm, perBeat: 2 }), playing);
           rows.push(`${run}: right ${s.right}/${s.notes}, error ${s.medianError} ms, extras ${s.extras} ${s.misses.join('; ')}`);
           expect(s.notes - s.right, `${run}: notes not heard right`).toBeLessThanOrEqual(MISSES[scenario]);
-          expect(s.medianError, `${run}: median timing error, ms`).toBeLessThan(10);
+          expect(s.medianError, `${run}: median timing error, ms`).toBeLessThan(3);
         }
       }
       console.info(rows.join('\n'));

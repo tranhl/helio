@@ -52,6 +52,8 @@ The detection tests are split across several files (`src/common/audio/strings-*.
 
 - Each strum is found once, soft strums over a ringing chord included.
 - A chord ringing out in a noisy room sets none off.
+- A note or a strum out of silence is placed within half a millisecond of where it begins, clean, with crunch and with high gain. Strums are tried with their strings 0, 4, 10 and 25 ms apart.
+- A note over a string still ringing, and an up strum over a ringing chord, are placed within a millisecond of where they begin at the median, and not ahead of it.
 
 **Attempts.**
 
@@ -92,7 +94,7 @@ Strums with simulated fret buzz run alongside clean ones and pick scrapes. Buzzi
 ### Rhythm
 
 - A run is laid out right, and strums are paired with their slots and graded.
-- Synthesized strums are timed to a median error under 8 ms. They cover down strums and up strums over a ringing chord: slow, soft, noisy, on a thin or quiet mic, and electric with crunch or high gain.
+- Synthesized strums are timed to a median error under 2 ms, nine in ten within 12 ms and the worst within 25 ms. They cover down strums and up strums over a ringing chord: slow, soft, noisy, on a thin or quiet mic, and electric with crunch or high gain.
 - A metronome click as loud as the pick's attack, heard back through the speakers, is taken out before it can be taken for a strum or for when one began. Left in, each strum just behind a click is timed to the click.
 - Each bar's chord is judged on its own. A stray note in the last bar of G–D–Em–C flags that bar alone.
 - A saved run gives the same figures the results showed: strums on the beat, clean bars and lean.
@@ -104,9 +106,9 @@ Strums with simulated fret buzz run alongside clean ones and pick scrapes. Buzzi
 
 | What's played | How | What must hold |
 | --- | --- | --- |
-| The spider walk | 60 to 120 bpm, in quarters, eighths and sixteenths. With fingers lifting, with each string ringing on into the next, and through a laptop mic. | Every note but at most one is heard right, within 10 ms of when it was played |
+| The spider walk | 60 to 120 bpm, in quarters, eighths and sixteenths. With fingers lifting, with each string ringing on into the next, and through a laptop mic. | Every note but at most one is heard right, within 3 ms of when it was played |
 | All five scale boxes, in all four patterns | 60 and 100 bpm, the same way | The same, with up to two notes missed when each string rings on |
-| The spider walk across strings: Two strings, Skip a string and Diagonal, each plain, reversed, mirrored and both | 60 to 120 bpm, in eighths and sixteenths. With each note ringing on for 0.3 s, and with the fingers kept down, each note ringing till its string is picked again. | Timed within 10 ms. Each time the run goes down and back, in eighths at most one note, in sixteenths at most three, not heard right. Each time down and back, at most one note heard that wasn't played, two with the fingers kept down. |
+| The spider walk across strings: Two strings, Skip a string and Diagonal, each plain, reversed, mirrored and both | 60 to 120 bpm, in eighths and sixteenths. With each note ringing on for 0.3 s, and with the fingers kept down, each note ringing till its string is picked again. | Timed within 3 ms. Each time the run goes down and back, in eighths at most one note, in sixteenths at most three, not heard right. Each time down and back, at most one note heard that wasn't played, two with the fingers kept down. |
 | The same walks, every other pair of notes a fret up or down, the fingers kept down | 80 bpm in eighths and 120 bpm in sixteenths | No wrong note is heard as the one planned, its octave below ringing included |
 | A click three times as loud as the pick, with the player 40 ms behind it | Heard back through the speakers | The click is taken for the pick when left in, and isn't once the canceller has taken it out |
 
