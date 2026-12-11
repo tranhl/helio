@@ -652,7 +652,7 @@ test("drills: a place the walk plays three times piles its notes whole on the ne
   }
 });
 
-test("drills: the stage's line sets a walk's facts apart, the shape and each way back at its mark, and takes a line of its own over the tempo and the legend when it doesn't fit beside them; a ladder's row has a fact at each corner", async ({
+test("drills: the stage's line sets a walk's facts apart, the shape and each way back at its mark, and has the tempo under it when that doesn't fit beside it, the legend at the top right whatever its length; a ladder's row has a fact at each corner", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -667,17 +667,23 @@ test("drills: the stage's line sets a walk's facts apart, the shape and each way
       const box = (el: Element) => el.getBoundingClientRect();
       const where = document.getElementById('drillsWhere')!;
       const facts = [...where.children].map(box);
-      const [meter, legend, top] = [box(document.getElementById('drillsMeter')!), box(document.getElementById('drillsLegend')!), box(where.parentElement!)];
+      const [meter, legend, top] = [box(document.getElementById('drillsMeter')!), box(document.getElementById('drillsLegend')!), box(document.querySelector('.drills-top')!)];
+      const middle = (rect: DOMRect) => rect.top + rect.height / 2;
       return {
         tallest: Math.max(...facts.map((fact) => fact.height)), // a fact broken over two lines is twice a line tall
-        lines: new Set(facts.map((fact) => Math.round(fact.top + fact.height / 2))).size,
         whereBottom: box(where).bottom,
         factsEnd: Math.max(...facts.map((fact) => fact.right)) - top.left,
-        whereMiddle: box(where).top + box(where).height / 2,
-        meter: { left: meter.left - top.left, top: meter.top, middle: meter.top + meter.height / 2 },
-        legend: { right: top.right - legend.right, top: legend.top },
+        whereMiddle: middle(box(where)),
+        meter: { left: meter.left - top.left, top: meter.top, middle: middle(meter) },
+        legend: { right: top.right - legend.right, top: legend.top - top.top, level: middle(legend) - middle(facts[0]) },
       };
     });
+  /** The legend at the line's top right, its middle level with the line's first fact. */
+  const legendAtTopRight = (top: Awaited<ReturnType<typeof laidOut>>, when: string) => {
+    expect(Math.abs(top.legend.right), `the legend at the end, ${when}`).toBeLessThan(1);
+    expect(Math.abs(top.legend.top), `the legend at the top, ${when}`).toBeLessThan(1);
+    expect(Math.abs(top.legend.level), `the legend level with the line's first fact, ${when}`).toBeLessThan(1);
+  };
 
   // A walk across strings, reversed and mirrored: each fact whole, the shape's and the ways back's at their marks.
   await page.setViewportSize({ width: 1100, height: 900 });
@@ -685,20 +691,19 @@ test("drills: the stage's line sets a walk's facts apart, the shape and each way
   await expect(where.locator('span', { hasText: 'diagonal' }).locator('.shape-mark'), "the shape's drawing before its name").toBeVisible();
   for (const way of ['reversed', 'mirrored']) await expect(where.locator('span', { hasText: way }).locator('svg'), `the icon before ${way}`).toBeVisible();
 
-  // Too long to fit beside the tempo: a line of its own, the tempo and notes under its start, the legend under its end.
+  // Too long to fit beside the tempo: the tempo and notes under its start, the legend still at the top right.
   let top = await laidOut();
   expect(top.tallest, 'each fact on one line').toBeLessThan(24);
-  expect(top.lines, 'the facts on one line').toBe(1);
   expect(top.meter.top, 'the tempo and notes under the line').toBeGreaterThanOrEqual(top.whereBottom);
-  expect(top.legend.top, 'the legend under the line').toBeGreaterThanOrEqual(top.whereBottom);
   expect(top.meter.left, 'the tempo at the start').toBeLessThan(1);
-  expect(top.legend.right, 'the legend at the end').toBeLessThan(1);
+  legendAtTopRight(top, 'beside a long line');
 
-  // On a small phone the facts take the lines they need, none of them broken.
+  // On a small phone the facts take the lines they need, none of them broken, beside the legend.
   await page.setViewportSize({ width: 320, height: 568 });
   top = await laidOut();
   expect(top.tallest, 'each fact on one line, on a small phone').toBeLessThan(24);
   expect(top.meter.top, 'the tempo and notes under the facts').toBeGreaterThanOrEqual(top.whereBottom);
+  legendAtTopRight(top, 'on a small phone');
 
   // The row of the ladder picked: the order over the fret at the left, the tempo over the note value at the right.
   await page.setViewportSize({ width: 1100, height: 900 });
@@ -726,7 +731,7 @@ test("drills: the stage's line sets a walk's facts apart, the shape and each way
   top = await laidOut();
   expect(Math.abs(top.meter.middle - top.whereMiddle), 'the tempo level with the walk').toBeLessThan(8);
   expect(top.meter.left, 'the tempo after the walk').toBeGreaterThan(top.factsEnd);
-  expect(top.legend.right, 'the legend at the end').toBeLessThan(1);
+  legendAtTopRight(top, 'beside the plain walk');
 });
 
 test('drills: the Legend on the neck’s card opens what its notes and colours mean, and a click elsewhere closes it', async ({ page }) => {

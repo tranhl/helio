@@ -398,7 +398,7 @@ The spider walk on its own, with the click, for as long as you like. `#drills` o
 
 The view is laid out as the Chords view is. The stage holds the walk on the neck, with **Start**. Under it is the pattern, then the other settings, then how the run went. Beside them is the tempo ladder, which is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
 
-The line over the neck names the walk: its finger order, then its shape and what changes on the way back, where they aren't the plain walk's, then the fret it's walked from. The shape has its small drawing before it, and **Reverse** and **Mirror** have their icons, as they do under **Your ladders**. Beside the line are the tempo, the note value and how many notes the run has, and **Legend**. A walk whose line doesn't fit beside them has the line to itself, and they go under it. On a phone on its side the tempo and notes sit under **Start** instead, so a long name leaves the neck its room.
+The line over the neck names the walk: its finger order, then its shape and what changes on the way back, where they aren't the plain walk's, then the fret it's walked from. The shape has its small drawing before it, and **Reverse** and **Mirror** have their icons, as they do under **Your ladders**. Beside the line are the tempo, the note value and how many notes the run has, and **Legend**, at the stage's top right. A walk whose line doesn't fit beside the tempo has the tempo, the note value and the note count under it. On a phone on its side the tempo and notes sit under **Start** instead, so a long name leaves the neck its room.
 
 ### Advanced: a pattern of your own
 

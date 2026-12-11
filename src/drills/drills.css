@@ -9,13 +9,14 @@
   overflow: hidden;
 }
 
+/* The stage's line, and the legend at its top right whatever the line's length (--key: the legend's height, a button's). */
 .drills-top {
+  --key: 32px;
   width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  min-height: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 700;
@@ -24,24 +25,29 @@
   font-variant-numeric: tabular-nums;
 }
 
+@media (pointer: coarse) {
+  .drills-top {
+    --key: 44px;
+  }
+}
+
 /*
- * Where the run is, at the left; what it's played in and the legend, at the right. A walk whose
- * facts don't fit beside those has the line to itself, and they go under it, one at each end:
- * the facts take a line's spare room (so the rest keep to the right) until the rest have a line
- * of their own, which they then span. On a phone that's every walk, and on a small one the
- * tempo and notes take two lines beside the legend.
+ * Where the run is, at the left; what it's played in, beside the legend. A walk whose facts don't
+ * fit beside that has the line to itself, and the tempo and notes go under its start: the facts
+ * take a line's spare room (so the rest keep to the right) until the rest have a line of their own.
+ * The first line of them is level with the legend's middle, however many follow it.
  */
+.drills-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-top: calc((var(--key) - 1lh) / 2);
+}
+
 #drillsWhere {
   flex: 9999 1 auto;
   row-gap: 4px;
-}
-
-.drills-how {
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
 }
 
 /* The stage's heading in the text's colour, as the order after it is: together, the walk's name. */
@@ -151,7 +157,7 @@
   }
 
   .drills-top,
-  .drills-how {
+  .drills-line {
     display: contents;
   }
 

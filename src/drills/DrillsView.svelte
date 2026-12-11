@@ -76,20 +76,20 @@
   <div class="main-col">
     <section class="card drills-stage" class:running id="drillsStage" aria-label="Spider walk" bind:this={stage}>
       <div class="drills-top">
-        <!-- The walk's facts each start at something that marks them: the order and the fret's number in the text's colour, the shape and each way back at the mark they have in a ladder's row. -->
-        <span class="facts" id="drillsWhere"
-          ><strong>{where.head}</strong
-          >{#if where.walk}{' '}<b>{spaced(pattern.order)}</b
-            >{#if !onOneString(pattern.strings)}{' '}<span>{@render shapeMark(pattern.strings)}{shapeName(pattern.strings)?.toLowerCase() ?? 'custom shape'}</span
-              >{/if}{#each waysBack(pattern) as { icon, name } (icon)}{' '}<span><Icon name={icon} />{name.toLowerCase()}</span>{/each}{' '}<span
-              >from fret <b>{drills.picks.fret}</b></span
-            >{:else if where.note}{' '}<span>{where.note}</span>{/if}</span
-        >
-        <div class="drills-how">
+        <div class="drills-line">
+          <!-- The walk's facts each start at something that marks them: the order and the fret's number in the text's colour, the shape and each way back at the mark they have in a ladder's row. -->
+          <span class="facts" id="drillsWhere"
+            ><strong>{where.head}</strong
+        <RunKey id="drillsLegend" neck across={!onOneString(pattern.strings)} />
+            >{#if where.walk}{' '}<b>{spaced(pattern.order)}</b
+              >{#if !onOneString(pattern.strings)}{' '}<span>{@render shapeMark(pattern.strings)}{shapeName(pattern.strings)?.toLowerCase() ?? 'custom shape'}</span
+                >{/if}{#each waysBack(pattern) as { icon, name } (icon)}{' '}<span><Icon name={icon} />{name.toLowerCase()}</span>{/each}{' '}<span
+                >from fret <b>{drills.picks.fret}</b></span
+              >{:else if where.note}{' '}<span>{where.note}</span>{/if}</span
+          >
           <span class="facts" id="drillsMeter"
             ><span><b>{bpm}</b> bpm</span> <span><b>{drills.picks.notes}</b></span> <span><b>{run.notes.length}</b> notes</span></span
           >
-          <RunKey id="drillsLegend" neck across={!onOneString(pattern.strings)} />
         </div>
       </div>
       <WalkNeck {runner} plan={run} {fingers} preview={drills.preview} id="drillsNeck" />
