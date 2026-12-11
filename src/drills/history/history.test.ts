@@ -1,0 +1,168 @@
+// @vitest-environment happy-dom
+import { assert, expect, test } from 'vitest';
+import { judgeRun, SPIDER_FRET, START_BPM } from '../../today/plan.ts';
+import { gradeNote, planRun } from '../../today/timing.ts';
+import { MAX_RUNS, addRun, clearRuns, historyTotals, loadRuns, runGrades, runRecord, runSummary, sanitizeRun } from './history.ts';
+import type { FinishedRun, NoteResult } from '../../today/timing.types.ts';
+import type { DrillRecord } from './history.types.ts';
+
+const KEY = 'helio:drill-runs:v1';
+
+/** Runs `fn` against empty storage, then puts back whatever was there. */
+async function withCleanStorage(fn: () => void | Promise<void>) {
+  const saved = localStorage.getItem(KEY);
+  try {
+    localStorage.removeItem(KEY);
+    await fn();
+  } finally {
+    if (saved === null) localStorage.removeItem(KEY);
+    else localStorage.setItem(KEY, saved);
+  }
+}
+
+const STARTED = 1_700_000_000_000;
+/** Five notes up the A string from fret 5, in eighths at 120 bpm: a note every 0.25 s. */
+const PLAN = planRun([5, 6, 7, 8, 7].map((fret) => ({ string: 1, fret })), { bpm: 120, perBeat: 2 });
+
+/** The notes of PLAN heard as `played` has them: seconds from each note's time (+ late), null for one not heard; a pitch a semitone up where `wrong`. */
+const heardAs = (played: (number | null)[], wrong: number[] = []): NoteResult[] =>
+  PLAN.notes.map((note, i) => {
+    const offset = played[i];
+    return { note, heard: offset === null ? null : { at: note.at + offset, midi: note.midi + (wrong.includes(i) ? 1 : 0), lag: 0.1 } };
+  });
+
+/** A note 16 ms late, one 47 ms early, one 94 ms late, a wrong note 16 ms late, and one not heard (offsets exact in binary). */
+const MIXED = heardAs([1 / 64, -3 / 64, 6 / 64, 1 / 64, null], [3]);
+
+const finished = (results: NoteResult[], extras = 0): FinishedRun => ({
+  started: STARTED,
+  plan: PLAN,
+  results,
+  extras: Array.from({ length: extras }, (_, i) => ({ at: 2 + i, midi: 50, lag: 0.1 })),
+});
+
+const walk = { kind: 'spider', pattern: { order: '1324', strings: [0, 1, 0, 1], reverse: true, mirror: false }, fret: 7, notes: 'eighths' } as const;
+
+/** A saved run of ten notes, each `offset` from its time. */
+const sampleRun = (overrides: Partial<DrillRecord> = {}, offset: number | null = 0): DrillRecord => ({
+  started: STARTED,
+  seconds: 11,
+  pattern: '1324',
+  fret: SPIDER_FRET,
+  notes: 'eighths',
+  bpm: 100,
+  ladder: true,
+  today: false,
+  offsets: Array(10).fill(offset),
+  wrong: [],
+  extras: 0,
+  ...overrides,
+});
+
+test('a walk is saved as what was played and what was measured: each note’s offset, and the ones at the wrong pitch', () => {
+  expect(runRecord(finished(MIXED, 2), { ...walk, ladder: false, today: true })).toEqual({
+    started: STARTED,
+    seconds: 1.25,
+    pattern: '1324.0101r',
+    fret: 7,
+    notes: 'eighths',
+    bpm: 120,
+    ladder: false,
+    today: true,
+    offsets: [1 / 64, -3 / 64, 6 / 64, 1 / 64, null],
+    wrong: [3],
+    extras: 2,
+  });
+});
+
+test('a saved run gives back the grades and the verdict the stage showed', () => {
+  const nine = (last: number | null, wrong: number[] = []) => heardAs([0.01, 0.02, -0.01, 0, 0.02, -0.02, 0.01, 0, 0.01, last], wrong);
+  const runs = {
+    mixed: MIXED,
+    'clean, one late': nine(0.08),
+    'clean, one not heard': nine(null),
+    'not clean, one late and one wrong': nine(0.08, [0]),
+    'none heard': heardAs([null, null, null, null, null]),
+  };
+  for (const [name, results] of Object.entries(runs)) {
+    const saved = sanitizeRun(JSON.parse(JSON.stringify(runRecord(finished(results), { ...walk, ladder: true, today: false }))));
+    assert(saved, `${name}: reads back`);
+    expect(runGrades(saved), `${name}: each note's grade`).toEqual(results.map(gradeNote));
+    expect({ ...runSummary(saved), step: null }, `${name}: the verdict, before any step of the ladder`).toEqual(judgeRun(results));
+  }
+
+  // As the requirement has them: within 30 ms, within 60, late, the wrong note, not heard; two in five isn't clean.
+  expect(runGrades(runRecord(finished(MIXED), { ...walk, ladder: true, today: false }))).toEqual(['tight', 'close', 'late', 'wrong', 'missed']);
+  expect(runSummary(runRecord(finished(MIXED), { ...walk, ladder: true, today: false }))).toEqual({ notes: 5, good: 2, clean: false });
+  expect(runSummary(sampleRun({ offsets: [...Array(9).fill(0), 0.08] }))).toEqual({ notes: 10, good: 9, clean: true });
+});
+
+test('runs are cleaned up when read back', () => {
+  expect(sanitizeRun(null)).toEqual(null);
+  expect(sanitizeRun('a run')).toEqual(null);
+  expect(sanitizeRun(sampleRun({ offsets: [] })), 'no notes').toEqual(null);
+  expect(sanitizeRun({ ...sampleRun(), offsets: 0.01 }), 'offsets not a list').toEqual(null);
+  for (const pattern of ['1123', '1234.0000', '1234.1212', 'spider', 1234, undefined]) expect(sanitizeRun({ ...sampleRun(), pattern }), `pattern ${pattern}`).toEqual(null);
+  expect(sanitizeRun({ ...sampleRun(), notes: 'halves' }), 'a note value there isn’t').toEqual(null);
+
+  const run = sanitizeRun({
+    ...sampleRun(),
+    started: 'yesterday',
+    seconds: -4,
+    pattern: '2413.0102rm',
+    fret: 'high',
+    bpm: 'fast',
+    ladder: 'yes',
+    today: 0,
+    offsets: [0.01, 'x', null, {}, -0.2],
+    wrong: [1, 1.5, -1, 5, 'x', 4],
+    extras: null,
+    note: 'not kept',
+  });
+  assert(run, 'a run with bad fields is still a run');
+  expect(run).toEqual({
+    started: 0,
+    seconds: 0,
+    pattern: '2413.0102rm',
+    fret: SPIDER_FRET,
+    notes: 'eighths',
+    bpm: START_BPM,
+    ladder: true,
+    today: false,
+    offsets: [0.01, null, null, null, -0.2],
+    wrong: [1, 4],
+    extras: 0,
+  });
+});
+
+test('runs are saved in this browser, the newest kept up to the cap', async () => {
+  await withCleanStorage(() => {
+    expect(loadRuns()).toEqual([]);
+    let runs = addRun([], sampleRun());
+    runs = addRun(runs, sampleRun({ today: true, started: STARTED + 1 }));
+    expect(loadRuns(), 'reloads what was saved').toEqual(runs);
+
+    localStorage.setItem(KEY, JSON.stringify([sampleRun(), { pattern: 'nope', notes: 'eighths', offsets: [0] }, sampleRun({ started: 5 })]));
+    expect(loadRuns().map((r) => r.started), 'a stored run that isn’t one is dropped').toEqual([STARTED, 5]);
+    localStorage.setItem(KEY, '{not json');
+    expect(loadRuns(), 'corrupt storage reads as empty').toEqual([]);
+
+    runs = [];
+    for (let i = 0; i < MAX_RUNS + 5; i++) runs = addRun(runs, sampleRun({ started: i }));
+    expect(runs.length).toEqual(MAX_RUNS);
+    expect(loadRuns().map((r) => r.started)).toEqual(runs.map((r) => r.started));
+    expect([runs[0].started, runs[MAX_RUNS - 1].started], 'oldest dropped first').toEqual([5, MAX_RUNS + 4]);
+
+    clearRuns();
+    expect(loadRuns()).toEqual([]);
+  });
+});
+
+test('totals: every run’s time, and the notes right and in time and the clean runs over the last 10 runs', () => {
+  expect(historyTotals([])).toEqual({ runs: 0, seconds: 0, good: null, clean: null });
+  // Two old runs with nothing heard, then ten: eight with every note in time, two with half their notes not heard.
+  const old = [sampleRun({}, null), sampleRun({}, null)];
+  const half = sampleRun({ seconds: 4, offsets: [0, 0, 0, 0, 0, null, null, null, null, null] });
+  const recent = [...Array.from({ length: 8 }, () => sampleRun()), half, half];
+  expect(historyTotals([...old, ...recent])).toEqual({ runs: 12, seconds: 10 * 11 + 2 * 4, good: (8 * 10 + 2 * 5) / (10 * 10), clean: 8 / 10 });
+});

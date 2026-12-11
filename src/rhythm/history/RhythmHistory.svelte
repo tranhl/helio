@@ -49,7 +49,7 @@
   const dotTitle = (bar: number, chordId: string, offset: number | null) => `Bar ${bar + 1}, ${chordOf(chordId).name}, ${strumTitle(offset)}`;
 
   function clearRuns() {
-    const ok = window.confirm('Delete all saved Rhythm runs from this browser? Your Chords history and your settings are kept. This can’t be undone.');
+    const ok = window.confirm('Delete all saved Rhythm runs from this browser? Your Chords history, your Drills runs and your settings are kept. This can’t be undone.');
     if (ok) rhythmHistory.clear();
   }
 </script>

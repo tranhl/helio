@@ -10,7 +10,7 @@ import { BOX_NUMBERS } from '../learn/scale/scale.ts';
 import { patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern, SIMPLE_ORDERS } from './exercises.ts';
 import type { Block, BlockStatus, DayPlan, DayRecord, ExerciseKind, Ladder, Learned, Length, NoteValue, Rung, RunVerdict, TimedExercise } from './today.types.ts';
 import type { DayKey } from './log/log.types.ts';
-import type { NoteResult } from './timing.types.ts';
+import type { NoteGrade, NoteResult } from './timing.types.ts';
 
 export const LENGTHS: Length[] = [10, 20, 30];
 
@@ -124,13 +124,23 @@ export function climb(rung: Rung, clean: boolean): Rung {
   return { bpm: Math.min(MAX_BPM, rung.bpm + BPM_STEP), clean: 0 };
 }
 
-/** The notes of a run played right and within 60 ms of the click. */
-export const goodNotes = (results: NoteResult[]) => results.filter((r) => ['tight', 'close'].includes(gradeNote(r))).length;
+/**
+ * How a run went, from its notes' grades (see gradeNote): its notes, those played right and
+ * within 60 ms of the click, and whether that's CLEAN_SHARE of them, which makes it clean. A run
+ * as it's played (judgeRun) and as it's saved (see runSummary) are both judged by this.
+ */
+export function judgeGrades(grades: NoteGrade[]): Omit<RunVerdict, 'step'> {
+  const good = grades.filter((grade) => grade === 'tight' || grade === 'close').length;
+  return { notes: grades.length, good, clean: grades.length > 0 && good >= CLEAN_SHARE * grades.length };
+}
 
-export const isClean = (results: NoteResult[]) => results.length > 0 && goodNotes(results) >= CLEAN_SHARE * results.length;
+/** The notes of a run played right and within 60 ms of the click. */
+export const goodNotes = (results: NoteResult[]) => judgeGrades(results.map(gradeNote)).good;
+
+export const isClean = (results: NoteResult[]) => judgeGrades(results.map(gradeNote)).clean;
 
 /** How a run went, before any step of the ladder. */
-export const judgeRun = (results: NoteResult[]): RunVerdict => ({ notes: results.length, good: goodNotes(results), clean: isClean(results), step: null });
+export const judgeRun = (results: NoteResult[]): RunVerdict => ({ ...judgeGrades(results.map(gradeNote)), step: null });
 
 /** A tempo set by hand, kept to the ladder's range. */
 export const clampBpm = (bpm: number) => Math.max(MIN_BPM, Math.min(MAX_BPM, bpm));

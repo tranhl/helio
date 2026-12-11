@@ -23,7 +23,7 @@ class History {
     saveCards(this.cards);
   }
 
-  /** Deletes every saved Chords run and card (the settings and the Rhythm runs are kept). */
+  /** Deletes every saved Chords run and card (the settings, the Rhythm runs and the Drills runs are kept). */
   clear() {
     clearHistory();
     this.runs = [];

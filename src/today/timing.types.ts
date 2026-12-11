@@ -73,8 +73,10 @@ export interface TimerOptions {
   a4?: number;
 }
 
-/** A run played to its end: what was planned, each note and what was heard for it, and the notes heard besides. */
+/** A run played to its end: when it was started, what was planned, each note and what was heard for it, and the notes heard besides. */
 export interface FinishedRun {
+  /** ms since epoch */
+  started: number;
   plan: TimingPlan;
   results: NoteResult[];
   extras: HeardNote[];

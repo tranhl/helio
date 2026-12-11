@@ -12,6 +12,7 @@ metadata:
 **How to apply:**
 
 - On the Drills stage the line and the Legend are two columns of a grid (`.drills-top` in `drills.css`), and the line's first row is centred on the Legend. `e2e/drills.spec.ts` checks the Legend's place beside a long line, the plain walk's and on a small phone.
+- Drills' History card follows the same reading: its Legend is a sibling of `.card-actions`, not inside it, so it stays on the heading's line on a phone while **Export** and **Clear** wrap under it.
 - Chords' and Rhythm's History cards keep their Legend inside `.card-actions`, beside **Export**. At 390 px and under, that whole row wraps under the heading (measured 2026-12-11). This was left as it is: the user hasn't said whether those two should match.
 
 See also [[no-interpunct-formatting]] for the line itself.

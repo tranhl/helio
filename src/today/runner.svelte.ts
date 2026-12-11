@@ -24,6 +24,8 @@ import type { FinishedRun, NoteResult, TimingPlan } from './timing.types.ts';
 const LEAD_IN = 0.3; // seconds from Start to the first count-in click
 
 interface Run {
+  /** When it was started, ms since epoch. */
+  started: number;
   plan: TimingPlan;
   t0: number;
   latency: number;
@@ -79,7 +81,7 @@ export class NoteRunner {
     this.#metronome.schedule(clicks, settings.volume);
     const latency = outputLatency + mic.inputLatency;
     const timer = new NoteTimer(plan, ctx.sampleRate, { threshold: ONSET_THRESHOLD[settings.tone], gateDb: settings.gateDb, a4: settings.a4 });
-    this.#run = { plan, t0, latency, timer, stopDrawing: eachFrame(this.#draw) };
+    this.#run = { started: Date.now(), plan, t0, latency, timer, stopDrawing: eachFrame(this.#draw) };
     this.results = matchNotes(plan, []).results;
     this.downbeat = performance.now() + (t0 + latency - ctx.currentTime) * 1000;
     this.running = true;
@@ -116,7 +118,7 @@ export class NoteRunner {
     const { results, extras } = matchNotes(run.plan, run.timer.heard);
     this.#close();
     this.results = results;
-    this.#onFinish({ plan: run.plan, results, extras });
+    this.#onFinish({ started: run.started, plan: run.plan, results, extras });
   }
 
   #close() {

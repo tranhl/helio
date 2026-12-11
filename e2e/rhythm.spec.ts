@@ -156,7 +156,7 @@ test('rhythm: History exports everything kept, and Clear deletes only the Rhythm
   await expect(page.locator('#rhythmHistoryBody')).toBeHidden();
   await expect(page.locator('#rhythmHistoryActions')).toBeHidden();
   expect(asked).toContain('Delete all saved Rhythm runs');
-  expect(asked).toContain('Your Chords history and your settings are kept');
+  expect(asked).toContain('Your Chords history, your Drills runs and your settings are kept');
 
   await page.reload();
   await expect(page.locator('#rhythmHistoryEmpty')).toBeVisible();

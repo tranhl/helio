@@ -592,6 +592,70 @@
   color: var(--muted);
 }
 
+/*
+ * The History card (history/DrillHistory.svelte): the Chords view's runs table (see history.css).
+ * In its head the Legend keeps to the heading's line, at the right: Export and Clear follow it
+ * there, or go under it when the line has no room for them.
+ */
+.drills-history .card-head {
+  justify-content: flex-end;
+  gap: 8px 6px;
+}
+
+.drills-history .card-head h2 {
+  margin-right: auto;
+}
+
+.drills-history .card-actions {
+  margin-left: 0;
+}
+
+/* A walk too long for its column puts its fret under it: the run's other figures stay level with its first line. */
+.drills-history .run-figures td {
+  vertical-align: baseline;
+}
+
+/*
+ * A run's walk as a ladder's row marks it; under it a tick for each note, a walk's forty-odd
+ * packed close, coloured as the stage colours its notes (see today.css, and the legend's swatches
+ * in common/key.css); then its remarks, which wrap as one.
+ */
+.run-walk .way-mark .icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+}
+
+.drill-strip {
+  gap: 2px;
+}
+
+.drill-strip li.tight {
+  background: var(--good);
+}
+
+.drill-strip li.close {
+  background: var(--info);
+}
+
+.drill-strip li:is(.early, .late) {
+  background: var(--accent);
+}
+
+.drill-strip li.missed {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--bad);
+}
+
+/* The clean run's check, before the word, as big as the strip's ticks. */
+.drills-history .run-line .check {
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  vertical-align: -2px;
+  color: var(--good);
+}
+
 /* A touch screen: the editor's squares a fingertip each way. */
 @media (pointer: coarse) {
   .drills-preview {

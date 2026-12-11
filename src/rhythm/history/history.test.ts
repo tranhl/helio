@@ -7,6 +7,7 @@ import { exportData } from '../../trainer/history/history.ts';
 import { MAX_RUNS, addRun, clearRuns, historyTotals, loadRuns, runRecord, runSummary, sanitizeRun } from './history.ts';
 import type { BarVerdict, MatchedStrum, RunResult } from '../rhythm.types.ts';
 import type { RhythmRecord } from './history.types.ts';
+import type { DrillRecord } from '../../drills/history/history.types.ts';
 
 const KEY = 'helio:rhythm:v1';
 
@@ -157,9 +158,14 @@ test('totals: every run’s time, and strums on the beat and clean bars over the
   expect(historyTotals([...old, ...recent])).toEqual({ runs: 12, seconds: 10 * 8 + 2 * 4, onBeat: (8 * 16) / (10 * 16), clean: (8 * 4 + 2) / (10 * 4) });
 });
 
-test('the export holds the Rhythm runs beside the Chords history and the settings', () => {
+test('the export holds the Rhythm and Drills runs beside the Chords history and the settings', () => {
   const runs = [sampleRun(), sampleRun({ complete: false })];
-  const data = exportData(DEFAULTS, [], {}, runs);
-  expect(data).toMatchObject({ app: 'helio', settings: DEFAULTS, runs: [], cards: {}, rhythm: runs });
-  expect(JSON.parse(JSON.stringify(data)).rhythm, 'as written to the file').toEqual(runs);
+  const drills: DrillRecord[] = [
+    { started: STARTED, seconds: 11, pattern: '1324.0101r', fret: 7, notes: 'eighths', bpm: 96, ladder: false, today: true, offsets: [0.01, null, -0.04], wrong: [2], extras: 1 },
+  ];
+  const data = exportData(DEFAULTS, [], {}, runs, drills);
+  expect(data).toMatchObject({ app: 'helio', settings: DEFAULTS, runs: [], cards: {}, rhythm: runs, drills });
+  const written = JSON.parse(JSON.stringify(data));
+  expect(written.rhythm, 'as written to the file').toEqual(runs);
+  expect(written.drills, 'as written to the file').toEqual(drills);
 });

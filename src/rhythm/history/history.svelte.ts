@@ -10,7 +10,7 @@ class RhythmHistory {
     this.runs = addRun(this.runs, run);
   }
 
-  /** Deletes every saved Rhythm run (the Chords history and the settings are kept). */
+  /** Deletes every saved Rhythm run (the Chords history, the Drills runs and the settings are kept). */
   clear() {
     clearRuns();
     this.runs = [];

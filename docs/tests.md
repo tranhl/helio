@@ -96,7 +96,7 @@ Strums with simulated fret buzz run alongside clean ones and pick scrapes. Buzzi
 - A metronome click as loud as the pick's attack, heard back through the speakers, is taken out before it can be taken for a strum or for when one began. Left in, each strum just behind a click is timed to the click.
 - Each bar's chord is judged on its own. A stray note in the last bar of G–D–Em–C flags that bar alone.
 - A saved run gives the same figures the results showed: strums on the beat, clean bars and lean.
-- Saved runs are read back safely, the newest 200 are kept, the totals cover the last 10 runs, and the export includes them.
+- Saved runs are read back safely, the newest 200 are kept, the totals cover the last 10 runs, and the export includes them, beside the Drills runs.
 
 ### Note timing
 
@@ -225,6 +225,12 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - Drills' picks are read back safely, those saved before the pattern editor included.
 - Drills lists each ladder climbed, read back from its key, and the one picked: by finger order, then shape, then the way back, then fret, then note value. It tags the plain walk's from fret 5 in eighths, the ones Today climbs.
 
+**Drills history.**
+
+- A walk is saved as what was played and measured: its pattern's code, fret, note value and tempo, on the ladder or off it, in Today or not, each note's offset, and the notes at the wrong pitch.
+- Saved and read back, a run gives each note the grade the stage gave it, and the same notes right and in time and clean verdict: a mixed run, two clean ones with a note late or not heard, one with a wrong note, and one with nothing heard.
+- Saved runs are read back safely: a pattern that doesn't read, a note value there isn't, or no notes, and it isn't a run. The newest 200 are kept, and the totals cover the last 10 runs.
+
 **The streak and the practice log.**
 
 - The streak counts any practice, forgives a day off between two, ends on two in a row, and doesn't miss today until it's over.
@@ -299,7 +305,7 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 ### Today (`today.spec.ts`)
 
 - The Drills block opens Drills on the day's spider walk in eighths, plain, though Drills was left on a pattern of its own. The walk is drawn on the neck, with its first two strings standing out, the first group's four frets on the low E shaded, and the notes it comes back to piled behind.
-- Played clean, the walk climbs the tempo ladder and adds to the grid.
+- Played clean, the walk climbs the tempo ladder and adds to the grid. Drills' History keeps it, said to be played *in Today*.
 - The Chords block is played in its own view, with the bar there, and is done by a Chords run.
 - The day is kept across a reload.
 - A block skipped can be taken back.
@@ -327,12 +333,13 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 - **Custom…** empties the dots, and the order tapped on them is played once whole, kept in the list, and kept across a reload. Picking from the list stops an order being entered. The list opens and moves from the keyboard. A saved order's **X** removes it, and the walk played in it goes back to 1 2 3 4.
 - The way back is **Reverse** and **Mirror**, a word each, and the editor holds no sentences. On one string **Mirror** is off and can't be turned on. Across strings, the four ways make four walks. A mirrored walk taken back to one string is kept as the reversed walk it plays.
 - Reversed, two strings across, played clean, climbs a ladder of its own. It's listed beside Today's, with its shape and the Reverse switch's icon. Picking a row sets the whole pattern, fret and note value.
+- A walk played to the end shows in History, which said *No runs yet.* before. Its row has the walk with its shape's drawing and the Reverse icon, the note value, the tempo, and the notes right and in time the stage and **This run** gave. Its strip has a tick for each note, those right and in time coloured so, and it says *clean*. **Legend** says what the ticks' colours mean and what makes a run clean, and sits on the card's heading line at the right, on a desktop and on a small phone, where **Export** and **Clear** go under it. The run is kept across a reload. **Clear**, once accepted, brings back *No runs yet.* and leaves the ladder's rung as it was.
 
 ### Phones and tablets (`mobile.spec.ts`)
 
 On a touch screen 320, 390 and 768 px wide, and on a phone on its side:
 
-- No view scrolls sideways: Today, Drills, Chords, Rhythm, both Learn paths, a lesson and the tuner.
+- No view scrolls sideways: Today, Drills, Chords, Rhythm, both Learn paths, a lesson and the tuner. Drills has eight runs in its History, each as wide as a row gets.
 - The view menu, tuner and Settings buttons are on screen, and at least 44 px each way.
 - The open view menu is on screen. So is Settings, and its content doesn't scroll sideways.
 - With the last setting brought into view, **Close** is still on screen: only the content of Settings scrolls.

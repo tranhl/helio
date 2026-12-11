@@ -106,7 +106,7 @@
   };
 
   function clearHistory() {
-    const ok = window.confirm('Delete all saved Chords runs and chord progress from this browser? Your settings and your Rhythm runs are kept. This can’t be undone.');
+    const ok = window.confirm('Delete all saved Chords runs and chord progress from this browser? Your settings, your Rhythm runs and your Drills runs are kept. This can’t be undone.');
     if (ok) history.clear();
   }
 </script>

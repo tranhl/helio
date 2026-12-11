@@ -3,18 +3,20 @@
   the legend for the neck at its top right; under it the pattern, in a card of its own (Basic or
   Advanced: a finger order, or the whole pattern in the editor; and Preview, which steps the
   stage's neck through the pattern's notes), then what it's played in (the
-  fret, the note value and the tempo), and how the run is going; beside them, the tempo ladder:
+  fret, the note value and the tempo), how the run is going, and the runs played before (see
+  history/DrillHistory.svelte); beside them, the tempo ladder:
   on or off, drawn as the rung you're on between the one above and the one below, and the ladders
   climbed (see drills.svelte.ts).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import { BPM_STEP, CLEAN_TO_CLIMB, goodNotes, ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES } from '../today/plan.ts';
-  import { ladderRows, MAX_DRILL_FRET, MIN_DRILL_FRET } from './drills.ts';
+  import { ladderRows, MAX_DRILL_FRET, MIN_DRILL_FRET, waysBack } from './drills.ts';
   import { drills } from './drills.svelte.ts';
   import { ladder } from '../today/ladder.svelte.ts';
   import { navigation } from '../app/navigation.svelte.ts';
-  import { FINGERS, isSimple, onOneString, shapeName, simplePattern, SIMPLE_ORDERS, spiderFingers } from '../today/exercises.ts';
+  import { isSimple, onOneString, shapeName, simplePattern, SIMPLE_ORDERS, spiderFingers } from '../today/exercises.ts';
+  import DrillHistory from './history/DrillHistory.svelte';
   import Dropdown from '../common/Dropdown.svelte';
   import Icon from '../common/Icon.svelte';
   import Legend from '../common/Legend.svelte';
@@ -22,10 +24,11 @@
   import RunKey from '../today/RunKey.svelte';
   import RunSay from '../today/RunSay.svelte';
   import Segmented from '../common/Segmented.svelte';
+  import ShapeMark from './ShapeMark.svelte';
   import StartIcon from '../common/StartIcon.svelte';
   import WalkNeck from '../today/WalkNeck.svelte';
   import { showWhole } from '../common/in-view.ts';
-  import type { FingerOrder, SpiderPattern, SpiderShape } from '../today/today.types.ts';
+  import type { FingerOrder } from '../today/today.types.ts';
 
   const runner = drills.runner;
   const run = $derived(drills.run);
@@ -39,12 +42,6 @@
   const previewing = $derived(drills.preview !== null);
   const spaced = (order: FingerOrder) => [...order].join(' ');
   const rows = $derived(ladderRows(ladder.rungs, drills.exercise));
-
-  /** What changes on a walk's way back, as the stage's line and a ladder's row mark it: each with the icon its switch has in the pattern editor. */
-  const waysBack = ({ reverse, mirror }: SpiderPattern) => [
-    ...(reverse ? [{ icon: 'reverse', name: 'Reversed', title: 'Reversed on the way back up' } as const] : []),
-    ...(mirror ? [{ icon: 'mirror', name: 'Mirrored', title: 'Mirrored on the way back up' } as const] : []),
-  ];
 
   /**
    * Where the stage is: a heading and, under a preview, the note it's at. Between runs the heading
@@ -65,13 +62,6 @@
   });
 </script>
 
-<!-- A walk's shape, drawn small: a dot for each finger (a column each) on its string (a row each, the lowest at the bottom). -->
-{#snippet shapeMark(strings: SpiderShape)}
-  <span class="shape-mark" aria-hidden="true"
-    >{#each [3, 2, 1, 0] as string (string)}{#each FINGERS as finger (finger)}<span class:on={strings[finger - 1] === string}></span>{/each}{/each}</span
-  >
-{/snippet}
-
 <main class="layout drills-view" id="drillsView" aria-label="Drills" hidden={navigation.view !== 'drills'}>
   <div class="main-col">
     <section class="card drills-stage" class:running id="drillsStage" aria-label="Spider walk" bind:this={stage}>
@@ -80,9 +70,8 @@
           <!-- The walk's facts each start at something that marks them: the order and the fret's number in the text's colour, the shape and each way back at the mark they have in a ladder's row. -->
           <span class="facts" id="drillsWhere"
             ><strong>{where.head}</strong
-        <RunKey id="drillsLegend" neck across={!onOneString(pattern.strings)} />
             >{#if where.walk}{' '}<b>{spaced(pattern.order)}</b
-              >{#if !onOneString(pattern.strings)}{' '}<span>{@render shapeMark(pattern.strings)}{shapeName(pattern.strings)?.toLowerCase() ?? 'custom shape'}</span
+              >{#if !onOneString(pattern.strings)}{' '}<span><ShapeMark strings={pattern.strings} />{shapeName(pattern.strings)?.toLowerCase() ?? 'custom shape'}</span
                 >{/if}{#each waysBack(pattern) as { icon, name } (icon)}{' '}<span><Icon name={icon} />{name.toLowerCase()}</span>{/each}{' '}<span
                 >from fret <b>{drills.picks.fret}</b></span
               >{:else if where.note}{' '}<span>{where.note}</span>{/if}</span
@@ -91,6 +80,7 @@
             ><span><b>{bpm}</b> bpm</span> <span><b>{drills.picks.notes}</b></span> <span><b>{run.notes.length}</b> notes</span></span
           >
         </div>
+        <RunKey id="drillsLegend" neck across={!onOneString(pattern.strings)} />
       </div>
       <WalkNeck {runner} plan={run} {fingers} preview={drills.preview} id="drillsNeck" />
       <RunSay {runner} verdict={drills.verdict} neck id="drillsSay" />
@@ -214,6 +204,8 @@
         <div class="stat"><span class="stat-value" id="drillsRuns">{drills.runs}</span><span class="stat-label">Runs</span></div>
       </div>
     </section>
+
+    <DrillHistory />
   </div>
 
   <aside class="side-col">
@@ -271,7 +263,7 @@
                 onclick={() => drills.set({ pattern: exercise.pattern, fret: exercise.fret, notes: exercise.notes })}
               >
                 <span class="ladder-order"
-                  >{spaced(exercise.pattern.order)}{#if !onOneString(exercise.pattern.strings)}{' '}{@render shapeMark(exercise.pattern.strings)}<span class="sr-only">{shapeName(exercise.pattern.strings) ?? 'custom shape'}</span>{/if}{#each waysBack(exercise.pattern) as { icon, name, title } (icon)}{' '}<span
+                  >{spaced(exercise.pattern.order)}{#if !onOneString(exercise.pattern.strings)}{' '}<ShapeMark strings={exercise.pattern.strings} /><span class="sr-only">{shapeName(exercise.pattern.strings) ?? 'custom shape'}</span>{/if}{#each waysBack(exercise.pattern) as { icon, name, title } (icon)}{' '}<span
                       class="way-mark"
                       {title}><Icon name={icon} /><span class="sr-only">{name}</span></span
                     >{/each}{#if today}{' '}<span class="badge">Today</span>{/if}</span

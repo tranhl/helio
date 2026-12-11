@@ -159,10 +159,14 @@ export function matchNotes(plan: TimingPlan, heard: HeardNote[]): { results: Not
   return { results: plan.notes.map((note, i) => ({ note, heard: nearest.get(i) ?? null })), extras: extras.toSorted((a, b) => a.at - b.at) };
 }
 
-export function gradeNote({ note, heard }: NoteResult): NoteGrade {
-  if (heard && heard.midi !== note.midi) return 'wrong';
-  return gradeStrum(heard ? heard.at - note.at : null);
-}
+/**
+ * How a note went, from what was measured: heard at the wrong pitch, it's the wrong note;
+ * otherwise it's graded by how far from its time it was heard (seconds, + late; null if not
+ * heard), as a strum is. A run as it's played (gradeNote) and as it's saved (see runGrades) both go by this.
+ */
+export const gradeHeard = (offset: number | null, wrongPitch: boolean): NoteGrade => (wrongPitch ? 'wrong' : gradeStrum(offset));
+
+export const gradeNote = ({ note, heard }: NoteResult): NoteGrade => gradeHeard(heard ? heard.at - note.at : null, heard !== null && heard.midi !== note.midi);
 
 const median = (values: number[]) => {
   if (!values.length) return null;

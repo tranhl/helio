@@ -75,6 +75,7 @@ test('today: the Drills block plays the spider walk in Drills, climbing the ladd
 
   await expect(page.locator('#drillsSay'), 'a clean run, the second in a row, climbs a step').toContainText(/clean\. Up to 124 bpm\./, { timeout: 25_000 });
   await expect(page.locator('#drillsTempo')).toHaveText('124 bpm');
+  await expect(page.locator('#drillsHistoryList .run-more'), "kept in Drills' History, as played in Today").toHaveText(/in Today/);
   await expect(banner, 'one run, before its time is up, does not finish the block').toContainText('of 9:00');
   await banner.getByRole('button', { name: 'Done' }).click();
   await expect(banner).toContainText('Done.');

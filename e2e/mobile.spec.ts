@@ -22,6 +22,24 @@ const VIEWS = [
   { name: 'Tuner', hash: '#tuner', shown: '#tunerView' },
 ];
 
+/**
+ * Runs for Drills' History card, as wide as its rows get: a date for When, the longest walk's name
+ * with each of its marks, its notes in sixteenths, and every remark.
+ */
+const DRILL_RUNS = Array.from({ length: 8 }, (_, i) => ({
+  started: Date.now() - (i + 3) * 86_400_000,
+  seconds: 13,
+  pattern: '2413.0102rm',
+  fret: 7,
+  notes: 'sixteenths',
+  bpm: 100 + i,
+  ladder: i % 2 === 0,
+  today: true,
+  offsets: Array.from({ length: 52 }, (_, n) => (n % 9 === 0 ? null : (n % 7) / 100 - 0.03)),
+  wrong: [3, 20],
+  extras: 0,
+}));
+
 /** How far the page scrolls sideways, in px. */
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -63,9 +81,11 @@ for (const screen of SCREENS) {
     test.use({ viewport: { width: screen.width, height: screen.height }, hasTouch: true, isMobile: true });
 
     test('every view fits the width, and the top bar and Settings are on screen and a fingertip wide', async ({ page }) => {
+      await page.addInitScript((runs) => localStorage.setItem('helio:drill-runs:v1', JSON.stringify(runs)), DRILL_RUNS);
       for (const view of VIEWS) {
         await page.goto(`/${view.hash}`);
         await expect(page.locator(view.shown)).toBeVisible();
+        if (view.hash === '#drills') await expect(page.locator('#drillsHistoryList tbody'), 'History with its runs').toHaveCount(DRILL_RUNS.length);
         await expect.poll(() => sideways(page), `${view.name} doesn't scroll sideways`).toBe(0);
       }
 

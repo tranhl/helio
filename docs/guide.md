@@ -134,7 +134,7 @@ Every run you finish or stop is saved in this browser, together with your settin
 - a table of recent runs: when, how many chords, the mode, the average change and the accuracy, with a chord-by-chord strip for each
 - where each chord stands (needs work, learning or solid), with its average change time
 
-**Legend**, beside **Export**, says what each colour in the run strips and on the chords means. **Export** downloads everything the app keeps, the Rhythm runs included, as JSON. **Clear** deletes the Chords runs and chord progress. It keeps your settings and your Rhythm runs.
+**Legend**, beside **Export**, says what each colour in the run strips and on the chords means. **Export** downloads everything the app keeps, the Rhythm and Drills runs included, as JSON. **Clear** deletes the Chords runs and chord progress. It keeps your settings and your Rhythm and Drills runs.
 
 ### Practice order
 
@@ -211,7 +211,7 @@ Every run that shows a result is saved in this browser: a run played to the end,
 
 Hover a dot, or tap it on a touch screen, to see its bar, its chord and how far off the strum was. **Legend**, beside **Export**, says what the colours mean.
 
-**Export** downloads everything the app keeps, the Chords history included, as JSON. **Clear** deletes the Rhythm runs only.
+**Export** downloads everything the app keeps, the Chords history and the Drills runs included, as JSON. **Clear** deletes the Rhythm runs only.
 
 ### The click
 
@@ -396,7 +396,7 @@ The spider walk on its own, with the click, for as long as you like. `#drills` o
 | Notes to a click | Quarters, eighths or sixteenths. It starts on quarters. |
 | Tempo | − and + move it by 4 bpm |
 
-The view is laid out as the Chords view is. The stage holds the walk on the neck, with **Start**. Under it is the pattern, then the other settings, then how the run went. Beside them is the tempo ladder, which is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
+The view is laid out as the Chords view is. The stage holds the walk on the neck, with **Start**. Under it is the pattern, then the other settings, then how the run went, then the [History](#drills-history) card. Beside them is the tempo ladder, which is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
 
 The line over the neck names the walk: its finger order, then its shape and what changes on the way back, where they aren't the plain walk's, then the fret it's walked from. The shape has its small drawing before it, and **Reverse** and **Mirror** have their icons, as they do under **Your ladders**. Beside the line are the tempo, the note value and how many notes the run has, and **Legend**, at the stage's top right. A walk whose line doesn't fit beside the tempo has the tempo, the note value and the note count under it. On a phone on its side the tempo and notes sit under **Start** instead, so a long name leaves the neck its room.
 
@@ -453,6 +453,19 @@ The switch at the top of the **Tempo ladder** card turns the ladder on or off, a
 | Off | They set the tempo that runs are played at. It starts where the rung was. | It leaves the ladder as it is. |
 
 Each run played to the end adds to the grid.
+
+### Drills history
+
+Every walk played to the end is saved in this browser, in Drills or as Today's Drills block. A run you stop isn't. The History card, under **This run**, shows:
+
+- the number of runs and the time practised
+- the share of notes right and in time, and of clean runs, over the last 10 runs
+- a chart of the notes right and in time in recent runs
+- a table of the last 8 runs: when, the walk and its fret, the note value, the tempo, and the notes right and in time
+
+The walk is marked as under **Your ladders**: the shape's small drawing, and the **Reverse** and **Mirror** icons. Under each run is a tick for every note, in the colours of the notes on the neck. Hover a tick, or tap it on a touch screen, to see its number and how far off it was. After the ticks, a run can say *off the ladder*, *in Today* and *clean*. **Legend**, at the card's top right, says what the colours mean and what makes a run clean.
+
+**Export** downloads everything the app keeps as JSON. **Clear** deletes the Drills runs only. Your tempo ladders, your settings and your Chords and Rhythm history are kept.
 
 ## Tuner
 
@@ -599,6 +612,7 @@ Everything is kept in `localStorage`. It stays on this device, in this browser. 
 | `helio:today:v1` | Today's plan |
 | `helio:ladder:v1` | The tempo ladder: a rung for each exercise climbed |
 | `helio:drills:v1` | The picks in Drills, whether **Pattern** is on **Advanced**, and your own finger orders |
+| `helio:drill-runs:v1` | Drills runs, the newest 200 |
 | `helio:learn:v1` and `helio:learn:…:v1` | Which lessons are done, and each lesson's own progress |
 
 The app was renamed twice. Data saved under `chord-dojo:…` or `open-chord-trainer:…` moves to the new keys on the first visit (`src/common/storage.ts`).
