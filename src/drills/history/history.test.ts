@@ -31,8 +31,8 @@ const heardAs = (played: (number | null)[], wrong: number[] = []): NoteResult[] 
     return { note, heard: offset === null ? null : { at: note.at + offset, midi: note.midi + (wrong.includes(i) ? 1 : 0), lag: 0.1 } };
   });
 
-/** A note 16 ms late, one 47 ms early, one 94 ms late, a wrong note 16 ms late, and one not heard (offsets exact in binary). */
-const MIXED = heardAs([1 / 64, -3 / 64, 6 / 64, 1 / 64, null], [3]);
+/** A note 16 ms late, one 31 ms early, one 94 ms late, a wrong note 16 ms late, and one not heard (offsets exact in binary). */
+const MIXED = heardAs([1 / 64, -2 / 64, 6 / 64, 1 / 64, null], [3]);
 
 const finished = (results: NoteResult[], extras = 0): FinishedRun => ({
   started: STARTED,
@@ -69,7 +69,7 @@ test('a walk is saved as what was played and what was measured: each note’s of
     bpm: 120,
     ladder: false,
     today: true,
-    offsets: [1 / 64, -3 / 64, 6 / 64, 1 / 64, null],
+    offsets: [1 / 64, -2 / 64, 6 / 64, 1 / 64, null],
     wrong: [3],
     extras: 2,
   });
@@ -91,7 +91,7 @@ test('a saved run gives back the grades and the verdict the stage showed', () =>
     expect({ ...runSummary(saved), step: null }, `${name}: the verdict, before any step of the ladder`).toEqual(judgeRun(results));
   }
 
-  // As the requirement has them: within 30 ms, within 60, late, the wrong note, not heard; two in five isn't clean.
+  // As the requirement has them: within 21 ms, within 42, late, the wrong note, not heard; two in five isn't clean.
   expect(runGrades(runRecord(finished(MIXED), { ...walk, ladder: true, today: false }))).toEqual(['tight', 'close', 'late', 'wrong', 'missed']);
   expect(runSummary(runRecord(finished(MIXED), { ...walk, ladder: true, today: false }))).toEqual({ notes: 5, good: 2, clean: false });
   expect(runSummary(sampleRun({ offsets: [...Array(9).fill(0), 0.08] }))).toEqual({ notes: 10, good: 9, clean: true });

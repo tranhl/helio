@@ -10,5 +10,6 @@
 - [Lesson 0 re-strum gap](lesson-0-restrum-gap.md) — open product decision; don't fix it in passing
 - [No interpunct formatting](no-interpunct-formatting.md) — no dots between parts of a line; use .ends, .facts and .note from base.css
 - [Legend at the top right](legend-top-right.md) — the Drills stage's Legend stays there at every width; the line beside it wraps
+- [Note timing windows](note-timing-windows.md) — notes are green within 21 ms and blue within 42, strums keep 30 and 60; the timer reads a note about 7 ms early
 - [No unicode symbols](no-unicode-symbols.md) — marks, arrows and dots in the UI are SVG icons or words, not glyphs; note names and punctuation stay
 - [Captures folder](captures-folder.md) — helioDiagnose() files go in captures/ (git-ignored); Downloads is unreadable

@@ -35,7 +35,7 @@ export const PER_BEAT: Record<NoteValue, number> = { quarters: 1, eighths: 2, si
 export const NOTE_VALUES: NoteValue[] = ['quarters', 'eighths', 'sixteenths'];
 /** Today's exercises are played in eighths. */
 export const TODAY_NOTES: NoteValue = 'eighths';
-/** The share of a run's notes played right, and within 60 ms of the click, for it to be clean. */
+/** The share of a run's notes played right, and within 42 ms of the click (NOTE_CLOSE), for it to be clean. */
 export const CLEAN_SHARE = 0.9;
 
 const EPOCH = '2026-01-04'; // a Sunday: days are counted from it to turn the patterns
@@ -126,7 +126,7 @@ export function climb(rung: Rung, clean: boolean): Rung {
 
 /**
  * How a run went, from its notes' grades (see gradeNote): its notes, those played right and
- * within 60 ms of the click, and whether that's CLEAN_SHARE of them, which makes it clean. A run
+ * within 42 ms of the click, and whether that's CLEAN_SHARE of them, which makes it clean. A run
  * as it's played (judgeRun) and as it's saved (see runSummary) are both judged by this.
  */
 export function judgeGrades(grades: NoteGrade[]): Omit<RunVerdict, 'step'> {
@@ -134,7 +134,7 @@ export function judgeGrades(grades: NoteGrade[]): Omit<RunVerdict, 'step'> {
   return { notes: grades.length, good, clean: grades.length > 0 && good >= CLEAN_SHARE * grades.length };
 }
 
-/** The notes of a run played right and within 60 ms of the click. */
+/** The notes of a run played right and within 42 ms of the click. */
 export const goodNotes = (results: NoteResult[]) => judgeGrades(results.map(gradeNote)).good;
 
 export const isClean = (results: NoteResult[]) => judgeGrades(results.map(gradeNote)).clean;

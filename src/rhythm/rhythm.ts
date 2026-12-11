@@ -109,7 +109,7 @@ export function regrid(slots: Slot[], size: number): Slot[] {
 
 /** How far a strum may be from its slot and still count as that slot's strum. */
 export const MATCH_WINDOW = 0.15;
-/** Timing grades, by distance from the beat. */
+/** A strum's timing grades, by distance from the beat. A single note's are tighter (see NOTE_TIGHT in today/timing.ts). */
 export const TIGHT = 0.03;
 export const CLOSE = 0.06;
 
@@ -161,12 +161,17 @@ export function matchStrums<T extends { at: number }>(planned: T[], heard: numbe
   };
 }
 
+/** How close a sound came to its time, from its offset (null: not heard), by the two windows given: within `tight`, within `close`, or early or late. */
+export function gradeOffset(offset: number | null, tight: number, close: number): StrumGrade {
+  if (offset === null) return 'missed';
+  if (Math.abs(offset) <= tight) return 'tight';
+  if (Math.abs(offset) <= close) return 'close';
+  return offset < 0 ? 'early' : 'late';
+}
+
 /** How close a strum came to its slot, from its offset (null: not heard). */
 export function gradeStrum(offset: number | null): StrumGrade {
-  if (offset === null) return 'missed';
-  if (Math.abs(offset) <= TIGHT) return 'tight';
-  if (Math.abs(offset) <= CLOSE) return 'close';
-  return offset < 0 ? 'early' : 'late';
+  return gradeOffset(offset, TIGHT, CLOSE);
 }
 
 /**

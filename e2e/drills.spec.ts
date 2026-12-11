@@ -742,7 +742,7 @@ test('drills: the Legend on the neck’s card opens what its notes and colours m
   await legend.click();
   await expect(key.locator('.legend-label'), 'two groups, each named').toHaveText(['Notes', 'Timing']);
   await expect(key.getByRole('list', { name: 'Notes' }).locator('li')).toHaveCount(4);
-  await expect(key.getByRole('list', { name: 'Timing' }).locator('li')).toHaveText(['Within 30 ms', 'Within 60 ms', 'Early or late', 'Wrong note', 'Not heard']);
+  await expect(key.getByRole('list', { name: 'Timing' }).locator('li')).toHaveText(['Within 21 ms', 'Within 42 ms', 'Early or late', 'Wrong note', 'Not heard']);
   await expect(key).toContainText('A run is clean with 90% of its notes right');
   await page.locator('#drillsLadderHeading').click();
   await expect(key).toBeHidden();
@@ -806,7 +806,7 @@ test('drills: a walk played to the end is kept in History, as the stage had it, 
   // The Legend says what the ticks' colours mean, and sits on the heading's line at the right, on a small phone too.
   await page.locator('#drillsHistoryLegend').click();
   const key = page.locator('#drillsHistoryLegendPopover');
-  await expect(key.locator('li')).toHaveText(['Within 30 ms', 'Within 60 ms', 'Early or late', 'Wrong note', 'Not heard']);
+  await expect(key.locator('li')).toHaveText(['Within 21 ms', 'Within 42 ms', 'Early or late', 'Wrong note', 'Not heard']);
   await expect(key).toContainText('A run is clean with 90% of its notes right');
   await page.keyboard.press('Escape');
   for (const width of [1100, 320]) {

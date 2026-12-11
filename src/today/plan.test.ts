@@ -127,7 +127,7 @@ test('a ladder key is read back as the exercise it was written for; a key it nev
   for (const key of unread) expect(readLadderKey(key), key).toBeNull();
 });
 
-test('a run is clean with nine notes in ten right and within 60 ms of the click', () => {
+test('a run is clean with nine notes in ten right and within 42 ms of the click', () => {
   const note = { string: 0, fret: 5, midi: 45, at: 0 };
   const played = (offset: number, midi = 45): NoteResult => ({ note, heard: { at: offset, midi, lag: 0.1 } });
   const run = (bad: NoteResult) => [...Array(9).fill(played(0.02)), bad];

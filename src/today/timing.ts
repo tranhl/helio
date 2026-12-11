@@ -5,7 +5,7 @@
  * before the next note can blur it. Times are in seconds from the first beat; the
  * runner (runner.svelte.ts) turns the audio clock into these.
  */
-import { gradeStrum } from '../rhythm/rhythm.ts';
+import { gradeOffset } from '../rhythm/rhythm.ts';
 import { COARSE_ONSET, OnsetDetector, STRONG_ONSET, locateOnset } from '../common/audio/listener.ts';
 import { fft } from '../common/audio/fft.ts';
 import { STRING_MIDI } from '../common/chords/chords.ts';
@@ -159,12 +159,17 @@ export function matchNotes(plan: TimingPlan, heard: HeardNote[]): { results: Not
   return { results: plan.notes.map((note, i) => ({ note, heard: nearest.get(i) ?? null })), extras: extras.toSorted((a, b) => a.at - b.at) };
 }
 
+/** A single note's timing grades, by distance from its time: 30% tighter than a strum's (TIGHT and CLOSE in rhythm.ts). */
+export const NOTE_TIGHT = 0.021;
+export const NOTE_CLOSE = 0.042;
+
 /**
  * How a note went, from what was measured: heard at the wrong pitch, it's the wrong note;
  * otherwise it's graded by how far from its time it was heard (seconds, + late; null if not
- * heard), as a strum is. A run as it's played (gradeNote) and as it's saved (see runGrades) both go by this.
+ * heard), as a strum is but by a note's windows. A run as it's played (gradeNote) and as it's
+ * saved (see runGrades) both go by this.
  */
-export const gradeHeard = (offset: number | null, wrongPitch: boolean): NoteGrade => (wrongPitch ? 'wrong' : gradeStrum(offset));
+export const gradeHeard = (offset: number | null, wrongPitch: boolean): NoteGrade => (wrongPitch ? 'wrong' : gradeOffset(offset, NOTE_TIGHT, NOTE_CLOSE));
 
 export const gradeNote = ({ note, heard }: NoteResult): NoteGrade => gradeHeard(heard ? heard.at - note.at : null, heard !== null && heard.midi !== note.midi);
 
