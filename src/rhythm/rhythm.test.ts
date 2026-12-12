@@ -157,8 +157,8 @@ test('strums are timed to within a few milliseconds', () => {
   console.info(`strum timing error: median ${ms(errors[errors.length >> 1])}, nine in ten within ${ms(errors[Math.floor(errors.length * 0.9)])}, worst ${ms(errors[errors.length - 1])}`);
   expect(misses, 'strums missed or heard twice').toEqual([]);
   expect(errors[errors.length >> 1], 'median error').toBeLessThan(0.002);
-  expect(errors[Math.floor(errors.length * 0.9)], '90th percentile').toBeLessThan(0.012);
-  expect(errors[errors.length - 1], 'worst error (a slow up strum, spread over 50 ms)').toBeLessThan(0.025);
+  expect(errors[Math.floor(errors.length * 0.9)], '90th percentile').toBeLessThan(0.005);
+  expect(errors[errors.length - 1], 'worst error (a first string lost in the hiss of a noisy room, or to a quiet mic)').toBeLessThan(0.025);
 });
 
 test('the metronome, heard back through the speakers, is never taken for a strum', () => {

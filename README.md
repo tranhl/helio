@@ -165,6 +165,7 @@ src/common/                 what every feature uses
     wav.ts                  WAV files of 32-bit floats, written and read
     mic.svelte.ts           the microphone: asking for it, letting it go while the player is away, level, gate
     listener.ts             microphone capture, per-frame analysis, strum onsets
+    predict.ts              linear prediction: what a chord ringing on doesn't account for
     fft.ts                  radix-2 FFT
     chroma.ts               chroma extraction, chord templates, matching
     pitch.ts                single-note pitch detection (YIN)

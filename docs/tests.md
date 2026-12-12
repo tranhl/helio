@@ -54,6 +54,13 @@ The detection tests are split across several files (`src/common/audio/strings-*.
 - A chord ringing out in a noisy room sets none off.
 - A note or a strum out of silence is placed within half a millisecond of where it begins, clean, with crunch and with high gain. Strums are tried with their strings 0, 4, 10 and 25 ms apart.
 - A note over a string still ringing, and an up strum over a ringing chord, are placed within a millisecond of where they begin at the median, and not ahead of it.
+- A strum over a ringing chord whose first string is half as loud as the two after it is placed within 2 ms of that first string, clean, with crunch and with high gain.
+
+**Predicting** (`src/common/audio/predict.test.ts`).
+
+- Six strings ringing on, two of them beating, are predicted to 30 dB under their own level, past where the predictor was fitted.
+- A room's hiss is not predicted.
+- A string struck a tenth as loud as those ringing leaves over 10 times the error, where the sound's energy doesn't rise.
 
 **Attempts.**
 
@@ -94,7 +101,7 @@ Strums with simulated fret buzz run alongside clean ones and pick scrapes. Buzzi
 ### Rhythm
 
 - A run is laid out right, and strums are paired with their slots and graded.
-- Synthesized strums are timed to a median error under 2 ms, nine in ten within 12 ms and the worst within 25 ms. They cover down strums and up strums over a ringing chord: slow, soft, noisy, on a thin or quiet mic, and electric with crunch or high gain.
+- Synthesized strums are timed to a median error under 2 ms, nine in ten within 5 ms and the worst within 25 ms. They cover down strums and up strums over a ringing chord: slow, soft, noisy, on a thin or quiet mic, and electric with crunch or high gain.
 - A metronome click as loud as the pick's attack, heard back through the speakers, is taken out before it can be taken for a strum or for when one began. Left in, each strum just behind a click is timed to the click.
 - Each bar's chord is judged on its own. A stray note in the last bar of G–D–Em–C flags that bar alone.
 - A saved run gives the same figures the results showed: strums on the beat, clean bars and lean.

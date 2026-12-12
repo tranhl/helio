@@ -1,6 +1,7 @@
 import { magnitudeSpectrum } from './fft.ts';
 import { analyseSpectrum, bandLevelDb } from './chroma.ts';
 import { BuzzAnalyser } from './buzz.ts';
+import { fitPredictor, predictionError } from './predict.ts';
 import type { ToneName } from './chroma.types.ts';
 import type { FilterType, ListenerCallbacks, OnsetOptions } from './listener.types.ts';
 
@@ -116,6 +117,13 @@ const STEP_SHARE = 0.6; // the attack is within STEP_AFTER of the first step thi
 const FLOOR = 1e-3; // 30 dB
 const PICK_BEFORE = 0.015; // seconds the picker is given of what came before that stretch…
 const PICK_AFTER = 0.002; // …and of what follows it
+const LOOK_BACK = 0.03; // seconds before the start it placed that a string struck sooner is looked for
+const FIT = 0.03; // seconds before those that the predictor is fitted to
+const PREDICT_RATE = 12000; // Hz the predictor works at: a guitar's band and little else
+const PREDICT_ORDER = 32; // samples each one is predicted from: 2.7 ms
+const NEW_BLOCK = 0.002; // seconds of the predictor's error measured at a time
+const NEW_OVER = 8; // a string struck sooner leaves this many times the error the sound before it left…
+const NEW_SHARE = 0.1; // …and this share of the placed attack's: a pick touching a string leaves under a hundredth
 
 /**
  * The AIC picker: the sample from `lo` to `hi` that best splits x[from..to) into two stretches,
@@ -141,9 +149,49 @@ function pickStart(x: Float64Array, from: number, to: number, lo: number, hi: nu
 }
 
 /**
+ * A string struck up to LOOK_BACK before the start that the trigger and the picker placed. In
+ * a strum over a chord still ringing, the first string can add so little energy that the
+ * trigger takes the next one. But a ringing chord can be predicted (see predict.ts), and a
+ * string struck can't: so a predictor is fitted to the sound before, and the first 2 ms it
+ * fails on, by enough, is where that string is. The AIC picker then pins it, on the error.
+ * @param placed seconds before the end of `samples` that the start was placed
+ * @returns seconds before the end of `samples` that a string struck sooner began, or null if there is none
+ */
+function struckSooner(samples: Float32Array, sampleRate: number, placed: number): number | null {
+  const by = Math.max(1, Math.round(sampleRate / PREDICT_RATE));
+  const rate = sampleRate / by;
+  const span = Math.min(samples.length, Math.round((placed + LOOK_BACK + FIT + 0.01) * sampleRate) + PREDICT_ORDER * by);
+  const low = biquad(biquad(samples.subarray(samples.length - span), sampleRate, 'lowpass', 5000), sampleRate, 'lowpass', 5000);
+  const y = new Float64Array(Math.floor(span / by)); // every `by`th sample, the last one included
+  for (let i = 0; i < y.length; i++) y[i] = low[span - 1 - (y.length - 1 - i) * by];
+  const start = y.length - Math.round(placed * rate);
+  const fitTo = start - Math.round(LOOK_BACK * rate);
+  const fitFrom = fitTo - Math.round(FIT * rate);
+  if (fitFrom < PREDICT_ORDER) return null;
+  const error = predictionError(y, fitPredictor(y, fitFrom, fitTo, PREDICT_ORDER), fitFrom + PREDICT_ORDER, y.length);
+  const power = (from: number, to: number) => {
+    let sum = 0;
+    for (let n = from; n < Math.min(y.length, to); n++) sum += error[n] * error[n];
+    return sum / (to - from);
+  };
+  const block = Math.round(NEW_BLOCK * rate);
+  const attack = power(start, start + block);
+  const bar = Math.max(NEW_OVER * power(fitFrom + PREDICT_ORDER, fitTo), NEW_SHARE * attack);
+  // From the furthest back: a block any nearer than its own length overlaps the attack already placed.
+  for (let back = Math.round(LOOK_BACK * 1000); back > NEW_BLOCK * 1000; back--) {
+    const at = start - Math.round((back / 1000) * rate);
+    if (power(at, at + block) < bar) continue;
+    const to = Math.min(y.length, at + block + Math.round(PICK_AFTER * rate));
+    const pinned = pickStart(error, at - Math.round(PICK_BEFORE * rate), to, at - Math.round(rate / 1000), Math.min(at + block, to - 1), attack * FLOOR);
+    return (y.length - pinned) / rate;
+  }
+  return null;
+}
+
+/**
  * Pins down when a strum or a note the detector has just found began, to a millisecond or two
  * (frames come only every 40 ms). It works in two stages, a trigger and then a picker, as
- * arrival times are read in seismology.
+ * arrival times are read in seismology, and then looks back for a string struck sooner.
  *
  * The trigger is the step up in energy in the pick-attack band: at each millisecond, the
  * energy over the next 10 ms against the 20 ms before (a short average over a long one).
@@ -152,6 +200,8 @@ function pickStart(x: Float64Array, from: number, to: number, lo: number, hi: nu
  * struck later in the strum doesn't pull the time later. A step that looks 10 ms ahead is
  * already big 10 ms before the attack, so that point is not the start: it says which 10 ms
  * the start is in. The picker (pickStart) then finds the attack's first sample there.
+ * The trigger can take a strum's second string for its first, over a chord still ringing:
+ * struckSooner looks back for the first.
  * On synthesized strums the median error is under a millisecond (see rhythm/rhythm.test.ts).
  * @param samples audio ending now
  * @param search seconds back from the end to look in
@@ -191,7 +241,8 @@ export function locateOnset(samples: Float32Array, sampleRate: number, search = 
   const sample = (b: number) => offset + Math.max(0, Math.min(count, b)) * ms; // a millisecond's first sample
   const to = sample(first + after + Math.round(PICK_AFTER * 1000));
   const start = pickStart(x, sample(first - Math.round(PICK_BEFORE * 1000)), to, sample(first), Math.min(sample(first + after), to - ms), floor / ms);
-  return (length - start) / sampleRate;
+  const placed = (length - start) / sampleRate;
+  return struckSooner(samples, sampleRate, placed) ?? placed;
 }
 
 const JOIN = 64; // samples two frames are matched by where they overlap

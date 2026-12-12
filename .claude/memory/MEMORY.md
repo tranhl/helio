@@ -11,7 +11,7 @@
 - [No interpunct formatting](no-interpunct-formatting.md) — no dots between parts of a line; use .ends, .facts and .note from base.css
 - [Legend at the top right](legend-top-right.md) — the Drills stage's Legend stays there at every width; the line beside it wraps
 - [Note timing windows](note-timing-windows.md) — notes are green within 21 ms and blue within 42, strums keep 30 and 60
-- [Onsets are placed in two stages](onset-two-stage.md) — a step-up trigger, then an AIC picker; the trigger alone read 7 ms early; up strums can still land a string late
+- [How an onset is placed](onset-two-stage.md) — a step-up trigger, an AIC picker, then a look back by prediction error for a strum's first string; what was tried, and the bar that ignores a pick touching the string
 - [No unicode symbols](no-unicode-symbols.md) — marks, arrows and dots in the UI are SVG icons or words, not glyphs; note names and punctuation stay
 - [Research before audio processing](research-before-audio-dsp.md) — search how the field solves it, report the sources, build on a trusted technique
 - [Captures folder](captures-folder.md) — helioDiagnose() files go in captures/ (git-ignored); Downloads is unreadable

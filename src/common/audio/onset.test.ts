@@ -123,3 +123,22 @@ test('placing: a note over a string still ringing, and an up strum over a ringin
     expect(Math.abs(mean), `${tone}: mean, ms from the start`).toBeLessThan(2.5);
   }
 });
+
+test('placing: a strum over a ringing chord is placed on its first string, though the strings after it are louder', () => {
+  for (const [tone, through] of Object.entries(AMPS)) {
+    const errors: number[] = [];
+    for (const [apart, seed] of [[10, 1], [10, 2], [25, 3], [25, 4]]) {
+      const audio = new Float32Array(Math.round(1.2 * SR));
+      strike(audio, chordOf('G').frets, 0.1, { seed, strumMs: 10 });
+      // The top three strings, one by one: the first at half the level of the two after it.
+      strike(audio, one(3, 0), 0.7, { seed: seed + 10, strumMs: 0, level: 0.5 });
+      strike(audio, one(4, 0), 0.7 + apart / 1000, { seed: seed + 20, strumMs: 0 });
+      strike(audio, one(5, 3), 0.7 + (2 * apart) / 1000, { seed: seed + 30, strumMs: 0 });
+      if (through) amp(audio, { sampleRate: SR, ...through });
+      errors.push(...placed(audio, 0.7));
+    }
+    console.info(`${tone}: a quiet first string, placed ${errors.length} of 8, ms from it: ${errors.map((e) => e.toFixed(1)).join(' ')}`);
+    expect(errors.length, `${tone}: strums placed`).toBe(8);
+    expect(Math.max(...errors.map(Math.abs)), `${tone}: furthest a strum is placed from its first string, ms`).toBeLessThan(2);
+  }
+});
