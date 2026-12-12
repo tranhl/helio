@@ -305,6 +305,8 @@ The tests drive the real app in Chromium. `e2e/fake-mic.ts` replaces the microph
 - A run of barre chords alone shows the chord's name, where it is played and its chart. It counts the barre G (E shape, fret 3), with a check, and not the open G, and keeps the name and place when `H` hides the chart.
 - The barre chords picked survive a reload.
 
+Settings is in two columns on a wide screen, level with each other, with every section showing and nothing to scroll, at 1280 by 720 and at 1440 by 900. At 1000 px wide it is in one column.
+
 ### Guitar tone (`tone.spec.ts`)
 
 - A distorted guitar on the clean tone brings up the offer to switch. Switching lets it be judged right.

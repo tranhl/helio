@@ -41,6 +41,19 @@
   gap: 20px;
 }
 
+/* The sections are in two halves: one under the other, or side by side on a wide screen (see below). */
+.modal-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.modal-col + .modal-col {
+  padding-top: 20px;
+  border-top: 2px solid var(--border);
+}
+
 .modal-section {
   display: flex;
   flex-direction: column;
@@ -153,6 +166,47 @@
   align-items: baseline;
   gap: 4px 12px;
   margin: 0;
+}
+
+/* A wide screen: the two halves side by side, ruled apart, so that every section shows without scrolling. */
+@media (min-width: 1100px) {
+  .modal {
+    width: 1040px;
+  }
+
+  .modal-body {
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .modal-col {
+    flex: 1;
+  }
+
+  .modal-col + .modal-col {
+    margin-left: 20px;
+    padding: 0 0 0 20px;
+    border-top: 0;
+    border-left: 2px solid var(--border);
+  }
+
+  /* The first heading on the right, level with Microphone's, which is as tall as its badge. */
+  .modal-col + .modal-col .modal-section:first-child > .sub-head {
+    display: flex;
+    align-items: center;
+    min-height: 23px;
+  }
+}
+
+/* A wide screen that's short, as a small laptop's: the sections a little closer, so that they still all show. */
+@media (min-width: 1100px) and (max-height: 760px) {
+  .modal-col {
+    gap: 16px;
+  }
+
+  .modal-section + .modal-section {
+    padding-top: 16px;
+  }
 }
 
 /* A phone: each setting's name above it (see controls.css), and a row of choices across the width. */

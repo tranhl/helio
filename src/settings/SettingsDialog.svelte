@@ -2,7 +2,8 @@
   The Settings dialog (the gear, top right): the microphone (its input, level and noise gate); the sound
   cues' volume; timing (the offset notes are timed by, set by hand or by playing); keeping the screen awake;
   chord detection (what it hears, then how strictly it judges, how quickly readings follow the sound,
-  and the guitar's tone); buzz detection; and the intro again.
+  and the guitar's tone); buzz detection; and the intro again. On a wide screen the sections are in two
+  columns, the second from chord detection on, so that all of them show at once.
 -->
 <script lang="ts">
   import { STRICTNESS, TONES } from '../common/audio/chroma.ts';
@@ -83,96 +84,100 @@
     <button type="button" class="btn icon ghost" id="settingsClose" aria-label="Close settings" onclick={close}><Icon name="cross" /></button>
   </div>
   <div class="modal-body">
-    <section class="modal-section" aria-labelledby="micHeading">
-      <div class="card-head">
-        <h3 class="sub-head" id="micHeading">Microphone</h3>
-        <span class="badge" class:on={on && audio.running} id="micBadge">{badge}</span>
-      </div>
-
-      <MicStatus prefix="mic" class="mic-off">
-        <p class="hint">Audio never leaves this device.</p>
-      </MicStatus>
-
-      <div id="micOn" hidden={!on}>
-        <MicControls prefix="mic" />
-      </div>
-    </section>
-    <section class="modal-section" aria-labelledby="soundHeading">
-      <h3 class="sub-head" id="soundHeading">Sound cues</h3>
-      <div class="row">
-        <span class="row-label" id="volumeLabel">Volume</span>
-        <input
-          type="range"
-          id="volume"
-          aria-labelledby="volumeLabel"
-          min="0"
-          max="1"
-          step="0.05"
-          value={settings.volume}
-          oninput={(e) => updateSettings({ volume: Number(e.currentTarget.value) })}
-          onchange={() => {
-            ensureAudio();
-            cue('success'); // let the new level be heard
-          }}
-        />
-      </div>
-    </section>
-    <TimingSection />
-    <section class="modal-section" aria-labelledby="screenHeading">
-      <h3 class="sub-head" id="screenHeading">Screen</h3>
-      <div class="row">
-        <span class="row-label" id="keepAwakeLabel">Keep awake</span>
-        <label class="switch">
-          <input
-            type="checkbox"
-            role="switch"
-            id="keepAwake"
-            aria-labelledby="keepAwakeLabel"
-            aria-describedby="keepAwakeHint"
-            checked={awake}
-            disabled={!canKeepAwake}
-            onchange={(e) => updateSettings({ keepAwake: e.currentTarget.checked })}
-          /><span class="track"></span><span>{awake ? 'On' : 'Off'}</span>
-        </label>
-      </div>
-      <p class="hint" id="keepAwakeHint">
-        {canKeepAwake ? 'The screen won’t dim or lock while Helio is showing.' : 'This browser can’t keep the screen awake.'}
-      </p>
-    </section>
-    <section class="modal-section" id="detectSection" aria-labelledby="detectHeading">
-      <h3 class="sub-head" id="detectHeading">Chord detection</h3>
-      {#if on}
-        <div class="detect-view">
-          <ChromaBars />
-          <p class="hearing">
-            Hearing <strong id="hearing">{hearing.name}</strong>{#if hearing.match}{' '}<span class="note">{hearing.match}</span>{/if}
-          </p>
+    <div class="modal-col">
+      <section class="modal-section" aria-labelledby="micHeading">
+        <div class="card-head">
+          <h3 class="sub-head" id="micHeading">Microphone</h3>
+          <span class="badge" class:on={on && audio.running} id="micBadge">{badge}</span>
         </div>
-      {/if}
-      <div class="row">
-        <span class="row-label" id="strictLabel">Strictness</span>
-        <Segmented id="strictSeg" aria-labelledby="strictLabel" options={options(STRICTNESS)} value={settings.strictness} onpick={setStrictness} />
-      </div>
-      <div class="row">
-        <span class="row-label" id="responseLabel">Responsiveness</span>
-        <Segmented id="responseSeg" aria-labelledby="responseLabel" options={options(RESPONSE)} value={settings.response} onpick={setResponse} />
-      </div>
-      <div class="row">
-        <span class="row-label" id="toneLabel">Guitar tone</span>
-        <Segmented id="toneSeg" aria-labelledby="toneLabel" options={options(TONES)} value={settings.tone} onpick={(t) => tone.set(t)} />
-      </div>
-    </section>
-    <BuzzSection />
-    <section class="modal-section">
-      <button
-        type="button"
-        class="link"
-        id="replayIntro"
-        onclick={() => {
-          close();
-          intro.show();
-        }}>Show the intro again</button
-      >
-    </section>
+
+        <MicStatus prefix="mic" class="mic-off">
+          <p class="hint">Audio never leaves this device.</p>
+        </MicStatus>
+
+        <div id="micOn" hidden={!on}>
+          <MicControls prefix="mic" />
+        </div>
+      </section>
+      <section class="modal-section" aria-labelledby="soundHeading">
+        <h3 class="sub-head" id="soundHeading">Sound cues</h3>
+        <div class="row">
+          <span class="row-label" id="volumeLabel">Volume</span>
+          <input
+            type="range"
+            id="volume"
+            aria-labelledby="volumeLabel"
+            min="0"
+            max="1"
+            step="0.05"
+            value={settings.volume}
+            oninput={(e) => updateSettings({ volume: Number(e.currentTarget.value) })}
+            onchange={() => {
+              ensureAudio();
+              cue('success'); // let the new level be heard
+            }}
+          />
+        </div>
+      </section>
+      <TimingSection />
+      <section class="modal-section" aria-labelledby="screenHeading">
+        <h3 class="sub-head" id="screenHeading">Screen</h3>
+        <div class="row">
+          <span class="row-label" id="keepAwakeLabel">Keep awake</span>
+          <label class="switch">
+            <input
+              type="checkbox"
+              role="switch"
+              id="keepAwake"
+              aria-labelledby="keepAwakeLabel"
+              aria-describedby="keepAwakeHint"
+              checked={awake}
+              disabled={!canKeepAwake}
+              onchange={(e) => updateSettings({ keepAwake: e.currentTarget.checked })}
+            /><span class="track"></span><span>{awake ? 'On' : 'Off'}</span>
+          </label>
+        </div>
+        <p class="hint" id="keepAwakeHint">
+          {canKeepAwake ? 'The screen won’t dim or lock while Helio is showing.' : 'This browser can’t keep the screen awake.'}
+        </p>
+      </section>
+    </div>
+    <div class="modal-col">
+      <section class="modal-section" id="detectSection" aria-labelledby="detectHeading">
+        <h3 class="sub-head" id="detectHeading">Chord detection</h3>
+        {#if on}
+          <div class="detect-view">
+            <ChromaBars />
+            <p class="hearing">
+              Hearing <strong id="hearing">{hearing.name}</strong>{#if hearing.match}{' '}<span class="note">{hearing.match}</span>{/if}
+            </p>
+          </div>
+        {/if}
+        <div class="row">
+          <span class="row-label" id="strictLabel">Strictness</span>
+          <Segmented id="strictSeg" aria-labelledby="strictLabel" options={options(STRICTNESS)} value={settings.strictness} onpick={setStrictness} />
+        </div>
+        <div class="row">
+          <span class="row-label" id="responseLabel">Responsiveness</span>
+          <Segmented id="responseSeg" aria-labelledby="responseLabel" options={options(RESPONSE)} value={settings.response} onpick={setResponse} />
+        </div>
+        <div class="row">
+          <span class="row-label" id="toneLabel">Guitar tone</span>
+          <Segmented id="toneSeg" aria-labelledby="toneLabel" options={options(TONES)} value={settings.tone} onpick={(t) => tone.set(t)} />
+        </div>
+      </section>
+      <BuzzSection />
+      <section class="modal-section">
+        <button
+          type="button"
+          class="link"
+          id="replayIntro"
+          onclick={() => {
+            close();
+            intro.show();
+          }}>Show the intro again</button
+        >
+      </section>
+    </div>
   </div>
 </dialog>

@@ -116,6 +116,52 @@ test('Space starts and stops a run, but not while Settings is open', async ({ pa
   await expect(page.locator('#settingsDialog')).toBeHidden();
 });
 
+test('Settings is in two columns on a wide screen, with every section showing, and in one on a narrower screen', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  await page.locator('#settingsBtn').click();
+  await expect(page.locator('#settingsDialog')).toBeVisible();
+  /** Where the two halves are, how far Settings scrolls, and the first heading of each half. */
+  const laidOut = () =>
+    page.locator('#settingsDialog').evaluate((dialog) => {
+      const body = dialog.querySelector('.modal-body')!;
+      const [left, right] = [...body.querySelectorAll('.modal-col')].map((col) => col.getBoundingClientRect());
+      const middle = (id: string) => {
+        const box = dialog.querySelector(id)!.getBoundingClientRect();
+        return (box.top + box.bottom) / 2;
+      };
+      const box = dialog.getBoundingClientRect();
+      return {
+        left,
+        right,
+        scrolls: body.scrollHeight - body.clientHeight,
+        sideways: body.scrollWidth - body.clientWidth,
+        headings: Math.abs(middle('#micHeading') - middle('#detectHeading')),
+        inside: [...dialog.querySelectorAll('*')].every((part) => part.getBoundingClientRect().width === 0 || (part.getBoundingClientRect().left >= box.left - 0.5 && part.getBoundingClientRect().right <= box.right + 0.5)),
+      };
+    });
+
+  // The tests' own screen, 1280 by 720, is wide and short: a small laptop's.
+  const wide = await laidOut();
+  expect(wide.right.left, 'the second half beside the first').toBeGreaterThan(wide.left.right);
+  expect(Math.abs(wide.right.top - wide.left.top), 'and level with it').toBeLessThan(1);
+  expect(wide.headings, 'px between the first headings').toBeLessThan(1);
+  expect(wide.scrolls, 'every section shows').toBe(0);
+  expect(wide.sideways).toBe(0);
+  expect(wide.inside, 'nothing runs out of Settings').toBe(true);
+  await expect(page.locator('#replayIntro')).toBeInViewport();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect((await laidOut()).scrolls, 'on a taller screen too').toBe(0);
+
+  await page.setViewportSize({ width: 1000, height: 800 });
+  const narrow = await laidOut();
+  expect(narrow.right.top, 'the second half under the first').toBeGreaterThanOrEqual(narrow.left.bottom);
+  expect(Math.abs(narrow.right.left - narrow.left.left)).toBeLessThan(1);
+  expect(narrow.sideways).toBe(0);
+  expect(narrow.inside).toBe(true);
+});
+
 test("Settings' input opens its list over Settings, whole; Escape closes the list, and only the next one Settings", async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#micBadge')).toHaveText('Listening');

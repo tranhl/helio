@@ -505,7 +505,7 @@ A lesson that names the accent takes the word from `ACCENT_NAMES` in `src/common
 
 ## Settings
 
-The gear button, top right, in every view.
+The gear button, top right, in every view. On a screen at least 1100 px wide the sections are in two columns, the second from Chord detection on, so that all of them show without scrolling.
 
 | Section | What's in it |
 | --- | --- |
