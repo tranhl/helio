@@ -572,6 +572,8 @@ Buzz detection needs a mic that captures up to about 7 kHz. Bluetooth headset mi
 
 A short tone for a right chord, a lower one for a miss, and ticks for the countdown. The cues are pitched outside the range the mic listens to, and are taken out of what the mic hears, so they can play through speakers.
 
+**Volume** also sets the metronome's click and the notes Helio plays. The cues are at their loudest about two thirds of the way up. From there up, only the click and the notes get louder.
+
 ### Keep awake
 
 Your hands are on the guitar, so Helio keeps the screen on while it's showing. The screen doesn't dim or lock, in any view, with or without a run. **Keep awake** is on by default. Turn it off to leave the screen to your device's own settings.

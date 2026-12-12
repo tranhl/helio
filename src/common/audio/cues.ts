@@ -2,8 +2,8 @@
  * Short sound cues. All pure tones between 1.4 and 2.5 kHz: above the band the chord
  * detector listens to and below the one the buzz detector uses, so the mic can't
  * mistake a cue for the guitar. Pure tones can't get louder by adding overtones, so they
- * hold at full strength for most of their length before dying away, and at the top of
- * the volume slider they peak just short of the most the speakers take.
+ * hold at full strength for most of their length before dying away, and at their loudest
+ * they peak just short of the most the speakers take.
  *
  * Each cue is made once, as samples: the echo canceller is told exactly what was played, and
  * tells the app's sounds apart by their samples (see play() and echo.ts).
@@ -24,15 +24,20 @@ const ATTACK = 0.004; // seconds a tone takes to reach full strength
 const HOLD = 0.6;
 const SILENT = 1e-4; // the share of its strength a tone rises from and dies away to
 
+/** How far over the slider's curve a cue is played: 12 dB. The curve alone left it 13 dB under its loudest at the slider's default. */
+const BOOST = 10 ** (12 / 20);
+
 /**
- * The volume slider (0–1) as a gain. Ears hear loudness on a log scale, so the slider's top
- * end does more than its bottom, and the whole of it is a usable range.
+ * The volume slider (0–1) as a gain. Ears hear loudness on a log scale, so the slider follows
+ * a curve whose top end does more than its bottom. A cue is played BOOST over that curve, up
+ * to its loudest: it gets there 63% of the way up the slider, and from there up only the click
+ * and the notes the app plays get louder.
  */
-export const cueLevel = (volume: number) => volume ** 3;
+export const cueLevel = (volume: number) => Math.min(1, BOOST * volume ** 3);
 
 const made = new Map<string, Float32Array>();
 
-/** A cue's samples at the top of the volume slider. The same samples each time it's asked for. */
+/** A cue's samples at its loudest. The same samples each time it's asked for. */
 export function cueSound(kind: CueKind, sampleRate: number): Float32Array {
   const key = `${kind} ${sampleRate}`;
   let sound = made.get(key);

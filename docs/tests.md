@@ -147,6 +147,13 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - A WAV file of three channels of 32-bit floats reads back sample for sample, the quietest included. A 16-bit one is refused.
 - A run with a gap, a reset, a frame counted a block late and clicks called off is captured, written to its two files, read back and replayed through a fresh canceller. The replay's log matches the app's, hearing for hearing. A capture of only the last of a run is replayed from where it starts, and finds the clicks afresh.
 
+### Sound cues
+
+`src/common/audio/cues.test.ts` checks how loud a cue is played.
+
+- A cue is played 12 dB over the volume slider's curve. It is at its loudest from 65% of the slider up, and never quieter further up.
+- At its loudest, each cue peaks under full scale, so it doesn't clip.
+
 ### Counting down and drawing in time
 
 - The countdown counts a count-in's four clicks 4 down to 1, from the first click, draining as they go. It counts seconds 3 2 1.
