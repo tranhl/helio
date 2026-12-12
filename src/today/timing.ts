@@ -90,6 +90,14 @@ export class NoteTimer {
     return done;
   }
 
+  /** Moves every time taken so far `by` seconds earlier: the run's clock was that far out (see RunLatency). */
+  rebase(by: number): void {
+    this.heard.forEach((note, i) => (this.heard[i] = { ...note, at: note.at - by }));
+    this.#pending = this.#pending.map((at) => at - by);
+    this.#last -= by;
+    this.#onsets.last -= by; // the detector holds off by the same clock
+  }
+
   /** The pitch (MIDI) of a note that began at `at`, or null. */
   #pitch(samples: Float32Array, end: number, at: number): number | null {
     const span = Math.round(RISE_SPAN * this.#sampleRate);

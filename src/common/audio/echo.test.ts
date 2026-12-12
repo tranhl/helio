@@ -23,7 +23,8 @@ const note = (string: number, fret: number, seconds: number, seed: number) => {
 /**
  * Plays the scene and runs the canceller over it a frame at a time, as the listener does.
  * Returns how much of the click it took out as it arrived, in dB, from the first beat on (the
- * guitar plays a note on every click and one between), and what it did.
+ * guitar plays a note on every click and one between), what it did, and how long after a click
+ * is played it makes the mic's audio have it: by the first beat, and at the end.
  */
 function run({ click = 'app', delay = 0.062, reported = 0.045, driftPpm = 0, movedShare = 0, loud = 1, noteOverFirst = false, stops = Infinity, silent = false, gapAt = Infinity }: Scene = {}) {
   const sounds = { accent: click === 'app' ? clickSound(true, SR) : toneClick(true), beat: click === 'app' ? clickSound(false, SR) : toneClick(false) };
@@ -54,7 +55,10 @@ function run({ click = 'app', delay = 0.062, reported = 0.045, driftPpm = 0, mov
   let before = 0;
   let after = 0;
   let touched = 0;
+  let byFirstBeat: number | null = null;
+  const arrival = () => canceller.arrival([sounds.accent, sounds.beat]);
   for (let end = SIZE; end <= length; end += HOP) {
+    if (end / SR < T0) byFirstBeat = arrival();
     const frame = mic.slice(end - SIZE, end);
     if (end / SR >= gapAt && (end - HOP) / SR < gapAt) canceller.reset();
     canceller.clean(frame, end);
@@ -66,7 +70,7 @@ function run({ click = 'app', delay = 0.062, reported = 0.045, driftPpm = 0, mov
       after += (echo[end - SIZE + i] - removed) ** 2;
     }
   }
-  return { removedDb: 10 * Math.log10(before / after), touched, stats: canceller.stats };
+  return { removedDb: 10 * Math.log10(before / after), touched, stats: canceller.stats, arrival: arrival(), byFirstBeat };
 }
 
 test('a sound shifted by part of a sample is the sound as it was between its samples', () => {
@@ -116,6 +120,22 @@ test('what stays the same is still taken out when the player moves and some of t
   const moved = run({ movedShare: 0.4 });
   console.info(`40% of the reflections moved: ${moved.removedDb.toFixed(1)} dB taken out`);
   expect(moved.removedDb).toBeGreaterThan(13);
+});
+
+test('when a click reaches the microphone is measured by the first beat, to a tenth of a millisecond, whatever the browser reports', () => {
+  const rows = ([[0.062, 0.045], [0.02, 0.02], [0.14, 0.09], [0.089, 0.031], [0.062, null]] as const).map(([delay, reported]) => ({ delay, reported, ...run({ delay, reported }) }));
+  console.info(rows.map((r) => `a click ${r.delay * 1000} ms late, reported as ${r.reported}: measured ${((r.byFirstBeat ?? NaN) * 1000).toFixed(2)} ms by the first beat, ${((r.arrival ?? NaN) * 1000).toFixed(2)} ms at the end`).join('\n'));
+  for (const r of rows) {
+    expect(Math.abs((r.byFirstBeat ?? NaN) - r.delay) * 1000, `${r.delay * 1000} ms late, by the first beat: how far out, ms`).toBeLessThan(0.1);
+    expect(Math.abs((r.arrival ?? NaN) - r.delay) * 1000, `${r.delay * 1000} ms late, under the guitar: how far out, ms`).toBeLessThan(0.1);
+  }
+  // With the clocks drifting apart the delay grows through the run, and the measure follows it.
+  const drifting = run({ driftPpm: 100 });
+  const grown = 0.062 + 100e-6 * (T0 + (BEATS - 1) * BEAT);
+  console.info(`drifting 100 ppm: measured ${((drifting.arrival ?? NaN) * 1000).toFixed(2)} ms at the end, where it is ${(grown * 1000).toFixed(2)} ms`);
+  expect(Math.abs((drifting.arrival ?? NaN) - grown) * 1000, 'drifting 100 ppm: how far out at the end, ms').toBeLessThan(0.3);
+  expect(run({ loud: 0 }).arrival, 'with headphones on').toBeNull();
+  expect(run({ noteOverFirst: true }).byFirstBeat, 'a note over the first click: the other click still measures it').not.toBeNull();
 });
 
 test('with headphones on nothing comes back, nothing is learned, and the audio is left as it was', () => {

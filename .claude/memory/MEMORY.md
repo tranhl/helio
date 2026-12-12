@@ -15,3 +15,4 @@
 - [Research before audio processing](research-before-audio-dsp.md) — search how the field solves it, report the sources, build on a trusted technique
 - [Click loudness](click-loudness.md) — the click is at its ceiling, 10 dB under the cues; louder means a longer click, which is the user's call
 - [Captures folder](captures-folder.md) — helioDiagnose() files go in captures/ (git-ignored); Downloads is unreadable
+- [Latency is measured](latency-measured.md) — a timing offset on the browser's latency: the player's own wins, else measured from the click; the Settings bar is the user's design; unchecked on a phone or by ear

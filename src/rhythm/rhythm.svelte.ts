@@ -4,13 +4,14 @@
  * bar's chord is checked string by string.
  *
  * Times: the run is planned in seconds from the first downbeat (`t0`, on the audio clock,
- * when the click is scheduled). The click leaves the speakers `outputLatency` later, and
- * the guitar played with it reaches the analyser `inputLatency` after that; so a strum
- * heard at analyser time T was played at plan time T − t0 − latency. What's drawn follows
- * the click as it's heard (see eachFrame).
+ * when the click is scheduled). The click leaves the speakers a little later, and the
+ * guitar played with it reaches the analyser later still; so a strum heard at analyser time
+ * T was played at plan time T − t0 − latency. The latency is the browser's figure and the
+ * timing offset in Settings: the player's own, or measured from the click as the microphone
+ * hears it (see RunLatency). What's drawn follows the click as it's heard (see eachFrame).
  */
 import { COARSE_ONSET, ONSET_THRESHOLD, OnsetDetector, STRONG_ONSET, locateOnset } from '../common/audio/listener.ts';
-import { Metronome } from './metronome.ts';
+import { clickSound, Metronome } from './metronome.ts';
 import { countdownAt } from '../common/countdown.ts';
 import { eachFrame } from '../common/audio/sync.ts';
 import {
@@ -29,7 +30,8 @@ import {
   regrid,
   timingSummary,
 } from './rhythm.ts';
-import { ensureAudio, play } from '../common/audio/audio.svelte.ts';
+import { arrivalOf, ensureAudio, play } from '../common/audio/audio.svelte.ts';
+import { reportedLatency, RunLatency } from '../common/audio/latency.ts';
 import { mic, NO_MIC } from '../common/audio/mic.svelte.ts';
 import { practice } from '../today/log/log.svelte.ts';
 import { rhythmHistory } from './history/history.svelte.ts';
@@ -139,13 +141,13 @@ class Rhythm {
     const pattern = this.pattern;
     const plan = planRun({ progression, pattern, bpm: settings.bpm, repeats: settings.repeats });
     const t0 = ctx.currentTime + LEAD_IN + plan.barLength; // one bar of count-in first
-    const outputLatency = ctx.outputLatency || ctx.baseLatency || 0;
     const clicks: Click[] = [];
     for (let beat = -BEATS_PER_BAR; beat < plan.bars.length * BEATS_PER_BAR; beat++) {
       clicks.push({ time: t0 + beat * plan.beat, accent: beat % BEATS_PER_BAR === 0 });
     }
     this.#metronome ??= new Metronome(ctx.sampleRate, play);
     this.#metronome.schedule(clicks, settings.volume);
+    const sounds = [false, true].map((accent) => clickSound(accent, ctx.sampleRate));
 
     this.#run = {
       started: Date.now(),
@@ -155,7 +157,7 @@ class Rhythm {
       bpm: settings.bpm,
       progression,
       t0,
-      latency: outputLatency + mic.inputLatency,
+      latency: new RunLatency(reportedLatency(ctx, mic.inputLatency), { set: settings.timingOffset, measured: settings.timingMeasured }, () => arrivalOf(sounds)),
       onsets: new OnsetDetector(ctx.sampleRate, { maxHz: 3000, threshold: ONSET_THRESHOLD[settings.tone] }),
       judge: new BarJudge({ templates, getLevel: judgeLevel }),
       heard: [], // strum times, in plan time
@@ -165,7 +167,7 @@ class Rhythm {
     };
     this.result = null;
     this.lastBar = null;
-    this.downbeat = performance.now() + (t0 + this.#run.latency - ctx.currentTime) * 1000;
+    this.downbeat = performance.now() + (t0 + this.#run.latency.seconds - ctx.currentTime) * 1000;
     this.running = true;
     this.status = settings.volume > 0 ? '' : 'The metronome is muted. Turn it up in {gear} Settings, under Sound cues.';
   }
@@ -197,6 +199,9 @@ class Rhythm {
   }
 
   #close() {
+    // What the run measured is kept: the next run starts on it, and Settings shows it.
+    const found = this.#run?.latency.found ?? null;
+    if (found !== null) updateSettings({ timingMeasured: found });
     this.#metronome?.stop();
     this.#run?.stopDrawing();
     this.#run = null;
@@ -211,7 +216,13 @@ class Rhythm {
     const run = this.#run;
     if (!run) return;
     const end = frame.time + frame.span / 2; // the analyser clock, at the newest sample
-    const shift = run.t0 + run.latency; // analyser time → plan time
+    // Once the click is heard back, the run is timed by when it arrives: the strums heard till then were that much out.
+    const moved = run.latency.read();
+    if (moved) {
+      run.heard = run.heard.map((at) => at - moved);
+      run.matched = matchStrums(run.plan.strums, run.heard);
+    }
+    const shift = run.t0 + run.latency.seconds; // analyser time → plan time
     // Loud enough on the newest slice counts too: the frame's level lags a strum out of
     // silence by ~0.1 s, and by then its attack is too old to be spotted.
     const loud = frame.voiced || run.onsets.newestLevelDb(frame.samples) > settings.gateDb;
@@ -243,7 +254,7 @@ class Rhythm {
   chordAt(frame: Frame): string | null {
     const run = this.#run;
     if (!run) return null;
-    const shift = run.t0 + run.latency;
+    const shift = run.t0 + run.latency.seconds;
     const from = frame.time - frame.span / 2 - shift;
     const to = frame.time + frame.span / 2 - shift;
     return run.plan.bars.find((b) => from >= b.start && to <= b.end)?.chordId ?? null;

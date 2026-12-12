@@ -4,18 +4,20 @@
  * exercises run on it, and so does Drills.
  *
  * Times are as in the Rhythm view: the run is planned in seconds from the first beat (`t0`,
- * on the audio clock); the click leaves the speakers `outputLatency` later, and the guitar
- * played with it reaches the analyser `inputLatency` after that. What's drawn follows the
- * click as it's heard (see eachFrame).
+ * on the audio clock); the click leaves the speakers a little later, and the guitar played
+ * with it reaches the analyser later still. How much later is the browser's figure and the
+ * timing offset in Settings: the player's own, or measured from the click as the microphone
+ * hears it (see RunLatency). What's drawn follows the click as it's heard (see eachFrame).
  */
-import { ensureAudio, play } from '../common/audio/audio.svelte.ts';
+import { arrivalOf, ensureAudio, play } from '../common/audio/audio.svelte.ts';
+import { reportedLatency, RunLatency } from '../common/audio/latency.ts';
 import { COUNT_IN, matchNotes, NoteTimer, PITCH_READY } from './timing.ts';
 import { countdownAt } from '../common/countdown.ts';
 import { eachFrame } from '../common/audio/sync.ts';
-import { Metronome } from '../rhythm/metronome.ts';
+import { clickSound, Metronome } from '../rhythm/metronome.ts';
 import { mic, NO_MIC } from '../common/audio/mic.svelte.ts';
 import { ONSET_THRESHOLD } from '../common/audio/listener.ts';
-import { settings } from '../settings/settings.svelte.ts';
+import { settings, updateSettings } from '../settings/settings.svelte.ts';
 import type { Click } from '../rhythm/metronome.types.ts';
 import type { Countdown } from '../common/countdown.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
@@ -28,7 +30,7 @@ interface Run {
   started: number;
   plan: TimingPlan;
   t0: number;
-  latency: number;
+  latency: RunLatency;
   timer: NoteTimer;
   /** Stops drawing the run. */
   stopDrawing: () => void;
@@ -74,16 +76,16 @@ export class NoteRunner {
       return;
     }
     const t0 = ctx.currentTime + LEAD_IN + COUNT_IN * plan.beat;
-    const outputLatency = ctx.outputLatency || ctx.baseLatency || 0;
     const clicks: Click[] = [];
     for (let beat = -COUNT_IN; beat * plan.beat <= plan.length; beat++) clicks.push({ time: t0 + beat * plan.beat, accent: beat % COUNT_IN === 0 });
     this.#metronome ??= new Metronome(ctx.sampleRate, play);
     this.#metronome.schedule(clicks, settings.volume);
-    const latency = outputLatency + mic.inputLatency;
+    const sounds = [false, true].map((accent) => clickSound(accent, ctx.sampleRate));
+    const latency = new RunLatency(reportedLatency(ctx, mic.inputLatency), { set: settings.timingOffset, measured: settings.timingMeasured }, () => arrivalOf(sounds));
     const timer = new NoteTimer(plan, ctx.sampleRate, { threshold: ONSET_THRESHOLD[settings.tone], gateDb: settings.gateDb, a4: settings.a4 });
     this.#run = { started: Date.now(), plan, t0, latency, timer, stopDrawing: eachFrame(this.#draw) };
     this.results = matchNotes(plan, []).results;
-    this.downbeat = performance.now() + (t0 + latency - ctx.currentTime) * 1000;
+    this.downbeat = performance.now() + (t0 + latency.seconds - ctx.currentTime) * 1000;
     this.running = true;
     this.status = settings.volume > 0 ? '' : 'The click is muted. Turn it up in {gear} Settings, under Sound cues.';
   }
@@ -99,8 +101,11 @@ export class NoteRunner {
   frame(frame: Frame) {
     const run = this.#run;
     if (!run) return;
-    const end = frame.time + frame.span / 2 - run.t0 - run.latency; // the newest sample, in seconds from the first beat
-    if (run.timer.hear(frame.samples, end, frame.voiced).length) this.results = matchNotes(run.plan, run.timer.heard).results;
+    // Once the click is heard back, the run is timed by when it arrives: the notes heard till then were that much out.
+    const moved = run.latency.read();
+    if (moved) run.timer.rebase(moved);
+    const end = frame.time + frame.span / 2 - run.t0 - run.latency.seconds; // the newest sample, in seconds from the first beat
+    if (run.timer.hear(frame.samples, end, frame.voiced).length || moved) this.results = matchNotes(run.plan, run.timer.heard).results;
     if (end > run.plan.length + run.plan.slot / 2 + PITCH_READY) this.#finish(run);
   }
 
@@ -122,6 +127,9 @@ export class NoteRunner {
   }
 
   #close() {
+    // What the run measured is kept: the next run starts on it, and Settings shows it.
+    const found = this.#run?.latency.found ?? null;
+    if (found !== null) updateSettings({ timingMeasured: found });
     this.#metronome?.stop();
     this.#run?.stopDrawing();
     this.#run = null;

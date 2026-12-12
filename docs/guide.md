@@ -511,6 +511,7 @@ The gear button, top right, in every view.
 | --- | --- |
 | Microphone | Input, level meter, noise gate |
 | Sound cues | Their volume |
+| Timing | The timing offset, as a line on a bar and in milliseconds, and **Calibrate** |
 | Screen | **Keep awake** |
 | Chord detection | What the mic is hearing, note by note. Then strictness, responsiveness and guitar tone. |
 | Buzz detection | Sensitivity, the buzz meter, **Re-learn clean sound** |
@@ -575,6 +576,27 @@ Buzz detection needs a mic that captures up to about 7 kHz. Bluetooth headset mi
 A short tone for a right chord, a lower one for a miss, and ticks for the countdown. The cues are pitched outside the range the mic listens to, and are taken out of what the mic hears, so they can play through speakers.
 
 **Volume** also sets the metronome's click and the notes Helio plays. The cues and the click are at their loudest about two thirds of the way up. From there up, only the notes get louder.
+
+### Timing
+
+Sound takes a moment to leave the speakers, and a note takes a moment to reach Helio. Your browser estimates how long, and is often tens of milliseconds short. The **timing offset** is what Helio adds to that estimate when it times a note against the click, in Drills, Today and Rhythm.
+
+The bar shows it as a yellow line, from 100 ms before the browser's estimate (the small mark at 0) to 400 ms after it. The number beside it is the same offset in milliseconds.
+
+| The line under the number says | What it means |
+| --- | --- |
+| Not measured yet. | No offset: Helio goes by the browser's estimate. |
+| Measured from the click. | Through speakers, Helio hears its own click and measures the offset from it, in every run. This is the last one it measured. |
+| Set by you. | You set it, and Helio keeps to it. **Reset** goes back to measuring. |
+
+You can set it two ways:
+
+- **By hand.** The two buttons move it a millisecond at a time, or type a number. A bigger offset makes your notes read earlier.
+- **By playing.** Press **Calibrate**, and pick one note on every click. After four picks the line starts to follow where your picks land. Press **Stop** once it has settled. It stops by itself after 32 clicks. A run under way in the view behind Settings is stopped first.
+
+Set it by playing when you wear headphones, where Helio can't hear its click, and again when you change them. Calibrating takes the way you play with the click as on the click: if you tend to pick a little early, that is taken out too.
+
+[How Helio keeps time](timing.md#how-late-the-app-hears-a-note) has the method and its limits.
 
 ### Keep awake
 

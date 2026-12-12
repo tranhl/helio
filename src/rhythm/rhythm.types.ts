@@ -1,4 +1,5 @@
 import type { Strictness, Template } from '../common/audio/chroma.types.ts';
+import type { RunLatency } from '../common/audio/latency.ts';
 import type { OnsetDetector } from '../common/audio/listener.ts';
 import type { BarJudge } from './rhythm.ts';
 
@@ -166,7 +167,7 @@ export interface Run {
   /** When the first downbeat is played (audio clock). */
   t0: number;
   /** From the click being played to the guitar played with it reaching the analyser. */
-  latency: number;
+  latency: RunLatency;
   onsets: OnsetDetector;
   judge: BarJudge;
   /** Strum times, in plan time. */

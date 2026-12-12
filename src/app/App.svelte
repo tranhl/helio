@@ -22,6 +22,7 @@
   import { openBlock } from '../today/open.ts';
   import { setShowChart, setTimeLimit } from '../trainer/setup/run-setup.ts';
   import { settings } from '../settings/settings.svelte.ts';
+  import { calibrator } from '../settings/timing/calibrator.svelte.ts';
   import { trainer } from '../trainer/trainer.svelte.ts';
   import { tuner } from '../tuner/tuner.svelte.ts';
   import { LESSON_IDS, LESSONS, stopLessons } from '../learn/lessons.ts';
@@ -68,17 +69,23 @@
     untrack(() => live.refresh());
   });
 
+  /** Ends the run under way in any view, saying why. */
+  function stopRuns(message: string) {
+    if (trainer.running) trainer.stop(message);
+    rhythm.stop(message);
+    today.stop(message);
+    drills.stop(message);
+    stopLessons(message);
+  }
+
   /**
    * The player went elsewhere (another window or app, another tab, the screen locked): stop,
    * and let the microphone go, so it isn't held (or its indicator lit) while they're away.
    */
   function leavePage() {
     const message = 'Stopped: the app was in the background.';
-    if (trainer.running) trainer.stop(message);
-    rhythm.stop(message);
-    today.stop(message);
-    drills.stop(message);
-    stopLessons(message);
+    stopRuns(message);
+    calibrator.stop(message);
     mic.pause();
   }
 
@@ -164,12 +171,11 @@
     mic.onFrame = routeFrame;
     // Without the microphone nothing can be scored, so a run in progress stops.
     mic.onLost = (message) => {
-      if (trainer.running) trainer.stop(message);
-      rhythm.stop(message);
-      today.stop(message);
-      drills.stop(message);
-      stopLessons(message);
+      stopRuns(message);
+      calibrator.stop(message);
     };
+    // A timing calibration plays a click of its own: a run under Settings stops, so two never sound at once.
+    calibrator.onStart = () => stopRuns('Stopped to calibrate the timing.');
     today.onMoveOn = (block) => (block ? openBlock(block) : navigation.show('today'));
     intro.onFinish = (how) => {
       if (how === 'tuner') navigation.show('tuner');

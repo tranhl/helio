@@ -7,6 +7,8 @@ import type { IconName, IconRun } from './icons.types.ts';
 export const ICONS: Record<IconName, string> = {
   check: '<path d="M4 12.5l5 5L20 6.5" stroke-width="3.5" />',
   cross: '<path d="M6 6l12 12M18 6L6 18" stroke-width="3.5" />',
+  minus: '<path d="M5 12h14" stroke-width="3.5" />',
+  plus: '<path d="M12 5v14M5 12h14" stroke-width="3.5" />',
   zigzag: '<path d="M3 12l3-5 4 10 4-10 4 10 3-5" />',
   clock: '<circle cx="12" cy="12" r="9" /><path d="M12 7v5h4" />',
   // The Settings button's: a ring of teeth around a ring.

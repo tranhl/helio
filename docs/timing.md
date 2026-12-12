@@ -1,8 +1,9 @@
 # How Helio keeps time
 
-Three things make timing against a click work: finding when a strum began, drawing in time with the sound, and keeping the app's own click out of what the microphone hears.
+Four things make timing against a click work: finding when a strum began, knowing how late the app hears it, drawing in time with the sound, and keeping the app's own click out of what the microphone hears.
 
 - [Timing a strum](#timing-a-strum)
+- [How late the app hears a note](#how-late-the-app-hears-a-note)
 - [Drawing in time with what's heard](#drawing-in-time-with-whats-heard)
 - [Taking the app's own sounds out of what's heard](#taking-the-apps-own-sounds-out-of-whats-heard)
 
@@ -31,9 +32,63 @@ Until December 2026 steps 4 and 5 were missing, and the first big step was taken
 Two things to know:
 
 - **The click sounds like a pick.** The metronome's click is in the same band as a pick's attack, so nothing here tells them apart. A click heard back through the speakers is [taken out of the audio first](#taking-the-apps-own-sounds-out-of-whats-heard).
-- **Latency is the browser's estimate.** Expected strum times allow for the audio output and input latency the browser reports. If every strum leans the same way by a similar amount, that estimate may be off for your setup.
+- **A note is heard late.** How late is the browser's estimate plus [a timing offset](#how-late-the-app-hears-a-note): measured from the click where the microphone hears it, or set in Settings.
 - **A strum's first string can be lost in a room's hiss.** The trigger takes the first step within 60% of the biggest, so a quiet first string under a chord still ringing is passed over, and the look back has to find it. In a noisy room, or with a quiet mic, the predictor's error at that string is no bigger than the hiss leaves anyway (3 to 5 dB over it, where the look back asks for 9). The strum is then placed on its next string, 20 ms late in the synthesized strums of `src/rhythm/rhythm.test.ts`: 3 strums of 60. Before the look back it was 8 of 60, the up strums through an amp among them.
 - **The look back goes one string back.** It looks 30 ms back from the start the trigger and the picker placed. A slow strum placed on its third string, with its strings 25 ms apart, would be moved to its second.
+
+## How late the app hears a note
+
+A click is scheduled on the audio clock. It leaves the speakers a little later, and a note played with it takes longer still to reach the app. So a note's time is when the app heard it, less that delay: the latency.
+
+### What the browser reports isn't enough
+
+A browser gives two figures: the output's (`outputLatency` on the audio context) and the microphone's (`latency` in the track's settings). Both are estimates of the browser's own buffers. They leave out much of what the system, the driver and the hardware add ([Kaufman, "Browser audio latency"](https://www.lesswrong.com/posts/ooXEzrX7Y9Go6D7st/browser-audio-latency); [Hammarqvist's talk at the W3C's 2021 media production workshop](https://w3.org/2021/03/media-production-workshop/talks/ulf-hammarqvist-audio-latency.html)).
+
+Measured in December 2026 on a MacBook Pro, in Chrome, with the built-in speakers and microphone: the browser reported 28 ms out and 3 ms in, 31 ms in all. A cue the app played came back into its microphone 89 ms after it was played, three times of three, in a capture from `helioDiagnose()`. Timed by the browser's 31 ms, a note played right on the click read 58 ms late. Green is within 30 ms, so that player had to pick 28 to 88 ms ahead of the click for a green.
+
+Only that one machine has been measured. No phone has.
+
+### The timing offset
+
+So a run is timed by the browser's figure plus an offset. `RunLatency` in `src/common/audio/latency.ts` works it out, for Drills, Today and Rhythm alike. The offset is the first of these there is:
+
+1. **The player's own**, set in Settings, by hand or by playing ([below](#setting-it-in-settings)). It is kept to: nothing is measured.
+2. **The click as the microphone hears it.** The echo canceller is told when each click is played, and finds it in the microphone's audio ([below](#taking-the-apps-own-sounds-out-of-whats-heard)). The time between the two is the whole round trip: out through the speakers, across the air, in through the microphone. A note played with the click reaches the app that long after the click was scheduled.
+3. **The last one measured**, where no click comes back, as with headphones on or the click muted.
+4. **Nothing**: the browser's figure alone.
+
+With no offset of the player's, a run starts on the third or fourth. It moves to the second once a click has been heard twice where it was expected, which is usually within the count-in. The notes heard up to then are moved with it, so the whole run is timed one way. After that the latency follows the delay as it drifts, and each note is timed by the latency of its own moment. What the run measured is kept when it ends, for the next run to start on and for Settings to show.
+
+**Where the method comes from.** This is a loopback test, the usual way to measure audio latency: play a known sound, record it on the same clock, and find it in the recording by cross-correlation. [Android's compatibility tests](https://source.android.com/docs/compatibility/cts/audio-loopback-latency) measure a phone's round trip that way, and MATLAB's [`measureLoopbackLatency`](https://www.mathworks.com/help/audio/ref/audiostreamer.measureloopbacklatency.html) does the same for a sound card. It measures the sum of the way out and the way in, and can't split it. The sum is all a note's time needs.
+
+**How well it works.** In the unit tests the click comes back through a simulated room 20 to 140 ms after it's played, with the browser reporting anything or nothing. It is measured to within a tenth of a millisecond by the first beat, and stays there under the guitar. With the clocks drifting apart by 100 parts per million it is followed to within 0.3 ms. A run told 31, 62 or 120 ms, where the truth is 62, times its notes within 2 ms on average. With headphones on, the same run reads 31 ms late: there is nothing to measure by.
+
+Three things to know:
+
+- **The air isn't in it.** The measure is from the speakers to the microphone. The player's ear and guitar are further from both. With a laptop half a metre away, a note on the click reads 2 or 3 ms late.
+- **It needs the click.** With the click turned down until the microphone doesn't hear it, or muted, the run goes by the last offset measured.
+- **What's drawn doesn't use it.** [Drawing](#drawing-in-time-with-whats-heard) needs the way out alone, and the measure is of the way out and the way in together.
+
+### Setting it in Settings
+
+The Timing section shows the offset as a line on a bar, from 100 ms before the browser's figure to 400 ms after it, and as a number of milliseconds. The player can set it two ways:
+
+- **By hand.** The buttons move it a millisecond at a time, and a number can be typed.
+- **By playing.** **Calibrate** plays the click at 80 a minute, for 32 clicks or until **Stop**. The player picks one note on every click, and the line follows where the picks land (`src/settings/timing/calibration.ts`).
+
+How the line follows the picks:
+
+- Each pick is timed by the browser's figure alone, so that where it lands is what that figure leaves out.
+- Each click takes the first pick heard from 150 ms before it to 150 ms before the next. Latency only ever makes a pick late, so most of the beat is behind the click. A pick 600 ms late, as wireless headphones can make it, is still paired with its click.
+- The offset is the middle (the median) of the newest 12 picks, in whole milliseconds. One pick fumbled, or a string brushed between clicks, doesn't move it. It waits for 4 picks before it moves at all.
+
+An offset the player set is theirs: runs go by it and measure nothing. **Reset** forgets it, and runs measure from the click again.
+
+**Where the method comes from.** Rhythm games set their audio offset this way: the player taps along with a beat, and the game takes the middle or the average of about ten taps, with the odd ones left out ([Rhythm Quest's devlog on latency calibration](https://ddrkirby.com/rhythm-quest/devlog/10.html); [Bemuse's](https://github.com/bemusic/bemuse/pull/87)).
+
+**What it can't tell apart.** People tapping to a click land ahead of it: 20 to 50 ms ahead without training, and less with it. This is the negative mean asynchrony (Repp, "Sensorimotor synchronization: a review of the tapping literature", *Psychonomic Bulletin & Review* 12, 2005, 969–992; Repp and Su, [the same for 2006 to 2012](https://link.springer.com/article/10.3758/s13423-012-0371-2), 20, 2013, 403–452). An offset set by playing takes that lean for latency. Playing as you did while calibrating then reads as on the click. The click as the microphone hears it has no such lean, which is why it is what's used until the player sets an offset.
+
+**In a real browser.** An end-to-end test picks along with a calibration: fourteen picks on the click, then fourteen 40 ms behind it. The line follows by 40 ms, give or take the 10 ms block the browser's audio slips now and then when the tests run side by side. A Drills run played as far behind the click as the picks were then reads within a few milliseconds of on time.
 
 ## Drawing in time with what's heard
 

@@ -1,7 +1,8 @@
 <!--
   The Settings dialog (the gear, top right): the microphone (its input, level and noise gate); the sound
-  cues' volume; keeping the screen awake; chord detection (what it hears, then how strictly it judges,
-  how quickly readings follow the sound, and the guitar's tone); buzz detection; and the intro again.
+  cues' volume; timing (the offset notes are timed by, set by hand or by playing); keeping the screen awake;
+  chord detection (what it hears, then how strictly it judges, how quickly readings follow the sound,
+  and the guitar's tone); buzz detection; and the intro again.
 -->
 <script lang="ts">
   import { STRICTNESS, TONES } from '../common/audio/chroma.ts';
@@ -21,6 +22,8 @@
   import ChromaBars from './microphone/ChromaBars.svelte';
   import MicControls from './microphone/MicControls.svelte';
   import MicStatus from './microphone/MicStatus.svelte';
+  import TimingSection from './timing/TimingSection.svelte';
+  import { calibrator } from './timing/calibrator.svelte.ts';
   import type { StrictnessName } from '../common/audio/chroma.types.ts';
   import type { ResponseName } from '../common/audio/response.types.ts';
 
@@ -36,7 +39,11 @@
     else if (!dialogs.settings && dialog.open) dialog.close();
   });
 
-  const close = () => (dialogs.settings = false);
+  // A timing calibration lasts only while Settings shows it.
+  function close() {
+    calibrator.stop();
+    dialogs.settings = false;
+  }
 
   function setStrictness(strictness: StrictnessName) {
     updateSettings({ strictness });
@@ -110,6 +117,7 @@
         />
       </div>
     </section>
+    <TimingSection />
     <section class="modal-section" aria-labelledby="screenHeading">
       <h3 class="sub-head" id="screenHeading">Screen</h3>
       <div class="row">

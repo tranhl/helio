@@ -46,6 +46,25 @@ for (const [scenario, playing] of Object.entries(SCENARIOS)) {
   });
 }
 
+test('a run is timed by the click as the microphone hears it, whatever latency the browser reports; with no click heard back, by what it reports', () => {
+  const plan = planRun(spiderWalk(1), { bpm: 100, perBeat: 2 });
+  // The click really comes back 62 ms after it's played.
+  const rows = [0.031, 0.062, 0.12].map((told) => ({ told, ...time(plan, { told }) }));
+  const deaf = time(plan, { told: 0.031, click: 0 });
+  console.info(
+    rows.map((r) => `told ${r.told * 1000} ms: notes ${r.meanOffset} ms late on average, error ${r.medianError} ms`).join('\n') +
+      `\ntold 31 ms, with headphones on: notes ${deaf.meanOffset} ms late on average`,
+  );
+  for (const r of rows) {
+    expect(Math.abs(r.meanOffset ?? NaN), `told ${r.told * 1000} ms: how late the notes read on average, ms`).toBeLessThan(2);
+    expect(r.medianError, `told ${r.told * 1000} ms: median timing error, ms`).toBeLessThan(3);
+    expect(r.right, `told ${r.told * 1000} ms: notes heard right`).toBeGreaterThanOrEqual(r.notes - 1);
+  }
+  // Nothing to measure by: every note reads late by what the browser left out, 31 ms here.
+  expect(deaf.meanOffset, 'with headphones on: how late the notes read, ms').toBeGreaterThan(28);
+  expect(deaf.meanOffset, 'with headphones on: how late the notes read, ms').toBeLessThan(34);
+});
+
 test('a loud click heard back through the speakers is taken for the pick by a player behind the beat; taken out of the audio first, it is not', () => {
   const plan = planRun(spiderWalk(1), { bpm: 100, perBeat: 2 });
   // 40 ms behind a click three times as loud as the pick: the click lands just before every other note.

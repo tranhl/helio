@@ -91,6 +91,14 @@ export function unecho(samples: Float32Array, end: number, inputLatency: number)
   canceller.clean(samples, end);
 }
 
+/**
+ * Seconds from one of these sounds being played to the microphone's audio having it, measured
+ * from the mic itself (see EchoCanceller.arrival); null while none of them has been heard back.
+ */
+export function arrivalOf(sounds: Float32Array[]): number | null {
+  return canceller?.arrival(sounds) ?? null;
+}
+
 /** Forgets what the microphone hears of the app's sounds: the microphone changed, or some of its audio was missed. */
 export function forgetEchoes(): void {
   canceller?.reset();

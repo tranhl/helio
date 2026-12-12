@@ -1,7 +1,9 @@
 /**
- * Every frame the microphone hears (see MicListener), and where it goes: calibration and the
- * intro always; then the view on show.
+ * Every frame the microphone hears (see MicListener), and where it goes: the noise gate's
+ * calibration and the intro always; then a timing calibration while one runs in Settings, and
+ * otherwise the view on show.
  */
+import { calibrator } from '../settings/timing/calibrator.svelte.ts';
 import { drills } from '../drills/drills.svelte.ts';
 import { intro } from '../intro/intro.svelte.ts';
 import { LESSONS } from '../learn/lessons.ts';
@@ -19,6 +21,10 @@ export function routeFrame(frame: Frame) {
   mic.measure(frame);
   if (intro.open) intro.frame(frame);
   if (navigation.view !== 'tuner' || intro.open) mic.showLevel(frame);
+  if (calibrator.running) {
+    calibrator.frame(frame);
+    return;
+  }
   if (navigation.view === 'tuner') {
     tuner.frame(frame);
     return;

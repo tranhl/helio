@@ -22,6 +22,9 @@ export const SIDE_PANELS: readonly SidePanel[] = ['chords', 'barre'];
 export const THEMES: readonly Theme[] = ['dark', 'light'];
 export const A4_MIN = 430; // tuner reference pitch, Hz
 export const A4_MAX = 450;
+/** Seconds the timing offset runs from and to: what Settings' bar shows, and the player can set. */
+export const OFFSET_MIN = -0.1;
+export const OFFSET_MAX = 0.4;
 
 export const DEFAULTS: Readonly<Settings> = Object.freeze<Settings>({
   mode: 'challenge',
@@ -44,6 +47,8 @@ export const DEFAULTS: Readonly<Settings> = Object.freeze<Settings>({
   buzzSensitivity: 'normal',
   buzzBaseline: [], // buzz levels of recent correctly played chords, to learn your clean sound
   a4: 440, // tuner reference
+  timingOffset: null, // the player has set none: it is measured from the click, where the microphone hears it
+  timingMeasured: null, // what a run last measured it as
   introDone: false, // seen (or skipped) the first-visit intro
   progression: PROGRESSIONS[0].id, // rhythm mode: a preset's id, or 'custom'
   pattern: 'quarters',
@@ -101,6 +106,8 @@ function sanitize(raw: Record<string, unknown>): Settings {
     buzzSensitivity: isKey(BUZZ_SENSITIVITY, s.buzzSensitivity) ? s.buzzSensitivity : DEFAULTS.buzzSensitivity,
     buzzBaseline: Array.isArray(s.buzzBaseline) ? s.buzzBaseline.filter(isNumber).slice(-BASELINE_MAX_SAMPLES) : [],
     a4: isNumber(s.a4) ? Math.min(A4_MAX, Math.max(A4_MIN, Math.round(s.a4))) : DEFAULTS.a4,
+    timingOffset: isNumber(s.timingOffset) && s.timingOffset >= OFFSET_MIN && s.timingOffset <= OFFSET_MAX ? s.timingOffset : null,
+    timingMeasured: isNumber(s.timingMeasured) && Math.abs(s.timingMeasured) <= 1 ? s.timingMeasured : null,
     progression:
       typeof s.progression === 'string' && (s.progression === CUSTOM || PROGRESSIONS.some((p) => p.id === s.progression))
         ? s.progression

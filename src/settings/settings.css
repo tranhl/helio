@@ -61,6 +61,100 @@
   width: 128px;
 }
 
+/* Timing: the offset as a line on a bar, as the noise gate is a line on the level meter. */
+.timing {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0 0;
+}
+
+.timing-bar {
+  position: relative;
+  height: 16px;
+  background: var(--surface-3);
+}
+
+/* Where the browser's own estimate is. Each mark is placed by --at, 0 to 1 along the bar, and kept within its ends. */
+.timing-zero {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--at) * (100% - 4px) + 1px);
+  width: 2px;
+  background: var(--muted);
+}
+
+/* The offset: it stands proud of the bar, and slides as a calibration moves it. */
+.timing-line {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: calc(var(--at) * (100% - 4px));
+  width: 4px;
+  background: var(--accent);
+  transition: left 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timing-line {
+    transition: none;
+  }
+}
+
+.timing-scale {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timing-scale-zero {
+  position: absolute;
+  left: calc(var(--at) * (100% - 4px) + 2px);
+  transform: translateX(-50%);
+}
+
+.timing-stepper {
+  flex: 1;
+}
+
+.timing-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 600;
+}
+
+/* The number is typed, or stepped by the buttons beside it: the browser's own arrows are left out. */
+.timing-value input {
+  width: 64px;
+  padding: 6px 8px;
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  appearance: textfield;
+}
+
+.timing-value input::-webkit-inner-spin-button,
+.timing-value input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.timing-said {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+}
+
 /* A phone: each setting's name above it (see controls.css), and a row of choices across the width. */
 @media (max-width: 480px) {
   .modal-body {

@@ -45,9 +45,10 @@ const ALIKE = 0.03; // how much less of the audio one may explain than the best 
 const THERE = 0.3; // how fast an echo's being where it's expected follows each hearing, and the least of it to go on
 const LOST = 0.3;
 const TAPS = 8; // samples either side a shift by a fraction of a sample is worked out from
+const SURE = 2; // hearings that must agree before where a sound arrives is given out: one alone may have been the guitar
 
 /** The constants above, by name: for diagnostics. */
-export const TUNING = { LEAD, TAIL, HEAD, REACH, NEAR, SEARCH, AROUND, FOUND, STANDS_OUT, CLEAN, KEEP, CLEAR, FOLLOW, QUIET, NOISE, GAIN, DRIFT, LATE, GONE, TIE, TIES, ALIKE, THERE, LOST, TAPS };
+export const TUNING = { LEAD, TAIL, HEAD, REACH, NEAR, SEARCH, AROUND, FOUND, STANDS_OUT, CLEAN, KEEP, CLEAR, FOLLOW, QUIET, NOISE, GAIN, DRIFT, LATE, GONE, TIE, TIES, ALIKE, THERE, LOST, TAPS, SURE };
 
 /** An echo not heard yet, or forgotten. */
 const UNHEARD: Omit<Echo, 'dry'> = { shape: null, heard: 0, rival: null, delay: null, gain: 1, noise: 0, there: 1, at: 0, missing: 0 };
@@ -126,6 +127,21 @@ export class EchoCanceller {
         lastHeard: e.at / sr,
       })),
     };
+  }
+
+  /**
+   * Seconds from one of these sounds being played to it reaching the microphone's audio, as the
+   * mic has heard it: the whole round trip, through the speakers, the air and the mic, which a
+   * browser reports only roughly (see latency.ts). The one heard most often is asked. Null until
+   * one has been heard twice where it was expected, and while it's lost.
+   */
+  arrival(sounds: Float32Array[]): number | null {
+    let best: Echo | null = null;
+    for (const dry of sounds) {
+      const e = this.#echoes.get(dry);
+      if (e && e.delay !== null && e.heard >= SURE && e.there >= LOST && (!best || e.heard > best.heard)) best = e;
+    }
+    return best ? (best.delay! + this.#lead) / this.#sampleRate : null;
   }
 
   /**

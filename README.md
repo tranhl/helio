@@ -160,6 +160,7 @@ src/common/                 what every feature uses
     notes.ts                the plucked notes a lesson plays
     sync.ts                 the frame loop: drawing in time with what's heard
     echo.ts                 takes the app's own sounds out of what the microphone hears
+    latency.ts              how late a run hears its player: the browser's figure and the timing offset, measured from the click or set in Settings
     capture.ts              dev only: keeps what the echo canceller is given and does, for helioDiagnose()
     replay.ts               gives a fresh echo canceller what a capture says the app's was given
     wav.ts                  WAV files of 32-bit floats, written and read
@@ -210,6 +211,7 @@ src/learn/                  Learn
     any-key/                lesson 6: a key and a box, against the clock
 src/settings/               Settings, and the settings every feature reads (defaults, loading, saving)
   microphone/               the device, its level, what it hears, buzz
+  timing/                   the timing offset: a line on a bar, set by hand or by picking a note on every click
 src/tone/                   how distorted the guitar sounds; the offer to switch tone, and the heavy-distortion warning
 src/intro/                  the first-visit intro
 src/today/                  Today: the day's plan, the tempo ladder (shared with Drills), the exercises' notes, timing single notes against a click, the runner

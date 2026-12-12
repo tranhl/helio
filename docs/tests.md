@@ -118,6 +118,7 @@ Strums with simulated fret buzz run alongside clean ones and pick scrapes. Buzzi
 | The spider walk across strings: Two strings, Skip a string and Diagonal, each plain, reversed, mirrored and both | 60 to 120 bpm, in eighths and sixteenths. With each note ringing on for 0.3 s, and with the fingers kept down, each note ringing till its string is picked again. | Timed within 3 ms. Each time the run goes down and back, in eighths at most one note, in sixteenths at most three, not heard right. Each time down and back, at most one note heard that wasn't played, two with the fingers kept down. |
 | The same walks, every other pair of notes a fret up or down, the fingers kept down | 80 bpm in eighths and 120 bpm in sixteenths | No wrong note is heard as the one planned, its octave below ringing included |
 | A click three times as loud as the pick, with the player 40 ms behind it | Heard back through the speakers | The click is taken for the pick when left in, and isn't once the canceller has taken it out |
+| The spider walk, the click coming back 62 ms after it's played | The browser reporting 31, 62 or 120 ms. Then with headphones on, reporting 31. | Timed by the click as it's heard, the notes are within 2 ms on average whatever was reported. With no click heard, they read 31 ms late. |
 
 Why two misses are allowed: on the two lowest strings, a note that starts just as one a step away stops ringing brings too little that's new to stand out.
 
@@ -131,6 +132,7 @@ Why three are allowed across strings in sixteenths: a note picked just after a h
 - The click is found whatever the delay, and whether or not the browser reports it.
 - The click is followed as it drifts, and with part of the room moved.
 - With headphones on, nothing is learned and no sample is changed.
+- When a click reaches the microphone is measured to a tenth of a millisecond by the first beat, 20 to 140 ms after it's played, whatever the browser reports. It stays there under the guitar, and follows the clocks drifting apart to 0.3 ms. With headphones on there is no measure.
 - A click with a note over it isn't learned from.
 - An echo that stops is forgotten.
 - After a gap in the audio, the echoes are learned afresh.
@@ -146,6 +148,19 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - The log keeps its last entries, each sound by name. A click that never comes back leaves a search in the log each time it's played, with the numbers that decided it. A click whose frames came too late is noted as late, beside the gap they left.
 - A WAV file of three channels of 32-bit floats reads back sample for sample, the quietest included. A 16-bit one is refused.
 - A run with a gap, a reset, a frame counted a block late and clicks called off is captured, written to its two files, read back and replayed through a fresh canceller. The replay's log matches the app's, hearing for hearing. A capture of only the last of a run is replayed from where it starts, and finds the clicks afresh.
+
+### How late the app hears a note
+
+- The timing offset in use is the player's, or else the last one measured, or else none (`src/common/audio/latency.test.ts`).
+- A run starts on the browser's figure and the last offset measured. Once the click is heard back it moves to the measure, says by how much the times already taken were late, and has the offset to keep.
+- A measure that drifts by half a millisecond is followed without moving those times. One that jumps moves them. A click lost mid-run leaves the last measure standing.
+- A run that begins with the click already heard is on the measure from its first frame.
+- An offset the player set is kept to, whatever the click says, and nothing is measured.
+- A calibration (`src/settings/timing/calibration.test.ts`) pairs each click with the first pick from 150 ms before it to 150 ms before the next: a second sound in a beat isn't a second pick, and a pick 580 ms late is still its own click's.
+- The offset is where the picks land, in whole milliseconds, to within 5 ms, for picks 20 ms early to 240 ms late. Two picks fumbled and one missed move it by less than 6 ms.
+- It waits for four picks, then moves with each, and goes by the newest twelve: a player who settles 30 ms later is followed there.
+- An offset stays on the bar, which runs from 100 ms before the browser's figure to 400 ms after it.
+- A saved offset is read back, the player's and the one measured, and one out of range or not a number is dropped.
 
 ### Sound cues
 
@@ -386,6 +401,14 @@ On a phone, a tap shows a title's text, which has no hover to show it, and the n
 - The theme picked is kept across a reload. With the app's own script kept from loading, a saved light theme is on already, so the page never shows dark first.
 - On a touch screen 320 px wide, in Chords and in a lesson, the theme button is at least 44 px each way. The page doesn't scroll sideways, the view menu and the three buttons are whole, and the name beside the logo is all there or not shown.
 - Keyboard focus on the theme button shows the 3 px focus ring.
+
+### The timing offset (`calibration.spec.ts`)
+
+- **Calibrate** plays the click, and the line waits for four picks. With a pick on each of fourteen clicks and then fourteen picks 40 ms behind theirs, the line follows by 40 ms, give or take a block of the browser's audio. The offset is saved as it moves, and Settings then says it was set by you.
+- A Drills run under Settings stops as a calibration starts. After the calibration, a run played as far behind the click as the picks were reads on time: every note within 30 ms, the middle one within 10.
+- The offset is set by hand a millisecond at a time, or typed. Past either end of the bar it stops at the end. It is kept across a reload, and **Reset** goes back to the one measured.
+- With everything the app plays fed back into its microphone, a Drills run measures the offset from its own click and Settings shows it. Once the offset is set by hand, a run measures nothing.
+- The section fits a 375 px screen, with the line at either end of the bar and while a calibration runs.
 
 ### Timing (`sync.spec.ts`, `echo.spec.ts`)
 

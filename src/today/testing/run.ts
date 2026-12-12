@@ -4,6 +4,7 @@ import { bandLevelDb } from '../../common/audio/chroma.ts';
 import { ONSET_THRESHOLD } from '../../common/audio/listener.ts';
 import { matchNotes, NoteTimer, summarize } from '../timing.ts';
 import { EchoCanceller } from '../../common/audio/echo.ts';
+import { RunLatency } from '../../common/audio/latency.ts';
 import { heardBack, roomPath } from '../../common/audio/testing/room.ts';
 import { mulberry32, strum } from '../../common/audio/testing/synth.ts';
 import type { TimingPlan } from '../timing.types.ts';
@@ -73,7 +74,8 @@ function play(
  * timer's error isn't mixed up with the player's; with the notes it missed or heard wrong. The
  * extras are counted from the first note on (in the count-in nothing is asked for, and its first
  * clicks, not yet learned, may be heard) to half a note past the last, where the app stops
- * listening (see runner.svelte.ts).
+ * listening (see runner.svelte.ts). With `told`, the run's clock starts on the latency the
+ * browser reports and is put right by the click as it's heard back, as the runner does it.
  */
 export function time(plan: TimingPlan, playing: Playing = {}) {
   const { audio, played, t0, clicks } = play(plan, playing);
@@ -81,11 +83,16 @@ export function time(plan: TimingPlan, playing: Playing = {}) {
   const canceller = playing.leftIn ? null : new EchoCanceller(SR);
   if (canceller) canceller.latency = ECHO_REPORTED;
   for (const click of clicks) canceller?.played(click.sound, click.at, click.level);
+  const sounds = [false, true].map((accent) => clickSound(accent, SR));
+  const latency = playing.told === undefined ? null : new RunLatency(playing.told, { set: null, measured: null }, () => canceller?.arrival(sounds) ?? null);
   for (let now = SIZE / SR; now < audio.length / SR; now += HOP) {
     const end = Math.round(now * SR);
     const window = audio.slice(end - SIZE, end);
     canceller?.clean(window, end);
-    timer.hear(window, now - t0, bandLevelDb(magnitudeSpectrum(window), SR) > -50);
+    const moved = latency?.read() ?? 0;
+    if (moved) timer.rebase(moved);
+    // The first beat is played ECHO_DELAY before it reaches the mic at t0: a run told less than that hears every note late.
+    timer.hear(window, now - t0 + (latency ? ECHO_DELAY - latency.seconds : 0), bandLevelDb(magnitudeSpectrum(window), SR) > -50);
   }
   const asPlayed = { ...plan, notes: plan.notes.map((note, i) => ({ ...note, at: played[i] })) };
   const { results, extras: all } = matchNotes(asPlayed, timer.heard);

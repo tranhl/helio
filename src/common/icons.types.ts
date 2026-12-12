@@ -4,6 +4,8 @@
 export type IconName =
   | 'check'
   | 'cross'
+  | 'minus'
+  | 'plus'
   | 'zigzag'
   | 'clock'
   | 'gear'

@@ -17,6 +17,12 @@ export interface Playing {
   click?: number;
   /** The click is left in the audio, not taken out of it first as the app does (see echo.ts). */
   leftIn?: boolean;
+  /**
+   * Seconds of latency the browser reports, where the click really reaches the mic 62 ms after
+   * it's played: the run is then timed as the app times it, from that figure until the click is
+   * heard back (see RunLatency). Left out, the run is timed by the true latency from the start.
+   */
+  told?: number;
   /** Frets above the planned one that each note is played (below, under 0): the hand out of place. */
   offBy?: number[];
 }

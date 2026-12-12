@@ -112,3 +112,15 @@ test('a barre fret range out of order or out of reach is put right', () => {
   expect(range('5', 5.6), 'a fret is a whole number').toEqual([1, 6]);
   expect(range(Number.NaN, null)).toEqual([1, 7]);
 });
+
+test('a timing offset is kept, the player\'s and the one measured, and one out of range or broken is dropped', () => {
+  expect(saved({}).timingOffset, 'none set').toBeNull();
+  expect(saved({}).timingMeasured, 'none measured').toBeNull();
+  expect(saved({ timingOffset: 0.058 }).timingOffset).toBe(0.058);
+  expect(saved({ timingOffset: -0.02 }).timingOffset).toBe(-0.02);
+  expect(saved({ timingOffset: 0 }).timingOffset, 'set to nothing is still set').toBe(0);
+  expect(saved({ timingOffset: 0.5 }).timingOffset, 'past the end of the bar').toBeNull();
+  expect(saved({ timingOffset: '0.05' }).timingOffset, 'not a number').toBeNull();
+  expect(saved({ timingMeasured: 0.058 }).timingMeasured).toBe(0.058);
+  expect(saved({ timingMeasured: 3 }).timingMeasured, 'three seconds').toBeNull();
+});

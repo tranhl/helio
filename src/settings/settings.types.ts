@@ -49,6 +49,10 @@ export interface Settings {
   buzzBaseline: number[];
   /** The tuner's reference pitch, Hz. */
   a4: number;
+  /** Seconds the player has set to add to the latency the browser reports, by hand or by playing (see common/audio/latency.ts); null while they've set none. */
+  timingOffset: number | null;
+  /** The same, as a run last measured it from the click the microphone heard: used while the player has set none. Null if no run has. */
+  timingMeasured: number | null;
   /** The first-visit intro was seen (or skipped). */
   introDone: boolean;
   /** Rhythm: a preset progression's id, or 'custom'. */
