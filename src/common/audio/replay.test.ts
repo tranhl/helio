@@ -24,7 +24,7 @@ const DELAY = 0.07;
 function session(seconds = 30) {
   const accent = clickSound(true, SR);
   const beat = clickSound(false, SR);
-  const played = Array.from({ length: 12 }, (_, i) => ({ sound: i % 4 === 0 ? accent : beat, at: Math.round((1 + i * BEAT) * SR) / SR + 0.25 / SR, level: 0.2 }));
+  const played = Array.from({ length: 12 }, (_, i) => ({ sound: i % 4 === 0 ? accent : beat, at: Math.round((1 + i * BEAT) * SR) / SR + 0.25 / SR, level: 0.13 }));
   const length = 8 * SR;
   const mic = heardBack(played, length, { delay: DELAY, path: roomPath() });
   const hiss = mulberry32(3);

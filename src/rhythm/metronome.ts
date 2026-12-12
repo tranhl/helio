@@ -1,18 +1,24 @@
+import { cueLevel } from '../common/audio/cues.ts';
 import type { Click } from './metronome.types.ts';
 import type { Play } from '../common/audio/audio.types.ts';
 
 /**
  * The metronome's click: a short, dry tick like a studio click track's. The knock of a strike
- * and two notes that die away in a few hundredths of a second, higher and louder on the bar's
- * first beat.
+ * and two notes that die away in a few hundredths of a second, higher on the bar's first beat.
  *
  * It sounds right where a pick's attack is listened for, so its pitch doesn't keep it out of
  * the strum and note timers' way: a click the mic picks up through the speakers is taken out
  * of the audio by the echo canceller instead (common/audio/echo.ts). Its notes are above the
  * 1.4 kHz the chord detector listens up to, as the sound cues are.
+ *
+ * Both clicks peak where the loudest cue does and are played at the cues' level (cueLevel), so
+ * the volume slider moves the click and the cues together. A click is still the quieter: by
+ * ITU-R BS.1770, which sums a sound's energy as the ear weighs it, 10 dB under the countdown's
+ * tick. It rings for 6 ms where the tick is held for 30, and a sound that short is only as loud
+ * as the energy in it. As loud as a cue, it would be a held tone, as a cue is.
  */
 const CLICK = { accent: 2400, beat: 1600 }; // Hz: the bar's first beat, and the others
-const CLICK_GAIN = { accent: 0.46, beat: 0.29 }; // it peaks at about 0.57 and 0.37
+const PEAK = 0.9; // what a click peaks at, at its loudest: as the loudest cue does, just short of the most the speakers take
 const CLICK_LENGTH = 0.04; // seconds
 const OVERTONE = { times: 2.76, gain: 0.5, ring: 0.003 }; // a struck bar's second note: higher, quieter, sooner gone
 const RING = 0.006; // seconds for the note to die away to 1/e
@@ -30,7 +36,7 @@ function noise(seed: number): () => number {
   };
 }
 
-/** A click's samples at full volume. The same samples each time it's asked for (the echo canceller tells sounds apart by them). */
+/** A click's samples at its loudest. The same samples each time it's asked for (the echo canceller tells sounds apart by them). */
 export function clickSound(accent: boolean, sampleRate: number): Float32Array {
   const key = `${accent} ${sampleRate}`;
   let sound = made.get(key);
@@ -42,8 +48,10 @@ export function clickSound(accent: boolean, sampleRate: number): Float32Array {
     const t = i / sampleRate;
     const edges = Math.min(1, t / EDGES[0], (sound.length - i) / (EDGES[1] * sampleRate));
     const notes = Math.exp(-t / RING) * Math.sin(2 * Math.PI * hz * t) + OVERTONE.gain * Math.exp(-t / OVERTONE.ring) * Math.sin(2 * Math.PI * OVERTONE.times * hz * t);
-    sound[i] = (accent ? CLICK_GAIN.accent : CLICK_GAIN.beat) * edges * (notes + KNOCK.gain * Math.exp(-t / KNOCK.ring) * knock());
+    sound[i] = edges * (notes + KNOCK.gain * Math.exp(-t / KNOCK.ring) * knock());
   }
+  const most = sound.reduce((most, v) => Math.max(most, Math.abs(v)), 0);
+  for (let i = 0; i < sound.length; i++) sound[i] *= PEAK / most;
   made.set(key, sound);
   return sound;
 }
@@ -59,10 +67,10 @@ export class Metronome {
     this.#play = play;
   }
 
-  /** Schedules every click up front. Replaces any already scheduled. */
+  /** Schedules every click up front, at the cues' level for the player's `volume` (0–1). Replaces any already scheduled. */
   schedule(clicks: Click[], volume: number): void {
     this.stop();
-    this.#callOff = clicks.map(({ time, accent }) => this.#play(clickSound(accent, this.#sampleRate), volume, time));
+    this.#callOff = clicks.map(({ time, accent }) => this.#play(clickSound(accent, this.#sampleRate), cueLevel(volume), time));
   }
 
   /** Silences every click still to come. */

@@ -13,4 +13,5 @@
 - [How an onset is placed](onset-two-stage.md) — a step-up trigger, an AIC picker, then a look back by prediction error for a strum's first string; what was tried, and the bar that ignores a pick touching the string
 - [No unicode symbols](no-unicode-symbols.md) — marks, arrows and dots in the UI are SVG icons or words, not glyphs; note names and punctuation stay
 - [Research before audio processing](research-before-audio-dsp.md) — search how the field solves it, report the sources, build on a trusted technique
+- [Click loudness](click-loudness.md) — the click is at its ceiling, 10 dB under the cues; louder means a longer click, which is the user's call
 - [Captures folder](captures-folder.md) — helioDiagnose() files go in captures/ (git-ignored); Downloads is unreadable

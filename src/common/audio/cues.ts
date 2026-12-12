@@ -30,8 +30,8 @@ const BOOST = 10 ** (12 / 20);
 /**
  * The volume slider (0–1) as a gain. Ears hear loudness on a log scale, so the slider follows
  * a curve whose top end does more than its bottom. A cue is played BOOST over that curve, up
- * to its loudest: it gets there 63% of the way up the slider, and from there up only the click
- * and the notes the app plays get louder.
+ * to its loudest: it gets there 63% of the way up the slider, and from there up only the notes
+ * the app plays get louder. The metronome's click is played at this level too (see metronome.ts).
  */
 export const cueLevel = (volume: number) => Math.min(1, BOOST * volume ** 3);
 

@@ -173,7 +173,7 @@ src/common/                 what every feature uses
     response.ts             how quickly the live feedback follows the sound
     buzz.ts                 fret-buzz measure
     diagnostics.ts          dev only: logs audio problems, records what's played and heard back, helioDiagnose()
-    testing/                for the tests: a synthesized guitar, strums under twelve playing conditions, and a room the app's sounds come back through
+    testing/                for the tests: a synthesized guitar, strums under twelve playing conditions, a room the app's sounds come back through, and how loud a sound is
 src/trainer/                Chords
   trainer.svelte.ts         a run, from Start to the saved result
   live.svelte.ts            what the microphone hears right now, against the chord on screen

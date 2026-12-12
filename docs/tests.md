@@ -154,6 +154,12 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - A cue is played 12 dB over the volume slider's curve. It is at its loudest from 65% of the slider up, and never quieter further up.
 - At its loudest, each cue peaks under full scale, so it doesn't clip.
 
+`src/rhythm/metronome.test.ts` checks the same of the metronome's click.
+
+- Both clicks peak where the loudest cue does.
+- A click is played at the cues' level, whatever the volume slider is at.
+- By ITU-R BS.1770 (`src/common/audio/testing/loudness.ts`) a click is 10 to 11 dB quieter than the countdown's tick, and no louder than that: it is a fifth as long.
+
 ### Counting down and drawing in time
 
 - The countdown counts a count-in's four clicks 4 down to 1, from the first click, draining as they go. It counts seconds 3 2 1.

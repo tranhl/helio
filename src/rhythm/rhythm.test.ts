@@ -172,7 +172,7 @@ test('the metronome, heard back through the speakers, is never taken for a strum
   const lags = [0.02, 0.04, 0.03, 0.025, 0.035, 0.04];
   const struck = lags.map((lag, i) => clicks[4 + i * 2].at + lag);
   const audio = record(struck.map((at, i) => ({ frets: G, at, seed: 50 + i })), 5.6);
-  const played = clicks.map(({ at, accent }) => ({ sound: clickSound(accent, SR), at: Math.round((at - delay) * SR) / SR, level: 0.3 / 0.6 }));
+  const played = clicks.map(({ at, accent }) => ({ sound: clickSound(accent, SR), at: Math.round((at - delay) * SR) / SR, level: 0.3 / 0.9 }));
   heardBack(played, audio.length, { delay, path: roomPath() }).forEach((v, i) => (audio[i] += v));
   const heard = (canceller?: EchoCanceller) => {
     for (const click of played) canceller?.played(click.sound, click.at, click.level);

@@ -67,6 +67,7 @@ Through speakers, the mic hears the app's clicks and cues along with the guitar.
 | A beat | 1.6 and 4.4 kHz |
 | A bar's first beat | 2.4 and 6.6 kHz |
 | Length | Gone in 40 ms |
+| Loudness | Both clicks peak at 0.9 of full scale, as the loudest cue does, and are played at the cues' level. By [ITU-R BS.1770](https://www.itu.int/rec/R-REC-BS.1770) a click is 10 to 11 dB quieter than the countdown's tick: it rings for 6 ms, where the tick is held for 30. |
 
 So `EchoCanceller` in `src/common/audio/echo.ts` takes the app's sounds out of the audio before anything listens to it.
 
@@ -96,11 +97,11 @@ Some browsers hand the same audio back a little changed each time a page reads i
 
 | The click heard back | Taken out |
 | --- | --- |
-| The app's click, as loud as the pick | 18 dB |
-| The app's click, three times as loud | 25 dB |
-| The app's click, the clocks drifting apart by 20 parts per million | 18 dB |
-| The app's click, the clocks drifting apart by 100 parts per million | 20 dB |
-| The app's click, 40% of the room's reflections moved once the playing starts | 15 dB |
+| The app's click, as loud as the pick | 21 dB |
+| The app's click, three times as loud | 29 dB |
+| The app's click, the clocks drifting apart by 20 parts per million | 22 dB |
+| The app's click, the clocks drifting apart by 100 parts per million | 21 dB |
+| The app's click, 40% of the room's reflections moved once the playing starts | 17 dB |
 | A pure tone at 7 or 8.4 kHz (the cues are pure tones too) | 23 dB |
 | A pure tone, the clocks drifting apart by 100 parts per million | 23 dB |
 

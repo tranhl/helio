@@ -12,7 +12,7 @@ const HOP = 1920;
 const BEAT = 0.6;
 const BEATS = 20; // played, after four counted in
 const T0 = 0.5 + 4 * BEAT; // the first beat reaches the mic
-const LEVEL = 0.1 / 0.6; // the accent peaks at 0.1 at the mic: about as loud as the pick
+const LEVEL = { app: 0.1 / 0.9, tone: 0.1 / 0.6 }; // the accent peaks at 0.1 at the mic: about as loud as the pick
 
 const note = (string: number, fret: number, seconds: number, seed: number) => {
   const frets = [-1, -1, -1, -1, -1, -1];
@@ -30,7 +30,7 @@ function run({ click = 'app', delay = 0.062, reported = 0.045, driftPpm = 0, mov
   const length = Math.ceil((T0 + BEATS * BEAT + 0.5) * SR);
   const played: Played[] = [];
   // Played early by the delay, so each click reaches the mic with the note played to it.
-  for (let beat = -4; beat < BEATS; beat++) played.push({ sound: beat % 4 === 0 ? sounds.accent : sounds.beat, at: Math.round((T0 + beat * BEAT - delay) * SR) / SR, level: LEVEL });
+  for (let beat = -4; beat < BEATS; beat++) played.push({ sound: beat % 4 === 0 ? sounds.accent : sounds.beat, at: Math.round((T0 + beat * BEAT - delay) * SR) / SR, level: LEVEL[click] });
   const echo = heardBack(
     played.filter((p) => p.at < stops).map((p) => ({ ...p, level: p.level * loud })),
     length,

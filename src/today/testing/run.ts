@@ -61,7 +61,7 @@ function play(
   // Each click is played early by the delay, so it reaches the mic on the beat; the accent peaks at 0.1 there.
   const clicks: Played[] = [];
   for (let beat = -4; beat * plan.beat <= plan.length; beat++) {
-    clicks.push({ sound: clickSound(beat % 4 === 0, SR), at: Math.round((t0 + beat * plan.beat - ECHO_DELAY) * SR) / SR, level: (0.1 / 0.6) * click });
+    clicks.push({ sound: clickSound(beat % 4 === 0, SR), at: Math.round((t0 + beat * plan.beat - ECHO_DELAY) * SR) / SR, level: (0.1 / 0.9) * click });
   }
   heardBack(clicks, audio.length, { delay: ECHO_DELAY, path: roomPath() }).forEach((v, i) => (audio[i] += v));
   return { audio, played, t0, clicks };

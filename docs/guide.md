@@ -217,6 +217,8 @@ Hover a dot, or tap it on a touch screen, to see its bar, its chord and how far 
 
 The click is a short, dry, woody tick, like a studio click track's. It's higher on each bar's first beat.
 
+It is played as loud as a tick that short goes, and **Volume** in Settings moves it with the sound cues. It is still quieter than a cue: a cue is a held tone, and a sound that brief is only as loud as the energy in it.
+
 Through speakers, the click is taken out of what the mic hears before strums are timed (see [Taking the app's own sounds out of what's heard](timing.md#taking-the-apps-own-sounds-out-of-whats-heard)). Its notes are above where the chord detector listens.
 
 ## Learn
@@ -572,7 +574,7 @@ Buzz detection needs a mic that captures up to about 7 kHz. Bluetooth headset mi
 
 A short tone for a right chord, a lower one for a miss, and ticks for the countdown. The cues are pitched outside the range the mic listens to, and are taken out of what the mic hears, so they can play through speakers.
 
-**Volume** also sets the metronome's click and the notes Helio plays. The cues are at their loudest about two thirds of the way up. From there up, only the click and the notes get louder.
+**Volume** also sets the metronome's click and the notes Helio plays. The cues and the click are at their loudest about two thirds of the way up. From there up, only the notes get louder.
 
 ### Keep awake
 
