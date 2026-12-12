@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest';
-import { gradeHeard, matchNotes, planRun, summarize } from './timing.ts';
-import { gradeStrum } from '../rhythm/rhythm.ts';
+import { matchNotes, planRun, summarize } from './timing.ts';
 import { spiderWalk } from './exercises.ts';
 import { SCENARIOS, time } from './testing/run.ts';
 import type { HeardNote } from './timing.types.ts';
@@ -25,13 +24,6 @@ test('each note heard goes to the planned note nearest it; one in the count-in, 
   expect(results.slice(0, 4).map((r) => r.heard?.at ?? null)).toEqual([0.02, 0.98, null, 3.05]);
   expect(extras.map((e) => e.at)).toEqual([-0.8, 1.2]);
   expect(summarize(results, extras)).toMatchObject({ notes: 44, found: 3, right: 2, medianError: 20, meanOffset: 17, extras: 2 });
-});
-
-test('a note is graded by windows 30% tighter than a strum’s: within 21 ms, then within 42, where a strum has 30 and 60', () => {
-  const offsets = [0, 0.021, -0.021, 0.022, 0.042, -0.042, 0.043, -0.043, null];
-  expect(offsets.map((offset) => gradeHeard(offset, false))).toEqual(['tight', 'tight', 'tight', 'close', 'close', 'close', 'late', 'early', 'missed']);
-  expect(gradeHeard(0, true), 'on time, at the wrong pitch').toBe('wrong');
-  expect([0.03, 0.031, 0.06, 0.061].map((offset) => gradeStrum(offset)), 'a strum’s windows, as they were').toEqual(['tight', 'close', 'close', 'late']);
 });
 
 for (const [scenario, playing] of Object.entries(SCENARIOS)) {

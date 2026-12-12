@@ -7,7 +7,7 @@ metadata:
 
 Before building or reworking any audio signal processing (placing onsets and timing them, reading pitch and chords, cancelling echo, filtering, handling tone), research first how it is already done, and build on a technique the industry trusts.
 
-**Why:** on 2026-12-12 the user said: "research should be conducted before building any audio signal processing features. We need to use industry trusted techniques for the best user experience." It followed the finding that the app's own way of placing a note's start read every note about 7 ms early (see [[note-timing-windows]]). A search then showed that its measure is a known one (a short average over a long one, STA/LTA in seismology) which its own field treats as a trigger and not as a clock, and pairs with a second step that pins the time. Transient shapers and music onset detectors split the job the same way.
+**Why:** on 2026-12-12 the user said: "research should be conducted before building any audio signal processing features. We need to use industry trusted techniques for the best user experience." It followed the finding that the app's own way of placing a note's start read every note about 7 ms early (see [[onset-two-stage]]). A search then showed that its measure is a known one (a short average over a long one, STA/LTA in seismology) which its own field treats as a trigger and not as a clock, and pairs with a second step that pins the time. Transient shapers and music onset detectors split the job the same way.
 
 **How to apply:**
 

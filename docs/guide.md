@@ -338,7 +338,7 @@ Some of it changes from day to day:
 
 **The spider walk** crosses the strings from the low E with the fingers in the day's order. It then bounces off the high e and goes straight back across from the B string, on the same frets, in the same order. So the high e is played once, and every other string twice.
 
-**The scale** is played in Today with a click, from a strip. Each note is timed and its pitch checked, as in the Rhythm view. Each note is coloured as it's heard: green within 21 ms of the click, blue within 42 ms. That is tighter than a strum's 30 and 60 ms, and the spider walk's notes are held to it too. **Legend**, beside **Start**, explains the colours.
+**The scale** is played in Today with a click, from a strip. Each note is timed and its pitch checked, as in the Rhythm view. Each note is coloured as it's heard. **Legend**, beside **Start**, explains the colours.
 
 Four clicks count a run in. They count down on the Start button, 4 to 1, and the bar along the block's foot drains as they go.
 
@@ -349,7 +349,7 @@ The scale and the spider walk each climb their own tempo ladder.
 | Rule | How it works |
 | --- | --- |
 | Start | 60 bpm, in eighths |
-| A clean run | Nine notes in ten right, and within 42 ms of the click |
+| A clean run | Nine notes in ten right, and within 60 ms of the click |
 | Two clean runs in a row | Up 4 bpm |
 | A run that isn't clean | Down 4 bpm |
 

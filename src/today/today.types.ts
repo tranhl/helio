@@ -112,7 +112,7 @@ export interface LadderStep {
 /** How a run of an exercise went, and the ladder's step after it. */
 export interface RunVerdict {
   notes: number;
-  /** Notes played right and in time (within NOTE_CLOSE, see timing.ts). */
+  /** Notes played right and in time (within 60 ms). */
   good: number;
   clean: boolean;
   /** Null for a run played off the ladder, at a tempo set (see Drills). */

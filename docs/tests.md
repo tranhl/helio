@@ -123,8 +123,6 @@ Why two misses are allowed: on the two lowest strings, a note that starts just a
 
 Why three are allowed across strings in sixteenths: a note picked just after a higher string brings little to the pick's band, 1.5 to 6 kHz, over that string still ringing there. Once, at 120 bpm on two strings, an E3 is heard an octave low, the B3 ringing on cancelling its 3rd and 6th harmonics. The times down and back after the first miss more than the first. On the diagonal in sixteenths at 120 bpm, with the fingers kept down, nine of its 52 notes are missed. That leaves a run short of clean, so such a run can step down when played well.
 
-A note is graded by its own windows, 30% tighter than a strum's: within 21 ms, then within 42 ms. A strum's stay at 30 and 60 ms.
-
 ### The echo canceller
 
 `src/common/audio/echo.test.ts` plays a note on every click and between, with the click coming back through a simulated room (`src/common/audio/testing/room.ts`). The figures are in [How well it works](timing.md#how-well-it-works).
