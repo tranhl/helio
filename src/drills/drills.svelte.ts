@@ -92,7 +92,7 @@ class Drills {
     }
   }
 
-  /** Sets the tempo, between runs: on the ladder, the rung's (its clean runs start over); off it, the player's. */
+  /** Sets the tempo, between runs: on the ladder, the rung's (its runs start over); off it, the player's. */
   setBpm(bpm: number) {
     if (this.runner.running) return;
     if (this.picks.ladder) ladder.set(this.exercise, bpm);

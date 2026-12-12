@@ -10,7 +10,7 @@
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { BPM_STEP, CLEAN_TO_CLIMB, goodNotes, ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES } from '../today/plan.ts';
+  import { BPM_STEP, CLEAN_TO_CLIMB, goodNotes, ladderKey, MAX_BPM, MESSY_TO_DROP, MIN_BPM, NOTE_VALUES } from '../today/plan.ts';
   import { ladderRows, MAX_DRILL_FRET, MIN_DRILL_FRET, waysBack } from './drills.ts';
   import { drills } from './drills.svelte.ts';
   import { ladder } from '../today/ladder.svelte.ts';
@@ -213,7 +213,7 @@
       <div class="card-head">
         <h2 id="drillsLadderHeading">Tempo ladder</h2>
         <Legend id="drillsLadderInfo" info="About the tempo ladder">
-          Two clean runs in a row raise the tempo by {BPM_STEP} bpm. A run that isn't clean lowers it by {BPM_STEP}. Each pattern, fret and note value keeps a tempo of its own.
+          Two clean runs in a row raise the tempo by {BPM_STEP} bpm. Two in a row that aren't clean lower it by {BPM_STEP}. Each pattern, fret and note value keeps a tempo of its own.
         </Legend>
         <label class="switch">
           <input
@@ -227,7 +227,7 @@
           /><span class="track"></span>
         </label>
       </div>
-      <!-- The ladder drawn, in place of words (those are in the i's popover): the rung you're on, the one above with a square to fill for each clean run it takes, and the one below, which a run that isn't clean drops to. -->
+      <!-- The ladder drawn, in place of words (those are in the i's popover): the rung you're on, the one above with a square to fill for each clean run it takes, and the one below with a crossed square to fill for each run that isn't clean. -->
       <ol class="rungs" class:off={!climbing} id="drillsRungs" aria-hidden="true">
         {#if rung.bpm < MAX_BPM}
           <li class="rung" title="Two clean runs in a row: up {BPM_STEP} bpm">
@@ -237,15 +237,16 @@
         {/if}
         <li class="rung now"><span class="rung-mark"></span><span>{rung.bpm} bpm</span></li>
         {#if rung.bpm > MIN_BPM}
-          <li class="rung" title="A run that isn't clean: down {BPM_STEP} bpm">
+          <li class="rung" title="Two runs in a row that aren't clean: down {BPM_STEP} bpm">
             <Icon name="arrow-down" /><span>{rung.bpm - BPM_STEP} bpm</span>
-            <span class="pip miss"><Icon name="cross" /></span>
+            <span class="pips">{#each { length: MESSY_TO_DROP }, i}<span class="pip miss" class:on={climbing && i < rung.messy}><Icon name="cross" /></span>{/each}</span>
           </li>
         {/if}
       </ol>
       <p class="ladder-climb sr-only">
         {#if climbing}
-          <span id="drillsClean">{rung.clean} of {CLEAN_TO_CLIMB} clean runs, {bpm < MAX_BPM ? `then ${Math.min(bpm + BPM_STEP, MAX_BPM)} bpm` : `and ${MAX_BPM} bpm is the top`}</span>
+          <span id="drillsClean">{rung.clean} of {CLEAN_TO_CLIMB} clean runs, {bpm < MAX_BPM ? `then ${Math.min(bpm + BPM_STEP, MAX_BPM)} bpm` : `and ${MAX_BPM} bpm is the top`}</span>.
+          <span id="drillsMessy">{rung.messy} of {MESSY_TO_DROP} runs that weren't clean, {bpm > MIN_BPM ? `then ${Math.max(bpm - BPM_STEP, MIN_BPM)} bpm` : `and ${MIN_BPM} bpm is the bottom`}</span>.
         {:else}
           Runs are played at the tempo set, and leave the ladder as it is.
         {/if}

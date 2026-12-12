@@ -47,8 +47,8 @@ export const waysBack = ({ reverse, mirror }: SpiderPattern) => [
   ...(mirror ? [{ icon: 'mirror', name: 'Mirrored', title: 'Mirrored on the way back up' } as const] : []),
 ];
 
-/** Whether a ladder has been climbed: its rung moved off the start, or a clean run played there. */
-export const climbed = (rung: Rung) => rung.bpm !== START_BPM || rung.clean > 0;
+/** Whether a ladder has been climbed: its rung moved off the start, or a run played there that counts towards a step. */
+export const climbed = (rung: Rung) => rung.bpm !== START_BPM || rung.clean > 0 || rung.messy > 0;
 
 const isDrill = (exercise: TimedExercise | null): exercise is DrillExercise =>
   exercise?.kind === 'spider' && exercise.fret >= MIN_DRILL_FRET && exercise.fret <= MAX_DRILL_FRET;

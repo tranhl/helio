@@ -12,7 +12,7 @@ const LADDER_KEY = storageKey('ladder:v1');
 class TempoLadder {
   rungs = $state.raw<Ladder>(sanitizeLadder(readJson(LADDER_KEY)));
 
-  /** The exercise's rung: its tempo, and the clean runs in a row there. */
+  /** The exercise's rung: its tempo, and the runs in a row there, clean or messy. */
   rung(exercise: TimedExercise): Rung {
     return rungOf(this.rungs, ladderKey(exercise));
   }
@@ -26,9 +26,9 @@ class TempoLadder {
     return { ...verdict, step: { from, to } };
   }
 
-  /** The exercise's rung moved to a tempo set by hand: its clean runs start over there. */
+  /** The exercise's rung moved to a tempo set by hand: its runs start over there. */
   set(exercise: TimedExercise, bpm: number) {
-    this.#put(exercise, { bpm: clampBpm(bpm), clean: 0 });
+    this.#put(exercise, { bpm: clampBpm(bpm), clean: 0, messy: 0 });
   }
 
   #put(exercise: TimedExercise, rung: Rung) {

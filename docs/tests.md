@@ -256,11 +256,11 @@ The frame tests check that frames are counted on by the audio they share, whatev
 
 **The tempo ladder.**
 
-- It climbs and drops as it should, and a clean run is judged right.
+- It climbs a step after two clean runs in a row, and drops one after two in a row that aren't. A run of one kind starts the other's count over, so the two taking turns leave the tempo where it is. A ladder saved before runs that aren't clean were counted is read back. A clean run is judged right.
 - Each pattern, each fret but 5, and each note value but eighths climbs a ladder of its own. The keys saved before the pattern editor are unchanged.
 - Each ladder's key reads back as its exercise, and a key no exercise writes reads as nothing.
 - Drills' picks are read back safely, those saved before the pattern editor included.
-- Drills lists each ladder climbed, read back from its key, and the one picked: by finger order, then shape, then the way back, then fret, then note value. It tags the plain walk's from fret 5 in eighths, the ones Today climbs.
+- Drills lists each ladder climbed, read back from its key, one at 60 bpm with only a run that wasn't clean counted among them, and the one picked: by finger order, then shape, then the way back, then fret, then note value. It tags the plain walk's from fret 5 in eighths, the ones Today climbs.
 
 **Drills history.**
 
@@ -361,7 +361,8 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 - The run counts on the grid, and the count-in counts down its clicks. Before a run, nothing is said under the neck, and the line takes no room there.
 - The tempo set by hand is kept across a reload with the ladder off. Runs are played at it without moving the ladder.
 - With the ladder on, setting the tempo moves the rung and starts its clean runs over. **Tempo** says *on the ladder* only while it's on.
-- The ladders climbed are listed beside the walk, the one picked marked. The ladder is drawn, with no sentences in its card: the rung picked between the one above, a square to fill for each clean run, and the one below. The rungs move with the tempo. The **i** beside the card's name opens what the ladder does, and a click elsewhere closes it. Picking a row sets its finger order, fret and note value. A run under way locks the list.
+- A run that isn't clean, on a ladder saved before such runs were counted, leaves the tempo. It fills a crossed square on the rung below, ends the clean runs counted, and says one more is a step down. The second in a row drops a step, and both counts start over.
+- The ladders climbed are listed beside the walk, the one picked marked. The ladder is drawn, with no sentences in its card: the rung picked between the one above, a square to fill for each clean run, and the one below, a crossed square for each run that isn't. The rungs move with the tempo. The **i** beside the card's name opens what the ladder does, and a click elsewhere closes it. Picking a row sets its finger order, fret and note value. A run under way locks the list.
 - The walk is played in the note value picked, quarters to start with. Quarters climb a rung of their own while eighths stay put. The note value is kept across a reload.
 - **Legend**, on the neck's card, opens its two groups, **Notes** and **Timing**, and what makes a run clean. A click elsewhere closes it.
 - The pattern has a card of its own, over the settings, on **Basic** or **Advanced**. **Advanced** opens the pattern editor there in place of the order buttons, and the one picked is kept across a reload. Each shape changes the walk on the stage, with its first two groups standing out and only the first group's places shaded. An empty square shows the ghost of a dot, and a square with its dot none. A tap on an empty square moves a finger, the lowest string kept at the bottom.

@@ -276,7 +276,7 @@
   opacity: 0.45;
 }
 
-/* A square for each clean run the next step takes, filled for each played. */
+/* A square for each run the next step takes, filled for each played: clean runs on the rung above, runs that weren't on the one below. */
 .pips {
   flex: none;
   display: flex;
@@ -294,12 +294,17 @@
   border-color: var(--good);
 }
 
-/* The one run that isn't clean: crossed. */
+/* A run that isn't clean: crossed, and red once it's played. */
 .pip.miss {
   display: grid;
   place-items: center;
+  color: var(--muted);
+}
+
+.pip.miss.on {
+  background: var(--bad);
   border-color: var(--bad);
-  color: var(--bad);
+  color: var(--signal-ink);
 }
 
 .pip.miss .icon {

@@ -16,3 +16,4 @@
 - [Click loudness](click-loudness.md) — the click is at its ceiling, 10 dB under the cues; louder means a longer click, which is the user's call
 - [Captures folder](captures-folder.md) — helioDiagnose() files go in captures/ (git-ignored); Downloads is unreadable
 - [Latency is measured](latency-measured.md) — a timing offset on the browser's latency: the player's own wins, else measured from the click; the Settings bar is the user's design; unchecked on a phone or by ear
+- [Tempo ladder rule](tempo-ladder-rule.md) — two runs in a row move it, up or down; the user's rule, "in a row" for the way down is my reading

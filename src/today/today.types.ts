@@ -94,10 +94,14 @@ export interface DayRecord {
   counted: boolean;
 }
 
-/** A rung of an exercise's tempo ladder: its tempo, and the clean runs played at it in a row. */
+/**
+ * A rung of an exercise's tempo ladder: its tempo, and the runs just played at it in a row that
+ * were clean, or that weren't. A run of one kind ends the other's count, so one of the two is 0.
+ */
 export interface Rung {
   bpm: number;
   clean: number;
+  messy: number;
 }
 
 /** Each exercise's rung, by key (see ladderKey). */

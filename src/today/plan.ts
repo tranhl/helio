@@ -2,7 +2,7 @@
  * The day's plan, built from what the player has learned: tune, the spider walk, a scale box
  * once one is learned, chords, and rhythm. The patterns and boxes change from day to day. The
  * spider walk and the scale climb a tempo ladder: two clean runs in a row raise the tempo, and
- * a messy run brings it back down.
+ * two messy ones in a row bring it back down.
  */
 import { daysBetween } from './log/log.ts';
 import { gradeNote } from './timing.ts';
@@ -24,12 +24,13 @@ const MINUTES: Record<Length, { tune: number; spider: number; scale: number; cho
 /** The fret the spider walk's index finger starts on: far enough up that the stretch is easy. */
 export const SPIDER_FRET = 5;
 
-/** The tempo ladder: where it starts, its limits and step, and the clean runs in a row that climb it. */
+/** The tempo ladder: where it starts, its limits and step, and the runs in a row that climb it, clean, or drop it, messy. */
 export const START_BPM = 60;
 export const MIN_BPM = 40;
 export const MAX_BPM = 160;
 export const BPM_STEP = 4;
 export const CLEAN_TO_CLIMB = 2;
+export const MESSY_TO_DROP = 2;
 /** Notes to each click, for each note value. */
 export const PER_BEAT: Record<NoteValue, number> = { quarters: 1, eighths: 2, sixteenths: 4 };
 export const NOTE_VALUES: NoteValue[] = ['quarters', 'eighths', 'sixteenths'];
@@ -115,13 +116,20 @@ export function readLadderKey(key: string): TimedExercise | null {
   return number && way ? exact({ kind: 'scale', box: number, pattern: way }) : null;
 }
 
-export const rungOf = (ladder: Ladder, key: string): Rung => ladder[key] ?? { bpm: START_BPM, clean: 0 };
+export const rungOf = (ladder: Ladder, key: string): Rung => ladder[key] ?? { bpm: START_BPM, clean: 0, messy: 0 };
 
-/** The rung after a run: up a step after CLEAN_TO_CLIMB clean runs in a row, down a step after a messy one. */
+/**
+ * The rung after a run: up a step after CLEAN_TO_CLIMB clean runs in a row, down a step after
+ * MESSY_TO_DROP messy ones in a row. A run of one kind starts the other's count over, so clean and
+ * messy runs taking turns leave the tempo where it is.
+ */
 export function climb(rung: Rung, clean: boolean): Rung {
-  if (!clean) return { bpm: Math.max(MIN_BPM, rung.bpm - BPM_STEP), clean: 0 };
-  if (rung.clean + 1 < CLEAN_TO_CLIMB) return { bpm: rung.bpm, clean: rung.clean + 1 };
-  return { bpm: Math.min(MAX_BPM, rung.bpm + BPM_STEP), clean: 0 };
+  if (clean) {
+    if (rung.clean + 1 < CLEAN_TO_CLIMB) return { bpm: rung.bpm, clean: rung.clean + 1, messy: 0 };
+    return { bpm: Math.min(MAX_BPM, rung.bpm + BPM_STEP), clean: 0, messy: 0 };
+  }
+  if (rung.messy + 1 < MESSY_TO_DROP) return { bpm: rung.bpm, clean: 0, messy: rung.messy + 1 };
+  return { bpm: Math.max(MIN_BPM, rung.bpm - BPM_STEP), clean: 0, messy: 0 };
 }
 
 /**
@@ -145,14 +153,16 @@ export const judgeRun = (results: NoteResult[]): RunVerdict => ({ ...judgeGrades
 /** A tempo set by hand, kept to the ladder's range. */
 export const clampBpm = (bpm: number) => Math.max(MIN_BPM, Math.min(MAX_BPM, bpm));
 
-/** The ladder as stored, read back: rungs that aren't are dropped. */
+const isCount = (value: unknown): value is number => Number.isInteger(value) && Number(value) >= 0;
+
+/** The ladder as stored, read back: rungs that aren't are dropped. One saved before messy runs were counted has none. */
 export function sanitizeLadder(raw: unknown): Ladder {
   const ladder: Ladder = {};
   if (typeof raw !== 'object' || raw === null) return ladder;
   for (const [key, rung] of Object.entries(raw)) {
     if (typeof rung !== 'object' || rung === null) continue;
-    const { bpm, clean } = rung as Record<string, unknown>;
-    if (typeof bpm === 'number' && bpm >= MIN_BPM && bpm <= MAX_BPM && Number.isInteger(clean) && Number(clean) >= 0) ladder[key] = { bpm, clean: Number(clean) };
+    const { bpm, clean, messy = 0 } = rung as Record<string, unknown>;
+    if (typeof bpm === 'number' && bpm >= MIN_BPM && bpm <= MAX_BPM && isCount(clean) && isCount(messy)) ladder[key] = { bpm, clean, messy };
   }
   return ladder;
 }

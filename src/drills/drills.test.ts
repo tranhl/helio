@@ -62,39 +62,41 @@ test('a pattern kept mirrored where mirroring plays what reversing does is read 
 
 test('the ladders listed are those climbed and the one picked, read back from the keys: by order, then shape, then the way back, then fret, then note value', () => {
   const rungs = {
-    'spider:1423@1': { bpm: 120, clean: 1 },
-    'spider:1324': { bpm: 88, clean: 0 },
-    'spider:1234/quarters': { bpm: 60, clean: 1 },
-    'spider:1234@9': { bpm: 60, clean: 0 }, // set back to where it started
-    'spider:1324@8/sixteenths': { bpm: 64, clean: 0 },
-    'spider:1234.0101r@7': { bpm: 72, clean: 0 },
-    'spider:1234.0101': { bpm: 64, clean: 1 },
-    'spider:1234@12': { bpm: 80, clean: 0 }, // not a fret Drills starts from
-    'spider:1234@5': { bpm: 80, clean: 0 }, // not a key the ladder writes
-    'scale:1:straight': { bpm: 80, clean: 0 }, // not a drill
+    'spider:1423@1': { bpm: 120, clean: 1, messy: 0 },
+    'spider:1324': { bpm: 88, clean: 0, messy: 0 },
+    'spider:1234/quarters': { bpm: 60, clean: 1, messy: 0 },
+    'spider:1234@9': { bpm: 60, clean: 0, messy: 0 }, // set back to where it started
+    'spider:1423@3': { bpm: 60, clean: 0, messy: 1 }, // where it started, a messy run in
+    'spider:1324@8/sixteenths': { bpm: 64, clean: 0, messy: 0 },
+    'spider:1234.0101r@7': { bpm: 72, clean: 0, messy: 0 },
+    'spider:1234.0101': { bpm: 64, clean: 1, messy: 0 },
+    'spider:1234@12': { bpm: 80, clean: 0, messy: 0 }, // not a fret Drills starts from
+    'spider:1234@5': { bpm: 80, clean: 0, messy: 0 }, // not a key the ladder writes
+    'scale:1:straight': { bpm: 80, clean: 0, messy: 0 }, // not a drill
   };
   const spider = (pattern: SpiderPattern, fret: number, notes: DrillExercise['notes']): DrillExercise => ({ kind: 'spider', pattern, fret, notes });
   const twoStrings: SpiderPattern = { order: '1234', strings: [0, 1, 0, 1], reverse: false, mirror: false };
   const picked = spider(simplePattern('1234'), 7, 'sixteenths');
   expect(ladderRows(rungs, picked)).toEqual([
-    { exercise: spider(simplePattern('1234'), 5, 'quarters'), rung: { bpm: 60, clean: 1 }, current: false, today: false },
-    { exercise: picked, rung: { bpm: 60, clean: 0 }, current: true, today: false },
-    { exercise: spider(twoStrings, 5, 'eighths'), rung: { bpm: 64, clean: 1 }, current: false, today: false },
-    { exercise: spider({ ...twoStrings, reverse: true }, 7, 'eighths'), rung: { bpm: 72, clean: 0 }, current: false, today: false },
-    { exercise: spider(simplePattern('1324'), 5, 'eighths'), rung: { bpm: 88, clean: 0 }, current: false, today: true },
-    { exercise: spider(simplePattern('1324'), 8, 'sixteenths'), rung: { bpm: 64, clean: 0 }, current: false, today: false },
-    { exercise: spider(simplePattern('1423'), 1, 'eighths'), rung: { bpm: 120, clean: 1 }, current: false, today: false },
+    { exercise: spider(simplePattern('1234'), 5, 'quarters'), rung: { bpm: 60, clean: 1, messy: 0 }, current: false, today: false },
+    { exercise: picked, rung: { bpm: 60, clean: 0, messy: 0 }, current: true, today: false },
+    { exercise: spider(twoStrings, 5, 'eighths'), rung: { bpm: 64, clean: 1, messy: 0 }, current: false, today: false },
+    { exercise: spider({ ...twoStrings, reverse: true }, 7, 'eighths'), rung: { bpm: 72, clean: 0, messy: 0 }, current: false, today: false },
+    { exercise: spider(simplePattern('1324'), 5, 'eighths'), rung: { bpm: 88, clean: 0, messy: 0 }, current: false, today: true },
+    { exercise: spider(simplePattern('1324'), 8, 'sixteenths'), rung: { bpm: 64, clean: 0, messy: 0 }, current: false, today: false },
+    { exercise: spider(simplePattern('1423'), 1, 'eighths'), rung: { bpm: 120, clean: 1, messy: 0 }, current: false, today: false },
+    { exercise: spider(simplePattern('1423'), 3, 'eighths'), rung: { bpm: 60, clean: 0, messy: 1 }, current: false, today: false },
   ]);
 
   const today = spider(simplePattern('1324'), 5, 'eighths');
-  expect(ladderRows(rungs, today).filter((row) => row.current), 'the one picked, climbed, is listed once').toEqual([{ exercise: today, rung: { bpm: 88, clean: 0 }, current: true, today: true }]);
-  expect(ladderRows(rungs, today)).toHaveLength(6);
+  expect(ladderRows(rungs, today).filter((row) => row.current), 'the one picked, climbed, is listed once').toEqual([{ exercise: today, rung: { bpm: 88, clean: 0, messy: 0 }, current: true, today: true }]);
+  expect(ladderRows(rungs, today)).toHaveLength(7);
 
-  expect(ladderRows({}, today), 'nothing climbed: the one picked alone').toEqual([{ exercise: today, rung: { bpm: 60, clean: 0 }, current: true, today: true }]);
+  expect(ladderRows({}, today), 'nothing climbed: the one picked alone').toEqual([{ exercise: today, rung: { bpm: 60, clean: 0, messy: 0 }, current: true, today: true }]);
 
   // On one string, mirroring plays what reversing does: listed as its ladder is kept, reversed. Both together are Today's.
   const mirrored = spider({ ...simplePattern('1324'), mirror: true }, 5, 'eighths');
-  expect(ladderRows({}, mirrored)).toEqual([{ exercise: spider({ ...simplePattern('1324'), reverse: true }, 5, 'eighths'), rung: { bpm: 60, clean: 0 }, current: true, today: false }]);
+  expect(ladderRows({}, mirrored)).toEqual([{ exercise: spider({ ...simplePattern('1324'), reverse: true }, 5, 'eighths'), rung: { bpm: 60, clean: 0, messy: 0 }, current: true, today: false }]);
   const both = spider({ ...simplePattern('1324'), reverse: true, mirror: true }, 5, 'eighths');
-  expect(ladderRows(rungs, both).filter((row) => row.current)).toEqual([{ exercise: today, rung: { bpm: 88, clean: 0 }, current: true, today: true }]);
+  expect(ladderRows(rungs, both).filter((row) => row.current)).toEqual([{ exercise: today, rung: { bpm: 88, clean: 0, messy: 0 }, current: true, today: true }]);
 });

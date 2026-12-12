@@ -166,6 +166,46 @@ test('drills: the tempo is set by hand; with the ladder off, runs are played at 
   await expect(rung).toContainText('96 bpm');
 });
 
+test("drills: a run that isn't clean leaves the tempo and counts on the rung below, and ends the clean runs counted; the second in a row drops a step", async ({ page }) => {
+  // A ladder saved before runs that aren't clean were counted: a clean run in, at 156 bpm.
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('helio:ladder:v1')) localStorage.setItem('helio:ladder:v1', JSON.stringify({ 'spider:1234': { bpm: 156, clean: 1 } }));
+  });
+  await page.goto('/#drills');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  await choose(page.locator('#drillsNotes'), 'Eighths');
+  const tempo = page.locator('#drillsTempo');
+  const say = page.locator('#drillsSay');
+  const rungs = page.locator('#drillsRungs .rung');
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('helio:ladder:v1') ?? '{}')['spider:1234']);
+  await expect(tempo).toHaveText('156 bpm');
+  await expect(rungs).toHaveText(['160 bpm', '156 bpm', '152 bpm']);
+  await expect(rungs.first().locator('.pip.on'), 'the clean run counted').toHaveCount(1);
+  await expect(rungs.last().locator('.pip.on')).toHaveCount(0);
+  await expect(page.locator('#drillsMessy')).toHaveText("0 of 2 runs that weren't clean, then 152 bpm");
+
+  // Nothing played: a run that isn't clean. The tempo stays, the clean run is no longer counted, and a crossed square fills.
+  await page.keyboard.press('Space');
+  await expect(say).toContainText("0 of 44 right and in time: not clean yet. One more run that isn't clean and it's back to 152 bpm.", { timeout: 25_000 });
+  await expect(tempo).toHaveText('156 bpm');
+  await expect(rungs).toHaveText(['160 bpm', '156 bpm', '152 bpm']);
+  await expect(rungs.first().locator('.pip.on')).toHaveCount(0);
+  await expect(rungs.last().locator('.pip.miss.on')).toHaveCount(1);
+  await expect(page.locator('#drillsClean')).toHaveText('0 of 2 clean runs, then 160 bpm');
+  await expect(page.locator('#drillsMessy')).toHaveText("1 of 2 runs that weren't clean, then 152 bpm");
+  expect(await kept()).toEqual({ bpm: 156, clean: 0, messy: 1 });
+
+  // The second in a row: down a step, and both counts start over.
+  await page.keyboard.press('Space');
+  await expect(say).toContainText('0 of 44 right and in time: not clean yet. Back to 152 bpm.', { timeout: 25_000 });
+  await expect(tempo).toHaveText('152 bpm');
+  await expect(rungs).toHaveText(['156 bpm', '152 bpm', '148 bpm']);
+  await expect(page.locator('#drillsRungs .pip.on')).toHaveCount(0);
+  await expect(page.locator('#drillsMessy')).toHaveText("0 of 2 runs that weren't clean, then 148 bpm");
+  expect(await kept()).toEqual({ bpm: 152, clean: 0, messy: 0 });
+  await expect(page.locator('#drillsRuns')).toHaveText('2');
+});
+
 test('drills: the walk is played in the note value picked, quarters to start with, each climbing a rung of its own; eighths from fret 5 are the rung Today climbs', async ({
   page,
 }) => {
@@ -234,12 +274,15 @@ test('drills: beside the walk, the ladders climbed and the one picked, marked; p
   await expect(ladders).toHaveText(['1 2 3 4 fret 5 quarters 60 bpm']);
   await expect(picked).toHaveCount(1);
 
-  // The ladder is drawn, not described: the rung picked between the one above, a square to fill for each clean run, and the one below.
+  // The ladder is drawn, not described: the rung picked between the one above, a square to fill for each clean run, and the one below, a crossed square for each that isn't.
   const rungs = page.locator('#drillsRungs .rung');
   await expect(rungs).toHaveText(['64 bpm', '60 bpm', '56 bpm']);
   await expect(rungs.nth(1)).toHaveClass(/now/);
   await expect(rungs.first().locator('.pip')).toHaveCount(2);
   await expect(rungs.first().locator('.pip.on')).toHaveCount(0);
+  await expect(rungs.last().locator('.pip.miss')).toHaveCount(2);
+  await expect(rungs.last().locator('.pip.on')).toHaveCount(0);
+  await expect(rungs.last().locator('.pip .icon'), 'each crossed').toHaveCount(2);
   await expect(page.locator('#drillsView .drills-ladder .hint'), 'no sentences in the card').toHaveCount(0);
 
   // The i beside the card's name says what the ladder does; a click elsewhere closes it.
@@ -247,7 +290,7 @@ test('drills: beside the walk, the ladders climbed and the one picked, marked; p
   const about = page.locator('#drillsLadderInfoPopover');
   await expect(about).toBeHidden();
   await info.click();
-  await expect(about).toHaveText("Two clean runs in a row raise the tempo by 4 bpm. A run that isn't clean lowers it by 4. Each pattern, fret and note value keeps a tempo of its own.");
+  await expect(about).toHaveText("Two clean runs in a row raise the tempo by 4 bpm. Two in a row that aren't clean lower it by 4. Each pattern, fret and note value keeps a tempo of its own.");
   await page.locator('#drillsLadderHeading').click();
   await expect(about).toBeHidden();
 

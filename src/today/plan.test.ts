@@ -3,7 +3,7 @@ import { buildPlan, climb, finished, isClean, ladderKey, LENGTHS, planOf, readLa
 import { simplePattern } from './exercises.ts';
 import { addDays } from './log/log.ts';
 import type { NoteResult } from './timing.types.ts';
-import type { SpiderPattern, SpiderShape } from './today.types.ts';
+import type { Rung, SpiderPattern, SpiderShape } from './today.types.ts';
 
 const NONE = { boxes: [] };
 
@@ -53,19 +53,29 @@ test('the day kept carries how each block went; a new day starts afresh at the s
   expect(sanitizeRecord(null, '2026-12-08').length).toBe(20);
 });
 
-test('the tempo ladder climbs a step after two clean runs in a row, and drops a step after a messy one', () => {
-  let rung = { bpm: START_BPM, clean: 0 };
-  rung = climb(rung, true);
-  expect(rung).toEqual({ bpm: 60, clean: 1 });
-  rung = climb(rung, true);
-  expect(rung).toEqual({ bpm: 64, clean: 0 });
-  rung = climb(climb(rung, true), false);
-  expect(rung).toEqual({ bpm: 60, clean: 0 });
-  expect(climb({ bpm: 40, clean: 0 }, false).bpm).toBe(40);
-  expect(climb({ bpm: 160, clean: 1 }, true).bpm).toBe(160);
-  expect(sanitizeLadder({ 'spider:1234': { bpm: 72, clean: 1 }, bad: { bpm: 'fast' }, 'scale:1:threes': { bpm: 500, clean: 0 } })).toEqual({
-    'spider:1234': { bpm: 72, clean: 1 },
-  });
+test('the tempo ladder climbs a step after two clean runs in a row, and drops a step after two messy ones in a row', () => {
+  const start: Rung = { bpm: START_BPM, clean: 0, messy: 0 };
+  /** The rung after these runs, each clean or not. */
+  const after = (rung: Rung, ...runs: boolean[]) => runs.reduce((at, clean) => climb(at, clean), rung);
+  expect(after(start, true)).toEqual({ bpm: 60, clean: 1, messy: 0 });
+  expect(after(start, true, true)).toEqual({ bpm: 64, clean: 0, messy: 0 });
+  expect(after(start, false), 'one messy run leaves the tempo').toEqual({ bpm: 60, clean: 0, messy: 1 });
+  expect(after(start, false, false), 'the second drops it').toEqual({ bpm: 56, clean: 0, messy: 0 });
+  expect(after(start, true, false), 'a messy run ends the clean ones').toEqual({ bpm: 60, clean: 0, messy: 1 });
+  expect(after(start, false, true), 'and a clean run the messy ones').toEqual({ bpm: 60, clean: 1, messy: 0 });
+  expect(after(start, true, false, true, false, true, false), 'taking turns, they leave the tempo').toEqual({ bpm: 60, clean: 0, messy: 1 });
+  expect(after(start, true, true, false, false), 'up a step, then back').toEqual(start);
+  expect(after({ bpm: 40, clean: 0, messy: 1 }, false), 'the bottom').toEqual({ bpm: 40, clean: 0, messy: 0 });
+  expect(after({ bpm: 160, clean: 1, messy: 0 }, true), 'the top').toEqual({ bpm: 160, clean: 0, messy: 0 });
+  expect(
+    sanitizeLadder({
+      'spider:1234': { bpm: 72, clean: 1 }, // saved before messy runs were counted
+      'spider:1324': { bpm: 88, clean: 0, messy: 1 },
+      'spider:1423': { bpm: 80, clean: 0, messy: -1 },
+      bad: { bpm: 'fast' },
+      'scale:1:threes': { bpm: 500, clean: 0 },
+    }),
+  ).toEqual({ 'spider:1234': { bpm: 72, clean: 1, messy: 0 }, 'spider:1324': { bpm: 88, clean: 0, messy: 1 } });
 });
 
 test('each spider pattern climbs its own rung, and so does each fret and note value but the usual ones; each box in each pattern too', () => {
