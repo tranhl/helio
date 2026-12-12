@@ -407,7 +407,7 @@ On a phone, a tap shows a title's text, which has no hover to show it, and the n
 ### The timing offset (`calibration.spec.ts`)
 
 - **Calibrate** plays the click, and the line waits for four picks. With a pick on each of fourteen clicks and then fourteen picks 40 ms behind theirs, the line follows by 40 ms, give or take a block of the browser's audio. The offset is saved as it moves, and Settings then says it was set by you.
-- A Drills run under Settings stops as a calibration starts. After the calibration, a run played as far behind the click as the picks were reads on time: every note within 30 ms, the middle one within 10.
+- A Drills run under Settings stops as a calibration starts. After the calibration, a run played as far behind the click as the picks were reads on time: the middle note within 10 ms, and all but two at most within 30.
 - The offset is set by hand a millisecond at a time, or typed. Past either end of the bar it stops at the end. It is kept across a reload, and **Reset** goes back to the one measured.
 - With everything the app plays fed back into its microphone, a Drills run measures the offset from its own click and Settings shows it. Once the offset is set by hand, a run measures nothing.
 - The section fits a 375 px screen, with the line at either end of the bar and while a calibration runs.
