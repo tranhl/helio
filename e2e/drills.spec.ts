@@ -501,6 +501,11 @@ test('drills: reversed or mirrored, the way back up changes; a walk across strin
     await expect(where).toHaveText(`Spider walk 1 2 3 4 ${named}from fret 5`);
     return page.locator('#drillsNeck .walk-dot').allTextContents();
   };
+  /** Each square of the neck the walk plays, by its string and fret, in order and once each. */
+  const places = async () => {
+    const titles = await page.locator('#drillsNeck .walk-dot').evaluateAll((dots) => dots.map((dot) => dot.getAttribute('title') ?? ''));
+    return [...new Set(titles.map((title) => title.split(', ').slice(0, 2).join(', ')))].sort();
+  };
 
   // On one string, mirrored would be the same walk as reversed, so Mirror is off and can't be turned on. Plain is Today's ladder.
   const plain = await walk('');
@@ -516,12 +521,20 @@ test('drills: reversed or mirrored, the way back up changes; a walk across strin
   const ways = [await walk('two strings reversed mirrored ')];
   await mirror.click();
   ways.push(await walk('two strings reversed '));
+  const reversed = await places();
   await reverse.click();
   await mirror.click();
   ways.push(await walk('two strings mirrored '));
+  const mirrored = await places();
   await mirror.click();
   ways.push(await walk('two strings '));
   expect(new Set(ways.map((way) => way.join())).size).toBe(4);
+  // Each switch does what its name says. Reversed, each group is played backwards, so the walk stays on the plain walk's squares.
+  // Mirrored, the shape is flipped, so the pinky and the middle finger come to the low E, where the plain walk has the index and the ring.
+  const flat = await places();
+  expect(flat, 'the plain walk has the low E at frets 5 and 7 alone').toEqual(expect.not.arrayContaining(['low E string, fret 6', 'low E string, fret 8']));
+  expect(reversed, 'Reverse: the same squares').toEqual(flat);
+  expect(mirrored, 'Mirror: the shape the other way up').toEqual(expect.arrayContaining(['low E string, fret 6', 'low E string, fret 8']));
 
   // Mirrored, then back on one string: the walk it plays there is the reversed one, so that is what's kept, with Mirror off.
   await mirror.click();

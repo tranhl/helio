@@ -27,7 +27,7 @@
   let entry = $state<Finger[] | null>(null);
 
   /**
-   * Whether mirroring a group would play what reversing its fingers does, as on one string. The
+   * Whether mirroring the shape would play what reversing the group does, as on one string. The
    * pattern is then kept with Mirror off (see drills.pickSpider), and Mirror can't be turned on.
    */
   const twin = $derived(!plainest({ ...pattern, mirror: true }).mirror);
@@ -129,12 +129,12 @@
   <div class="control">
     <span class="field-label" id="drillsBackLabel">On the way back up</span>
     <div class="pattern-back" role="group" aria-labelledby="drillsBackLabel">
-      <label class="switch" title="The fingers run backwards, each on its own string">
+      <label class="switch" title="Each group of four is played backwards">
         <input type="checkbox" role="switch" id="drillsReverse" checked={pattern.reverse} {disabled} onchange={(e) => change({ reverse: e.currentTarget.checked })} /><span
           class="track"
         ></span><span>Reverse</span><Icon name="reverse" />
       </label>
-      <label class="switch" class:off={twin} title={twin ? 'Here mirroring plays what Reverse does' : 'Each group of four is played backwards'}>
+      <label class="switch" class:off={twin} title={twin ? 'Here mirroring plays what Reverse does' : 'The shape is mirrored: the fingers run backwards, each note on its string'}>
         <input
           type="checkbox"
           role="switch"

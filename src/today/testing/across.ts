@@ -51,7 +51,7 @@ const LAPS: Record<string, number> = { 'Two strings': 1, 'Skip a string': 2, Dia
 const ACROSS_MISSES: Record<number, number> = { 2: 1, 4: 3 };
 
 /**
- * With the fingers kept down on a string skipped, mirrored, four notes ring at once; in the half
+ * With the fingers kept down on a string skipped, reversed, four notes ring at once; in the half
  * second between notes at 60 bpm, their beating can pass for a pick. At most one extra each time
  * down and back, two with the fingers kept down.
  */

@@ -58,8 +58,8 @@ export function withFingerOn(strings: SpiderShape, finger: Finger, string: Strin
 
 /**
  * The pattern with the fewest switches on that plays the same notes. Where a group's strings, in
- * the order played, read the same both ways (on one string, say), reversing the fingers plays
- * what mirroring the group does, and doing both plays it as on the way down.
+ * the order played, read the same both ways (on one string, say), mirroring the shape plays
+ * what reversing the group does, and doing both plays it as on the way down.
  */
 export function plainest(pattern: SpiderPattern): SpiderPattern {
   const strings = fingersOf(pattern.order).map((finger) => pattern.strings[finger - 1]);
@@ -100,9 +100,9 @@ const ONE_STRING_TOP = 5;
  */
 export function spiderWalk(fret: number, pattern: SpiderPattern = simplePattern('1234')): Place[] {
   const down = fingersOf(pattern.order).map((finger) => ({ finger, string: pattern.strings[finger - 1] }));
-  // Back up, reversed: each note keeps its string, and the fingers run backwards. Mirrored: each group is played backwards.
-  const reversed = pattern.reverse ? down.map((step, k) => ({ ...step, finger: down[3 - k].finger })) : down;
-  const up = pattern.mirror ? reversed.toReversed() : reversed;
+  // Back up, mirrored: each note keeps its string, and the fingers run backwards, which flips the shape. Reversed: each group is played backwards.
+  const mirrored = pattern.mirror ? down.map((step, k) => ({ ...step, finger: down[3 - k].finger })) : down;
+  const up = pattern.reverse ? mirrored.toReversed() : mirrored;
   const top = ONE_STRING_TOP - Math.max(...pattern.strings); // the lowest string of the group at the turn
   // Down and back as many times as bring top × laps, and so the run's length, nearest one string's; a tie rounds up, to the longer run.
   const laps = Math.round(ONE_STRING_TOP / top);

@@ -114,8 +114,8 @@ test('a shape that turns sooner than one string goes down and back again till it
   // By the shape's highest string: on one string, once down and back; one string up, once; two up, twice; three up, three times.
   const notes = [44, 36, 52, 52];
   for (const strings of ALL_SHAPES) expect(spiderWalk(5, pattern('1234', strings)), strings.join('')).toHaveLength(notes[Math.max(...strings)]);
-  // The diagonal reversed, back up to the A string, then the low E's group once, as on the way back, then down again from the A string.
-  const walk = spiderWalk(5, pattern('1234', [0, 1, 2, 3], { reverse: true }));
+  // The diagonal mirrored, back up to the A string, then the low E's group once, as on the way back, then down again from the A string.
+  const walk = spiderWalk(5, pattern('1234', [0, 1, 2, 3], { mirror: true }));
   expect(tab(walk, 5, [3, 4, 5])).toBe(
     [
       'B|----------1-|------------|----------4-|',
@@ -129,8 +129,8 @@ test('a shape that turns sooner than one string goes down and back again till it
   expect(walk.slice(-4), 'the walk ends on the low E').toEqual(walk.slice(16, 20));
 });
 
-test('the diagonal reversed: back up, each note keeps its string and the fingers run backwards', () => {
-  const walk = spiderWalk(5, pattern('1234', [0, 1, 2, 3], { reverse: true }));
+test('the diagonal mirrored: back up, each note keeps its string and the fingers run backwards', () => {
+  const walk = spiderWalk(5, pattern('1234', [0, 1, 2, 3], { mirror: true }));
   expect(tab(walk, 5, [0, 1]), 'down').toBe(
     ['B|------------|----------4-|', 'G|----------4-|-------3----|', 'D|-------3----|----2-------|', 'A|----2-------|-1----------|', 'E|-1----------|------------|'].join('\n'),
   );
@@ -139,16 +139,16 @@ test('the diagonal reversed: back up, each note keeps its string and the fingers
   );
 });
 
-test('the diagonal mirrored: back up, each group is played backwards; reversed and mirrored, the fingers in order down the strings', () => {
-  const mirrored = spiderWalk(5, pattern('1234', [0, 1, 2, 3], { mirror: true }));
-  expect(tab(mirrored, 5, [3, 4])).toBe(
+test('the diagonal reversed: back up, each group is played backwards; reversed and mirrored, the fingers in order down the strings', () => {
+  const reversed = spiderWalk(5, pattern('1234', [0, 1, 2, 3], { reverse: true }));
+  expect(tab(reversed, 5, [3, 4])).toBe(
     ['B|-4----------|------------|', 'G|----3-------|-4----------|', 'D|-------2----|----3-------|', 'A|----------1-|-------2----|', 'E|------------|----------1-|'].join('\n'),
   );
   const both = spiderWalk(5, pattern('1234', [0, 1, 2, 3], { reverse: true, mirror: true }));
   expect(tab(both, 5, [3, 4])).toBe(
     ['B|-1----------|------------|', 'G|----2-------|-1----------|', 'D|-------3----|----2-------|', 'A|----------4-|-------3----|', 'E|------------|----------4-|'].join('\n'),
   );
-  expect(both.slice(0, 12), 'the way down is the same').toEqual(mirrored.slice(0, 12));
+  expect(both.slice(0, 12), 'the way down is the same').toEqual(reversed.slice(0, 12));
 });
 
 test('on one string, reversing and mirroring play the same, and the two together play the walk as it goes down', () => {
@@ -268,8 +268,8 @@ test('where both notes at a place are in view, the sooner is in front', () => {
 });
 
 test('across strings, where the next group comes back to a place of the one being played, the note due there is in front', () => {
-  // Two strings, reversed: at the turn, the top group, then the strings below it, the fingers backwards.
-  const twoStrings = walk(5, pattern('1234', [0, 1, 0, 1], { reverse: true }));
+  // Two strings, mirrored: at the turn, the top group, then the strings below it, the fingers backwards.
+  const twoStrings = walk(5, pattern('1234', [0, 1, 0, 1], { mirror: true }));
   const walked = placesOf(twoStrings);
   const groups = groupsOf(twoStrings);
   expect(frets(walked.slice(16, 24))).toBe('4:5 5:6 4:7 5:8 3:8 4:7 3:6 4:5');

@@ -26,9 +26,9 @@ export type SpiderShape = readonly [StringUp, StringUp, StringUp, StringUp];
 export interface SpiderPattern {
   order: FingerOrder;
   strings: SpiderShape;
-  /** Back up, each note keeps its string and the fingers run backwards. */
+  /** Back up, each group of four is played backwards: the same notes, the last first. */
   reverse: boolean;
-  /** Back up, each group of four is played backwards. */
+  /** Back up, the shape is mirrored: each note keeps its string and the fingers run backwards. */
   mirror: boolean;
 }
 
