@@ -1,16 +1,14 @@
 <!--
   Drills' Spider walk panel, beside the stage (see DrillsView): the walk's pattern, Basic (a
   finger order) or Advanced (the whole pattern, in the editor, PatternPanel); the fret the index
-  finger starts on; and Preview, which steps the stage's neck through the walk's notes. There is
-  no switch between the exercises: pressing anything here, the pick it already has too, puts the
-  walk on the stage. Off the stage, its head says what it would play and its picks are outlined,
-  so pressing the one it has reads as doing something.
+  finger starts on. There is no switch between the exercises: pressing anything here, the pick it
+  already has too, puts the walk on the stage. Off the stage, its head says what it would play
+  and its picks are outlined, so pressing the one it has reads as doing something.
 -->
 <script lang="ts">
   import { drills } from './drills.svelte.ts';
   import { MAX_DRILL_FRET, MIN_DRILL_FRET } from './drills.ts';
   import { isSimple, simplePattern, SIMPLE_ORDERS } from '../today/exercises.ts';
-  import Icon from '../common/Icon.svelte';
   import PatternPanel from './PatternPanel.svelte';
   import Segmented from '../common/Segmented.svelte';
   import SidePanel from '../trainer/setup/SidePanel.svelte';
@@ -21,7 +19,6 @@
   const advanced = $derived(drills.picks.advanced);
   const onStage = $derived(drills.picks.playing === 'spider');
   const running = $derived(drills.runner.running);
-  const previewing = $derived(onStage && drills.preview !== null);
   const spaced = (order: FingerOrder) => [...order].join(' ');
 </script>
 
@@ -84,7 +81,4 @@
       >
     </div>
   </div>
-  <button type="button" class="btn ghost drills-preview" id="drillsPreview" aria-pressed={previewing} disabled={running} onclick={() => drills.togglePreview('spider')}>
-    <Icon name={previewing ? 'stop' : 'play'} />{previewing ? 'Stop' : 'Preview'}
-  </button>
 </SidePanel>

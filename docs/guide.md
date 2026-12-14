@@ -393,7 +393,7 @@ The spider walk and the scale boxes on their own, with the click, for as long as
 
 The stage holds the exercise on the neck, with **Start**. Under it are the run's settings, then the [tempo ladder](#the-tempo-ladder-in-drills), then how the run went, then the [History](#drills-history) card. Beside them are two panels: **Spider walk**, then **Scale**. On a phone the cards come one under the other: the stage, the run's settings, the two panels, the ladder, **This run** and History.
 
-There's no switch between the two exercises. Press anything in a panel and its exercise goes on the stage: a choice, even the one already picked, **Basic** or **Advanced**, the fret, the key or **Preview**. A row under **Your ladders** does the same. The panel on the stage says *On the stage* in its head, and has a brighter border and a filled square before its name. The other's head says what it would play, such as *1 2 3 4 from fret 5* or *Box 2 in thirds*, and its picks are outlined rather than filled. Click a panel's head to fold it away to that line. The panels stay as you left them. During a run the panels and the run's settings can't be changed.
+There's no switch between the two exercises. Press anything in a panel and its exercise goes on the stage: a choice, even the one already picked, **Basic** or **Advanced**, the fret or the key. A row under **Your ladders** does the same. The panel on the stage says *On the stage* in its head, and has a brighter border and a filled square before its name. The other's head says what it would play, such as *1 2 3 4 from fret 5* or *Box 2 in thirds*, and its picks are outlined rather than filled. Click a panel's head to fold it away to that line. The panels stay as you left them. During a run the panels and the run's settings can't be changed.
 
 | Run setting | Choices |
 | --- | --- |
@@ -411,7 +411,6 @@ The line over the neck names the exercise. A walk's has its finger order, then i
 | Pattern | **Basic** or **Advanced**. Basic plays the walk on one string in the finger order picked. Advanced opens the [pattern editor](#advanced-a-pattern-of-your-own). |
 | Finger order, on Basic | 1 2 3 4, 1 3 2 4 or 1 4 2 3. Any other pattern is set under **Advanced**. |
 | Index finger on | The fret the index finger starts on: any from 1 to 9, with − and +. It starts on 5. |
-| Preview | Shows on the stage's neck how the pattern is played. See [below](#preview). |
 
 ### The scale
 
@@ -420,7 +419,6 @@ The line over the neck names the exercise. A walk's has its finger order, then i
 | Box | 1 to 5, each of the major scale's five boxes. Every box can be played here, learned or not. |
 | Pattern | **Up and back**, **Threes**, **Fours** or **Thirds**, as in [Today](#the-plan). |
 | Key | Any of the twelve major keys, G first. It starts on G major. The box moves along the neck with the key: box 1 of G major is played from fret 2, of D major from fret 9. |
-| Preview | Shows on the stage's neck how the box is played. |
 
 Under the boxes is the lesson that teaches the box picked. A box you've learned has a check, *Learned in lesson 2*, and **Revisit**, which opens the lesson. One you haven't says *Taught in lesson 3*, with **Go to lesson**.
 
@@ -448,7 +446,7 @@ Today's Drills block always opens Drills on the plain walk in the day's order, w
 
 ### Preview
 
-**Preview**, at the foot of each panel, puts its exercise on the stage and shows how it's played before you play it. The stage's neck steps through every note in the order played, about eight a second, with the note it's on outlined and its group shaded. The stage's heading counts the notes. On a phone or tablet, the stage scrolls into view if it isn't.
+**Preview**, at the stage's bottom right, in line with **Start**, shows how the exercise on the stage is played before you play it. On a phone held upright **Start** takes the rest of the line, and with the phone on its side **Preview** is at the foot of the column under **Start**. The stage's neck steps through every note in the order played, about eight a second, with the note it's on outlined and its group shaded. The stage's heading counts the notes. On a phone or tablet, the stage scrolls into view if it isn't.
 
 Nothing sounds, nothing is listened for, and no run is counted. The button reads **Stop** while the preview runs. Press it to end the preview, or change what's played, or start a run. Left alone, the preview ends after the last note.
 

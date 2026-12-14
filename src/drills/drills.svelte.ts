@@ -17,7 +17,7 @@ import { drillHistory } from './history/history.svelte.ts';
 import { runRecord } from './history/history.ts';
 import { readJson, storageKey, writeJson } from '../common/storage.ts';
 import { COMMON_ORDERS, placesOf, plainest } from '../today/exercises.ts';
-import type { DrillExercise, DrillKind, DrillPicks, ScalePicks, SpiderPicks } from './drills.types.ts';
+import type { DrillExercise, DrillPicks, ScalePicks, SpiderPicks } from './drills.types.ts';
 import type { FinishedRun, TimingPlan } from '../today/timing.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
 import type { FingerOrder, NoteValue, Rung, RunVerdict } from '../today/today.types.ts';
@@ -142,17 +142,13 @@ class Drills {
   }
 
   /**
-   * Starts a preview of an exercise, the one on the stage unless another is given, or stops the
-   * one under way: the exercise goes on the stage, and its neck steps through the run's notes, one
-   * after the other, to show how it's played. Nothing sounds, nothing is listened for and nothing
-   * is kept. A run, or another pick, ends it.
+   * Starts a preview of the exercise on the stage, or stops the one under way: the stage's neck
+   * steps through the run's notes, one after the other, to show how it's played. Nothing sounds,
+   * nothing is listened for and nothing is kept. A run, or another pick, ends it.
    */
-  togglePreview(kind: DrillKind = this.picks.playing) {
+  togglePreview() {
     if (this.runner.running) return;
-    if (kind !== this.picks.playing) {
-      if (kind === 'spider') this.pickSpider();
-      else this.pickScale();
-    } else if (this.preview !== null) return this.#endPreview();
+    if (this.preview !== null) return this.#endPreview();
     const last = this.run.notes.length - 1;
     this.preview = 0;
     this.#previewTimer = window.setInterval(() => {

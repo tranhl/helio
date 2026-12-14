@@ -1,9 +1,9 @@
 <!--
   Drills' Scale panel, beside the stage (see DrillsView), under the Spider walk's: the box, every
   one of the five open, and the lesson that teaches it, to revisit or go to; the pattern it's
-  played in; the key; and Preview, which steps the stage's neck through the scale's notes. As in
-  the Spider walk's panel, pressing anything here, the pick it already has too, puts the scale
-  on the stage; off the stage, its head says what it would play and its picks are outlined.
+  played in; and the key. As in the Spider walk's panel, pressing anything here, the pick it
+  already has too, puts the scale on the stage; off the stage, its head says what it would play
+  and its picks are outlined.
 -->
 <script lang="ts">
   import { drills } from './drills.svelte.ts';
@@ -15,7 +15,6 @@
   import { SCALE_PATTERN_NAMES, SCALE_PATTERNS } from '../today/exercises.ts';
   import Check from '../common/Check.svelte';
   import Dropdown from '../common/Dropdown.svelte';
-  import Icon from '../common/Icon.svelte';
   import Segmented from '../common/Segmented.svelte';
   import SidePanel from '../trainer/setup/SidePanel.svelte';
   import type { BoxLessonId } from '../learn/scale/box/box-drill.types.ts';
@@ -23,7 +22,6 @@
   const scale = $derived(drills.picks.scale);
   const onStage = $derived(drills.picks.playing === 'scale');
   const running = $derived(drills.runner.running);
-  const previewing = $derived(onStage && drills.preview !== null);
   const learned = $derived(today.learned.boxes.includes(scale.box));
 
   /** The lesson that teaches the box picked, and its number on the path, which its name in the top bar starts with ("3 Box 2"). */
@@ -81,7 +79,4 @@
       onpick={(name) => drills.pickScale({ key: DRILL_KEYS.find((key) => key.name === name) ?? scale.key })}
     />
   </div>
-  <button type="button" class="btn ghost drills-preview" id="drillsScalePreview" aria-pressed={previewing} disabled={running} onclick={() => drills.togglePreview('scale')}>
-    <Icon name={previewing ? 'stop' : 'play'} />{previewing ? 'Stop' : 'Preview'}
-  </button>
 </SidePanel>

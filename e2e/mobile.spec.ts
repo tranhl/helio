@@ -140,7 +140,6 @@ for (const screen of SCREENS) {
       await fingertip(page.locator('#drillsBox button'), 'a box');
       await fingertip(page.locator('#drillsBoxLesson a'), "the link to the box's lesson");
       await fingertip(page.locator('#drillsScalePattern button'), "a scale's pattern");
-      await fingertip(page.locator('#drillsScalePreview'), "the scale's Preview");
       await fingertip(page.locator('#drillsView details > summary'), "a panel's head, to fold it");
       await page.locator('#drillsOrder').tap();
       const list = page.locator('#drillsOrderList');

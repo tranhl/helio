@@ -95,11 +95,17 @@
         id="drillsNeck"
       />
       <RunSay {runner} verdict={drills.verdict} neck id="drillsSay" />
-      <button type="button" class="btn primary start" class:running id="drillsStart" onclick={() => drills.toggle()}>
-        <StartIcon countdown={runner.countdown} />
-        <span>{running ? 'Stop' : 'Start'}</span>
-        <kbd aria-hidden="true">Space</kbd>
-      </button>
+      <!-- The stage's foot: Start, and at its right end Preview, which steps the neck through the notes of what's on the stage. -->
+      <div class="drills-foot">
+        <button type="button" class="btn primary start" class:running id="drillsStart" onclick={() => drills.toggle()}>
+          <StartIcon countdown={runner.countdown} />
+          <span>{running ? 'Stop' : 'Start'}</span>
+          <kbd aria-hidden="true">Space</kbd>
+        </button>
+        <button type="button" class="btn ghost drills-preview" id="drillsPreview" aria-pressed={previewing} disabled={running} onclick={() => drills.togglePreview()}>
+          <Icon name={previewing ? 'stop' : 'play'} />{previewing ? 'Stop' : 'Preview'}
+        </button>
+      </div>
       <div class="progress" aria-hidden="true">
         <div class="progress-fill" style:transform="scaleX({runner.progress.toFixed(4)})"></div>
       </div>

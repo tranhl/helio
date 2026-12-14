@@ -112,8 +112,36 @@
   align-self: stretch;
 }
 
+/* The stage's foot: Start in the middle, and Preview at the right end, in line with it. */
+.drills-foot {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
 .drills-stage .start {
+  grid-column: 2;
   height: 46px;
+}
+
+/* Preview: as tall as Start, and as wide whether it says Preview or Stop. */
+.drills-preview {
+  grid-column: 3;
+  justify-self: end;
+  height: 46px;
+  min-width: 112px;
+  padding: 0 14px;
+}
+
+.drills-preview .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.drills-preview[aria-pressed='true'] {
+  border-color: var(--text);
 }
 
 .drills-stage .progress {
@@ -130,6 +158,20 @@
   /* The Chords stage's padding at this width, which the bar along the foot (.progress) reaches across. */
   .drills-stage {
     padding: 16px 14px 0;
+  }
+
+  /* No room for Start in the middle with Preview beside it: Start takes what Preview leaves. */
+  .drills-foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .drills-stage .start {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .drills-preview {
+    grid-column: 2;
   }
 }
 
@@ -177,19 +219,20 @@
   .drills-stage {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(180px, 26%);
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto minmax(46px, 1fr) auto;
     grid-template-areas:
       'where legend start'
       'neck neck meter'
       'neck neck say'
-      'neck neck .'
+      'neck neck preview'
       'progress progress progress';
     gap: 10px 16px;
     padding: 12px 16px 0;
   }
 
   .drills-top,
-  .drills-line {
+  .drills-line,
+  .drills-foot {
     display: contents;
   }
 
@@ -217,6 +260,11 @@
 
   .drills-stage .start {
     grid-area: start;
+  }
+
+  .drills-preview {
+    grid-area: preview;
+    align-self: end;
   }
 
   .drills-stage .progress {
@@ -561,21 +609,6 @@
   color: var(--faint);
 }
 
-/* Preview, across the foot of its panel: the same size whether it says Preview or Stop. */
-.drills-preview {
-  height: 40px;
-  padding: 0 14px;
-}
-
-.drills-preview .icon {
-  width: 12px;
-  height: 12px;
-}
-
-.drills-preview[aria-pressed='true'] {
-  border-color: var(--text);
-}
-
 /* The pattern editor (PatternPanel.svelte), under Advanced in the Spider walk panel: its parts one under the other, as the panel's are. */
 .pattern-panel {
   display: flex;
@@ -794,10 +827,6 @@
 
 /* A touch screen: the editor's squares a fingertip each way. */
 @media (pointer: coarse) {
-  .drills-preview {
-    height: 48px;
-  }
-
   .drills-row .stepper {
     height: 48px;
   }

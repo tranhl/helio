@@ -603,7 +603,14 @@ test('drills: Preview steps the neck through the pattern, one note after the oth
       note: Number(/note\s(\d+)\sof/.exec(document.getElementById('drillsWhere')?.textContent ?? '')?.[1] ?? 0),
       title: document.querySelector('#drillsNeck .walk-dot.now')?.getAttribute('title') ?? '',
     }));
-  await expect(page.locator('#drillsView details[data-panel="spider"] .side-panel-body > :last-child'), 'at the foot of the Spider walk panel').toHaveId('drillsPreview');
+  // It's the stage's, at the right end of its foot and in line with Start, which stays in the middle. Neither panel has one.
+  await expect(page.locator('#drillsView').getByRole('button', { name: 'Preview', exact: true }), 'one Preview').toHaveCount(1);
+  await expect(page.locator('#drillsStage #drillsPreview')).toBeVisible();
+  const [stage, start, button] = await Promise.all(['#drillsStage', '#drillsStart', '#drillsPreview'].map(async (id) => (await page.locator(id).boundingBox())!));
+  expect([button.y, button.height], 'in line with Start, and as tall').toEqual([start.y, start.height]);
+  expect(button.x, 'to the right of Start').toBeGreaterThan(start.x + start.width);
+  expect(stage.x + stage.width - (button.x + button.width), "at the stage's right edge, its padding away").toBeLessThanOrEqual(24);
+  expect(Math.abs(start.x + start.width / 2 - (stage.x + stage.width / 2)), 'Start in the middle').toBeLessThan(1);
   await expect(preview).toHaveText('Preview');
   await expect(preview).toHaveAttribute('aria-pressed', 'false');
   await expect(now).toHaveCount(0);
@@ -656,10 +663,7 @@ test('drills: Preview steps the neck through the pattern, one note after the oth
   await expect(now).toHaveCount(0);
   await expect(page.locator('#drillsSay'), 'nothing was played, so nothing is said').toHaveText('');
 
-  // Under Advanced it stays at the panel's foot. A run ends a preview, and there is none during one.
-  await page.locator('#drillsMode').getByRole('button', { name: 'Advanced' }).click();
-  await expect(preview).toBeVisible();
-  await expect(page.locator('#drillsView details[data-panel="spider"] .side-panel-body > :last-child'), 'under the editor').toHaveId('drillsPreview');
+  // A run ends a preview, and there is none during one.
   await preview.click();
   await expect(now).toHaveCount(1);
   await expect(preview, 'a click leaves no focus on the button, so Space is the run’s').not.toBeFocused();
@@ -1002,7 +1006,7 @@ test('drills: picking a box puts the scale on the stage, drawn on the neck as th
   ]);
 });
 
-test('drills: there is no switch between the exercises; pressing the pick a panel already has puts its exercise on the stage, as do its Preview, Basic or Advanced, its key and a ladder of its own', async ({
+test('drills: there is no switch between the exercises; pressing the pick a panel already has puts its exercise on the stage, as do Basic or Advanced, its key and a ladder of its own; Preview steps through the one on the stage', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -1040,17 +1044,19 @@ test('drills: there is no switch between the exercises; pressing the pick a pane
   await expect(where, 'the order it already has').toHaveText(walk);
   await page.locator('#drillsMode').getByRole('button', { name: 'Basic' }).click();
 
-  // Each Preview puts its own exercise on the stage, and steps through it.
-  await page.locator('#drillsScalePreview').click();
-  await expect(scale).toHaveText('On the stage');
+  // The stage's Preview steps through whichever exercise is on it, and a pick in the other panel ends it.
+  const preview = page.locator('#drillsPreview');
+  await page.locator('#drillsBox').getByRole('button', { name: '2' }).click();
+  await preview.click();
   await expect(where).toHaveText(/^Preview\snote\s\d+\sof\s59$/);
-  await expect(page.locator('#drillsScalePreview')).toHaveText('Stop');
-  await expect(page.locator('#drillsPreview'), "the walk's isn't under way").toHaveText('Preview');
-  await page.locator('#drillsPreview').click();
-  await expect(spider).toHaveText('On the stage');
+  await expect(scale, 'the scale stays on the stage').toHaveText('On the stage');
+  await page.locator('#drillsPattern').getByRole('button', { name: '1 2 3 4' }).click();
+  await expect(preview).toHaveText('Preview');
+  await expect(where).toHaveText(walk);
+  await preview.click();
   await expect(where).toHaveText(/^Preview\snote\s\d+\sof\s44$/);
-  await expect(page.locator('#drillsScalePreview')).toHaveText('Preview');
-  await page.locator('#drillsPreview').click();
+  await expect(spider).toHaveText('On the stage');
+  await preview.click();
   await expect(where).toHaveText(walk);
 
   // A ladder puts its own exercise on the stage, with its picks.
