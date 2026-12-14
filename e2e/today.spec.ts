@@ -107,6 +107,49 @@ test('today: the Drills block plays the spider walk in Drills, climbing the ladd
   await expect(page.locator('#activityTip')).toContainText('1 exercise run 1 Chords run');
 });
 
+test("today: a scale played in Drills doesn't finish the Drills block, the spider walk's; a walk there does, once the block's time is up", async ({ page }) => {
+  // Both off the ladder at 160 bpm, so a run played to the end with nothing heard is over in seconds.
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('helio:drills:v1'))
+      localStorage.setItem('helio:drills:v1', JSON.stringify({ spider: { bpm: 160 }, scale: { box: 1, pattern: 'straight', key: 'G', notes: 'sixteenths', bpm: 160 }, ladder: false }));
+  });
+  await page.goto('/#today');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  await page.locator('#todayBlocks li[data-kind="spider"]').getByRole('button', { name: 'Go to Drills' }).click();
+  await expect(page).toHaveURL(/#drills$/);
+  const banner = page.locator('#todayBanner');
+  const runs = page.locator('#drillsRuns');
+  await expect(page.locator('#drillsWhere'), "Today's walk on the stage").toHaveText(/^Spider walk /);
+
+  // The block's time up: the page's clock an hour on.
+  await page.evaluate(() => {
+    const now = Date.now.bind(Date);
+    Date.now = () => now() + 3_600_000;
+  });
+  await expect(banner.locator('.block-time')).toContainText(/^6\d:\d{2} of /);
+
+  // A scale, played to the end: the block is still to do.
+  const box = page.locator('#drillsBox').getByRole('button', { name: '1' });
+  await box.click();
+  await expect(page.locator('#drillsWhere')).toHaveText('Scale G major box 1 up and back down');
+  await expect(box, 'a click leaves no focus on the button, so Space is the run’s').not.toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#drillsWhere'), 'under way').toHaveText(/Count-in|Note/);
+  await expect(runs).toHaveText('1', { timeout: 15_000 });
+  await expect(banner.getByRole('button', { name: 'Done' }), 'the block still to do').toBeVisible();
+  await expect(banner).not.toContainText('Done.');
+
+  // The walk, played to the end: done.
+  const order = page.locator('#drillsPattern [aria-pressed="true"]');
+  await order.click();
+  await expect(page.locator('#drillsWhere')).toHaveText(/^Spider walk /);
+  await expect(order).not.toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#drillsWhere'), 'under way').toHaveText(/Count-in|Note/);
+  await expect(runs).toHaveText('2', { timeout: 15_000 });
+  await expect(banner).toContainText('Done.');
+});
+
 test('today: a block skipped can be taken back, and the plan is done once every block is done or skipped', async ({ page }) => {
   await page.goto('/#today');
   await page.locator('#todayLength button', { hasText: '10 min' }).click();

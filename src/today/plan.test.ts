@@ -1,9 +1,11 @@
 import { expect, test } from 'vitest';
 import { buildPlan, climb, finished, isClean, ladderKey, LENGTHS, planOf, readLadderKey, sanitizeLadder, sanitizeRecord, SPIDER_FRET, START_BPM } from './plan.ts';
 import { simplePattern } from './exercises.ts';
+import { G_MAJOR, KEYS } from '../learn/scale/scale.ts';
 import { addDays } from './log/log.ts';
 import type { NoteResult } from './timing.types.ts';
-import type { Rung, SpiderPattern, SpiderShape } from './today.types.ts';
+import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
+import type { NoteValue, Rung, ScalePattern, SpiderPattern, SpiderShape } from './today.types.ts';
 
 const NONE = { boxes: [] };
 
@@ -24,7 +26,7 @@ test('the scale comes in once a box is learned; until then the spider walk has i
   expect(without.blocks.map((b) => b.kind)).not.toContain('scale');
   expect(without.blocks.find((b) => b.kind === 'spider')?.minutes).toBe(9);
   const withBox = buildPlan('2026-12-07', 20, { boxes: [1] });
-  expect(withBox.blocks.find((b) => b.kind === 'scale')).toMatchObject({ box: 1, minutes: 5 });
+  expect(withBox.blocks.find((b) => b.kind === 'scale'), 'in G major, in eighths').toMatchObject({ box: 1, key: G_MAJOR, notes: 'eighths', minutes: 5 });
 });
 
 test('from day to day the patterns turn and the boxes learned take turns; the plan ends with rhythm every day', () => {
@@ -93,8 +95,8 @@ test('each spider pattern climbs its own rung, and so does each fret and note va
     ladderKey({ kind: 'spider', pattern: across([0, 1, 0, 1], { mirror: true }), fret: SPIDER_FRET, notes: 'eighths' }),
     ladderKey({ kind: 'spider', pattern: across([0, 1, 0, 1], { reverse: true, mirror: true }), fret: 7, notes: 'quarters' }),
     ladderKey({ kind: 'spider', pattern: across([0, 1, 2, 3]), fret: SPIDER_FRET, notes: 'eighths' }),
-    ladderKey({ kind: 'scale', box: 2, pattern: 'threes' }),
-    ladderKey({ kind: 'scale', box: 2, pattern: 'thirds' }),
+    ladderKey({ kind: 'scale', box: 2, pattern: 'threes', key: G_MAJOR, notes: 'eighths' }),
+    ladderKey({ kind: 'scale', box: 2, pattern: 'thirds', key: G_MAJOR, notes: 'eighths' }),
   ];
   expect(new Set(keys).size).toBe(keys.length);
   expect(keys.slice(0, 6), 'one string, the same both ways, in the three orders there were: the keys kept before patterns').toEqual([
@@ -113,6 +115,18 @@ test('each spider pattern climbs its own rung, and so does each fret and note va
   expect(one({ reverse: true, mirror: true }), "Today's").toBe('spider:1324');
 });
 
+test('each box in each pattern climbs its own rung, and so does each key but G major and each note value but eighths; in G major in eighths, the key Today has always kept', () => {
+  const key = (name: string): Key => KEYS.find((k) => k.name === name)!;
+  const scale = (box: BoxNumber, pattern: ScalePattern, inKey: Key, notes: NoteValue) => ladderKey({ kind: 'scale', box, pattern, key: inKey, notes });
+  expect(scale(2, 'thirds', G_MAJOR, 'eighths'), "Today's, as kept before a scale had a key or a note value").toBe('scale:2:thirds');
+  expect(scale(2, 'thirds', key('G'), 'eighths'), 'G major by its name').toBe('scale:2:thirds');
+  expect(scale(2, 'thirds', key('B♭'), 'eighths'), 'another key').toBe('scale:2:thirds@B♭');
+  expect(scale(2, 'thirds', G_MAJOR, 'sixteenths'), 'another note value').toBe('scale:2:thirds/sixteenths');
+  expect(scale(5, 'straight', key('F♯'), 'quarters'), 'both: the key, then the note value').toBe('scale:5:straight@F♯/quarters');
+  const keys = KEYS.flatMap((inKey) => (['quarters', 'eighths', 'sixteenths'] as const).map((notes) => scale(1, 'fours', inKey, notes)));
+  expect(new Set(keys).size, 'twelve keys, three note values: a rung each').toBe(36);
+});
+
 test('a ladder key is read back as the exercise it was written for; a key it never writes is not', () => {
   const kept = [
     'spider:1234',
@@ -125,6 +139,10 @@ test('a ladder key is read back as the exercise it was written for; a key it nev
     'spider:1234.0123rm',
     'scale:1:straight',
     'scale:5:thirds',
+    'scale:2:threes@B♭',
+    'scale:3:fours/sixteenths',
+    'scale:4:thirds@F♯/quarters',
+    'scale:1:straight@C',
   ];
   for (const key of kept) {
     const exercise = readLadderKey(key);
@@ -133,7 +151,26 @@ test('a ladder key is read back as the exercise it was written for; a key it nev
   }
   expect(readLadderKey('spider:1324@8/sixteenths')).toEqual({ kind: 'spider', pattern: simplePattern('1324'), fret: 8, notes: 'sixteenths' });
   expect(readLadderKey('spider:1234.0101r')).toEqual({ kind: 'spider', pattern: { order: '1234', strings: [0, 1, 0, 1], reverse: true, mirror: false }, fret: 5, notes: 'eighths' });
-  const unread = ['spider:1234@5', 'spider:1234/eighths', 'spider:1234@07', 'spider:1234m', 'spider:1234.0000', 'spider:1123', 'spider:1234/halves', 'scale:6:threes', 'scale:1:fives', 'bad'];
+  expect(readLadderKey('scale:5:thirds'), "Today's: G major, eighths").toEqual({ kind: 'scale', box: 5, pattern: 'thirds', key: G_MAJOR, notes: 'eighths' });
+  expect(readLadderKey('scale:4:thirds@F♯/quarters')).toEqual({ kind: 'scale', box: 4, pattern: 'thirds', key: { name: 'F♯', pc: 6 }, notes: 'quarters' });
+  const unread = [
+    'spider:1234@5',
+    'spider:1234/eighths',
+    'spider:1234@07',
+    'spider:1234m',
+    'spider:1234.0000',
+    'spider:1123',
+    'spider:1234/halves',
+    'scale:6:threes',
+    'scale:1:fives',
+    'scale:1:straight@G',
+    'scale:1:straight/eighths',
+    'scale:1:straight@Bb',
+    'scale:1:straight@H',
+    'scale:1:straight@B♭/halves',
+    'scale:1:straight/quarters@B♭',
+    'bad',
+  ];
   for (const key of unread) expect(readLadderKey(key), key).toBeNull();
 });
 

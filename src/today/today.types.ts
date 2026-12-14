@@ -1,6 +1,6 @@
 /** Today's types: the day's plan, its exercises, and the tempo ladder (see plan.ts and exercises.ts). */
 import type { Countdown } from '../common/countdown.types.ts';
-import type { BoxNumber } from '../learn/scale/scale.types.ts';
+import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
 import type { DayKey } from './log/log.types.ts';
 
 /** A finger: 1 the index to 4 the pinky. */
@@ -46,12 +46,13 @@ export type Length = 10 | 20 | 30;
 
 /**
  * An exercise of the day's plan. The scale is played in Today, timed note by note against a
- * click; the rest are played in their own view (the spider walk in Drills).
+ * click; the rest are played in their own view (the spider walk in Drills). Drills plays the
+ * spider walk and the scale too, from any fret or in any key, in any note value.
  */
 export type Exercise =
   | { kind: 'tune' }
   | { kind: 'spider'; pattern: SpiderPattern; fret: number; notes: NoteValue }
-  | { kind: 'scale'; box: BoxNumber; pattern: ScalePattern }
+  | { kind: 'scale'; box: BoxNumber; pattern: ScalePattern; key: Key; notes: NoteValue }
   | { kind: 'chords' }
   | { kind: 'rhythm' };
 
@@ -65,6 +66,17 @@ export interface UpNext {
 
 /** The exercises played in Today, against a click. */
 export type TimedExercise = Extract<Exercise, { kind: 'spider' | 'scale' }>;
+
+/**
+ * A note of a timed exercise as the walk's neck shows it (see neckNotes): the group it's played
+ * in, the hand's notes from one place, counted up from 0; what its square says; and the square's
+ * title after its string and fret ("finger 3, played 2 of 4", "number 5 in the scale").
+ */
+export interface NeckNote {
+  group: number;
+  label: string;
+  title: string;
+}
 
 export type BlockStatus = 'todo' | 'done' | 'skipped';
 

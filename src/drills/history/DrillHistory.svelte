@@ -1,10 +1,11 @@
 <!--
   The Drills view's History card: totals, the trend of notes right and in time, and recent runs,
-  each note a tick coloured as the stage colours it, from the walks saved in this browser.
+  each note a tick coloured as the stage colours it, from the spider walks and scales saved in
+  this browser.
 -->
 <script lang="ts">
   import { formatTotal, formatWhen, percent } from '../../common/format.ts';
-  import { onOneString, readPattern, shapeName } from '../../today/exercises.ts';
+  import { onOneString, readPattern, SCALE_PATTERN_NAMES, shapeName } from '../../today/exercises.ts';
   import { ms } from '../../rhythm/text.ts';
   import { CLEAN_RULE, TIMING } from '../../today/run-key.ts';
   import { waysBack } from '../drills.ts';
@@ -32,8 +33,8 @@
       .slice(-RECENT_RUNS)
       .reverse()
       .flatMap((record) => {
-        const pattern = readPattern(record.pattern);
-        if (!pattern) return []; // never: every run kept has a pattern that reads back (see sanitizeRun)
+        const pattern = record.kind === 'spider' ? readPattern(record.pattern) : null;
+        if (record.kind === 'spider' && !pattern) return []; // never: every walk kept has a pattern that reads back (see sanitizeRun)
         const summary = runSummary(record);
         const where = [record.ladder ? '' : 'off the ladder', record.today ? 'in Today' : ''].filter(Boolean).join(' ');
         const remarks = [...(where ? [where] : []), ...(summary.clean ? ['clean'] : [])];
@@ -98,7 +99,7 @@
         <thead>
           <tr>
             <th scope="col">When</th>
-            <th scope="col">Walk</th>
+            <th scope="col">Exercise</th>
             <th scope="col">Notes</th>
             <th scope="col" class="num">Tempo</th>
             <th scope="col" class="num">Right &amp; in time</th>
@@ -108,17 +109,19 @@
           <tbody>
             <tr class="run-figures">
               <td class="run-when">{formatWhen(record.started)}</td>
-              <!-- The walk as a ladder's row has it: the order, the shape's drawing and each way back's icon, then the fret. -->
+              <!-- A walk as a ladder's tile has it: the order, the shape's drawing and each way back's icon, then the fret. A scale as the stage says it: its box and pattern, then its key. -->
               <td
-                ><span class="facts run-walk"
-                  ><span
-                    ><b>{[...pattern.order].join(' ')}</b>{#if !onOneString(pattern.strings)}{' '}<ShapeMark strings={pattern.strings} /><span class="sr-only"
-                        >{shapeName(pattern.strings) ?? 'custom shape'}</span
-                      >{/if}{#each waysBack(pattern) as { icon, name, title } (icon)}{' '}<span class="way-mark" {title}
-                        ><Icon name={icon} /><span class="sr-only">{name}</span></span
-                      >{/each}</span
-                  >{' '}<span>fret <b>{record.fret}</b></span></span
-                ></td
+                >{#if record.kind === 'spider' && pattern}<span class="facts run-walk"
+                    ><span
+                      ><b>{[...pattern.order].join(' ')}</b>{#if !onOneString(pattern.strings)}{' '}<ShapeMark strings={pattern.strings} /><span class="sr-only"
+                          >{shapeName(pattern.strings) ?? 'custom shape'}</span
+                        >{/if}{#each waysBack(pattern) as { icon, name, title } (icon)}{' '}<span class="way-mark" {title}
+                          ><Icon name={icon} /><span class="sr-only">{name}</span></span
+                        >{/each}</span
+                    >{' '}<span>fret <b>{record.fret}</b></span></span
+                  >{:else if record.kind === 'scale'}<span class="facts run-walk"
+                    ><span><b>Box {record.box}</b> {SCALE_PATTERN_NAMES[record.pattern]}</span>{' '}<span><b>{record.key}</b> major</span></span
+                  >{/if}</td
               >
               <td><b>{record.notes}</b></td>
               <td class="num"><b>{record.bpm}</b>{' '}<span class="run-unit">bpm</span></td>

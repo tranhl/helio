@@ -129,7 +129,7 @@ summary {
   padding: 5px 12px;
 }
 
-.controls .stepper {
+:is(.controls, .drills-panel) .stepper {
   gap: 0;
   padding: 0;
   background: var(--surface-2);
@@ -137,11 +137,11 @@ summary {
 }
 
 /* Stretched to its column (the run options' grid), the value stays centred between the buttons. */
-.controls .stepper output {
+:is(.controls, .drills-panel) .stepper output {
   flex: 1;
 }
 
-.controls .stepper .btn.icon {
+:is(.controls, .drills-panel) .stepper .btn.icon {
   width: 36px;
   height: 100%;
   border: 0;
@@ -150,13 +150,13 @@ summary {
 }
 
 @media (hover: hover) {
-  .controls .stepper .btn.icon:hover {
+  :is(.controls, .drills-panel) .stepper .btn.icon:hover {
     background: var(--text);
     color: var(--bg);
   }
 }
 
-.controls .time-value {
+:is(.controls, .drills-panel) .time-value {
   min-width: 3.6em;
   font-size: 16px;
 }

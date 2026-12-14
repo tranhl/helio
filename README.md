@@ -12,7 +12,7 @@ A web app for getting good at guitar. It listens through the microphone as you p
 | **Rhythm** | Strum a chord progression to a metronome. Every strum is timed against the beat. |
 | **Learn** | Lessons that listen as you go, on two paths: barre chords and the major scale. |
 | **Today** | A plan for the day's practice, 10 to 30 minutes long, with a streak and a grid of the days you practised. |
-| **Drills** | The spider walk, at a tempo that climbs as you play it clean. |
+| **Drills** | The spider walk and the scale boxes, each at a tempo that climbs as you play it clean. |
 | **Tuner** | Get the guitar in tune first. |
 
 Switch views from the menu at the top left. [The guide](docs/guide.md) covers every view, setting and keyboard shortcut.
@@ -216,7 +216,7 @@ src/tone/                   how distorted the guitar sounds; the offer to switch
 src/intro/                  the first-visit intro
 src/today/                  Today: the day's plan, the tempo ladder (shared with Drills), the exercises' notes, timing single notes against a click, the runner
   log/                      the practice log every feature adds to, and the activity grid
-src/drills/                 Drills: the spider walk on its own, on Today's tempo ladder or at a tempo set
+src/drills/                 Drills: the spider walk and the scale boxes on their own, on Today's tempo ladders or at a tempo set
 e2e/                        end-to-end tests (Playwright), fake microphone
 scripts/replay-echo.ts      npm run replay: replays a capture from helioDiagnose() through the echo canceller
 docs/                       the guide, and how the listening, timing and tests work

@@ -1,39 +1,47 @@
 <!--
   The legend for a timed exercise's notes: how to read them (on the neck, the spider walk, by
-  string or, across strings, by group of four; or as a strip), what each colour says about how a
-  note went, and what makes a run clean; the children add to it.
+  string or, across strings, by group of four, or a scale box, by its place in the scale; or as
+  a strip), what each colour says about how a note went, and what makes a run clean; the
+  children add to it.
 -->
 <script lang="ts">
   import { CLEAN_RULE, TIMING } from './run-key.ts';
   import Legend from '../common/Legend.svelte';
   import type { Snippet } from 'svelte';
-  import type { LegendGroup } from '../common/legend.types.ts';
+  import type { LegendGroup, LegendItem } from '../common/legend.types.ts';
 
   interface Props {
     id: string;
-    /** On the neck (the spider walk), or as a strip. */
-    neck: boolean;
-    /** The walk on the neck crosses strings in each group of four. */
-    across?: boolean;
+    /** What's on the neck: the spider walk on one string, or across strings in each group of four, or a scale box. None, a strip. */
+    neck?: 'string' | 'across' | 'scale';
     children?: Snippet;
   }
 
-  let { id, neck, across = false, children }: Props = $props();
+  let { id, neck, children }: Props = $props();
 
-  const groups: LegendGroup[] = $derived([
-    {
-      label: 'Notes',
-      items: neck
-        ? [
-            { swatch: '', digit: '1', text: across ? 'Order in its group of four' : 'Order on its string' },
-            { swatch: 'now', digit: '1', text: 'Play now' },
-            { swatch: 'hand', text: 'Under your fingers' },
-            { swatch: 'far', digit: '1', text: across ? 'Other groups' : 'Other strings' },
-          ]
-        : [{ swatch: 'strip', digit: '5', text: 'Fret' }],
-    },
-    TIMING,
-  ]);
+  /** The notes on the neck: each one's number, the one to play, the places being played (shaded) and the rest (quieter). */
+  const NECK: Record<NonNullable<Props['neck']>, LegendItem[]> = {
+    string: [
+      { swatch: '', digit: '1', text: 'Order on its string' },
+      { swatch: 'now', digit: '1', text: 'Play now' },
+      { swatch: 'hand', text: 'Under your fingers' },
+      { swatch: 'far', digit: '1', text: 'Other strings' },
+    ],
+    across: [
+      { swatch: '', digit: '1', text: 'Order in its group of four' },
+      { swatch: 'now', digit: '1', text: 'Play now' },
+      { swatch: 'hand', text: 'Under your fingers' },
+      { swatch: 'far', digit: '1', text: 'Other groups' },
+    ],
+    scale: [
+      { swatch: '', digit: '1', text: 'Its number in the scale' },
+      { swatch: 'now', digit: '1', text: 'Play now' },
+      { swatch: 'hand', text: 'Being played' },
+      { swatch: 'far', digit: '1', text: 'The rest of the box' },
+    ],
+  };
+
+  const groups: LegendGroup[] = $derived([{ label: 'Notes', items: neck ? NECK[neck] : [{ swatch: 'strip', digit: '5', text: 'Fret' }] }, TIMING]);
 </script>
 
 <Legend {id} {groups}>

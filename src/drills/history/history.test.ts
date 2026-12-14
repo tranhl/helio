@@ -2,6 +2,7 @@
 import { assert, expect, test } from 'vitest';
 import { judgeRun, SPIDER_FRET, START_BPM } from '../../today/plan.ts';
 import { gradeNote, planRun } from '../../today/timing.ts';
+import { KEYS } from '../../learn/scale/scale.ts';
 import { MAX_RUNS, addRun, clearRuns, historyTotals, loadRuns, runGrades, runRecord, runSummary, sanitizeRun } from './history.ts';
 import type { FinishedRun, NoteResult } from '../../today/timing.types.ts';
 import type { DrillRecord } from './history.types.ts';
@@ -43,8 +44,9 @@ const finished = (results: NoteResult[], extras = 0): FinishedRun => ({
 
 const walk = { kind: 'spider', pattern: { order: '1324', strings: [0, 1, 0, 1], reverse: true, mirror: false }, fret: 7, notes: 'eighths' } as const;
 
-/** A saved run of ten notes, each `offset` from its time. */
-const sampleRun = (overrides: Partial<DrillRecord> = {}, offset: number | null = 0): DrillRecord => ({
+/** A saved walk of ten notes, each `offset` from its time. */
+const sampleRun = (overrides: Partial<Extract<DrillRecord, { kind: 'spider' }>> = {}, offset: number | null = 0): DrillRecord => ({
+  kind: 'spider',
   started: STARTED,
   seconds: 11,
   pattern: '1324',
@@ -61,6 +63,7 @@ const sampleRun = (overrides: Partial<DrillRecord> = {}, offset: number | null =
 
 test('a walk is saved as what was played and what was measured: each note’s offset, and the ones at the wrong pitch', () => {
   expect(runRecord(finished(MIXED, 2), { ...walk, ladder: false, today: true })).toEqual({
+    kind: 'spider',
     started: STARTED,
     seconds: 1.25,
     pattern: '1324.0101r',
@@ -121,6 +124,7 @@ test('runs are cleaned up when read back', () => {
   });
   assert(run, 'a run with bad fields is still a run');
   expect(run).toEqual({
+    kind: 'spider',
     started: 0,
     seconds: 0,
     pattern: '2413.0102rm',
@@ -133,6 +137,48 @@ test('runs are cleaned up when read back', () => {
     wrong: [1, 4],
     extras: 0,
   });
+});
+
+test('a run saved before Drills played scales has no kind: it is read back as the spider walk it was', () => {
+  const { kind: _kind, ...kept } = sampleRun({ pattern: '2413.0102rm', fret: 7 });
+  expect(kept, 'as saved then').not.toHaveProperty('kind');
+  expect(sanitizeRun(JSON.parse(JSON.stringify(kept)))).toEqual(sampleRun({ pattern: '2413.0102rm', fret: 7 }));
+  expect(sanitizeRun({ ...kept, pattern: 'thirds' }), 'a pattern that is not a walk’s').toEqual(null);
+});
+
+test('a scale is saved as its box, its pattern and its key by name, and read back; one whose box, pattern or key does not read back is not a run', () => {
+  const scale = { kind: 'scale', box: 4, pattern: 'thirds', key: KEYS.find((key) => key.name === 'B♭')!, notes: 'eighths' } as const;
+  const record = runRecord(finished(MIXED, 1), { ...scale, ladder: true, today: false });
+  expect(record).toEqual({
+    kind: 'scale',
+    box: 4,
+    pattern: 'thirds',
+    key: 'B♭',
+    started: STARTED,
+    seconds: 1.25,
+    notes: 'eighths',
+    bpm: 120,
+    ladder: true,
+    today: false,
+    offsets: [1 / 64, -3 / 64, 6 / 64, 1 / 64, null],
+    wrong: [3],
+    extras: 1,
+  });
+  expect(sanitizeRun(JSON.parse(JSON.stringify(record))), 'read back as it was').toEqual(record);
+  expect(runSummary(record), 'judged as a walk is').toEqual({ notes: 5, good: 2, clean: false });
+  const broken: [string, unknown][] = [
+    ['box', 6],
+    ['box', '4'],
+    ['pattern', 'fives'],
+    ['pattern', '1324'],
+    ['key', 'H'],
+    ['key', 'Bb'],
+    ['key', undefined],
+    ['kind', 'arpeggio'],
+    ['kind', undefined],
+  ];
+  for (const [field, value] of broken) expect(sanitizeRun({ ...record, [field]: value }), `${field} ${String(value)}`).toEqual(null);
+  expect(historyTotals([record, sampleRun()]).runs, 'counted with the walks').toBe(2);
 });
 
 test('runs are saved in this browser, the newest kept up to the cap', async () => {

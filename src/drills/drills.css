@@ -1,4 +1,36 @@
-/* The Drills view: the Chords view's columns (see trainer.css), the spider walk on the stage. */
+/* The Drills view: the Chords view's columns (see trainer.css), the spider walk or a scale box on the stage. */
+
+/*
+ * The main column in two parts, the stage and the run's settings over the rest, the panels
+ * beside both. On one column, the panels come between the two: under the settings they act
+ * with, over the ladder. The gap between the parts is the main column's own.
+ */
+.drills-view {
+  grid-template-areas:
+    'head side'
+    'rest side';
+  grid-template-rows: auto 1fr;
+  row-gap: 16px;
+}
+
+.drills-head {
+  grid-area: head;
+}
+
+.drills-view > .side-col {
+  grid-area: side;
+}
+
+.drills-rest {
+  grid-area: rest;
+}
+
+@media (max-width: 980px) {
+  .drills-view {
+    grid-template-areas: 'head' 'side' 'rest';
+    grid-template-rows: none;
+  }
+}
 
 .drills-stage {
   display: flex;
@@ -225,8 +257,10 @@
 
 /*
  * The ladder, drawn: the rung you're on, lit, between the one above (an arrow up, and a square
- * to fill for each clean run it takes) and the one below (an arrow down, and the one run that
- * isn't clean that drops to it). Off, it's dimmed and its squares are empty.
+ * to fill for each clean run it takes) and the one below (an arrow down, and a crossed square
+ * for each run that isn't clean it takes to drop to it). Off, it's dimmed and its squares are
+ * empty. Stacked, the one above on top; in a card wide enough, on their side, the one below at
+ * the left, each in its place whether or not the others are there.
  */
 .rungs {
   display: flex;
@@ -243,7 +277,7 @@
   grid-template-columns: 14px minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 10px;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 12px;
   color: var(--muted);
   font-size: 13px;
@@ -263,6 +297,34 @@
   color: var(--text);
   font-size: 15px;
   font-weight: 700;
+}
+
+@container (min-width: 520px) {
+  .rungs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+
+  .rung {
+    grid-row: 1;
+  }
+
+  .rung + .rung {
+    border-top: 0;
+  }
+
+  .rung.below {
+    grid-column: 1;
+  }
+
+  .rung.now {
+    grid-column: 2;
+    border-inline: 2px solid var(--border);
+  }
+
+  .rung.above {
+    grid-column: 3;
+  }
 }
 
 .rung-mark {
@@ -312,23 +374,25 @@
   height: 8px;
 }
 
+/* Both exercises' ladders, as many tiles across as fit. */
 .ladder-list ul {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
   margin: 7px 0 0;
   padding: 0;
   list-style: none;
 }
 
-/* A ladder, a fact at each corner: its finger order over its fret at the left, its tempo over its note value at the right. */
+/* A ladder, a fact at each corner: a walk's finger order over its fret, or a scale's box and pattern over its key, at the left; its tempo over its note value at the right. */
 .ladder-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 12px;
+  gap: 2px 12px;
   width: 100%;
-  padding: 6px 12px;
+  height: 100%;
+  padding: 10px 12px;
   background: var(--surface-2);
   border: 2px solid var(--border);
   text-align: left;
@@ -338,6 +402,7 @@
 .ladder-order,
 .ladder-bpm {
   grid-row: 1;
+  font-size: 15px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -355,10 +420,14 @@
   text-align: right;
 }
 
+/* Today's, small enough to stay beside a short name in a tile. */
 .ladder-row .badge {
   margin-left: 4px;
-  padding: 0 6px;
+  padding: 0 5px;
   color: var(--accent);
+  font-size: 10px;
+  line-height: 14px;
+  vertical-align: 2px;
 }
 
 @media (hover: hover) {
@@ -383,15 +452,117 @@
   cursor: default;
 }
 
+/*
+ * The exercises' panels beside the stage (SpiderPanel.svelte, ScalePanel.svelte), folding as the
+ * Chords view's do. The one on the stage is framed as the stage is, and says so in its head; the
+ * other is quieter, its title's square hollow, and says what it would play.
+ */
+.drills-panel.on-stage {
+  border-color: var(--text);
+}
+
+.drills-panel .badge {
+  flex: none;
+  color: var(--accent);
+}
+
+/* What the idle panel would play, at the right: on a small phone, on two lines. */
+.drills-panel > summary .hint {
+  min-width: 0;
+  text-align: right;
+  text-wrap: balance;
+}
+
+.drills-panel.idle h2 {
+  color: var(--muted);
+}
+
+.drills-panel.idle h2::before {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--faint);
+}
+
+/* A row of choices across the panel, each as wide; or two by two, each its own box. */
+.drills-panel .segmented {
+  display: flex;
+  align-self: stretch;
+}
+
+.drills-panel .segmented button {
+  flex: 1 1 0;
+  padding-inline: 4px;
+}
+
+.drills-panel .control .segmented.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  height: auto;
+  background: none;
+  border: 0;
+}
+
+.drills-panel .segmented.grid button {
+  min-height: 36px;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+}
+
+.drills-panel .segmented.grid button[aria-pressed='true'] {
+  background: var(--text);
+  border-color: var(--text);
+}
+
+/* Off the stage, a pick is outlined, not filled: pressing the one it has puts its exercise on the stage. */
+.drills-panel.idle .segmented button[aria-pressed='true'] {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+
+.drills-panel.idle .segmented.grid button[aria-pressed='true'] {
+  box-shadow: none;
+}
+
+/* A panel's row: its label at the left, the control at the right, as tall as the choices. */
+.drills-row {
+  align-items: center;
+}
+
+.drills-row .stepper {
+  height: 40px;
+}
+
+.drills-panel .stepper output {
+  min-width: 84px;
+}
+
+/* Under the boxes, the lesson that teaches the one picked: learned, a check before it; and a link to it. */
+.drills-lesson {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
+}
+
+.drills-lesson .check {
+  width: 14px;
+  height: 14px;
+  color: var(--good);
+}
+
+.drills-lesson a {
+  color: var(--accent);
+}
+
 /* A pattern the buttons don't play, picked under Advanced: said quietly beside the label, none of the buttons pressed. */
 .drills-pattern-note {
   color: var(--faint);
 }
 
-/* Preview, beside the pattern it shows: as tall as the choices next to it, and as wide whether it says Preview or Stop. */
+/* Preview, across the foot of its panel: the same size whether it says Preview or Stop. */
 .drills-preview {
-  align-self: flex-end;
-  min-width: 116px;
   height: 40px;
   padding: 0 14px;
 }
@@ -405,34 +576,11 @@
   border-color: var(--text);
 }
 
-/*
- * The pattern editor (PatternPanel.svelte): a row of the pattern's card of its own, under Basic
- * and Advanced. On a wide card, the shapes and the small neck on the left, the order and the way
- * back on the right.
- */
+/* The pattern editor (PatternPanel.svelte), under Advanced in the Spider walk panel: its parts one under the other, as the panel's are. */
 .pattern-panel {
-  grid-column: 1 / -1;
-  flex-basis: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px 32px;
-  padding-top: 14px;
-  border-top: 2px solid var(--border);
-}
-
-@container (min-width: 620px) {
-  .pattern-panel {
-    grid-template-columns: max-content minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
-  }
-
-  .pattern-panel > :nth-child(1) {
-    grid-column: 1 / -1;
-  }
-
-  .pattern-panel > :nth-child(2) {
-    grid-row: 2 / 4;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 /* The steps of an order being entered wrap to the small neck's width, and don't set it: the neck stays put as the words change. */
@@ -442,33 +590,15 @@
   margin: 0;
 }
 
-/* Too narrow for the four shapes in a row: two by two, each half the card wide. */
-@container (max-width: 480px) {
-  #drillsShape {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-self: stretch;
-    height: auto;
-  }
-
-  #drillsShape button:nth-child(3) {
-    border-left: 0;
-  }
-
-  #drillsShape button:nth-child(n + 3) {
-    border-top: 2px solid var(--border);
-  }
-}
-
 /*
- * A string of the group across each finger's fret, the fret wire at its right: the frets'
- * numbers over it, as on the stage's neck, and the fingers' names under it.
+ * A string of the group across each finger's fret, the fret wire at its right, the four frets
+ * sharing the panel's width: the frets' numbers over it, as on the stage's neck, and the
+ * fingers' names under it.
  */
 .shape-neck {
   display: grid;
-  grid-template-columns: auto repeat(4, 46px);
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
   grid-template-rows: auto repeat(4, 40px) auto;
-  justify-content: start;
   align-items: center;
   row-gap: 2px;
 }
@@ -555,10 +685,11 @@
   outline-offset: -3px;
 }
 
+/* Reverse and Mirror side by side, one under the other where there's no room. */
 .pattern-back {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
 }
 
 /* Mirror where it would only play what Reverse does: off, and not to be turned on. */
@@ -667,13 +798,32 @@
     height: 48px;
   }
 
+  .drills-row .stepper {
+    height: 48px;
+  }
+
+  .drills-panel .segmented.grid button {
+    min-height: 44px;
+  }
+
+  /* The link to the box's lesson: a fingertip each way, the line no taller. */
+  .drills-lesson a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-block: -12px;
+  }
+
   /* The ladder's switch, alone in the card's head: a fingertip wide too. */
   .drills-ladder .card-head .switch {
     min-width: 44px;
     justify-content: flex-end;
   }
 
+  /* Each square a fingertip wide: on a small phone, the strings' names take two lines to make room. */
   .shape-neck {
+    grid-template-columns: auto repeat(4, minmax(44px, 1fr));
     grid-template-rows: auto repeat(4, 46px) auto;
   }
 }

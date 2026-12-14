@@ -2,17 +2,17 @@
  * The Today view: the day's plan, block by block. The scale is played
  * here, a run at a time, at its rung of the tempo ladder; the other blocks are played in their
  * own view, and each is done once its goal is met there: the strings tuned, a Chords run or a
- * Rhythm run played, or the Drills block's time up as a run ends there.
+ * Rhythm run played, or the Drills block's time up as a spider walk ends there.
  * Once the block under way is done, the plan moves on to the next by itself, a few seconds
  * later. The day is kept in this browser, and so is the tempo ladder (see ladder.svelte.ts).
  */
 import { BOX_NUMBERS } from '../learn/scale/scale.ts';
 import { boxDrill, CLEAN_RUNS } from '../learn/scale/box/box-drill.svelte.ts';
-import { finished, PER_BEAT, planOf, sanitizeRecord, TODAY_NOTES } from './plan.ts';
+import { finished, PER_BEAT, planOf, sanitizeRecord } from './plan.ts';
 import { NoteRunner } from './runner.svelte.ts';
 import { dayKey } from './log/log.ts';
 import { ladder } from './ladder.svelte.ts';
-import { scaleRun } from './exercises.ts';
+import { placesOf } from './exercises.ts';
 import { COUNT_IN, planRun } from './timing.ts';
 import { countdownAt } from '../common/countdown.ts';
 import { confetti } from '../common/confetti.ts';
@@ -59,10 +59,13 @@ class Today {
     practice.listen((activity) => {
       const kind = DOES[activity];
       if (kind) this.#did(kind);
-      // A run played to the end in Drills, with the Drills block under way: done once its time is up.
-      const block = this.block;
-      if (activity === 'exercise' && block?.kind === 'spider' && this.#timeUp(block)) this.#did('spider');
     });
+  }
+
+  /** A spider walk played to the end in Drills (a scale there doesn't count): with the Drills block under way, done once its time is up. */
+  walked() {
+    const block = this.block;
+    if (block?.kind === 'spider' && this.#timeUp(block)) this.#did('spider');
   }
 
   /** What the plan is built from: the boxes with enough clean runs. */
@@ -85,10 +88,10 @@ class Today {
     return [...blocks.slice(from), ...blocks.slice(0, from)].find((b) => b.status === 'todo') ?? null;
   }
 
-  /** The run the scale under way plays next: at its rung's tempo, in eighths. */
+  /** The run the scale under way plays next: at its rung's tempo, in its note value (TODAY_NOTES, eighths). */
   get run(): TimingPlan | null {
     const block = this.block;
-    return playedHere(block) ? planRun(scaleRun(block.box, block.pattern), { bpm: ladder.rung(block).bpm, perBeat: PER_BEAT[TODAY_NOTES] }) : null;
+    return playedHere(block) ? planRun(placesOf(block), { bpm: ladder.rung(block).bpm, perBeat: PER_BEAT[block.notes] }) : null;
   }
 
   /** On showing Today: the player is back from any block played elsewhere, and a new day starts a new plan. */

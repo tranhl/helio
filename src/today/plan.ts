@@ -6,7 +6,7 @@
  */
 import { daysBetween } from './log/log.ts';
 import { gradeNote } from './timing.ts';
-import { BOX_NUMBERS } from '../learn/scale/scale.ts';
+import { BOX_NUMBERS, G_MAJOR, KEYS } from '../learn/scale/scale.ts';
 import { patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern, SIMPLE_ORDERS } from './exercises.ts';
 import type { Block, BlockStatus, DayPlan, DayRecord, ExerciseKind, Ladder, Learned, Length, NoteValue, Rung, RunVerdict, TimedExercise } from './today.types.ts';
 import type { DayKey } from './log/log.types.ts';
@@ -59,7 +59,7 @@ export function buildPlan(day: DayKey, length: Length, learned: Learned): DayPla
   ];
   if (boxes.length) {
     const pattern = SCALE_PATTERNS[Math.floor(n / boxes.length) % SCALE_PATTERNS.length];
-    blocks.push({ kind: 'scale', box: boxes[n % boxes.length], pattern, minutes: minutes.scale, status: 'todo' });
+    blocks.push({ kind: 'scale', box: boxes[n % boxes.length], pattern, key: G_MAJOR, notes: TODAY_NOTES, minutes: minutes.scale, status: 'todo' });
   }
   blocks.push({ kind: 'chords', minutes: minutes.chords, status: 'todo' });
   blocks.push({ kind: 'rhythm', minutes: minutes.rhythm, status: 'todo' });
@@ -91,29 +91,37 @@ export function sanitizeRecord(raw: unknown, today: DayKey): DayRecord {
   return { day: today, length, status, counted: record.counted === true };
 }
 
+/** A ladder key's ending for a note value: none for TODAY_NOTES. */
+const notesPart = (notes: NoteValue) => (notes === TODAY_NOTES ? '' : `/${notes}`);
+
 /**
  * The key an exercise's rung is kept under: each spider pattern, and each box in each pattern,
  * climbs on its own; so does the spider walk from any fret but SPIDER_FRET, the stretch there
- * being harder or easier, and in any note value but TODAY_NOTES. Two patterns that play the same
- * notes share a key (see plainest). On one string, the same both ways, it's the order alone, as
- * it was before the walk had patterns: spider:1324 is Today's, spider:1234.0101rm@7/quarters not.
+ * being harder or easier, the scale in any key but G major, and either in any note value but
+ * TODAY_NOTES. Two patterns that play the same notes share a key (see plainest). On one string,
+ * the same both ways, it's the order alone, as it was before the walk had patterns: spider:1324
+ * is Today's, spider:1234.0101rm@7/quarters not. A scale in G major in TODAY_NOTES is keyed as
+ * it was before it could be played in another, which Today and Drills share: scale:2:thirds is
+ * Today's, scale:2:thirds@B♭/sixteenths not.
  */
 export const ladderKey = (exercise: TimedExercise) =>
   exercise.kind === 'spider'
-    ? `spider:${patternCode(plainest(exercise.pattern))}${exercise.fret === SPIDER_FRET ? '' : `@${exercise.fret}`}${exercise.notes === TODAY_NOTES ? '' : `/${exercise.notes}`}`
-    : `scale:${exercise.box}:${exercise.pattern}`;
+    ? `spider:${patternCode(plainest(exercise.pattern))}${exercise.fret === SPIDER_FRET ? '' : `@${exercise.fret}`}${notesPart(exercise.notes)}`
+    : `scale:${exercise.box}:${exercise.pattern}${exercise.key.name === G_MAJOR.name ? '' : `@${exercise.key.name}`}${notesPart(exercise.notes)}`;
 
 /** The exercise whose rung a key keeps (see ladderKey); null for a key ladderKey doesn't write. */
 export function readLadderKey(key: string): TimedExercise | null {
   const [, code, fret, notes = TODAY_NOTES] = /^spider:([^@/]+)(?:@(\d+))?(?:\/(\w+))?$/.exec(key) ?? [];
-  const [, box, scale] = /^scale:(\d):(\w+)$/.exec(key) ?? [];
+  const [, box, scale, name = G_MAJOR.name, scaleNotes = TODAY_NOTES] = /^scale:(\d):(\w+)(?:@([^/]+))?(?:\/(\w+))?$/.exec(key) ?? [];
   const exact = (exercise: TimedExercise) => (ladderKey(exercise) === key ? exercise : null);
   const pattern = readPattern(code);
   const value = NOTE_VALUES.find((n) => n === notes);
   if (pattern && value) return exact({ kind: 'spider', pattern, fret: fret ? Number(fret) : SPIDER_FRET, notes: value });
   const number = BOX_NUMBERS.find((b) => String(b) === box);
   const way = SCALE_PATTERNS.find((p) => p === scale);
-  return number && way ? exact({ kind: 'scale', box: number, pattern: way }) : null;
+  const inKey = KEYS.find((k) => k.name === name);
+  const scaleValue = NOTE_VALUES.find((n) => n === scaleNotes);
+  return number && way && inKey && scaleValue ? exact({ kind: 'scale', box: number, pattern: way, key: inKey, notes: scaleValue }) : null;
 }
 
 export const rungOf = (ladder: Ladder, key: string): Rung => ladder[key] ?? { bpm: START_BPM, clean: 0, messy: 0 };

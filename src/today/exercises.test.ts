@@ -2,24 +2,35 @@ import { expect, test } from 'vitest';
 import {
   inView,
   isFingerOrder,
-  orderInGroup,
+  neckNotes,
   patternCode,
+  placesOf,
   plainest,
   readPattern,
   SCALE_PATTERNS,
+  scaleGroups,
   scaleRun,
   SHAPES,
   simplePattern,
-  spiderFingers,
   spiderWalk,
   stackDepths,
   withFingerOn,
 } from './exercises.ts';
-import { G_MAJOR, degreeOf, midiAt } from '../learn/scale/scale.ts';
+import { G_MAJOR, KEYS, degreeOf, midiAt } from '../learn/scale/scale.ts';
 import { BOX_NUMBERS } from '../learn/scale/scale.ts';
-import type { FingerOrder, SpiderPattern, SpiderShape, StringUp } from './today.types.ts';
+import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
+import type { FingerOrder, NoteValue, ScalePattern, SpiderPattern, SpiderShape, StringUp, TimedExercise } from './today.types.ts';
 
 const frets = (places: { string: number; fret: number }[]) => places.map((p) => `${p.string}:${p.fret}`).join(' ');
+
+/** A key, by its name. */
+const keyNamed = (name: string): Key => KEYS.find((key) => key.name === name)!;
+const B_FLAT = keyNamed('B♭');
+
+const walk = (fret: number, pattern: SpiderPattern, notes: NoteValue = 'eighths'): TimedExercise => ({ kind: 'spider', pattern, fret, notes });
+const scale = (box: BoxNumber, pattern: ScalePattern, key: Key = G_MAJOR): TimedExercise => ({ kind: 'scale', box, pattern, key, notes: 'eighths' });
+/** Each note's group, as the neck has it. */
+const groupsOf = (exercise: TimedExercise) => neckNotes(exercise).map((note) => note.group);
 
 /** Every finger order, and every shape (its lowest string 0). */
 const ORDERS = Array.from({ length: 4321 - 1234 + 1 }, (_, i) => String(1234 + i)).filter(isFingerOrder);
@@ -200,16 +211,28 @@ test('box 1 in threes goes 1 2 3, 2 3 4 … to the top, and down the same way', 
   expect(scaleRun(1, 'thirds').slice(0, 4)).toEqual([notes[0], notes[2], notes[1], notes[3]]);
 });
 
-test('each note of the spider walk is played by the finger for its fret, both ways', () => {
-  const fingers = spiderFingers(5, spiderWalk(5, simplePattern('1324')));
-  expect(fingers.slice(0, 4)).toEqual([1, 3, 2, 4]);
-  expect(fingers.slice(24, 28)).toEqual([1, 3, 2, 4]);
-  const reversed = spiderFingers(5, spiderWalk(5, pattern('1324', [0, 1, 0, 1], { reverse: true })));
-  expect(reversed.slice(20, 24), 'back up, reversed').toEqual([4, 2, 3, 1]);
+test('each note of the spider walk is played by the finger for its fret, both ways, and its square says which and when it is played in its group', () => {
+  const said = (exercise: TimedExercise) => neckNotes(exercise).map((note) => note.title);
+  const plain = said(walk(5, simplePattern('1324')));
+  const inOrder = ['finger 1, played 1 of 4', 'finger 3, played 2 of 4', 'finger 2, played 3 of 4', 'finger 4, played 4 of 4'];
+  expect(plain.slice(0, 4)).toEqual(inOrder);
+  expect(plain.slice(24, 28)).toEqual(inOrder);
+  const reversed = said(walk(5, pattern('1324', [0, 1, 0, 1], { reverse: true })));
+  expect(reversed.slice(20, 24), 'back up, reversed').toEqual(['finger 4, played 1 of 4', 'finger 2, played 2 of 4', 'finger 3, played 3 of 4', 'finger 1, played 4 of 4']);
+});
+
+test('the spider walk is played in groups of four, and its neck has a note for each of its notes', () => {
+  for (const strings of [SHAPES[0].strings, SHAPES[3].strings]) {
+    const exercise = walk(5, pattern('2413', strings, { mirror: true }));
+    const groups = groupsOf(exercise);
+    expect(groups, strings.join('')).toHaveLength(placesOf(exercise).length);
+    expect(groups, strings.join('')).toEqual(placesOf(exercise).map((_, i) => Math.floor(i / 4)));
+  }
 });
 
 test('the notes in view are the four of the group being played and the four of the next', () => {
-  const shown = (now: number) => [...spiderWalk(5).keys()].filter((i) => inView(i, now));
+  const groups = groupsOf(walk(5, simplePattern('1234')));
+  const shown = (now: number) => [...spiderWalk(5).keys()].filter((i) => inView(i, now, groups));
   expect(shown(-1), 'before a run: the first two groups').toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
   expect(shown(10)).toEqual([8, 9, 10, 11, 12, 13, 14, 15]);
   expect(shown(41), 'the last group: nothing after it').toEqual([40, 41, 42, 43]);
@@ -217,36 +240,40 @@ test('the notes in view are the four of the group being played and the four of t
 });
 
 test('a place played twice shows the note due there in front: the first, then the second as it comes up', () => {
-  const walk = spiderWalk(5); // every place is played on the way up and again on the way back
-  const first = walk.findIndex((p) => p.string === 0 && p.fret === 6);
-  const second = walk.findIndex((p, i) => i > first && p.string === 0 && p.fret === 6); // the low E, fret 6, on the way back
-  const before = stackDepths(walk, -1);
+  const walked = spiderWalk(5); // every place is played on the way up and again on the way back
+  const groups = groupsOf(walk(5, simplePattern('1234')));
+  const first = walked.findIndex((p) => p.string === 0 && p.fret === 6);
+  const second = walked.findIndex((p, i) => i > first && p.string === 0 && p.fret === 6); // the low E, fret 6, on the way back
+  const before = stackDepths(walked, -1, groups);
   expect([before[first], before[second]]).toEqual([0, 1]);
   const stringBefore = (Math.floor(second / 4) - 1) * 4; // the group before's first note: from there, the second is in view
-  expect(stackDepths(walk, stringBefore - 1)[second], 'not in view yet').toBe(1);
-  const coming = stackDepths(walk, stringBefore);
+  expect(stackDepths(walked, stringBefore - 1, groups)[second], 'not in view yet').toBe(1);
+  const coming = stackDepths(walked, stringBefore, groups);
   expect([coming[first], coming[second]]).toEqual([-1, 0]);
-  const after = stackDepths(walk, Infinity);
+  const after = stackDepths(walked, Infinity, groups);
   expect([after[first], after[second]]).toEqual([-1, 0]);
 });
 
 test('where both notes at a place are in view, the sooner is in front', () => {
   // Four notes up a string and straight back down it: the way back is the next four, in view.
-  const walk = [5, 6, 7, 8, 8, 7, 6, 5].map((fret) => ({ string: 5, fret }));
-  const first = walk.findIndex((p) => p.fret === 8);
-  const second = walk.findIndex((p, i) => i > first && p.fret === 8);
-  expect(inView(second, first), 'both in view').toBe(true);
-  const depths = stackDepths(walk, first - 1);
+  const walked = [5, 6, 7, 8, 8, 7, 6, 5].map((fret) => ({ string: 5, fret }));
+  const groups = [0, 0, 0, 0, 1, 1, 1, 1];
+  const first = walked.findIndex((p) => p.fret === 8);
+  const second = walked.findIndex((p, i) => i > first && p.fret === 8);
+  expect(inView(second, first, groups), 'both in view').toBe(true);
+  const depths = stackDepths(walked, first - 1, groups);
   expect([depths[first], depths[second]]).toEqual([0, 1]);
-  const played = stackDepths(walk, first + 1);
+  const played = stackDepths(walked, first + 1, groups);
   expect([played[first], played[second]]).toEqual([-1, 0]);
 });
 
 test('across strings, where the next group comes back to a place of the one being played, the note due there is in front', () => {
   // Two strings, reversed: at the turn, the top group, then the strings below it, the fingers backwards.
-  const walk = spiderWalk(5, pattern('1234', [0, 1, 0, 1], { reverse: true }));
-  expect(frets(walk.slice(16, 24))).toBe('4:5 5:6 4:7 5:8 3:8 4:7 3:6 4:5');
-  const pile = (now: number, notes: number[]) => notes.map((i) => stackDepths(walk, now)[i]);
+  const twoStrings = walk(5, pattern('1234', [0, 1, 0, 1], { reverse: true }));
+  const walked = placesOf(twoStrings);
+  const groups = groupsOf(twoStrings);
+  expect(frets(walked.slice(16, 24))).toBe('4:5 5:6 4:7 5:8 3:8 4:7 3:6 4:5');
+  const pile = (now: number, notes: number[]) => notes.map((i) => stackDepths(walked, now, groups)[i]);
   // The G string, fret 7, notes 18 and 21; fret 5, notes 16 and 23.
   expect(pile(15, [18, 21]), 'before the turn, the next group not yet in view').toEqual([0, 1]);
   expect(pile(17, [18, 21]), "the top group's still to play there: in front").toEqual([0, 1]);
@@ -256,13 +283,104 @@ test('across strings, where the next group comes back to a place of the one bein
 });
 
 test('each note is numbered by when it is played in its group: across the frets, 1 3 2 4 reads 1 3 2 4, and 1 4 2 3 reads 1 3 4 2', () => {
-  const across = (order: FingerOrder) =>
-    spiderWalk(5, simplePattern(order))
+  const across = (order: FingerOrder) => {
+    const exercise = walk(5, simplePattern(order));
+    const labels = neckNotes(exercise).map((note) => note.label);
+    return placesOf(exercise)
       .slice(0, 4)
-      .map((place, i) => ({ fret: place.fret, order: orderInGroup(i) }))
+      .map((place, i) => ({ fret: place.fret, label: labels[i] }))
       .toSorted((a, b) => a.fret - b.fret)
-      .map((note) => note.order);
-  expect(across('1324')).toEqual([1, 3, 2, 4]);
-  expect(across('1423')).toEqual([1, 3, 4, 2]);
-  expect(orderInGroup(24), 'the way back starts each group afresh').toBe(1);
+      .map((note) => note.label);
+  };
+  expect(across('1324')).toEqual(['1', '3', '2', '4']);
+  expect(across('1423')).toEqual(['1', '3', '4', '2']);
+  expect(neckNotes(walk(5, simplePattern('1234')))[24].label, 'the way back starts each group afresh').toBe('1');
+});
+
+test('a box in another key is G major’s box slid along the neck, its lowest fret 1 to 12, every note in the key', () => {
+  const slid = (box: BoxNumber, pattern: ScalePattern, by: number) => scaleRun(box, pattern).map((place) => ({ ...place, fret: place.fret + by }));
+  expect(scaleRun(1, 'thirds', B_FLAT), 'box 1 in B♭: three frets up').toEqual(slid(1, 'thirds', 3));
+  expect(scaleRun(5, 'straight', keyNamed('A')), 'box 5 in A: two frets up would start past the 12th, so ten down').toEqual(slid(5, 'straight', -10));
+  expect(scaleRun(2, 'fours', G_MAJOR)).toEqual(scaleRun(2, 'fours'));
+  for (const key of KEYS)
+    for (const box of BOX_NUMBERS) {
+      const run = scaleRun(box, 'straight', key);
+      expect(run.every((place) => degreeOf(midiAt(place), key) > 0), `box ${box} in ${key.name}`).toBe(true);
+      expect(Math.min(...run.map((place) => place.fret)), `box ${box} in ${key.name}: its lowest fret`).toBeGreaterThanOrEqual(1);
+      expect(Math.min(...run.map((place) => place.fret)), `box ${box} in ${key.name}: its lowest fret`).toBeLessThanOrEqual(12);
+    }
+});
+
+test('a scale is played in groups: each run of three or four notes, each note and the one after next, or each string; the top note once, the first group down a note shorter', () => {
+  for (const key of [G_MAJOR, B_FLAT])
+    for (const box of BOX_NUMBERS) {
+      const straight = scaleRun(box, 'straight', key);
+      const up = straight.slice(0, (straight.length + 1) / 2); // the box's notes, lowest to highest
+      const n = up.length;
+      for (const [pattern, size] of [['threes', 3], ['fours', 4], ['thirds', 2]] as const) {
+        const groups = scaleGroups(box, pattern, key);
+        const each = pattern === 'thirds' ? n - 2 : n - size + 1; // groups each way: one from each note but the top one, two or three
+        expect(groups.map((group) => group.length), `box ${box} in ${key.name} ${pattern}: each group's notes`).toEqual([...Array(each).fill(size), size - 1, ...Array(each - 1).fill(size)]);
+        expect(groups.flat(), `box ${box} in ${key.name} ${pattern}: the run`).toEqual(scaleRun(box, pattern, key));
+        expect(groups[1], `box ${box} in ${key.name} ${pattern}: the second group`).toEqual(pattern === 'thirds' ? [up[1], up[3]] : up.slice(1, 1 + size));
+        expect(groups[each], `box ${box} in ${key.name} ${pattern}: the first group down, its top note played at the end of the way up`).toEqual(
+          pattern === 'thirds' ? [up[n - 3]] : up.slice(n - size, n - 1).toReversed(),
+        );
+      }
+      const strings = scaleGroups(box, 'straight', key);
+      expect(strings.flat(), `box ${box} in ${key.name} straight: the run`).toEqual(straight);
+      expect(strings.every((group) => group.every((place) => place.string === group[0].string)), `box ${box} in ${key.name} straight: a string a group`).toBe(true);
+      expect(strings.map((group) => group[0].string), `box ${box} in ${key.name} straight: up the strings, the high e twice, and back`).toEqual([0, 1, 2, 3, 4, 5, 5, 4, 3, 2, 1, 0]);
+    }
+  // Box 1's strings have 3 3 3 3 2 3 notes: the high e's way down a note shorter.
+  expect(scaleGroups(1, 'straight').map((group) => group.length)).toEqual([3, 3, 3, 3, 2, 3, 2, 2, 3, 3, 3, 3]);
+});
+
+test('a scale’s squares say each note’s number in the scale, the same in every key, in the groups it is played in', () => {
+  const notes = neckNotes(scale(1, 'straight'));
+  expect(notes, 'a note for each note played').toHaveLength(scaleRun(1, 'straight').length);
+  // Box 1 of G: the low E's F♯ G A, then the A string's B C D.
+  expect(notes.slice(0, 6)).toEqual([
+    { group: 0, label: '7', title: 'number 7 in the scale' },
+    { group: 0, label: '1', title: 'number 1 in the scale' },
+    { group: 0, label: '2', title: 'number 2 in the scale' },
+    { group: 1, label: '3', title: 'number 3 in the scale' },
+    { group: 1, label: '4', title: 'number 4 in the scale' },
+    { group: 1, label: '5', title: 'number 5 in the scale' },
+  ]);
+  for (const pattern of SCALE_PATTERNS) {
+    expect(neckNotes(scale(1, pattern, B_FLAT)), `${pattern}: B♭'s box 1, three frets up, the same numbers`).toEqual(neckNotes(scale(1, pattern)));
+    expect(groupsOf(scale(3, pattern)), `${pattern}: each note's group`).toEqual(scaleGroups(3, pattern).flatMap((group, g) => group.map(() => g)));
+  }
+});
+
+test('in a scale, the notes in view are those of the group being played and the next: straight, the string being played and the next, the high e twice at the turn', () => {
+  const groups = groupsOf(scale(1, 'straight'));
+  const shown = (now: number) => [...groups.keys()].filter((i) => inView(i, now, groups));
+  // Box 1, straight: up the low E (notes 0 to 2), A (3 to 5), D (6 to 8), G (9 to 11), B (12, 13) and high e (14 to 16), then down from the high e (17, 18).
+  expect(shown(-1), 'before a run: the low E and the A string').toEqual([0, 1, 2, 3, 4, 5]);
+  expect(shown(7), 'the D string and the G').toEqual([6, 7, 8, 9, 10, 11]);
+  expect(shown(15), 'the high e on the way up, and on the way down').toEqual([14, 15, 16, 17, 18]);
+  expect(shown(Infinity), 'after a run: every note').toHaveLength(33);
+  // In threes, the next group starts a note on: the three notes of the group being played, and the three of the next.
+  const threes = groupsOf(scale(1, 'threes'));
+  expect([...threes.keys()].filter((i) => inView(i, 4, threes)), 'the second group, and the third').toEqual([3, 4, 5, 6, 7, 8]);
+});
+
+test('in a scale, a place played on the way up and again on the way down shows the note due there in front once its group is in view', () => {
+  const run = scaleRun(1, 'straight');
+  const groups = groupsOf(scale(1, 'straight'));
+  const twice = (string: number, fret: number) => run.flatMap((place, i) => (place.string === string && place.fret === fret ? [i] : []));
+  const pile = (now: number, notes: number[]) => notes.map((i) => stackDepths(run, now, groups)[i]);
+  // The high e, fret 3: up as note 15, down as note 17, a string a group.
+  expect(twice(5, 3)).toEqual([15, 17]);
+  expect(pile(-1, [15, 17])).toEqual([0, 1]);
+  expect(pile(12, [15, 17]), 'on the B string: the way down not in view yet').toEqual([0, 1]);
+  expect(pile(14, [15, 17]), 'on the high e, the way down in view, the way up still to play').toEqual([0, 1]);
+  expect(pile(16, [15, 17]), 'played: the way down in front').toEqual([-1, 0]);
+  // The low E, fret 3: notes 1 and 31; the low E's way down comes in view on the A string's.
+  expect(twice(0, 3)).toEqual([1, 31]);
+  expect(pile(26, [1, 31]), 'on the D string down').toEqual([0, 1]);
+  expect(pile(27, [1, 31]), 'on the A string down').toEqual([-1, 0]);
+  expect(pile(Infinity, [1, 31])).toEqual([-1, 0]);
 });

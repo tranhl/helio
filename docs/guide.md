@@ -123,7 +123,7 @@ How a barre chord is shown and judged:
 - **Next chord.** The next chord waits, faded, to the right of the current one. At each change the chords slide along like a carousel. **Show → Next** turns it off.
 - **Hide the chart** with `H` or **Show → Chart**, to practise from chord names only.
 - **Controls.** The bar under the stage holds the mode, the chords per run and what to show (chart, next chord). In Challenge mode it also holds the time per chord and the order.
-- **Side panels.** Click the title of the Chords or Barre chords card to fold it away to its title and count. The cards stay as you left them.
+- **Side panels.** Click the title of the Chords or Barre chords card to fold it away to its title and count. The cards stay as you left them. Drills' **Spider walk** and **Scale** panels fold the same way.
 
 ### History
 
@@ -326,7 +326,7 @@ Pick 10, 20 or 30 minutes. The plan is a list of blocks.
 | Block | What you do | Done when |
 | --- | --- | --- |
 | Tune | Tune up in the Tuner | All six strings are in tune |
-| Drills | The spider walk in the [Drills](#drills) view, in the day's finger order, from fret 5 | A run is played to the end once the block's minutes are up |
+| Drills | The spider walk in the [Drills](#drills) view, in the day's finger order, from fret 5 | A walk is played to the end once the block's minutes are up. A scale played in Drills doesn't count. |
 | Scale | A scale box you've learned, played in Today. The block appears once you've learned a box. | A run is played to the end once the block's minutes are up |
 | Chords | A run in the Chords view | A Chords run is played |
 | Rhythm | A run in the Rhythm view | The Rhythm run is played to the end |
@@ -387,26 +387,46 @@ Hover a square, or tap it, to see what was done and for how long. The first time
 
 ## Drills
 
-The spider walk on its own, with the click, for as long as you like. `#drills` opens it.
+The spider walk and the scale boxes on their own, with the click, for as long as you like. `#drills` opens it.
 
-### Set up a run
+### The page
+
+The stage holds the exercise on the neck, with **Start**. Under it are the run's settings, then the [tempo ladder](#the-tempo-ladder-in-drills), then how the run went, then the [History](#drills-history) card. Beside them are two panels: **Spider walk**, then **Scale**. On a phone the cards come one under the other: the stage, the run's settings, the two panels, the ladder, **This run** and History.
+
+There's no switch between the two exercises. Press anything in a panel and its exercise goes on the stage: a choice, even the one already picked, **Basic** or **Advanced**, the fret, the key or **Preview**. A row under **Your ladders** does the same. The panel on the stage says *On the stage* in its head, and has a brighter border and a filled square before its name. The other's head says what it would play, such as *1 2 3 4 from fret 5* or *Box 2 in thirds*, and its picks are outlined rather than filled. Click a panel's head to fold it away to that line. The panels stay as you left them. During a run the panels and the run's settings can't be changed.
+
+| Run setting | Choices |
+| --- | --- |
+| Notes to a click | Quarters, eighths or sixteenths. The walk starts on quarters, the scale on eighths. |
+| Tempo | − and + move it by 4 bpm |
+
+Both are the exercise on the stage's. Each exercise keeps its own, and they're kept when you leave. The tempo ladder is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
+
+The line over the neck names the exercise. A walk's has its finger order, then its shape and what changes on the way back, where they aren't the plain walk's, then the fret it's walked from. The shape has its small drawing before it, and **Reverse** and **Mirror** have their icons, as they do under **Your ladders**. A scale's has its key, its box and its pattern: *G major box 2 in thirds*. Beside the line are the tempo, the note value and how many notes the run has, and **Legend**, at the stage's top right. A line that doesn't fit beside the tempo has the tempo, the note value and the note count under it. On a phone on its side the tempo and notes sit under **Start** instead, so a long name leaves the neck its room.
+
+### The spider walk
 
 | Setting | Choices |
 | --- | --- |
-| Pattern, in a card of its own | **Basic** or **Advanced**. Basic plays the walk on one string in the finger order picked. Advanced opens the [pattern editor](#advanced-a-pattern-of-your-own). |
+| Pattern | **Basic** or **Advanced**. Basic plays the walk on one string in the finger order picked. Advanced opens the [pattern editor](#advanced-a-pattern-of-your-own). |
 | Finger order, on Basic | 1 2 3 4, 1 3 2 4 or 1 4 2 3. Any other pattern is set under **Advanced**. |
-| Preview | Shows on the stage's neck how the pattern is played. See [below](#preview-the-pattern). |
-| Fret the index finger starts on | Any from 1 to 9, with − and +. It starts on 5. |
-| Notes to a click | Quarters, eighths or sixteenths. It starts on quarters. |
-| Tempo | − and + move it by 4 bpm |
+| Index finger on | The fret the index finger starts on: any from 1 to 9, with − and +. It starts on 5. |
+| Preview | Shows on the stage's neck how the pattern is played. See [below](#preview). |
 
-The view is laid out as the Chords view is. The stage holds the walk on the neck, with **Start**. Under it is the pattern, then the other settings, then how the run went, then the [History](#drills-history) card. Beside them is the tempo ladder, which is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
+### The scale
 
-The line over the neck names the walk: its finger order, then its shape and what changes on the way back, where they aren't the plain walk's, then the fret it's walked from. The shape has its small drawing before it, and **Reverse** and **Mirror** have their icons, as they do under **Your ladders**. Beside the line are the tempo, the note value and how many notes the run has, and **Legend**, at the stage's top right. A walk whose line doesn't fit beside the tempo has the tempo, the note value and the note count under it. On a phone on its side the tempo and notes sit under **Start** instead, so a long name leaves the neck its room.
+| Setting | Choices |
+| --- | --- |
+| Box | 1 to 5, each of the major scale's five boxes. Every box can be played here, learned or not. |
+| Pattern | **Up and back**, **Threes**, **Fours** or **Thirds**, as in [Today](#the-plan). |
+| Key | Any of the twelve major keys, G first. It starts on G major. The box moves along the neck with the key: box 1 of G major is played from fret 2, of D major from fret 9. |
+| Preview | Shows on the stage's neck how the box is played. |
+
+Under the boxes is the lesson that teaches the box picked. A box you've learned has a check, *Learned in lesson 2*, and **Revisit**, which opens the lesson. One you haven't says *Taught in lesson 3*, with **Go to lesson**.
 
 ### Advanced: a pattern of your own
 
-The **Pattern** card, under the stage, is on **Basic** or **Advanced**. **Advanced** opens the pattern editor in the card, and it stays open until you pick **Basic**. While it's open, the order is picked in the editor, so the three order buttons are hidden. Every change shows on the stage's neck at once.
+**Pattern**, at the top of the **Spider walk** panel, is on **Basic** or **Advanced**. **Advanced** opens the pattern editor in the panel, and it stays open until you pick **Basic**. While it's open, the order is picked in the editor, so the three order buttons are hidden. Every change shows on the stage's neck at once.
 
 A pattern has three parts:
 
@@ -424,17 +444,17 @@ On one string, mirroring would make the same walk as reversing, so **Mirror** is
 
 **Basic** keeps the pattern set under **Advanced**. If the three order buttons don't play it, none is pressed and *custom pattern* shows beside **Finger order**. Press one to play it plain: on one string, in that order, with nothing changed on the way back.
 
-Today's Drills block always opens Drills on the plain walk in the day's order, whatever you played here last.
+Today's Drills block always opens Drills on the plain walk in the day's order, whatever you played here last. Only a spider walk finishes it: a scale played here while it's under way doesn't.
 
-### Preview the pattern
+### Preview
 
-**Preview**, in the **Pattern** card, shows how the pattern is played before you play it. The stage's neck steps through every note in the order played, about eight a second, with the note it's on outlined and its group of four shaded. The stage's heading counts the notes. On a phone or tablet, the stage scrolls into view if it isn't.
+**Preview**, at the foot of each panel, puts its exercise on the stage and shows how it's played before you play it. The stage's neck steps through every note in the order played, about eight a second, with the note it's on outlined and its group shaded. The stage's heading counts the notes. On a phone or tablet, the stage scrolls into view if it isn't.
 
-Nothing sounds, nothing is listened for, and no run is counted. The button reads **Stop** while the preview runs. Press it to end the preview, or change the pattern, fret or note value, or start a run. Left alone, the preview ends after the last note.
+Nothing sounds, nothing is listened for, and no run is counted. The button reads **Stop** while the preview runs. Press it to end the preview, or change what's played, or start a run. Left alone, the preview ends after the last note.
 
 ### Reading the neck
 
-The walk is drawn on the neck as you look down at it, with the high e on top.
+The exercise is drawn on the neck as you look down at it, with the high e on top. The list below is for the walk. A scale is drawn the same way, but each square is numbered by its place in the scale, 1 for the root, and its groups follow its pattern: a string's notes for **Up and back**, each run of three or four notes, or each note and the one after next for **Thirds**.
 
 - A square marks each note's string and fret. It's numbered by when it's played in its group of four, so on one string 1 3 2 4 reads 1 3 2 4 across the frets. Hover a square, or tap it on a touch screen, for its finger.
 - The places of the group you're on are shaded, each note's string at its fret. On one string that's a bar from the index finger's fret to the pinky's. Across strings it's a square for each note, so on **Diagonal** it's a staircase. Before a run, the first group's places are shaded.
@@ -445,11 +465,11 @@ The walk is drawn on the neck as you look down at it, with the high e on top.
 
 ### The tempo ladder in Drills
 
-Each pattern, from each fret, in each note value, climbs its own ladder. Two patterns that make the same walk share one: on one string, reversed and mirrored do. The plain walk's ladders from fret 5 in eighths are the ones Today's Drills block climbs, so practice here counts there.
+Each spider walk pattern, from each fret, in each note value, climbs its own ladder. Two patterns that make the same walk share one: on one string, reversed and mirrored do. Each scale box climbs its own too, for each pattern, key and note value. The plain walk's ladders from fret 5 in eighths are the ones Today's Drills block climbs, and a learned box's ladders in G major in eighths are the ones Today's Scale block climbs, so practice here counts there.
 
-The switch at the top of the **Tempo ladder** card turns the ladder on or off, and the **i** beside the card's name says what the ladder does. Under them the ladder is drawn as three rungs. The middle one, lit, is the tempo you're on. The one above is the tempo two clean runs in a row reach, and a square on it fills for each clean run. The one below is the tempo two runs in a row that aren't clean drop to, and a crossed square on it fills for each. At 160 bpm, the top, there's no rung above, and at 40 bpm none below. With the ladder off, the rungs are dimmed.
+The switch at the right of the **Tempo ladder** card's head turns the ladder on or off, and the **i** beside the card's name says what the ladder does. Under them the ladder is drawn as three rungs on their side: the one below at the left, the tempo you're on, lit, in the middle, and the one above at the right. On a phone held upright they stack, the one above on top. The one above is the tempo two clean runs in a row reach, and a square on it fills for each clean run. The one below is the tempo two runs in a row that aren't clean drop to, and a crossed square on it fills for each. At 160 bpm, the top, there's no rung above, and at 40 bpm none below. With the ladder off, the rungs are dimmed.
 
-**Your ladders**, in the same card, lists each ladder you've climbed, and the one picked. A ladder is climbed once its tempo has moved from 60 bpm, or a run that counts towards its next step has been played on it. Each row has the finger order over the fret at the left, and the tempo over the note value at the right. A shape across strings is drawn small beside the order, and the **Reverse** and **Mirror** switches' icons mark what changes on the way back. The row picked is lit, and the plain walk's rows from fret 5 in eighths are tagged **Today**. Pick a row to play that ladder: its whole pattern, its fret and its note value. The rows stay in one order: by finger order, then shape, then the way back, then fret, then note value.
+**Your ladders**, in the same card, has a tile for each ladder you've climbed, and the one picked, both exercises' together, as many to a row as fit. A ladder is climbed once its tempo has moved from 60 bpm, or a run that counts towards its next step has been played on it. A walk's tile has the finger order over the fret at the left; a shape across strings is drawn small beside the order, and the **Reverse** and **Mirror** switches' icons mark what changes on the way back. A scale's has the box and pattern, such as *Box 2 thirds*, over the key. Each has the tempo over the note value at the right. The tile picked is lit, and those Today climbs are tagged **Today**. Pick a tile to play that ladder: its exercise goes on the stage, with everything it plays. The scales come first, by box, then pattern, then key, G first, then note value. Then the walks, by finger order, then shape, then the way back, then fret, then note value.
 
 | Ladder | What − and + do | What a run does |
 | --- | --- | --- |
@@ -460,14 +480,14 @@ Each run played to the end adds to the grid.
 
 ### Drills history
 
-Every walk played to the end is saved in this browser, in Drills or as Today's Drills block. A run you stop isn't. The History card, under **This run**, shows:
+Every walk or scale played to the end is saved in this browser, in Drills or as Today's Drills block. A run you stop isn't. The History card, under **This run**, shows:
 
 - the number of runs and the time practised
 - the share of notes right and in time, and of clean runs, over the last 10 runs
 - a chart of the notes right and in time in recent runs
-- a table of the last 8 runs: when, the walk and its fret, the note value, the tempo, and the notes right and in time
+- a table of the last 8 runs: when, the exercise, the note value, the tempo, and the notes right and in time
 
-The walk is marked as under **Your ladders**: the shape's small drawing, and the **Reverse** and **Mirror** icons. Under each run is a tick for every note, in the colours of the notes on the neck. Hover a tick, or tap it on a touch screen, to see its number and how far off it was. After the ticks, a run can say *off the ladder*, *in Today* and *clean*. **Legend**, at the card's top right, says what the colours mean and what makes a run clean.
+A walk is named as under **Your ladders**, with its fret: the shape's small drawing, and the **Reverse** and **Mirror** icons. A scale is named as on the stage: its box and pattern, then its key, such as *Box 2 in thirds G major*. Under each run is a tick for every note, in the colours of the notes on the neck. Hover a tick, or tap it on a touch screen, to see its number and how far off it was. After the ticks, a run can say *off the ladder*, *in Today* and *clean*. **Legend**, at the card's top right, says what the colours mean and what makes a run clean.
 
 **Export** downloads everything the app keeps as JSON. **Clear** deletes the Drills runs only. Your tempo ladders, your settings and your Chords and Rhythm history are kept.
 
@@ -635,11 +655,11 @@ Everything is kept in `localStorage`. It stays on this device, in this browser. 
 | `helio:runs:v1` | Chords runs, the newest 500 |
 | `helio:chords:v1` | The chord cards behind spaced repetition |
 | `helio:rhythm:v1` | Rhythm runs, the newest 200 |
-| `helio:settings:v1` | Settings, and the theme |
+| `helio:settings:v1` | Settings, the theme, and which side panels are folded |
 | `helio:practice:v1` | The practice log behind the activity grid |
 | `helio:today:v1` | Today's plan |
 | `helio:ladder:v1` | The tempo ladder: a rung for each exercise climbed |
-| `helio:drills:v1` | The picks in Drills, whether **Pattern** is on **Advanced**, and your own finger orders |
+| `helio:drills:v1` | The picks in Drills: each exercise's, which is on the stage, whether **Pattern** is on **Advanced**, and your own finger orders |
 | `helio:drill-runs:v1` | Drills runs, the newest 200 |
 | `helio:learn:v1` and `helio:learn:…:v1` | Which lessons are done, and each lesson's own progress |
 

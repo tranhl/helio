@@ -23,11 +23,13 @@
     /** The words on the button, where they aren't the picked row's (OrderMenu's, for an order played that isn't on its list). */
     text?: string;
     disabled?: boolean;
-    /** Another row picked: as a select's change, picking the row already picked does nothing. */
+    /** Another row picked: as a select's change, picking the row already picked does nothing, unless `repick`. */
     onpick: (value: T) => void;
+    /** The row already picked, picked again, is picked too (a Drills panel's, which puts its exercise on the stage). */
+    repick?: boolean;
   }
 
-  let { id, labelledby, value, options, text, disabled = false, onpick }: Props = $props();
+  let { id, labelledby, value, options, text, disabled = false, onpick, repick = false }: Props = $props();
 
   const shown = $derived(text ?? options.find((option) => option.value === value)?.label);
 
@@ -76,7 +78,7 @@
 
   function pick(option: DropdownOption<T>) {
     close();
-    if (option.value !== value) onpick(option.value);
+    if (option.value !== value || repick) onpick(option.value);
   }
 
   // The list stays open, the focus on the row that takes the removed one's place.

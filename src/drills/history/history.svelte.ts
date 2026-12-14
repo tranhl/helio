@@ -5,7 +5,7 @@ import type { DrillRecord } from './history.types.ts';
 class DrillHistory {
   runs = $state.raw(loadRuns());
 
-  /** Saves a walk played to the end. */
+  /** Saves a spider walk or a scale played to the end. */
   record(run: DrillRecord) {
     this.runs = addRun(this.runs, run);
   }

@@ -1,45 +1,78 @@
-/** The Drills view's picks, reading them back, the ladders listed beside the walk, and how a walk's way back is marked. */
+/** The Drills view's picks, reading them back, the ladders listed under the stage, how a walk's way back is marked, and a scale's keys and patterns as Drills names them. */
 import { ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES, readLadderKey, rungOf, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
-import { COMMON_ORDERS, isFingerOrder, isSimple, patternCode, plainest, readPattern, simplePattern } from '../today/exercises.ts';
+import { COMMON_ORDERS, isFingerOrder, isSimple, patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern } from '../today/exercises.ts';
+import { BOX_NUMBERS, G_MAJOR, KEYS } from '../learn/scale/scale.ts';
 import type { DrillExercise, DrillPicks, LadderRow } from './drills.types.ts';
-import type { Ladder, Rung, SpiderPattern, TimedExercise } from '../today/today.types.ts';
+import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
+import type { Ladder, NoteValue, Rung, ScalePattern, SpiderPattern, TimedExercise } from '../today/today.types.ts';
 
 /** The frets the index finger can start on: the 9th keeps the walk's highest note at the 12th. */
 export const MIN_DRILL_FRET = 1;
 export const MAX_DRILL_FRET = 9;
 
+/** The keys Drills plays a scale in, as its Key list and the ladders list them: G first, Today's key, then the rest from C. */
+export const DRILL_KEYS: Key[] = [G_MAJOR, ...KEYS.filter((key) => key.name !== G_MAJOR.name)];
+
+/** A scale pattern's short name, as the Scale panel's choices and a ladder's tile have it: the stage's line says it whole (see SCALE_PATTERN_NAMES). */
+export const SCALE_PATTERN_WORDS: Record<ScalePattern, string> = { straight: 'up and back', threes: 'threes', fours: 'fours', thirds: 'thirds' };
+
 export const DEFAULT_PICKS: DrillPicks = {
-  pattern: simplePattern('1234'),
-  fret: SPIDER_FRET,
-  notes: 'quarters',
+  playing: 'spider',
+  spider: { pattern: simplePattern('1234'), fret: SPIDER_FRET, notes: 'quarters', bpm: START_BPM },
+  scale: { box: 1, pattern: 'straight', key: G_MAJOR, notes: TODAY_NOTES, bpm: START_BPM },
   ladder: true,
-  bpm: START_BPM,
   advanced: false,
   orders: [],
 };
 
+/** Anything stored that can have fields. */
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+
 /** A whole number from lo to hi, as stored, or the default. */
 const wholeIn = (raw: unknown, lo: number, hi: number, fallback: number) => (Number.isInteger(raw) && Number(raw) >= lo && Number(raw) <= hi ? Number(raw) : fallback);
 
+/** A note value, as stored, or the default. */
+const noteValue = (raw: unknown, fallback: NoteValue) => NOTE_VALUES.find((n) => n === raw) ?? fallback;
+
 /**
  * The picks as stored, read back: any that aren't one of the choices are the default. The
- * pattern is kept as a word (see keptPicks): a finger order alone, as kept before the walk had
- * patterns, is that order on one string. It's read as the plainest that plays its notes.
+ * spider's pattern is kept as a word (see keptPicks): a finger order alone, as kept before the
+ * walk had patterns, is that order on one string. It's read as the plainest that plays its notes.
+ * The scale's key is kept as its name. Picks kept before Drills played scales have the spider
+ * walk's at the top level: they're the spider walk's, nothing lost.
  */
 export function sanitizePicks(raw: unknown): DrillPicks {
-  const picks = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
-  const pattern = plainest(readPattern(picks.pattern) ?? DEFAULT_PICKS.pattern);
-  const fret = wholeIn(picks.fret, MIN_DRILL_FRET, MAX_DRILL_FRET, DEFAULT_PICKS.fret);
-  const notes = NOTE_VALUES.find((n) => n === picks.notes) ?? DEFAULT_PICKS.notes;
-  const ladder = typeof picks.ladder === 'boolean' ? picks.ladder : DEFAULT_PICKS.ladder;
-  const bpm = wholeIn(picks.bpm, MIN_BPM, MAX_BPM, DEFAULT_PICKS.bpm);
-  const advanced = typeof picks.advanced === 'boolean' ? picks.advanced : DEFAULT_PICKS.advanced;
-  const orders = Array.isArray(picks.orders) ? [...new Set(picks.orders.filter(isFingerOrder))].filter((order) => !COMMON_ORDERS.includes(order)) : [];
-  return { pattern, fret, notes, ladder, bpm, advanced, orders };
+  const picks = isObject(raw) ? raw : {};
+  const spider = isObject(picks.spider) ? picks.spider : picks;
+  const scale = isObject(picks.scale) ? picks.scale : {};
+  const { spider: spiderDefault, scale: scaleDefault } = DEFAULT_PICKS;
+  return {
+    playing: picks.playing === 'scale' ? 'scale' : 'spider',
+    spider: {
+      pattern: plainest(readPattern(spider.pattern) ?? spiderDefault.pattern),
+      fret: wholeIn(spider.fret, MIN_DRILL_FRET, MAX_DRILL_FRET, spiderDefault.fret),
+      notes: noteValue(spider.notes, spiderDefault.notes),
+      bpm: wholeIn(spider.bpm, MIN_BPM, MAX_BPM, spiderDefault.bpm),
+    },
+    scale: {
+      box: BOX_NUMBERS.find((b) => b === scale.box) ?? scaleDefault.box,
+      pattern: SCALE_PATTERNS.find((p) => p === scale.pattern) ?? scaleDefault.pattern,
+      key: KEYS.find((k) => k.name === scale.key) ?? scaleDefault.key,
+      notes: noteValue(scale.notes, scaleDefault.notes),
+      bpm: wholeIn(scale.bpm, MIN_BPM, MAX_BPM, scaleDefault.bpm),
+    },
+    ladder: typeof picks.ladder === 'boolean' ? picks.ladder : DEFAULT_PICKS.ladder,
+    advanced: typeof picks.advanced === 'boolean' ? picks.advanced : DEFAULT_PICKS.advanced,
+    orders: Array.isArray(picks.orders) ? [...new Set(picks.orders.filter(isFingerOrder))].filter((order) => !COMMON_ORDERS.includes(order)) : [],
+  };
 }
 
-/** The picks as they're kept: the pattern as a word (see patternCode). */
-export const keptPicks = (picks: DrillPicks) => ({ ...picks, pattern: patternCode(picks.pattern) });
+/** The picks as they're kept: the spider's pattern as a word (see patternCode), the scale's key as its name. */
+export const keptPicks = (picks: DrillPicks) => ({
+  ...picks,
+  spider: { ...picks.spider, pattern: patternCode(picks.spider.pattern) },
+  scale: { ...picks.scale, key: picks.scale.key.name },
+});
 
 /** What changes on a walk's way back, as the stage's line, a ladder's row and a run in the history mark it: each with the icon its switch has in the pattern editor. */
 export const waysBack = ({ reverse, mirror }: SpiderPattern) => [
@@ -50,27 +83,43 @@ export const waysBack = ({ reverse, mirror }: SpiderPattern) => [
 /** Whether a ladder has been climbed: its rung moved off the start, or a run played there that counts towards a step. */
 export const climbed = (rung: Rung) => rung.bpm !== START_BPM || rung.clean > 0 || rung.messy > 0;
 
+/** Whether Drills plays an exercise: any scale, and the spider walk from a fret the index finger can start on. */
 const isDrill = (exercise: TimedExercise | null): exercise is DrillExercise =>
-  exercise?.kind === 'spider' && exercise.fret >= MIN_DRILL_FRET && exercise.fret <= MAX_DRILL_FRET;
+  exercise?.kind === 'scale' || (exercise?.kind === 'spider' && exercise.fret >= MIN_DRILL_FRET && exercise.fret <= MAX_DRILL_FRET);
 
-/** Where a ladder is listed: by finger order, then shape, then the way back, then fret, then note value. */
-const listedAt = ({ pattern, fret, notes }: DrillExercise) =>
-  [pattern.order, pattern.strings.join(''), Number(pattern.reverse) + 2 * Number(pattern.mirror), String(fret).padStart(2, '0'), NOTE_VALUES.indexOf(notes)].join(' ');
+/** A number as a word that sorts as the number does. */
+const sorted = (n: number) => String(n).padStart(2, '0');
 
 /**
- * The ladders listed beside the walk: each one climbed, read back from its key, and the one
- * picked whether climbed or not, in a set order. Each is shown as its key has it (see plainest).
+ * Where a ladder is listed: scales first, by box, then pattern, then key (G first, then the
+ * rest from C), then note value; then spider walks, by finger order, then shape, then the way
+ * back, then fret, then note value.
  */
-export function ladderRows(rungs: Ladder, picked: DrillExercise): LadderRow[] {
+const listedAt = (exercise: DrillExercise) =>
+  exercise.kind === 'scale'
+    ? ['0', exercise.box, SCALE_PATTERNS.indexOf(exercise.pattern), sorted(DRILL_KEYS.findIndex((k) => k.name === exercise.key.name)), NOTE_VALUES.indexOf(exercise.notes)].join(' ')
+    : ['1', exercise.pattern.order, exercise.pattern.strings.join(''), Number(exercise.pattern.reverse) + 2 * Number(exercise.pattern.mirror), sorted(exercise.fret), NOTE_VALUES.indexOf(exercise.notes)].join(' ');
+
+/** Whether Today climbs an exercise's ladder too, with these boxes learned (see Today.learned). */
+const todays = (exercise: DrillExercise, learned: BoxNumber[]) =>
+  exercise.notes === TODAY_NOTES &&
+  (exercise.kind === 'spider' ? exercise.fret === SPIDER_FRET && isSimple(exercise.pattern) : exercise.key.name === G_MAJOR.name && learned.includes(exercise.box));
+
+/**
+ * The ladders listed beside the stage: each one climbed, read back from its key, and the one
+ * picked whether climbed or not, in a set order. Each is shown as its key has it (see plainest).
+ * `learned`: the boxes learned, whose ladders in G major Today climbs too.
+ */
+export function ladderRows(rungs: Ladder, picked: DrillExercise, learned: BoxNumber[]): LadderRow[] {
   const pickedKey = ladderKey(picked);
   const others = Object.entries(rungs).flatMap(([key, rung]) => {
     const exercise = readLadderKey(key);
     return key !== pickedKey && isDrill(exercise) && climbed(rung) ? [exercise] : [];
   });
-  const exercises = [...others, { ...picked, pattern: plainest(picked.pattern) }].toSorted((a, b) => (listedAt(a) < listedAt(b) ? -1 : 1));
+  const shown = picked.kind === 'spider' ? { ...picked, pattern: plainest(picked.pattern) } : picked;
+  const exercises = [...others, shown].toSorted((a, b) => (listedAt(a) < listedAt(b) ? -1 : 1));
   return exercises.map((exercise) => {
     const key = ladderKey(exercise);
-    const today = exercise.fret === SPIDER_FRET && exercise.notes === TODAY_NOTES && isSimple(exercise.pattern);
-    return { exercise, rung: rungOf(rungs, key), current: key === pickedKey, today };
+    return { exercise, rung: rungOf(rungs, key), current: key === pickedKey, today: todays(exercise, learned) };
   });
 }

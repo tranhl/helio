@@ -36,4 +36,5 @@
   ]);
 </script>
 
-<Dropdown {id} {labelledby} {value} {options} text={value ? spaced(value) : 'Custom…'} {disabled} onpick={(order) => (order ? onpick(order) : oncustom())} />
+<!-- The order already played, picked again, is picked too: it puts the spider walk on the stage. -->
+<Dropdown {id} {labelledby} {value} {options} text={value ? spaced(value) : 'Custom…'} {disabled} repick onpick={(order) => (order ? onpick(order) : oncustom())} />

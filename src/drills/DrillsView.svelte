@@ -1,57 +1,58 @@
 <!--
-  The Drills view, laid out as the Chords view is: the spider walk on the stage with Start, and
-  the legend for the neck at its top right; under it the pattern, in a card of its own (Basic or
-  Advanced: a finger order, or the whole pattern in the editor; and Preview, which steps the
-  stage's neck through the pattern's notes), then what it's played in (the
-  fret, the note value and the tempo), how the run is going, and the runs played before (see
-  history/DrillHistory.svelte); beside them, the tempo ladder:
-  on or off, drawn as the rung you're on between the one above and the one below, and the ladders
-  climbed (see drills.svelte.ts).
+  The Drills view, laid out as the Chords view is: the exercise on the stage, the spider walk or
+  a scale box, with Start, and the legend for the neck at its top right; under it what both are
+  played in (the note value and the tempo, each exercise remembering its own), the tempo ladder,
+  how the run is going, and the runs played before (see history/DrillHistory.svelte); beside
+  them, a panel for each exercise (SpiderPanel, ScalePanel), pressing anything in which puts it
+  on the stage. On one column, the panels come between the run's settings and the ladder. The
+  ladder: on or off, the rung you're on between the one below and the one above, and the ladders
+  climbed, both exercises', any of which puts its exercise on the stage (see drills.svelte.ts).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import { BPM_STEP, CLEAN_TO_CLIMB, goodNotes, ladderKey, MAX_BPM, MESSY_TO_DROP, MIN_BPM, NOTE_VALUES } from '../today/plan.ts';
-  import { ladderRows, MAX_DRILL_FRET, MIN_DRILL_FRET, waysBack } from './drills.ts';
+  import { ladderRows, SCALE_PATTERN_WORDS, waysBack } from './drills.ts';
   import { drills } from './drills.svelte.ts';
   import { ladder } from '../today/ladder.svelte.ts';
+  import { today } from '../today/today.svelte.ts';
   import { navigation } from '../app/navigation.svelte.ts';
-  import { isSimple, onOneString, shapeName, simplePattern, SIMPLE_ORDERS, spiderFingers } from '../today/exercises.ts';
+  import { neckNotes, onOneString, SCALE_PATTERN_NAMES, shapeName } from '../today/exercises.ts';
   import DrillHistory from './history/DrillHistory.svelte';
   import Dropdown from '../common/Dropdown.svelte';
   import Icon from '../common/Icon.svelte';
   import Legend from '../common/Legend.svelte';
-  import PatternPanel from './PatternPanel.svelte';
   import RunKey from '../today/RunKey.svelte';
   import RunSay from '../today/RunSay.svelte';
-  import Segmented from '../common/Segmented.svelte';
+  import ScalePanel from './ScalePanel.svelte';
   import ShapeMark from './ShapeMark.svelte';
+  import SpiderPanel from './SpiderPanel.svelte';
   import StartIcon from '../common/StartIcon.svelte';
   import WalkNeck from '../today/WalkNeck.svelte';
   import { showWhole } from '../common/in-view.ts';
   import type { FingerOrder } from '../today/today.types.ts';
 
   const runner = drills.runner;
+  const exercise = $derived(drills.exercise);
   const run = $derived(drills.run);
   const rung = $derived(drills.rung);
-  const fingers = $derived(spiderFingers(drills.picks.fret, run.notes));
+  const neck = $derived(neckNotes(exercise));
   const running = $derived(runner.running);
   const bpm = $derived(drills.bpm);
   const climbing = $derived(drills.picks.ladder);
-  const pattern = $derived(drills.picks.pattern);
-  const advanced = $derived(drills.picks.advanced);
   const previewing = $derived(drills.preview !== null);
   const spaced = (order: FingerOrder) => [...order].join(' ');
-  const rows = $derived(ladderRows(ladder.rungs, drills.exercise));
+  const rows = $derived(ladderRows(ladder.rungs, exercise, today.learned.boxes));
 
   /**
    * Where the stage is: a heading and, under a preview, the note it's at. Between runs the heading
-   * is the walk's, and the pattern and the fret it's walked from follow it as facts (see the markup).
+   * is the exercise's, its facts following it (see the markup): the walk's pattern and the fret
+   * it's walked from, or the scale's key, box and pattern.
    */
-  const where = $derived.by((): { head: string; note?: string; walk?: true } => {
+  const where = $derived.by((): { head: string; note?: string; between?: true } => {
     if (runner.now >= 0) return { head: `Note ${runner.now + 1} of ${run.notes.length}` };
     if (drills.preview !== null) return { head: 'Preview', note: `note ${drills.preview + 1} of ${run.notes.length}` };
     if (running) return { head: 'Count-in' };
-    return { head: 'Spider walk', walk: true };
+    return { head: exercise.kind === 'spider' ? 'Spider walk' : 'Scale', between: true };
   });
   const good = $derived(runner.results.length ? goodNotes(runner.results) : null);
 
@@ -63,26 +64,36 @@
 </script>
 
 <main class="layout drills-view" id="drillsView" aria-label="Drills" hidden={navigation.view !== 'drills'}>
-  <div class="main-col">
-    <section class="card drills-stage" class:running id="drillsStage" aria-label="Spider walk" bind:this={stage}>
+  <div class="main-col drills-head">
+    <section class="card drills-stage" class:running id="drillsStage" aria-label={exercise.kind === 'spider' ? 'Spider walk' : 'Scale'} bind:this={stage}>
       <div class="drills-top">
         <div class="drills-line">
-          <!-- The walk's facts each start at something that marks them: the order and the fret's number in the text's colour, the shape and each way back at the mark they have in a ladder's row. -->
+          <!-- The facts each start at something that marks them: the walk's order and the fret's number in the text's colour, its shape and each way back at the mark they have in a ladder's tile; the scale's key and box number. -->
           <span class="facts" id="drillsWhere"
             ><strong>{where.head}</strong
-            >{#if where.walk}{' '}<b>{spaced(pattern.order)}</b
-              >{#if !onOneString(pattern.strings)}{' '}<span><ShapeMark strings={pattern.strings} />{shapeName(pattern.strings)?.toLowerCase() ?? 'custom shape'}</span
-                >{/if}{#each waysBack(pattern) as { icon, name } (icon)}{' '}<span><Icon name={icon} />{name.toLowerCase()}</span>{/each}{' '}<span
-                >from fret <b>{drills.picks.fret}</b></span
-              >{:else if where.note}{' '}<span>{where.note}</span>{/if}</span
+            >{#if where.between && exercise.kind === 'spider'}{' '}<b>{spaced(exercise.pattern.order)}</b
+              >{#if !onOneString(exercise.pattern.strings)}{' '}<span
+                  ><ShapeMark strings={exercise.pattern.strings} />{shapeName(exercise.pattern.strings)?.toLowerCase() ?? 'custom shape'}</span
+                >{/if}{#each waysBack(exercise.pattern) as { icon, name } (icon)}{' '}<span><Icon name={icon} />{name.toLowerCase()}</span>{/each}{' '}<span
+                >from fret <b>{exercise.fret}</b></span
+              >{:else if where.between && exercise.kind === 'scale'}{' '}<span><b>{exercise.key.name}</b> major</span>{' '}<span>box <b>{exercise.box}</b></span
+              >{' '}<span>{SCALE_PATTERN_NAMES[exercise.pattern]}</span>{:else if where.note}{' '}<span>{where.note}</span>{/if}</span
           >
           <span class="facts" id="drillsMeter"
-            ><span><b>{bpm}</b> bpm</span> <span><b>{drills.picks.notes}</b></span> <span><b>{run.notes.length}</b> notes</span></span
+            ><span><b>{bpm}</b> bpm</span> <span><b>{exercise.notes}</b></span> <span><b>{run.notes.length}</b> notes</span></span
           >
         </div>
-        <RunKey id="drillsLegend" neck across={!onOneString(pattern.strings)} />
+        <RunKey id="drillsLegend" neck={exercise.kind === 'scale' ? 'scale' : onOneString(exercise.pattern.strings) ? 'string' : 'across'} />
       </div>
-      <WalkNeck {runner} plan={run} {fingers} preview={drills.preview} id="drillsNeck" />
+      <WalkNeck
+        {runner}
+        plan={run}
+        neckNotes={neck}
+        name={exercise.kind === 'spider' ? 'The spider walk' : `Box ${exercise.box} of ${exercise.key.name} major`}
+        numbered={exercise.kind === 'spider' ? "by when it's played in its group of four" : 'by its place in the scale'}
+        preview={drills.preview}
+        id="drillsNeck"
+      />
       <RunSay {runner} verdict={drills.verdict} neck id="drillsSay" />
       <button type="button" class="btn primary start" class:running id="drillsStart" onclick={() => drills.toggle()}>
         <StartIcon countdown={runner.countdown} />
@@ -94,75 +105,17 @@
       </div>
     </section>
 
-    <section class="controls card drills-pattern" aria-label="Pattern">
-      <div class="control">
-        <span class="field-label" id="drillsModeLabel">Pattern</span>
-        <Segmented
-          id="drillsMode"
-          aria-labelledby="drillsModeLabel"
-          options={[
-            { value: false, label: 'Basic' },
-            { value: true, label: 'Advanced' },
-          ]}
-          value={advanced}
-          onpick={(open) => drills.showEditor(open)}
-        />
-      </div>
-      <!-- Under Advanced, the order is picked in the editor's list instead. -->
-      {#if !advanced}
-        <div class="control">
-          <span class="field-label ends" id="drillsPatternLabel"
-            ><span>Finger order</span
-            >{#if !isSimple(pattern)}{' '}<span class="note drills-pattern-note" id="drillsPatternNote">custom pattern</span>{/if}</span
-          >
-          <Segmented
-            id="drillsPattern"
-            aria-labelledby="drillsPatternLabel"
-            options={SIMPLE_ORDERS.map((value) => ({ value, label: spaced(value) }))}
-            value={isSimple(pattern) ? pattern.order : null}
-            disabled={running}
-            onpick={(order) => order && drills.set({ pattern: simplePattern(order) })}
-          />
-        </div>
-      {/if}
-      <button type="button" class="btn ghost drills-preview" id="drillsPreview" aria-pressed={previewing} disabled={running} onclick={() => drills.togglePreview()}>
-        <Icon name={previewing ? 'stop' : 'play'} />{previewing ? 'Stop' : 'Preview'}
-      </button>
-      {#if advanced}<PatternPanel />{/if}
-    </section>
-
-    <section class="controls card run-options" aria-label="Drill settings">
-      <div class="control">
-        <span class="field-label" id="drillsFretLabel">Index finger on</span>
-        <div class="stepper">
-          <button
-            type="button"
-            class="btn icon"
-            id="drillsFretDown"
-            aria-label="Lower fret"
-            disabled={running || drills.picks.fret <= MIN_DRILL_FRET}
-            onclick={() => drills.set({ fret: drills.picks.fret - 1 })}>−</button
-          >
-          <output class="time-value" id="drillsFret" aria-labelledby="drillsFretLabel">Fret {drills.picks.fret}</output>
-          <button
-            type="button"
-            class="btn icon"
-            id="drillsFretUp"
-            aria-label="Higher fret"
-            disabled={running || drills.picks.fret >= MAX_DRILL_FRET}
-            onclick={() => drills.set({ fret: drills.picks.fret + 1 })}>+</button
-          >
-        </div>
-      </div>
+    <!-- What both exercises are played in, each remembering its own: these act on the one on the stage. -->
+    <section class="controls card run-options" aria-label="Run settings">
       <div class="control">
         <span class="field-label" id="drillsNotesLabel">Notes to a click</span>
         <Dropdown
           id="drillsNotes"
           labelledby="drillsNotesLabel"
-          value={drills.picks.notes}
+          value={exercise.notes}
           options={NOTE_VALUES.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))}
           disabled={running}
-          onpick={(notes) => drills.set({ notes })}
+          onpick={(notes) => drills.setNotes(notes)}
         />
       </div>
       <div class="control drills-tempo">
@@ -190,6 +143,87 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <aside class="side-col">
+    <SpiderPanel />
+    <ScalePanel />
+  </aside>
+
+  <div class="main-col drills-rest">
+    <section class="card drills-ladder" aria-labelledby="drillsLadderHeading">
+      <div class="card-head">
+        <h2 id="drillsLadderHeading">Tempo ladder</h2>
+        <Legend id="drillsLadderInfo" info="About the tempo ladder">
+          Two clean runs in a row raise the tempo by {BPM_STEP} bpm. Two in a row that aren't clean lower it by {BPM_STEP}. Each spider walk keeps a tempo of its own for its pattern, fret and note
+          value, and each scale for its box, pattern, key and note value.
+        </Legend>
+        <label class="switch">
+          <input
+            type="checkbox"
+            role="switch"
+            id="drillsLadderOn"
+            aria-labelledby="drillsLadderHeading"
+            checked={climbing}
+            disabled={running}
+            onchange={(e) => drills.useLadder(e.currentTarget.checked)}
+          /><span class="track"></span>
+        </label>
+      </div>
+      <!--
+        The ladder drawn, in place of words (those are in the i's popover): the rung you're on, the one above with a square to fill for each clean run it takes, and
+        the one below with a crossed square to fill for each run that isn't clean. Lying on their side in a wide card, the one below at the left; stacked on a phone.
+      -->
+      <ol class="rungs" class:off={!climbing} id="drillsRungs" aria-hidden="true">
+        {#if rung.bpm < MAX_BPM}
+          <li class="rung above" title="Two clean runs in a row: up {BPM_STEP} bpm">
+            <Icon name="arrow-up" /><span>{rung.bpm + BPM_STEP} bpm</span>
+            <span class="pips">{#each { length: CLEAN_TO_CLIMB }, i}<span class="pip" class:on={climbing && i < rung.clean}></span>{/each}</span>
+          </li>
+        {/if}
+        <li class="rung now"><span class="rung-mark"></span><span>{rung.bpm} bpm</span></li>
+        {#if rung.bpm > MIN_BPM}
+          <li class="rung below" title="Two runs in a row that aren't clean: down {BPM_STEP} bpm">
+            <Icon name="arrow-down" /><span>{rung.bpm - BPM_STEP} bpm</span>
+            <span class="pips">{#each { length: MESSY_TO_DROP }, i}<span class="pip miss" class:on={climbing && i < rung.messy}><Icon name="cross" /></span>{/each}</span>
+          </li>
+        {/if}
+      </ol>
+      <p class="ladder-climb sr-only">
+        {#if climbing}
+          <span id="drillsClean">{rung.clean} of {CLEAN_TO_CLIMB} clean runs, {bpm < MAX_BPM ? `then ${Math.min(bpm + BPM_STEP, MAX_BPM)} bpm` : `and ${MAX_BPM} bpm is the top`}</span>.
+          <span id="drillsMessy">{rung.messy} of {MESSY_TO_DROP} runs that weren't clean, {bpm > MIN_BPM ? `then ${Math.max(bpm - BPM_STEP, MIN_BPM)} bpm` : `and ${MIN_BPM} bpm is the bottom`}</span>.
+        {:else}
+          Runs are played at the tempo set, and leave the ladder as it is.
+        {/if}
+      </p>
+      <!-- A tile for each ladder, a fact at each corner: what it plays over where (a walk's fret, a scale's key) at the left, its tempo over its note value at the right. -->
+      <div class="ladder-list">
+        <span class="field-label" id="drillsLaddersLabel">Your ladders</span>
+        <ul id="drillsLadders" aria-labelledby="drillsLaddersLabel">
+          {#each rows as { exercise: row, rung: at, current, today: todays } (ladderKey(row))}
+            <li>
+              <button type="button" class="ladder-row" aria-pressed={current} disabled={running} onclick={() => drills.pickExercise(row)}>
+                {#if row.kind === 'spider'}
+                  <span class="ladder-order"
+                    >{spaced(row.pattern.order)}{#if !onOneString(row.pattern.strings)}{' '}<ShapeMark strings={row.pattern.strings} /><span class="sr-only">{shapeName(row.pattern.strings) ?? 'custom shape'}</span>{/if}{#each waysBack(row.pattern) as { icon, name, title } (icon)}{' '}<span
+                        class="way-mark"
+                        {title}><Icon name={icon} /><span class="sr-only">{name}</span></span
+                      >{/each}{#if todays}{' '}<span class="badge">Today</span>{/if}</span
+                  >
+                  <span class="ladder-fret">fret {row.fret}</span>
+                {:else}
+                  <span class="ladder-order">Box {row.box} {SCALE_PATTERN_WORDS[row.pattern]}{#if todays}{' '}<span class="badge">Today</span>{/if}</span>
+                  <span class="ladder-fret">{row.key.name} major</span>
+                {/if}
+                <span class="ladder-notes">{row.notes}</span>
+                <span class="ladder-bpm">{at.bpm} bpm</span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    </section>
 
     <section class="card drills-score" aria-labelledby="drillsScoreHeading">
       <div class="card-head">
@@ -207,76 +241,4 @@
 
     <DrillHistory />
   </div>
-
-  <aside class="side-col">
-    <section class="card drills-ladder" aria-labelledby="drillsLadderHeading">
-      <div class="card-head">
-        <h2 id="drillsLadderHeading">Tempo ladder</h2>
-        <Legend id="drillsLadderInfo" info="About the tempo ladder">
-          Two clean runs in a row raise the tempo by {BPM_STEP} bpm. Two in a row that aren't clean lower it by {BPM_STEP}. Each pattern, fret and note value keeps a tempo of its own.
-        </Legend>
-        <label class="switch">
-          <input
-            type="checkbox"
-            role="switch"
-            id="drillsLadderOn"
-            aria-labelledby="drillsLadderHeading"
-            checked={climbing}
-            disabled={running}
-            onchange={(e) => drills.useLadder(e.currentTarget.checked)}
-          /><span class="track"></span>
-        </label>
-      </div>
-      <!-- The ladder drawn, in place of words (those are in the i's popover): the rung you're on, the one above with a square to fill for each clean run it takes, and the one below with a crossed square to fill for each run that isn't clean. -->
-      <ol class="rungs" class:off={!climbing} id="drillsRungs" aria-hidden="true">
-        {#if rung.bpm < MAX_BPM}
-          <li class="rung" title="Two clean runs in a row: up {BPM_STEP} bpm">
-            <Icon name="arrow-up" /><span>{rung.bpm + BPM_STEP} bpm</span>
-            <span class="pips">{#each { length: CLEAN_TO_CLIMB }, i}<span class="pip" class:on={climbing && i < rung.clean}></span>{/each}</span>
-          </li>
-        {/if}
-        <li class="rung now"><span class="rung-mark"></span><span>{rung.bpm} bpm</span></li>
-        {#if rung.bpm > MIN_BPM}
-          <li class="rung" title="Two runs in a row that aren't clean: down {BPM_STEP} bpm">
-            <Icon name="arrow-down" /><span>{rung.bpm - BPM_STEP} bpm</span>
-            <span class="pips">{#each { length: MESSY_TO_DROP }, i}<span class="pip miss" class:on={climbing && i < rung.messy}><Icon name="cross" /></span>{/each}</span>
-          </li>
-        {/if}
-      </ol>
-      <p class="ladder-climb sr-only">
-        {#if climbing}
-          <span id="drillsClean">{rung.clean} of {CLEAN_TO_CLIMB} clean runs, {bpm < MAX_BPM ? `then ${Math.min(bpm + BPM_STEP, MAX_BPM)} bpm` : `and ${MAX_BPM} bpm is the top`}</span>.
-          <span id="drillsMessy">{rung.messy} of {MESSY_TO_DROP} runs that weren't clean, {bpm > MIN_BPM ? `then ${Math.max(bpm - BPM_STEP, MIN_BPM)} bpm` : `and ${MIN_BPM} bpm is the bottom`}</span>.
-        {:else}
-          Runs are played at the tempo set, and leave the ladder as it is.
-        {/if}
-      </p>
-      <div class="ladder-list">
-        <span class="field-label" id="drillsLaddersLabel">Your ladders</span>
-        <ul id="drillsLadders" aria-labelledby="drillsLaddersLabel">
-          {#each rows as { exercise, rung: at, current, today } (ladderKey(exercise))}
-            <li>
-              <button
-                type="button"
-                class="ladder-row"
-                aria-pressed={current}
-                disabled={running}
-                onclick={() => drills.set({ pattern: exercise.pattern, fret: exercise.fret, notes: exercise.notes })}
-              >
-                <span class="ladder-order"
-                  >{spaced(exercise.pattern.order)}{#if !onOneString(exercise.pattern.strings)}{' '}<ShapeMark strings={exercise.pattern.strings} /><span class="sr-only">{shapeName(exercise.pattern.strings) ?? 'custom shape'}</span>{/if}{#each waysBack(exercise.pattern) as { icon, name, title } (icon)}{' '}<span
-                      class="way-mark"
-                      {title}><Icon name={icon} /><span class="sr-only">{name}</span></span
-                    >{/each}{#if today}{' '}<span class="badge">Today</span>{/if}</span
-                >
-                <span class="ladder-fret">fret {exercise.fret}</span>
-                <span class="ladder-notes">{exercise.notes}</span>
-                <span class="ladder-bpm">{at.bpm} bpm</span>
-              </button>
-            </li>
-          {/each}
-        </ul>
-      </div>
-    </section>
-  </aside>
 </main>

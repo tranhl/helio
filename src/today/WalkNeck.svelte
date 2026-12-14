@@ -1,37 +1,43 @@
 <!--
-  The spider walk on the neck, as the player looks down at it (high e on top, as ScaleNeck
-  draws it): each note a square at its string and fret, numbered by when it's played in its
-  group of four (so on one string the squares read the finger order picked: 1 3 2 4 reads 1 3 2 4
-  across the frets), outlined when it's the one to play, and coloured by how it went once heard.
-  Only the notes in view stand out, the group being played and the next (see inView); the rest
-  are quieter until the run is over. The places of the group being played are shaded, each
-  note's string at its fret, which tells it from the next: on one string a bar from the index
-  finger's fret to the pinky's, across strings a square a note (on the diagonal, a staircase).
-  A place the walk plays twice piles its notes up, the one due there in front (see stackDepths):
-  the next one waits behind, up and to the right, and slides into place as it comes up; the one
-  played drops behind, down and to the left.
+  A timed exercise on the neck, the spider walk or a scale box, as the player looks down at it
+  (high e on top, as ScaleNeck draws it): each note a square at its string and fret, saying what
+  its neck note says (see neckNotes: the spider walk's numbered by when it's played in its group
+  of four, so on one string the squares read the finger order picked, 1 3 2 4 reads 1 3 2 4
+  across the frets; a scale's by its place in the scale), outlined when it's the one to play, and
+  coloured by how it went once heard. Only the notes in view stand out, the group being played
+  and the next (see inView); the rest are quieter until the run is over. The places of the group
+  being played are shaded, each note's string at its fret, which tells it from the next: on one
+  string a bar from the index finger's fret to the pinky's, across strings a square a note (on
+  the diagonal, a staircase). A place the run plays twice piles its notes up, the one due there
+  in front (see stackDepths): the next one waits behind, up and to the right, and slides into
+  place as it comes up; the one played drops behind, down and to the left.
 
-  Given `preview`, a note's place in the plan, the neck shows the walk as it stands when that note
+  Given `preview`, a note's place in the plan, the neck shows the run as it stands when that note
   is the one to play, whatever the runner holds, and grades nothing: a preview steps through it.
 -->
 <script lang="ts">
   import { gradeNote } from './timing.ts';
   import { INLAYS, STRING_LABELS, STRING_NAMES } from '../learn/scale/scale.ts';
-  import { groupOf, inView, orderInGroup, stackDepths } from './exercises.ts';
+  import { inView, stackDepths } from './exercises.ts';
+  import type { NeckNote } from './today.types.ts';
   import type { NoteRunner } from './runner.svelte.ts';
   import type { TimingPlan } from './timing.types.ts';
 
   interface Props {
     runner: NoteRunner;
     plan: TimingPlan;
-    /** The finger for each note (1 the index to 4 the pinky). */
-    fingers: number[];
+    /** Each note of the plan as the neck shows it: its group, its square's text and its title. */
+    neckNotes: NeckNote[];
+    /** What's on the neck, for a screen reader: "The spider walk". */
+    name: string;
+    /** What each square's number says, for a screen reader: "by when it's played in its group of four". */
+    numbered: string;
     /** The note a preview is on, shown as the one to play; null with no preview. */
     preview?: number | null;
     id: string;
   }
 
-  let { runner, plan, fingers, preview = null, id }: Props = $props();
+  let { runner, plan, neckNotes, name, numbered, preview = null, id }: Props = $props();
 
   const STRINGS = [5, 4, 3, 2, 1, 0];
   const PILE = 2; // notes shown behind the front one, either way; more sit under the last
@@ -43,7 +49,8 @@
   const notes = $derived(results.length ? results : plan.notes.map((note) => ({ note, heard: null })));
   /** The note to play, for the pile: −1 before a run and while it's counted in, Infinity once it's over. */
   const upto = $derived(now >= 0 ? now : results.length && !running ? Infinity : -1);
-  const depths = $derived(stackDepths(plan.notes, upto));
+  const groups = $derived(neckNotes.map((note) => note.group));
+  const depths = $derived(stackDepths(plan.notes, upto, groups));
   const lo = $derived(Math.min(...plan.notes.map((n) => n.fret)));
   const hi = $derived(Math.max(...plan.notes.map((n) => n.fret)));
   const frets = $derived(Array.from({ length: hi - lo + 3 }, (_, i) => lo - 1 + i));
@@ -56,8 +63,8 @@
   /** The places of the group being played (the first, before a run), by 'string:fret', shaded; none once it's over. */
   const hand = $derived.by(() => {
     if (upto === Infinity) return new Set<string>();
-    const group = groupOf(Math.max(0, upto));
-    return new Set(plan.notes.filter((_, i) => groupOf(i) === group).map((note) => `${note.string}:${note.fret}`));
+    const group = groups[Math.max(0, upto)];
+    return new Set(plan.notes.filter((_, i) => groups[i] === group).map((note) => `${note.string}:${note.fret}`));
   });
 
   /** How a note went: graded once heard, or once the clock is well past it (or the run over). */
@@ -73,7 +80,7 @@
     {id}
     data-downbeat={runner.downbeat ?? ''}
     role="img"
-    aria-label="The spider walk on the neck, frets {lo} to {hi}, each note numbered by when it's played in its group of four, the places of the group being played shaded"
+    aria-label="{name} on the neck, frets {lo} to {hi}, each note numbered {numbered}, the places of the group being played shaded"
     style:--frets={frets.length}
   >
     <span class="neck-corner" style:grid-row={1}></span>
@@ -87,11 +94,11 @@
             <span
               class="walk-dot {grade(i)}"
               class:now={i === now}
-              class:far={!inView(i, upto)}
+              class:far={!inView(i, upto, groups)}
               class:behind={depth !== 0}
               style:--depth={depth}
               style:z-index={i === now ? PILE + 2 : PILE + 1 - Math.abs(depth)}
-              title="{STRING_LABELS[string]} string, fret {fret}, finger {fingers[i]}, played {orderInGroup(i)} of 4">{orderInGroup(i)}</span
+              title="{STRING_LABELS[string]} string, fret {fret}, {neckNotes[i].title}">{neckNotes[i].label}</span
             >
           {/each}
         </span>

@@ -161,7 +161,8 @@ test('totals: every run’s time, and strums on the beat and clean bars over the
 test('the export holds the Rhythm and Drills runs beside the Chords history and the settings', () => {
   const runs = [sampleRun(), sampleRun({ complete: false })];
   const drills: DrillRecord[] = [
-    { started: STARTED, seconds: 11, pattern: '1324.0101r', fret: 7, notes: 'eighths', bpm: 96, ladder: false, today: true, offsets: [0.01, null, -0.04], wrong: [2], extras: 1 },
+    { kind: 'spider', started: STARTED, seconds: 11, pattern: '1324.0101r', fret: 7, notes: 'eighths', bpm: 96, ladder: false, today: true, offsets: [0.01, null, -0.04], wrong: [2], extras: 1 },
+    { kind: 'scale', started: STARTED, seconds: 9, box: 2, pattern: 'thirds', key: 'B♭', notes: 'sixteenths', bpm: 80, ladder: true, today: false, offsets: [0.02, -0.01], wrong: [], extras: 0 },
   ];
   const data = exportData(DEFAULTS, [], {}, runs, drills);
   expect(data).toMatchObject({ app: 'helio', settings: DEFAULTS, runs: [], cards: {}, rhythm: runs, drills });

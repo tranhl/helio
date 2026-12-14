@@ -1,10 +1,10 @@
-<!-- A card beside the stage that folds away to its head (the title and a count), and stays as it was left. -->
+<!-- A card beside the stage that folds away to its head (the title, and a count or what it plays), and stays as it was left. -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { settings, updateSettings } from '../../settings/settings.svelte.ts';
   import type { SidePanel } from '../../settings/settings.types.ts';
 
-  let { panel, head, children }: { panel: SidePanel; head: Snippet; children: Snippet } = $props();
+  let { panel, head, children, class: className = '' }: { panel: SidePanel; head: Snippet; children: Snippet; class?: string } = $props();
 
   const open = $derived(!settings.collapsed.includes(panel));
 
@@ -14,7 +14,7 @@
   }
 </script>
 
-<details class="card side-panel" data-panel={panel} bind:open={() => open, setOpen}>
+<details class="card side-panel {className}" data-panel={panel} bind:open={() => open, setOpen}>
   <summary class="card-head">
     {@render head()}
     <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>

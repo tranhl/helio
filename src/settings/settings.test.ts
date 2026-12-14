@@ -85,6 +85,7 @@ test('the theme is dark until light is picked, and anything else reads back dark
 test('the side panels folded away are read back, and checked', () => {
   expect(saved({}).collapsed).toEqual([]);
   expect(saved({ collapsed: ['barre', 'nope', 'barre'] }).collapsed).toEqual(['barre']);
+  expect(saved({ collapsed: ['scale', 'spider'] }).collapsed, "Drills' panels too").toEqual(['spider', 'scale']);
   expect(saved({ collapsed: 'chords' }).collapsed).toEqual([]);
 });
 

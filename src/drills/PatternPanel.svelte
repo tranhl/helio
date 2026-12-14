@@ -1,10 +1,10 @@
 <!--
-  The pattern editor, under Advanced in Drills' pattern card: the shapes to start from; a small
-  neck, a column for each finger and a row for each string of a group of four (its lowest at the
-  bottom, as on the stage's neck), each finger's dot numbered by when it's played; the order,
-  from a list or entered on the dots; and what changes on the way back up, Reverse and Mirror.
-  Where the two would play the same (on one string, say), Mirror is off. The stage shows each
-  change at once.
+  The pattern editor, under Advanced in Drills' Spider walk panel (see SpiderPanel): the shapes
+  to start from; a small neck, a column for each finger and a row for each string of a group of
+  four (its lowest at the bottom, as on the stage's neck), each finger's dot numbered by when
+  it's played; the order, from a list or entered on the dots; and what changes on the way back
+  up, Reverse and Mirror. Where the two would play the same (on one string, say), Mirror is off.
+  Each change puts the walk on the stage, which shows it at once.
 -->
 <script lang="ts">
   import { drills } from './drills.svelte.ts';
@@ -19,8 +19,8 @@
   const ROW_NAMES = ['Lowest string', 'Next string', 'Two up', 'Three up'];
   const NTH = ['first', 'second', 'third', 'fourth'];
 
-  const pattern = $derived(drills.picks.pattern);
-  const fret = $derived(drills.picks.fret);
+  const pattern = $derived(drills.picks.spider.pattern);
+  const fret = $derived(drills.picks.spider.fret);
   const disabled = $derived(drills.runner.running);
   const shape = $derived(SHAPES.findIndex(({ strings }) => strings.join('') === pattern.strings.join('')));
   /** The fingers tapped so far while an order is entered on the dots (after Custom…), or null. */
@@ -28,11 +28,11 @@
 
   /**
    * Whether mirroring a group would play what reversing its fingers does, as on one string. The
-   * pattern is then kept with Mirror off (see drills.set), and Mirror can't be turned on.
+   * pattern is then kept with Mirror off (see drills.pickSpider), and Mirror can't be turned on.
    */
   const twin = $derived(!plainest({ ...pattern, mirror: true }).mirror);
 
-  const change = (to: Partial<SpiderPattern>) => drills.set({ pattern: { ...pattern, ...to } });
+  const change = (to: Partial<SpiderPattern>) => drills.pickSpider({ pattern: { ...pattern, ...to } });
 
   /** When a finger is played, 1 to 4; while an order is entered, its place in it so far, if it has one. */
   const when = (finger: Finger) => (entry ? entry.indexOf(finger) + 1 || null : fingersOf(pattern.order).indexOf(finger) + 1);
@@ -63,6 +63,7 @@
     <span class="field-label" id="drillsShapeLabel">Shape</span>
     <Segmented
       id="drillsShape"
+      class="grid"
       aria-labelledby="drillsShapeLabel"
       options={SHAPES.map(({ name }, i) => ({ value: i, label: name }))}
       value={shape}
@@ -105,7 +106,7 @@
     {#if entry}<p class="hint" id="drillsShapeHint" aria-live="polite">Step {entry.length + 1} of 3: tap the finger you play {NTH[entry.length]}.</p>{/if}
   </div>
 
-  <div class="control">
+  <div class="ends drills-row">
     <span class="field-label" id="drillsOrderLabel">Order</span>
     <OrderMenu
       id="drillsOrder"
@@ -117,7 +118,10 @@
         entry = null;
         change({ order });
       }}
-      oncustom={() => (entry = [])}
+      oncustom={() => {
+        drills.pickSpider();
+        entry = [];
+      }}
       onremove={(order) => drills.forgetOrder(order)}
     />
   </div>

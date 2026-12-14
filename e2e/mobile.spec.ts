@@ -24,17 +24,16 @@ const VIEWS = [
 
 /**
  * Runs for Drills' History card, as wide as its rows get: a date for When, the longest walk's name
- * with each of its marks, its notes in sixteenths, and every remark.
+ * with each of its marks, or the longest scale's, its notes in sixteenths, and every remark.
  */
 const DRILL_RUNS = Array.from({ length: 8 }, (_, i) => ({
   started: Date.now() - (i + 3) * 86_400_000,
   seconds: 13,
-  pattern: '2413.0102rm',
-  fret: 7,
+  ...(i % 4 === 3 ? { kind: 'scale', box: 5, pattern: 'straight', key: 'F♯' } : { pattern: '2413.0102rm', fret: 7 }),
   notes: 'sixteenths',
   bpm: 100 + i,
   ladder: i % 2 === 0,
-  today: true,
+  today: i % 4 !== 3, // a scale is never Today's in Drills
   offsets: Array.from({ length: 52 }, (_, n) => (n % 9 === 0 ? null : (n % 7) / 100 - 0.03)),
   wrong: [3, 20],
   extras: 0,
@@ -69,6 +68,7 @@ async function fingertip(locator: Locator, what: string) {
 // Each dropdown but Drills' Order (see its own test below), by where it is.
 const DROPDOWNS = [
   { hash: '#drills', id: 'drillsNotes', what: 'notes to a click' },
+  { hash: '#drills', id: 'drillsKey', what: "the scale's key" },
   { hash: '#rhythm', id: 'rhythmProgression', what: 'the progression' },
   { hash: '#rhythm', id: 'rhythmPattern', what: 'the strumming' },
   { hash: '#rhythm', id: 'barChord1', what: "a bar's chord" },
@@ -121,7 +121,7 @@ for (const screen of SCREENS) {
       await expect(dialog).toBeHidden();
     });
 
-    test("Drills' pattern editor fits the width; its squares, buttons and list rows are a fingertip each", async ({ page }) => {
+    test("Drills' panels and pattern editor fit the width; their squares, buttons and list rows are a fingertip each", async ({ page }) => {
       await page.addInitScript(() => {
         if (!localStorage.getItem('helio:drills:v1'))
           localStorage.setItem('helio:drills:v1', JSON.stringify({ pattern: '2413.0101r', fret: 5, notes: 'quarters', ladder: true, bpm: 60, advanced: true, orders: ['2413'] }));
@@ -136,6 +136,12 @@ for (const screen of SCREENS) {
       await fingertip(page.locator('#drillsShape button'), 'a shape');
       await fingertip(page.locator('#drillsShapeNeck button'), "a square on the editor's neck");
       await fingertip(page.locator('#drillsOrder'), 'the order');
+      await fingertip(page.locator('#drillsFretDown, #drillsFretUp'), 'a fret lower or higher');
+      await fingertip(page.locator('#drillsBox button'), 'a box');
+      await fingertip(page.locator('#drillsBoxLesson a'), "the link to the box's lesson");
+      await fingertip(page.locator('#drillsScalePattern button'), "a scale's pattern");
+      await fingertip(page.locator('#drillsScalePreview'), "the scale's Preview");
+      await fingertip(page.locator('#drillsView details > summary'), "a panel's head, to fold it");
       await page.locator('#drillsOrder').tap();
       const list = page.locator('#drillsOrderList');
       await expect(list).toBeVisible();
@@ -153,6 +159,52 @@ for (const screen of SCREENS) {
       await expect(page.locator('#drillsNeck'), 'the neck, whole, for the preview').toBeInViewport({ ratio: 1 });
       await preview.tap();
       await expect(preview).toHaveText('Preview');
+    });
+
+    test("Drills' cards come one under the other, its panels between the run's settings and the ladder; the Legend stays at the stage's top right, and a panel folded stays folded", async ({ page }) => {
+      await page.goto('/#drills');
+      const cards = {
+        'the stage': '#drillsStage',
+        "the run's settings": '#drillsView [aria-label="Run settings"]',
+        'the Spider walk panel': '#drillsView details[data-panel="spider"]',
+        'the Scale panel': '#drillsView details[data-panel="scale"]',
+        'the tempo ladder': '#drillsView .drills-ladder',
+        'This run': '#drillsView .drills-score',
+        'History': '#drillsView .drills-history',
+      };
+      const names = Object.keys(cards);
+      const boxes = await page.evaluate((selectors) => selectors.map((selector) => document.querySelector(selector)!.getBoundingClientRect().toJSON() as DOMRect), Object.values(cards));
+      for (let i = 1; i < boxes.length; i++) {
+        expect(boxes[i].top, `${names[i]} under ${names[i - 1]}`).toBeGreaterThan(boxes[i - 1].bottom);
+        expect(Math.abs(boxes[i].left - boxes[0].left), `${names[i]} in the one column`).toBeLessThan(1);
+      }
+
+      // The rungs: stacked on a phone held upright, the one above on top; on their side where there's room, the one below at the left.
+      const rungs = await page.locator('#drillsRungs .rung').evaluateAll((all) => all.map((rung) => rung.getBoundingClientRect().toJSON() as DOMRect));
+      if (screen.width < 600) for (let i = 1; i < rungs.length; i++) expect(rungs[i].top, 'stacked, the one above on top').toBeGreaterThanOrEqual(rungs[i - 1].bottom - 1);
+      else expect(rungs[2].right, 'on their side, the one below at the left').toBeLessThanOrEqual(rungs[0].left + 1);
+
+      // The Legend at the top right of the stage's line. On a phone on its side the stage is laid
+      // out round the neck, the Legend over its right end, beside Start (see drills.css).
+      if (!(screen.width > screen.height && screen.height <= 500)) {
+        const legend = await page.evaluate(() => {
+          const [button, top] = [document.getElementById('drillsLegend')!.getBoundingClientRect(), document.querySelector('#drillsView .drills-top')!.getBoundingClientRect()];
+          return { right: top.right - button.right, top: button.top - top.top };
+        });
+        expect(Math.abs(legend.right), 'the Legend at the right').toBeLessThan(1);
+        expect(Math.abs(legend.top), 'the Legend at the top').toBeLessThan(1);
+      }
+
+      // Folded, a panel is its head alone, which still says what it plays; it stays so.
+      const spider = page.locator('#drillsView details[data-panel="spider"]');
+      await spider.locator('summary').tap();
+      await expect(spider).not.toHaveAttribute('open');
+      await expect(page.locator('#drillsMode')).toBeHidden();
+      await expect(page.locator('#drillsSpiderState')).toHaveText('On the stage');
+      await page.reload();
+      await expect(page.locator('#drillsWhere')).toHaveText(/^Spider walk /);
+      await expect(spider, 'still folded after a reload').not.toHaveAttribute('open');
+      await expect(page.locator('#drillsView details[data-panel="scale"]'), 'the other as it was').toHaveAttribute('open', '');
     });
 
     test('every other dropdown and the rows of its open list are a fingertip each way, and the list is on screen', async ({ page }) => {

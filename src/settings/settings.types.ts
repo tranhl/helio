@@ -10,8 +10,8 @@ export type Mode = 'challenge' | 'practice';
 /** The order in Challenge (Practice always uses spaced repetition). */
 export type Order = 'random' | 'sequential';
 
-/** The cards beside the stage that fold away: the open chords and the barre chords. */
-export type SidePanel = 'chords' | 'barre';
+/** The cards beside the stage that fold away: Chords' open chords and barre chords, and Drills' spider walk and scale. */
+export type SidePanel = 'chords' | 'barre' | 'spider' | 'scale';
 
 /** The page's colours: dark unless the player picks light (see common/theme.ts). */
 export type Theme = 'dark' | 'light';

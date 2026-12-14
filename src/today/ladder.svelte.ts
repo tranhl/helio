@@ -1,6 +1,6 @@
 /**
  * The tempo ladder each timed exercise climbs (see plan.ts), kept in this browser. Today and
- * Drills both play the spider walk, so they step the same rungs, through this one store.
+ * Drills both play the spider walk and the scale, so they step the same rungs, through this one store.
  */
 import { clampBpm, climb, judgeRun, ladderKey, rungOf, sanitizeLadder } from './plan.ts';
 import { readJson, storageKey, writeJson } from '../common/storage.ts';
