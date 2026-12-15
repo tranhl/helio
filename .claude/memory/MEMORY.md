@@ -21,3 +21,4 @@
 - [Reverse and Mirror](reverse-mirror-names.md) — Reverse plays each group backwards, Mirror flips the shape; swapped on 2026-12-14, saved patterns kept their names
 - [Drills tab strip](drills-tab-strip.md) — the Drills stage for the walk and scales: tab stepping under a white box fixed on a still line, a map, the whole run on the neck; what the user asked for, the motions they turned down, my calls
 - [Spider walk options](spider-walk-options.md) — end string both ways, Reverse and Mirror outside Advanced, the walk up the neck; whose calls, what saved data depends on, repeats and the wrong-note report left open
+- [Pages deploy flake](pages-deploy-flake.md) — a red run with green tests is usually GitHub losing the Pages artifact; the workflow retries the deploy, unproven till a run shows it

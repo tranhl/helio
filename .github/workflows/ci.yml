@@ -99,7 +99,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -110,8 +110,32 @@ jobs:
       - uses: actions/configure-pages@v6
       - name: Build site
         run: npm run build
+      # The site is named for this try of the run, so a run started again uploads one of its own:
+      # with one name for both, the second deploy finds two and stops.
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: _site
-      - id: deployment
+      # For a moment after an upload GitHub may not list it, and the deploy then finds no site
+      # (actions/deploy-pages#451: at least 9 of this repository's 82 runs to 2026-12-15). So it's
+      # tried up to three times, 10 s and then 30 s later; only the third's failure fails the job.
+      - id: deploy1
         uses: actions/deploy-pages@v5
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 10
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - if: steps.deploy2.outcome == 'failure'
+        run: sleep 30
+      - id: deploy3
+        if: steps.deploy2.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
