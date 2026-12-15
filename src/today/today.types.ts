@@ -1,6 +1,6 @@
 /** Today's types: the day's plan, its exercises, and the tempo ladder (see plan.ts and exercises.ts). */
 import type { Countdown } from '../common/countdown.types.ts';
-import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
+import type { BoxNumber, Key, Place } from '../learn/scale/scale.types.ts';
 import type { DayKey } from './log/log.types.ts';
 
 /** A finger: 1 the index to 4 the pinky. */
@@ -37,6 +37,54 @@ export interface SpiderPattern {
    * walk is in place, as every pattern was before: down and back on the frets it starts on.
    */
   upTheNeck: boolean;
+}
+
+/** Which way a time across the strings goes: down from the low E to the high e, or back up to the low E. */
+export type Way = 'down' | 'back';
+
+/**
+ * A note of a spider walk (see spiderRun): where it's played, the finger that plays it and when
+ * in its group of four, and where it falls in the run.
+ */
+export interface WalkNote extends Place {
+  /** Its place in the run, from 0: its planned note's and its result's. */
+  i: number;
+  finger: Finger;
+  /** When it's played in its group of four, 1 to 4: what its square on the neck says. */
+  order: number;
+  /** Its group's place in the run, from 0 (see SpiderRun.groups). */
+  group: number;
+  /** Its time across's place in the run, from 0 (see SpiderRun.passes). */
+  pass: number;
+}
+
+/** A group of four notes, the hand's notes from one place: its place in the run, from 0, and its notes in the order played. */
+export interface WalkGroup {
+  i: number;
+  notes: WalkNote[];
+}
+
+/**
+ * A time across the strings: its place in the run, from 0; its way; the index finger's fret, the
+ * hand on it to 3 above; and its groups, in the order played. In place every time across is on
+ * the same frets; up the neck, each is a fret higher than the one before.
+ */
+export interface WalkPass {
+  i: number;
+  way: Way;
+  fret: number;
+  groups: WalkGroup[];
+}
+
+/**
+ * A spider walk as its stage reads it (see spiderRun): each time across the strings, each group
+ * of four and each note, in the order played. A group and a note are in it once each, in its pass
+ * and in the run's lists alike.
+ */
+export interface SpiderRun {
+  passes: WalkPass[];
+  groups: WalkGroup[];
+  notes: WalkNote[];
 }
 
 /**

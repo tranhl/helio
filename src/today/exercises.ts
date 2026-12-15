@@ -6,7 +6,7 @@
  */
 import { boxIn, degreeOf, G_MAJOR, midiAt, notesOf } from '../learn/scale/scale.ts';
 import type { BoxNumber, Key, Place } from '../learn/scale/scale.types.ts';
-import type { Finger, FingerOrder, NeckNote, ScalePattern, SpiderPattern, SpiderShape, StringUp, TimedExercise } from './today.types.ts';
+import type { Finger, FingerOrder, NeckNote, ScalePattern, SpiderPattern, SpiderRun, SpiderShape, StringUp, TimedExercise, WalkGroup, WalkPass } from './today.types.ts';
 
 /** The finger orders Today's plan turns through, each on one string, the same both ways; and Drills offers as buttons, on Basic. */
 export const SIMPLE_ORDERS: FingerOrder[] = ['1234', '1324', '1423'];
@@ -101,11 +101,11 @@ const TOP_INDEX = 12 - 3;
 const samePlace = (a: Place | undefined, b: Place) => a?.string === b.string && a.fret === b.fret;
 
 /**
- * The spider walk, in groups of four notes: in each, the fingers in the pattern's order, each on
- * its fret (the index on the hand's, the pinky 3 up) and its string in the pattern's shape. Each
- * time across the strings goes down a string a group, from the low E till the group's highest
- * string is the high e, as the pattern has it on the way down; or back up to the low E, as the
- * pattern has it on the way back. Down, then back, and so on.
+ * The spider walk, each time across the strings, in groups of four notes: in each, the fingers in
+ * the pattern's order, each on its fret (the index on the hand's, the pinky 3 up) and its string
+ * in the pattern's shape. Each time across goes down a string a group, from the low E till the
+ * group's highest string is the high e, as the pattern has it on the way down; or back up to the
+ * low E, as the pattern has it on the way back. Down, then back, and so on.
  *
  * In place, the hand stays on `fret`. A shape that turns sooner than one string goes down and
  * back again, as many times as would bring its run nearest the walk on one string's length were
@@ -113,8 +113,8 @@ const samePlace = (a: Place | undefined, b: Place) => a?.string === b.string && 
  * walk turns on the group at each end: where the way back plays it otherwise (reversed or
  * mirrored), it's played as on the way down, then as on the way back (at the low E between times
  * down and back, the other way round). Where the way back plays it as the way down does, it's
- * played once. On one string, the same both ways: each string fingered in the pattern's order,
- * low E to high e and back, the high e once.
+ * played once, in the time across that gets there first. On one string, the same both ways: each
+ * string fingered in the pattern's order, low E to high e and back, the high e once.
  *
  * Up the neck, the hand starts on `fret` and is a fret higher each time across, till it has gone
  * across with the pinky on the 12th: once for each fret the index finger is on, the run ending
@@ -122,7 +122,7 @@ const samePlace = (a: Place | undefined, b: Place) => a?.string === b.string && 
  * notes a fret apart. From fret 5 in 1 2 3 4, reversed, each string goes 5 6 7 8, 9 8 7 6,
  * 7 8 9 10, 11 10 9 8, 9 10 11 12.
  */
-export function spiderWalk(fret: number, pattern: SpiderPattern = simplePattern('1234')): Place[] {
+export function spiderRun(fret: number, pattern: SpiderPattern = simplePattern('1234')): SpiderRun {
   const down = fingersOf(pattern.order).map((finger) => ({ finger, string: pattern.strings[finger - 1] }));
   // Back up, mirrored: each note keeps its string, and the fingers run backwards, which flips the shape. Reversed: each group is played backwards.
   const mirrored = pattern.mirror ? down.map((step, k) => ({ ...step, finger: down[3 - k].finger })) : down;
@@ -133,11 +133,30 @@ export function spiderWalk(fret: number, pattern: SpiderPattern = simplePattern(
   // length, nearest one string's; a tie rounds up, to the longer run. Up the neck, a fret higher each time, to the top.
   const laps = Math.round(ONE_STRING_TOP / top);
   const hands = pattern.upTheNeck ? Array.from({ length: TOP_INDEX - fret + 1 }, (_, k) => fret + k) : Array<number>(2 * laps).fill(fret);
-  const across = (steps: typeof down, from: number[], hand: number) => from.map((base) => steps.map(({ finger, string }) => ({ string: base + string, fret: hand + finger - 1 })));
-  const groups = hands.flatMap((hand, k) => (k % 2 ? across(up, bases.toReversed(), hand) : across(down, bases, hand)));
-  // A group played twice running, at an end where the way back plays it as the way down does, is played once. Up the neck the hand has moved: never.
-  return groups.filter((places, g) => !places.every((place, i) => samePlace(groups[g - 1]?.[i], place))).flat();
+  const run: SpiderRun = { passes: [], groups: [], notes: [] };
+  let before: Place[] = []; // the group before, played or not
+  hands.forEach((hand, p) => {
+    const [way, steps, from] = p % 2 ? (['back', up, bases.toReversed()] as const) : (['down', down, bases] as const);
+    const pass: WalkPass = { i: p, way, fret: hand, groups: [] };
+    for (const base of from) {
+      const places = steps.map(({ finger, string }) => ({ finger, string: base + string, fret: hand + finger - 1 }));
+      // A group played twice running, at an end where the way back plays it as the way down does, is played once. Up the neck the hand has moved: never.
+      const again = places.every((place, k) => samePlace(before[k], place));
+      before = places;
+      if (again) continue;
+      const [g, first] = [run.groups.length, run.notes.length];
+      const group: WalkGroup = { i: g, notes: places.map(({ string, fret, finger }, k) => ({ string, fret, finger, order: k + 1, i: first + k, group: g, pass: p })) };
+      pass.groups.push(group);
+      run.groups.push(group);
+      run.notes.push(...group.notes);
+    }
+    run.passes.push(pass);
+  });
+  return run;
 }
+
+/** The spider walk's places, in the order played (see spiderRun). */
+export const spiderWalk = (fret: number, pattern: SpiderPattern = simplePattern('1234')): Place[] => spiderRun(fret, pattern).notes.map(({ string, fret }) => ({ string, fret }));
 
 /**
  * Whether note `i` of a run is in view, with note `now` the one to play (−1 before a run,
@@ -212,27 +231,16 @@ export const scaleRun = (box: BoxNumber, pattern: ScalePattern, key: Key = G_MAJ
 export const placesOf = (exercise: TimedExercise): Place[] =>
   exercise.kind === 'spider' ? spiderWalk(exercise.fret, exercise.pattern) : scaleRun(exercise.box, exercise.pattern, exercise.key);
 
-/** The spider walk is played in groups of four notes. */
-const GROUP = 4;
-
 /**
  * Each note of a timed exercise as the walk's neck shows it (see NeckNote), in the order of
- * placesOf. The spider walk's are in groups of four, each numbered by when it's played in its
- * group (so on one string the squares read the finger order: 1 3 2 4 reads 1 3 2 4 across the
- * frets), its finger, counted from the group's lowest fret, in its title. A scale's are in the
- * groups it's played in (see scaleGroups), each numbered by its place in the key's scale, 1 the
- * root.
+ * placesOf. The spider walk's are in its groups of four (see spiderRun), each numbered by when
+ * it's played in its group (so on one string the squares read the finger order: 1 3 2 4 reads
+ * 1 3 2 4 across the frets), its finger in its title. A scale's are in the groups it's played in
+ * (see scaleGroups), each numbered by its place in the key's scale, 1 the root.
  */
 export function neckNotes(exercise: TimedExercise): NeckNote[] {
-  if (exercise.kind === 'spider') {
-    const places = spiderWalk(exercise.fret, exercise.pattern);
-    return places.map((place, i) => {
-      const order = (i % GROUP) + 1;
-      const group = Math.floor(i / GROUP);
-      const index = Math.min(...places.slice(group * GROUP, group * GROUP + GROUP).map((p) => p.fret)); // the index finger's fret: up the neck, a fret higher each time across
-      return { group, label: String(order), title: `finger ${place.fret - index + 1}, played ${order} of ${GROUP}` };
-    });
-  }
+  if (exercise.kind === 'spider')
+    return spiderRun(exercise.fret, exercise.pattern).notes.map(({ group, order, finger }) => ({ group, label: String(order), title: `finger ${finger}, played ${order} of 4` }));
   return scaleGroups(exercise.box, exercise.pattern, exercise.key).flatMap((group, g) =>
     group.map((place) => {
       const degree = degreeOf(midiAt(place), exercise.key);
