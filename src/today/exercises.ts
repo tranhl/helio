@@ -87,16 +87,20 @@ export function readPattern(code: unknown): SpiderPattern | null {
 /** Where the walk on one string turns: its top group is on the high e, five strings up. */
 const ONE_STRING_TOP = 5;
 
+const samePlace = (a: Place | undefined, b: Place) => a?.string === b.string && a.fret === b.fret;
+
 /**
  * The spider walk, in groups of four notes: in each, the fingers in the pattern's order, each on
  * its fret (the index on `fret`, the pinky on `fret + 3`) and its string in the pattern's shape.
  * The groups go down across the strings a string at a time, from the low E till the group's
  * highest string is the high e; then back up to the low E, as the pattern has it on the way back.
- * The top group is played once, at the turn. A shape that turns sooner than one string goes down
- * and back again, as many times as brings its run nearest the walk on one string's length (a tie
- * the longer): it bounces off the low E as off the high e, the low E's group played once, as on
- * the way back, then down again from the next string. On one string, the same both ways: each
- * string fingered in the pattern's order, low E to high e and back, the high e once.
+ * A shape that turns sooner than one string goes down and back again, as many times as would
+ * bring its run nearest the walk on one string's length were its end groups played once (a tie
+ * the longer), bouncing off the low E as off the high e. The walk turns on the group at each end:
+ * where the way back plays it otherwise (reversed or mirrored), it's played as on the way down,
+ * then as on the way back (at the low E between times down and back, the other way round). Where
+ * the way back plays it as the way down does, it's played once. On one string, the same both
+ * ways: each string fingered in the pattern's order, low E to high e and back, the high e once.
  */
 export function spiderWalk(fret: number, pattern: SpiderPattern = simplePattern('1234')): Place[] {
   const down = fingersOf(pattern.order).map((finger) => ({ finger, string: pattern.strings[finger - 1] }));
@@ -106,10 +110,12 @@ export function spiderWalk(fret: number, pattern: SpiderPattern = simplePattern(
   const top = ONE_STRING_TOP - Math.max(...pattern.strings); // the lowest string of the group at the turn
   // Down and back as many times as bring top × laps, and so the run's length, nearest one string's; a tie rounds up, to the longer run.
   const laps = Math.round(ONE_STRING_TOP / top);
-  const groups = (steps: typeof down, bases: number[]) => bases.flatMap((base) => steps.map(({ finger, string }) => ({ string: base + string, fret: fret + finger - 1 })));
-  const above = Array.from({ length: top }, (_, i) => i + 1); // the lowest string of each group after the low E's, to the top
-  const lap = [...groups(down, above), ...groups(up, above.map((base) => top - base))]; // down from the second group, then back to the low E
-  return [...groups(down, [0]), ...Array.from({ length: laps }, () => lap).flat()];
+  const group = (steps: typeof down, base: number) => steps.map(({ finger, string }) => ({ string: base + string, fret: fret + finger - 1 }));
+  const bases = Array.from({ length: top + 1 }, (_, i) => i); // the lowest string of each group down, from the low E's to the top's
+  const lap = [...bases.map((base) => group(down, base)), ...bases.toReversed().map((base) => group(up, base))];
+  const groups = Array.from({ length: laps }, () => lap).flat();
+  // A group played twice running, at an end where the way back plays it as the way down does, is played once.
+  return groups.filter((places, g) => !places.every((place, i) => samePlace(groups[g - 1]?.[i], place))).flat();
 }
 
 /**
@@ -160,8 +166,6 @@ const byString = (notes: Place[]): Place[][] =>
     else strings.push([note]);
     return strings;
   }, []);
-
-const samePlace = (a: Place | undefined, b: Place) => a?.string === b.string && a.fret === b.fret;
 
 /** A note played twice running is dropped, its group a note shorter: where the way up ends on the note the way down starts. */
 const withoutRepeats = (groups: Place[][]): Place[][] =>

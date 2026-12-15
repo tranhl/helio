@@ -45,8 +45,8 @@ const LAPS: Record<string, number> = { 'Two strings': 1, 'Skip a string': 2, Dia
  * that's new to count without it. Once, at 120 bpm on two strings, an E3 is heard an octave low:
  * the B3 ringing on cancels its 3rd and 6th harmonics, and beats with the A♯2 just picked at E2's
  * 3rd. The times down and back after the first miss more than it: on the diagonal in sixteenths at
- * 120 bpm, the fingers kept down, nine of its 52 notes, which leaves a run short of clean (see
- * isClean). Played well there, a run can step down.
+ * 120 bpm, the fingers kept down, reversed, nine of its 72 notes, which leaves a run short of clean
+ * (see isClean). Played well there, a run can step down.
  */
 const ACROSS_MISSES: Record<number, number> = { 2: 1, 4: 3 };
 

@@ -139,6 +139,15 @@ test('runs are cleaned up when read back', () => {
   });
 });
 
+test('a walk saved before its pattern played more notes is read back with the notes it was played with', () => {
+  // Reversed on one string, the walk was 44 notes till its high e was played both ways; it's 48 now.
+  const before = sampleRun({ pattern: '1234r', offsets: Array(44).fill(0) });
+  const run = sanitizeRun(JSON.parse(JSON.stringify(before)));
+  assert(run, 'it reads back');
+  expect(runGrades(run), 'a grade, and a tick, for each of its notes').toHaveLength(44);
+  expect(runSummary(run)).toEqual({ notes: 44, good: 44, clean: true });
+});
+
 test('a run saved before Drills played scales has no kind: it is read back as the spider walk it was', () => {
   const { kind: _kind, ...kept } = sampleRun({ pattern: '2413.0102rm', fret: 7 });
   expect(kept, 'as saved then').not.toHaveProperty('kind');

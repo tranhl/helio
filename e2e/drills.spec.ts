@@ -513,6 +513,7 @@ test('drills: reversed or mirrored, the way back up changes; a walk across strin
   await expect(page.locator('#drillsMirror')).toBeDisabled();
   await reverse.click();
   expect(await walk('reversed ')).not.toEqual(plain);
+  await expect(page.locator('#drillsMeter'), 'the high e played both ways at the turn').toHaveText('60 bpm eighths 48 notes');
 
   // Across strings, four walks.
   await page.locator('#drillsShape').getByRole('button', { name: 'Two strings' }).click();

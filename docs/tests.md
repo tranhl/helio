@@ -122,7 +122,7 @@ Strums with simulated fret buzz run alongside clean ones and pick scrapes. Buzzi
 
 Why two misses are allowed: on the two lowest strings, a note that starts just as one a step away stops ringing brings too little that's new to stand out.
 
-Why three are allowed across strings in sixteenths: a note picked just after a higher string brings little to the pick's band, 1.5 to 6 kHz, over that string still ringing there. Once, at 120 bpm on two strings, an E3 is heard an octave low, the B3 ringing on cancelling its 3rd and 6th harmonics. The times down and back after the first miss more than the first. On the diagonal in sixteenths at 120 bpm, with the fingers kept down, nine of its 52 notes are missed. That leaves a run short of clean, so such a run can step down when played well.
+Why three are allowed across strings in sixteenths: a note picked just after a higher string brings little to the pick's band, 1.5 to 6 kHz, over that string still ringing there. Once, at 120 bpm on two strings, an E3 is heard an octave low, the B3 ringing on cancelling its 3rd and 6th harmonics. The times down and back after the first miss more than the first. On the diagonal in sixteenths at 120 bpm, with the fingers kept down, reversed, nine of its 72 notes are missed. That leaves a run short of clean, so such a run can step down when played well.
 
 ### The echo canceller
 
@@ -240,9 +240,9 @@ The frame tests check that frames are counted on by the audio they share, whatev
 
 **The exercises.**
 
-- The spider walk has its three finger orders, bounces off the high e back on the same frets, and names the finger for each note. On one string, each of the 24 orders, from every fret, plain, reversed and mirrored, is the walk it always was.
-- Each shape is walked as written, down and back: its notes, its first and top groups, and the first group back. Reversed, mirrored and both are checked note by note against tabs, the reversed diagonal among them.
-- A shape that turns sooner than one string goes down and back again, bouncing off the low E, till its run is about as long: 44 notes on one string, 36 on a shape that spans two strings, 52 on three or four.
+- The spider walk has its three finger orders, bounces off the high e back on the same frets, and names the finger for each note. On one string, each of the 24 orders, from every fret, is once down and back: plain, the walk it always was, the high e once; reversed or mirrored, the high e again backwards, 48 notes.
+- Each shape is walked as written, down and back: its notes, its first and top groups, and the first group back. Reversed, mirrored and both are checked note by note against tabs, the reversed diagonal among them, its top group both ways at the turn.
+- A shape that turns sooner than one string goes down and back again, bouncing off the low E, as many times as its run, its end groups once, is about as long as on one string: 44 notes on one string, 36 on a shape that spans two strings, 52 on three or four. Where the way back plays the group otherwise, the group at each end string is played both ways, at the top and at the low E between times down and back: 48, 40, 64 and 72 notes. Where reversing and mirroring play the walk as it goes down, it's the plain walk.
 - On one string, reversed and mirrored are the same walk, and both together the plain one. Of every pattern, two share a ladder only if they make the same walk.
 - A pattern's code reads back as the pattern, and nothing else reads as one. Moving a finger keeps the lowest string at the bottom.
 - The notes in view are the group being played and the next, on every shape. The right note is in front where the walk comes back to one, at the turn across strings too.
@@ -268,6 +268,7 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - A walk is saved as what was played and measured: its pattern's code, fret, note value and tempo, on the ladder or off it, in Today or not, each note's offset, and the notes at the wrong pitch.
 - Saved and read back, a run gives each note the grade the stage gave it, and the same notes right and in time and clean verdict: a mixed run, two clean ones with a note late or not heard, one with a wrong note, and one with nothing heard.
 - Saved runs are read back safely: a pattern that doesn't read, a note value there isn't, or no notes, and it isn't a run. The newest 200 are kept, and the totals cover the last 10 runs.
+- A walk saved before its pattern played more notes, reversed on one string at 44, reads back with a grade for each of the notes it had.
 
 **The streak and the practice log.**
 
