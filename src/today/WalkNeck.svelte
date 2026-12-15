@@ -30,7 +30,7 @@
   import { gradeNote } from './timing.ts';
   import { INLAYS, STRING_LABELS, STRING_NAMES } from '../learn/scale/scale.ts';
   import { inView, stackDepths, tallyPlaces } from './exercises.ts';
-  import Icon from '../common/Icon.svelte';
+  import Icon from '../ui/Icon.svelte';
   import type { NeckNote, PlaceTally } from './today.types.ts';
   import type { NoteRunner } from './runner.svelte.ts';
   import type { TimingPlan } from './timing.types.ts';

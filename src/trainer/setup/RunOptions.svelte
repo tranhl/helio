@@ -11,7 +11,7 @@
     setTimeLimit,
   } from "./run-setup.ts";
   import { settings } from "../../settings/settings.svelte.ts";
-  import Segmented from "../../common/Segmented.svelte";
+  import Segmented from "../../ui/Segmented.svelte";
   import type { Mode, Order } from "../../settings/settings.types.ts";
 
   const MODES: { value: Mode; label: string }[] = [

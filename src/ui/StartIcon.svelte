@@ -4,7 +4,7 @@
   the tool's card drains with it.
 -->
 <script lang="ts">
-  import type { Countdown } from './countdown.types.ts';
+  import type { Countdown } from '../common/countdown.types.ts';
 
   interface Props {
     /** The count-in under way, or null. */

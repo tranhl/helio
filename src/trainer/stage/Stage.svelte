@@ -8,12 +8,12 @@
   import { runChordIds, settings } from '../../settings/settings.svelte.ts';
   import { trainer } from '../trainer.svelte.ts';
   import Carousel from './Carousel.svelte';
-  import StartIcon from '../../common/StartIcon.svelte';
+  import StartIcon from '../../ui/StartIcon.svelte';
   import LiveReadout from './LiveReadout.svelte';
   import ReadyPanel from './ReadyPanel.svelte';
   import ResultsPanel from './ResultsPanel.svelte';
-  import Icon from '../../common/Icon.svelte';
-  import IconText from '../../common/IconText.svelte';
+  import Icon from '../../ui/Icon.svelte';
+  import IconText from '../../ui/IconText.svelte';
   import { VERDICT_MARK, verdictLine } from './verdict.ts';
   import { showWhole } from '../../common/in-view.ts';
 

@@ -9,8 +9,8 @@
   import { LOW_E_NOTES } from './barre.ts';
   import { describeStrings } from '../../../common/audio/chroma.ts';
   import { basics } from './basics.svelte.ts';
-  import Check from '../../../common/Check.svelte';
-  import Icon from '../../../common/Icon.svelte';
+  import Check from '../../../ui/Check.svelte';
+  import Icon from '../../../ui/Icon.svelte';
   import LessonBar from '../LessonBar.svelte';
   import ShapeChart from './ShapeChart.svelte';
   import type { Heard } from './basics.types.ts';

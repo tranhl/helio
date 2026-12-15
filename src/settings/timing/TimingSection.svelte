@@ -6,7 +6,7 @@
   from the click, and Reset goes back to that.
 -->
 <script lang="ts">
-  import Icon from '../../common/Icon.svelte';
+  import Icon from '../../ui/Icon.svelte';
   import { offsetInUse } from '../../common/audio/latency.ts';
   import { OFFSET_MAX, OFFSET_MIN } from '../settings.ts';
   import { settings, updateSettings } from '../settings.svelte.ts';

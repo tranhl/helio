@@ -11,10 +11,10 @@
   import { drills } from './drills.svelte.ts';
   import { maxFret, MIN_DRILL_FRET } from './drills.ts';
   import { isSimple, ONE_STRING, plainest, SIMPLE_ORDERS } from '../today/exercises.ts';
-  import Icon from '../common/Icon.svelte';
+  import Icon from '../ui/Icon.svelte';
   import PatternPanel from './PatternPanel.svelte';
-  import Segmented from '../common/Segmented.svelte';
-  import SidePanel from '../trainer/setup/SidePanel.svelte';
+  import Segmented from '../ui/Segmented.svelte';
+  import SidePanel from '../ui/SidePanel.svelte';
   import type { FingerOrder, SpiderPattern } from '../today/today.types.ts';
 
   const spider = $derived(drills.picks.spider);

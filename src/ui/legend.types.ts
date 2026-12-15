@@ -3,7 +3,7 @@ import type { IconName } from './icons.types.ts';
 
 /** One line of a legend: a swatch drawn as the mark it stands for is, and what that mark means. */
 export interface LegendItem {
-  /** The swatch's classes beside `key-swatch`: the mark's own, so it's drawn as the mark is (see common/key.css). */
+  /** The swatch's classes beside `key-swatch`: the mark's own, so it's drawn as the mark is (see ui/key.css). */
   swatch: string;
   /** What the mark carries, drawn on the swatch too: a note's number. */
   digit?: string;

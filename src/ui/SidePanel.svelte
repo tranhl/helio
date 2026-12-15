@@ -1,8 +1,8 @@
 <!-- A card beside the stage that folds away to its head (the title, and a count or what it plays), and stays as it was left. -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { settings, updateSettings } from '../../settings/settings.svelte.ts';
-  import type { SidePanel } from '../../settings/settings.types.ts';
+  import { settings, updateSettings } from '../settings/settings.svelte.ts';
+  import type { SidePanel } from '../settings/settings.types.ts';
 
   let { panel, head, children, class: className = '' }: { panel: SidePanel; head: Snippet; children: Snippet; class?: string } = $props();
 

@@ -12,9 +12,9 @@
   import { RECENT, historyTotals, runGrades, runSummary } from './history.ts';
   import { drillHistory } from './history.svelte.ts';
   import { downloadEverything } from '../../app/export.svelte.ts';
-  import Check from '../../common/Check.svelte';
-  import Icon from '../../common/Icon.svelte';
-  import Legend from '../../common/Legend.svelte';
+  import Check from '../../ui/Check.svelte';
+  import Icon from '../../ui/Icon.svelte';
+  import Legend from '../../ui/Legend.svelte';
   import ShapeMark from '../ShapeMark.svelte';
   import TrendChart from '../../trainer/history/TrendChart.svelte';
   import type { NoteGrade } from '../../today/timing.types.ts';

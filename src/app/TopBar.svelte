@@ -5,8 +5,8 @@
   import { VIEWS, navigation } from './navigation.svelte.ts';
   import { mic } from '../common/audio/mic.svelte.ts';
   import { settings, updateSettings } from '../settings/settings.svelte.ts';
-  import Icon from '../common/Icon.svelte';
-  import Logo from '../common/Logo.svelte';
+  import Icon from '../ui/Icon.svelte';
+  import Logo from '../ui/Logo.svelte';
   import type { MenuView } from './navigation.types.ts';
 
   interface Props {

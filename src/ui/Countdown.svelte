@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { Countdown } from './countdown.types.ts';
+  import type { Countdown } from '../common/countdown.types.ts';
 
   interface Props {
     countdown: Countdown;

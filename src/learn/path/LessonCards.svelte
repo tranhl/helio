@@ -1,7 +1,7 @@
 <!-- A path's lessons, a card each, numbered from `first`: what each teaches, how far it's got, and the button to open it. -->
 <script lang="ts">
   import { progress } from '../learn.svelte.ts';
-  import Check from '../../common/Check.svelte';
+  import Check from '../../ui/Check.svelte';
   import type { LessonId } from '../learn.types.ts';
   import type { PathLesson } from './path.types.ts';
 

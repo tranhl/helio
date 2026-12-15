@@ -12,9 +12,9 @@
   import { HINTS, LIMIT, placesOf, RUN_LENGTH } from './find-it.ts';
   import { findIt as drill } from './find-it.svelte.ts';
   import { SHAPE_QUALITIES } from '../two-shapes/two-shapes.ts';
-  import Segmented from '../../../common/Segmented.svelte';
-  import Check from '../../../common/Check.svelte';
-  import IconText from '../../../common/IconText.svelte';
+  import Segmented from '../../../ui/Segmented.svelte';
+  import Check from '../../../ui/Check.svelte';
+  import IconText from '../../../ui/IconText.svelte';
   import Fretboard from '../two-strings/Fretboard.svelte';
   import LessonBar from '../LessonBar.svelte';
   import type { Mark } from '../two-strings/two-strings.types.ts';

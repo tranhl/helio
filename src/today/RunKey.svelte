@@ -5,9 +5,9 @@
 -->
 <script lang="ts">
   import { CLEAN_RULE, TIMING } from './run-key.ts';
-  import Legend from '../common/Legend.svelte';
+  import Legend from '../ui/Legend.svelte';
   import type { Snippet } from 'svelte';
-  import type { LegendGroup } from '../common/legend.types.ts';
+  import type { LegendGroup } from '../ui/legend.types.ts';
 
   interface Props {
     id: string;

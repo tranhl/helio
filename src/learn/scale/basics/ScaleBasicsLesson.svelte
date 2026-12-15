@@ -9,10 +9,10 @@
   import { settings } from '../../../settings/settings.svelte.ts';
   import { INLAYS, noteName, OPEN, scaleNames, SOLFEGE } from '../scale.ts';
   import { ONE_STRING, scaleBasics as lesson, START_FRETS } from './scale-basics.svelte.ts';
-  import Check from '../../../common/Check.svelte';
-  import Icon from '../../../common/Icon.svelte';
+  import Check from '../../../ui/Check.svelte';
+  import Icon from '../../../ui/Icon.svelte';
   import LessonBar from '../../lessons/LessonBar.svelte';
-  import Segmented from '../../../common/Segmented.svelte';
+  import Segmented from '../../../ui/Segmented.svelte';
 
   onMount(() => scrollTo(0, 0));
 

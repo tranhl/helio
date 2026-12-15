@@ -12,13 +12,13 @@
   import { progress } from '../learn.svelte.ts';
   import { SCALE_BASICS } from '../scale/basics/scale-basics.svelte.ts';
   import { SCALE_HAND } from '../scale/hand/scale-hand.svelte.ts';
-  import Check from '../../common/Check.svelte';
-  import Legend from '../../common/Legend.svelte';
+  import Check from '../../ui/Check.svelte';
+  import Legend from '../../ui/Legend.svelte';
   import LessonCards from './LessonCards.svelte';
   import PathTabs from './PathTabs.svelte';
   import ScaleNeck from '../scale/ScaleNeck.svelte';
   import type { BoxLessonId } from '../scale/box/box-drill.types.ts';
-  import type { LegendGroup } from '../../common/legend.types.ts';
+  import type { LegendGroup } from '../../ui/legend.types.ts';
   import type { LessonId } from '../learn.types.ts';
   import type { NeckDot } from '../scale/scale-neck.types.ts';
   import type { PathLesson } from './path.types.ts';

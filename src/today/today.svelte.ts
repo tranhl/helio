@@ -15,7 +15,7 @@ import { ladder } from './ladder.svelte.ts';
 import { placesOf } from './exercises.ts';
 import { COUNT_IN, planRun } from './timing.ts';
 import { countdownAt } from '../common/countdown.ts';
-import { confetti } from '../common/confetti.ts';
+import { confetti } from '../ui/confetti.ts';
 import { practice } from './log/log.svelte.ts';
 import { readJson, storageKey, writeJson } from '../common/storage.ts';
 import type { Activity } from './log/log.types.ts';

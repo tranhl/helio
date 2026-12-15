@@ -2,7 +2,7 @@
 <script lang="ts">
   import { navigation } from '../app/navigation.svelte.ts';
   import { tone } from './tone.svelte.ts';
-  import Icon from '../common/Icon.svelte';
+  import Icon from '../ui/Icon.svelte';
   import type { ToneAlertKey } from './tone.types.ts';
 
   const ALERTS: Record<ToneAlertKey, { text: string; action: string | null }> = {

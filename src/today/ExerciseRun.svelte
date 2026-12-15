@@ -9,7 +9,7 @@
   import NoteStrip from './NoteStrip.svelte';
   import RunKey from './RunKey.svelte';
   import RunSay from './RunSay.svelte';
-  import StartIcon from '../common/StartIcon.svelte';
+  import StartIcon from '../ui/StartIcon.svelte';
   import type { Block } from './today.types.ts';
   import type { TimingPlan } from './timing.types.ts';
 

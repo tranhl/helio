@@ -4,9 +4,9 @@
   import { CATEGORIES, CHORDS } from '../common/chords/chords.ts';
   import { EIGHTHS, MAX_BARS, SIXTEENTHS } from './rhythm.ts';
   import { rhythm } from './rhythm.svelte.ts';
-  import Dropdown from '../common/Dropdown.svelte';
-  import Segmented from '../common/Segmented.svelte';
-  import Icon from '../common/Icon.svelte';
+  import Dropdown from '../ui/Dropdown.svelte';
+  import Segmented from '../ui/Segmented.svelte';
+  import Icon from '../ui/Icon.svelte';
   import { counts, slotIcon, slotLabel } from './text.ts';
 
   // Each chord under its kind, as a select's optgroups.

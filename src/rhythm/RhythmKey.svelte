@@ -2,8 +2,8 @@
 <script lang="ts">
   import { CLOSE, TIGHT } from './rhythm.ts';
   import { ms } from './text.ts';
-  import Legend from '../common/Legend.svelte';
-  import type { LegendGroup } from '../common/legend.types.ts';
+  import Legend from '../ui/Legend.svelte';
+  import type { LegendGroup } from '../ui/legend.types.ts';
 
   let { id }: { id: string } = $props();
 

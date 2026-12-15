@@ -5,7 +5,7 @@
   import { describeStrings } from '../../common/audio/chroma.ts';
   import { setBarre } from './run-setup.ts';
   import { settings } from '../../settings/settings.svelte.ts';
-  import SidePanel from './SidePanel.svelte';
+  import SidePanel from '../../ui/SidePanel.svelte';
 
   const QUALITY_IDS = CATEGORIES.map((c) => c.id);
   const ROOTS = BARRE_QUALITIES.major.roots;

@@ -2,7 +2,7 @@
 import { describeStrings } from '../common/audio/chroma.ts';
 import { CHORD_MAP, PITCH_NAMES } from '../common/chords/chords.ts';
 import { BEATS_PER_BAR, gradeStrum } from './rhythm.ts';
-import type { IconName } from '../common/icons.types.ts';
+import type { IconName } from '../ui/icons.types.ts';
 import type { BarVerdict, Slot, Stroke } from './rhythm.types.ts';
 import type { SlotCount, StatText } from './text.types.ts';
 

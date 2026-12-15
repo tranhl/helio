@@ -6,7 +6,7 @@
   import { onMount } from 'svelte';
   import { boxIn, degreeOf, G_MAJOR, noteName, spanOf, STRING_LABELS } from '../scale.ts';
   import { CLIMB, climb, PARTS } from './climb.svelte.ts';
-  import Check from '../../../common/Check.svelte';
+  import Check from '../../../ui/Check.svelte';
   import LessonBar from '../../lessons/LessonBar.svelte';
   import ScaleNeck from '../ScaleNeck.svelte';
   import type { NeckBand, NeckDot } from '../scale-neck.types.ts';

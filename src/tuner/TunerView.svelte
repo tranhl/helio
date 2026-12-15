@@ -10,7 +10,7 @@
   import { STRING_LABELS, tuner } from './tuner.svelte.ts';
   import DevicePicker from '../settings/microphone/DevicePicker.svelte';
   import MicStatus from '../settings/microphone/MicStatus.svelte';
-  import Check from '../common/Check.svelte';
+  import Check from '../ui/Check.svelte';
   import type { Heard, Reading } from './tuner.types.ts';
 
   const noteLabel = (midi: number) => {

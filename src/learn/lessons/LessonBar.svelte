@@ -6,7 +6,7 @@
 <script lang="ts">
   import { audio } from '../../common/audio/audio.svelte.ts';
   import { mic } from '../../common/audio/mic.svelte.ts';
-  import Icon from '../../common/Icon.svelte';
+  import Icon from '../../ui/Icon.svelte';
   import type { HeardLine } from './lesson-bar.types.ts';
 
   interface Props {

@@ -5,7 +5,7 @@
 <script lang="ts">
   import { blockTitle } from './blocks.ts';
   import { MOVE_ON, today } from './today.svelte.ts';
-  import Countdown from '../common/Countdown.svelte';
+  import Countdown from '../ui/Countdown.svelte';
 
   let { id }: { id: string } = $props();
   const to = $derived(today.upcoming);

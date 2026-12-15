@@ -8,11 +8,11 @@
   import { boxIn, degreeOf, noteName, notesOf, spanOf } from '../scale.ts';
   import { formatClock } from '../../../common/format.ts';
   import { rootHint } from './any-key.ts';
-  import Check from '../../../common/Check.svelte';
-  import IconText from '../../../common/IconText.svelte';
+  import Check from '../../../ui/Check.svelte';
+  import IconText from '../../../ui/IconText.svelte';
   import LessonBar from '../../lessons/LessonBar.svelte';
   import ScaleNeck from '../ScaleNeck.svelte';
-  import Segmented from '../../../common/Segmented.svelte';
+  import Segmented from '../../../ui/Segmented.svelte';
   import type { AnyKeyOptions } from './any-key.types.ts';
   import type { NeckDot } from '../scale-neck.types.ts';
 

@@ -17,8 +17,8 @@
   import { settings, updateSettings } from './settings.svelte.ts';
   import { tone } from '../tone/tone.svelte.ts';
   import { screenWake } from '../common/wake.ts';
-  import Icon from '../common/Icon.svelte';
-  import Segmented from '../common/Segmented.svelte';
+  import Icon from '../ui/Icon.svelte';
+  import Segmented from '../ui/Segmented.svelte';
   import BuzzSection from './microphone/BuzzSection.svelte';
   import ChromaBars from './microphone/ChromaBars.svelte';
   import MicControls from './microphone/MicControls.svelte';

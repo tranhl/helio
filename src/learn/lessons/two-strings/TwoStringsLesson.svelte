@@ -7,9 +7,9 @@
   import { formatSeconds } from '../../../common/format.ts';
   import { RUN_LENGTH, SOLID_RUN, SOLID_SECONDS, STRINGS, TARGETS, TIME_PER_NOTE } from './two-strings.ts';
   import { twoStrings as drill } from './two-strings.svelte.ts';
-  import Segmented from '../../../common/Segmented.svelte';
-  import Check from '../../../common/Check.svelte';
-  import IconText from '../../../common/IconText.svelte';
+  import Segmented from '../../../ui/Segmented.svelte';
+  import Check from '../../../ui/Check.svelte';
+  import IconText from '../../../ui/IconText.svelte';
   import Fretboard from './Fretboard.svelte';
   import LessonBar from '../LessonBar.svelte';
   import type { NotesOption, StringsOption } from './two-strings.types.ts';

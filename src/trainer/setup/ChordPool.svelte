@@ -4,7 +4,7 @@
   import { PRESETS } from './presets.ts';
   import { setPool } from './run-setup.ts';
   import { settings } from '../../settings/settings.svelte.ts';
-  import SidePanel from './SidePanel.svelte';
+  import SidePanel from '../../ui/SidePanel.svelte';
   import type { Chord } from '../../common/chords/chords.types.ts';
 
   const GROUPS = CATEGORIES.map((category) => ({ ...category, chords: CHORDS.filter((c) => c.category === category.id) }));

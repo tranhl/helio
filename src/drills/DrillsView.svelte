@@ -24,9 +24,9 @@
   import { runGrades } from './history/history.ts';
   import { gradeNote } from '../today/timing.ts';
   import DrillHistory from './history/DrillHistory.svelte';
-  import Dropdown from '../common/Dropdown.svelte';
-  import Icon from '../common/Icon.svelte';
-  import Legend from '../common/Legend.svelte';
+  import Dropdown from '../ui/Dropdown.svelte';
+  import Icon from '../ui/Icon.svelte';
+  import Legend from '../ui/Legend.svelte';
   import PassName from './PassName.svelte';
   import RunKey from '../today/RunKey.svelte';
   import RunTab from './RunTab.svelte';
@@ -34,7 +34,7 @@
   import ScalePanel from './ScalePanel.svelte';
   import ShapeMark from './ShapeMark.svelte';
   import SpiderPanel from './SpiderPanel.svelte';
-  import StartIcon from '../common/StartIcon.svelte';
+  import StartIcon from '../ui/StartIcon.svelte';
   import TabStrip from './TabStrip.svelte';
   import WalkMap from './WalkMap.svelte';
   import WalkNeck from '../today/WalkNeck.svelte';

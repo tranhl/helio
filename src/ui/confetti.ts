@@ -4,7 +4,7 @@
  * canvas laid over everything, on the app's frame loop (see eachFrame), and the pointer goes
  * through it. With reduced motion asked for, there's none.
  */
-import { eachFrame } from './audio/sync.ts';
+import { eachFrame } from '../common/audio/sync.ts';
 import type { Piece } from './confetti.types.ts';
 
 const COLORS = ['--accent', '--good', '--info', '--bad', '--text']; // the app's own

@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-Don't join parts of a line with an interpunct (`·`) in the UI. Parts are told apart by space, weight and alignment, with three shared classes in `src/common/base.css`:
+Don't join parts of a line with an interpunct (`·`) in the UI. Parts are told apart by space, weight and alignment, with three shared classes in `src/ui/base.css`:
 
 - `.ends`: a label or heading at the line's start, and what goes with it at the far end.
 - `.facts`: a strip of facts, each kept whole, with a set gap. A figure in a fact is a `<b>`; its unit stays quiet.

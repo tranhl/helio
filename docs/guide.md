@@ -548,7 +548,7 @@ On a screen under 369 px wide, the name beside the logo makes way for the three 
 
 ### How the theme is built
 
-- `src/common/base.css` holds both palettes under the same names: `:root` for dark, `:root[data-theme='light']` for light. The page is light while `<html>` has `data-theme="light"`, and dark otherwise.
+- `src/ui/base.css` holds both palettes under the same names: `:root` for dark, `:root[data-theme='light']` for light. The page is light while `<html>` has `data-theme="light"`, and dark otherwise.
 - `src/common/theme.ts` sets the attribute, and gives the browser's own bar (`theme-color`) the page's background. The app calls it whenever the setting changes.
 - A short script inline in `index.html` does the same for a saved light theme before the app loads, so the page never shows dark first. `src/common/theme.test.ts` fails if its colours or its storage key drift from `base.css` and the settings.
 
@@ -563,7 +563,7 @@ Pick a colour by its role, so both themes keep their contrast:
 
 A lesson that names the accent takes the word from `ACCENT_NAMES` in `src/common/theme.ts`: yellow in dark, gold in light.
 
-`src/common/contrast.test.ts` holds the pairs to their contrast in both themes.
+`src/ui/contrast.test.ts` holds the pairs to their contrast in both themes.
 
 ## Settings
 

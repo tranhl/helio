@@ -9,9 +9,9 @@
   import { mic } from '../common/audio/mic.svelte.ts';
   import { settings } from '../settings/settings.svelte.ts';
   import { tone } from '../tone/tone.svelte.ts';
-  import Check from '../common/Check.svelte';
-  import Icon from '../common/Icon.svelte';
-  import Logo from '../common/Logo.svelte';
+  import Check from '../ui/Check.svelte';
+  import Icon from '../ui/Icon.svelte';
+  import Logo from '../ui/Logo.svelte';
   import MicControls from '../settings/microphone/MicControls.svelte';
   import type { IntroStep } from './intro.types.ts';
 

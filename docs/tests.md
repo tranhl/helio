@@ -186,7 +186,7 @@ The frame tests check that frames are counted on by the audio they share, whatev
 
 ### The legend
 
-`src/common/legend.test.ts` places a legend's popover on a 375 px phone screen:
+`src/ui/legend.test.ts` places a legend's popover on a 375 px phone screen:
 
 - It opens under its button, right edges lined up.
 - With no room left of its button, it slides right. At the screen's edge, it slides left. Either way it stays 8 px clear of the edge.
@@ -206,18 +206,18 @@ The frame tests check that frames are counted on by the audio they share, whatev
 
 ### The theme
 
-`src/common/theme.test.ts` reads `index.html` and `src/common/base.css` from disk:
+`src/common/theme.test.ts` reads `index.html` and `src/ui/base.css` from disk:
 
 - The page is served with the browser's bar (`theme-color`) the dark background, `--bg`.
 - With a light theme saved, the script inline in `index.html` makes the page light, and the bar the light `--bg`. So it fails if the script's colour, or the storage key it reads, drifts from `base.css` and the settings.
 - Nothing saved, the dark theme, or settings that can't be read leave the page dark.
 - The app's own switch sets the palette and the bar, however often it runs.
 
-`src/common/contrast.test.ts` reads both palettes from `base.css`. In either theme, it fails when a pair of text and its ground drops under 4.5:1, or a mark or line and its ground under 3:1.
+`src/ui/contrast.test.ts` reads both palettes from `base.css`. In either theme, it fails when a pair of text and its ground drops under 4.5:1, or a mark or line and its ground under 3:1.
 
 ### Icons in a line of text
 
-`src/common/icons.test.ts` reads a line that names an icon in braces, as the status lines do (*Try again from {gear} Settings.*):
+`src/ui/icons.test.ts` reads a line that names an icon in braces, as the status lines do (*Try again from {gear} Settings.*):
 
 - The icon is drawn where it is named, held to the word after it so a line never breaks between them.
 - A line with no icons is its words. A name in braces that is no icon stays as written.

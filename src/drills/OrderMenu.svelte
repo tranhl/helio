@@ -5,8 +5,8 @@
 -->
 <script lang="ts">
   import { COMMON_ORDERS } from '../today/exercises.ts';
-  import Dropdown from '../common/Dropdown.svelte';
-  import type { DropdownOption } from '../common/dropdown.types.ts';
+  import Dropdown from '../ui/Dropdown.svelte';
+  import type { DropdownOption } from '../ui/dropdown.types.ts';
   import type { FingerOrder } from '../today/today.types.ts';
 
   interface Props {

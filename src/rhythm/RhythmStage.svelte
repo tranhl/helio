@@ -10,10 +10,10 @@
   import { SIXTEENTHS } from './rhythm.ts';
   import { rhythm } from './rhythm.svelte.ts';
   import { settings } from '../settings/settings.svelte.ts';
-  import Check from '../common/Check.svelte';
-  import Icon from '../common/Icon.svelte';
-  import IconText from '../common/IconText.svelte';
-  import StartIcon from '../common/StartIcon.svelte';
+  import Check from '../ui/Check.svelte';
+  import Icon from '../ui/Icon.svelte';
+  import IconText from '../ui/IconText.svelte';
+  import StartIcon from '../ui/StartIcon.svelte';
   import RhythmKey from './RhythmKey.svelte';
   import RhythmResults from './RhythmResults.svelte';
   import { barText, counts, slotIcon, slotLabel } from './text.ts';

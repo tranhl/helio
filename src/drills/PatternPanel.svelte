@@ -11,7 +11,7 @@
   import { FINGERS, fingersOf, SHAPES, withFingerOn } from '../today/exercises.ts';
   import { FINGERS as FINGER_NAMES } from '../learn/scale/scale.ts';
   import OrderMenu from './OrderMenu.svelte';
-  import Segmented from '../common/Segmented.svelte';
+  import Segmented from '../ui/Segmented.svelte';
   import type { Finger, FingerOrder, SpiderPattern, StringUp } from '../today/today.types.ts';
 
   const ROWS: StringUp[] = [3, 2, 1, 0];

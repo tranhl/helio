@@ -4,8 +4,8 @@
   import { REPEAT_OPTIONS, clampBpm } from '../settings/settings.ts';
   import { rhythm } from './rhythm.svelte.ts';
   import { settings } from '../settings/settings.svelte.ts';
-  import Dropdown from '../common/Dropdown.svelte';
-  import Segmented from '../common/Segmented.svelte';
+  import Dropdown from '../ui/Dropdown.svelte';
+  import Segmented from '../ui/Segmented.svelte';
 
   // A dropdown's rows: the presets, then Custom.
   const options = (presets: { id: string; label: string }[]) => [...presets, { id: CUSTOM, label: 'Custom' }].map(({ id, label }) => ({ value: id, label }));

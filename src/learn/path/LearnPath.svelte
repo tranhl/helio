@@ -9,8 +9,8 @@
   import { twoShapes, TWO_SHAPES } from '../lessons/two-shapes/two-shapes.svelte.ts';
   import { twoStrings, TWO_STRINGS } from '../lessons/two-strings/two-strings.svelte.ts';
   import { TARGETS } from '../lessons/two-strings/two-strings.ts';
-  import Check from '../../common/Check.svelte';
-  import Icon from '../../common/Icon.svelte';
+  import Check from '../../ui/Check.svelte';
+  import Icon from '../../ui/Icon.svelte';
   import LessonCards from './LessonCards.svelte';
   import PathTabs from './PathTabs.svelte';
   import type { LessonId } from '../learn.types.ts';

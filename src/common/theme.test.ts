@@ -4,14 +4,14 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, expect, test } from 'vitest';
-import { themes } from './contrast.ts';
+import { themes } from '../ui/contrast.ts';
 import { storageKey } from './storage.ts';
 import { applyTheme } from './theme.ts';
 
 // Read from disk: Vitest hands a test an imported stylesheet as empty, ?raw or not.
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, '../../index.html'), 'utf8');
-const css = readFileSync(join(here, 'base.css'), 'utf8');
+const css = readFileSync(join(here, '../ui/base.css'), 'utf8');
 
 const palettes = themes(css);
 const DARK = palettes.dark.bg;

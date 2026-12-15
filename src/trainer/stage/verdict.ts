@@ -3,7 +3,7 @@ import { describeNotes, describeStrings } from '../../common/audio/chroma.ts';
 import { chordLabel, chordOf } from '../../common/chords/chords.ts';
 import { formatSeconds } from '../../common/format.ts';
 import { CONFIDENT_MATCH, heardChord } from '../live.svelte.ts';
-import type { IconName } from '../../common/icons.types.ts';
+import type { IconName } from '../../ui/icons.types.ts';
 import type { Result, Verdict } from '../attempt.types.ts';
 import type { VerdictLine } from './verdict.types.ts';
 

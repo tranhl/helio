@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-In the UI, avoid unicode symbols wherever possible. A check, a cross, an arrow, a bullet, a dot used as a separator, an emoji or any other glyph standing in for a mark is drawn as an SVG icon (`src/common/Icon.svelte` with `icons.ts`, or the heavy check `src/common/Check.svelte`), or said in words.
+In the UI, avoid unicode symbols wherever possible. A check, a cross, an arrow, a bullet, a dot used as a separator, an emoji or any other glyph standing in for a mark is drawn as an SVG icon (`src/ui/Icon.svelte` with `icons.ts`, or the heavy check `src/ui/Check.svelte`), or said in words.
 
 **Why:** on 2026-12-05 the user asked for no unicode check mark, after seeing one in the intro. On 2026-12-11 they widened it: "no unicode in general if possible". Glyphs come out of the font at the font's weight and size, and look unlike the app's own drawn marks. The same week they had the interpunct taken out as a formatting device.
 
