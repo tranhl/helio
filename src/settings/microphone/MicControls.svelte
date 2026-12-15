@@ -9,15 +9,15 @@
   import DevicePicker from './DevicePicker.svelte';
   import StrumDot from './StrumDot.svelte';
   import Button from '../../ui/Button.svelte';
+  import Row from '../../ui/Row.svelte';
 
   let { prefix }: { prefix: string } = $props();
 </script>
 
 <div class="mic-controls">
-  <div class="row">
-    <span class="row-label" id="{prefix}DeviceLabel">Input</span>
+  <Row label="Input" labelId="{prefix}DeviceLabel">
     <DevicePicker id="{prefix}Device" labelledby="{prefix}DeviceLabel" />
-  </div>
+  </Row>
 
   <div class="meter-wrap">
     <div class="meter" title="Input level (guitar range)">
@@ -27,11 +27,10 @@
     <StrumDot />
   </div>
 
-  <div class="row">
-    <span class="row-label" id="{prefix}GateLabel">Noise gate</span>
+  <Row label="Noise gate" labelId="{prefix}GateLabel">
     <input type="range" id="{prefix}Gate" aria-labelledby="{prefix}GateLabel" min="-80" max="-20" step="1" value={settings.gateDb} oninput={(e) => mic.setGate(Number(e.currentTarget.value))} />
     <output id="{prefix}GateValue" for="{prefix}Gate">{settings.gateDb} dB</output>
-  </div>
+  </Row>
   <Button small id="{prefix}Calibrate" disabled={mic.calibrating} onclick={() => mic.calibrate()}
     >{mic.calibrating ? 'Stay quiet…' : 'Calibrate'}</Button
   >

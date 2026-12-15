@@ -7,6 +7,7 @@
   import Dropdown from '../ui/Dropdown.svelte';
   import Segmented from '../ui/Segmented.svelte';
   import Stepper from '../ui/Stepper.svelte';
+  import Field from '../ui/Field.svelte';
 
   // A dropdown's rows: the presets, then Custom.
   const options = (presets: { id: string; label: string }[]) => [...presets, { id: CUSTOM, label: 'Custom' }].map(({ id, label }) => ({ value: id, label }));
@@ -14,8 +15,7 @@
 </script>
 
 <section class="controls card" aria-label="Rhythm settings">
-  <div class="control">
-    <span class="field-label" id="rhythmProgressionLabel">Progression</span>
+  <Field label="Progression" labelId="rhythmProgressionLabel">
     <Dropdown
       id="rhythmProgression"
       labelledby="rhythmProgressionLabel"
@@ -24,9 +24,8 @@
       disabled={rhythm.running}
       onpick={(id) => rhythm.set('progression', id)}
     />
-  </div>
-  <div class="control">
-    <span class="field-label" id="rhythmPatternLabel">Strumming</span>
+  </Field>
+  <Field label="Strumming" labelId="rhythmPatternLabel">
     <Dropdown
       id="rhythmPattern"
       labelledby="rhythmPatternLabel"
@@ -35,18 +34,16 @@
       disabled={rhythm.running}
       onpick={(id) => rhythm.set('pattern', id)}
     />
-  </div>
-  <div class="control">
-    <span class="field-label" id="bpmLabel">Tempo</span>
+  </Field>
+  <Field label="Tempo" labelId="bpmLabel">
     <Stepper
       less={{ id: 'bpmDown', label: 'Slower', disabled: rhythm.running || settings.bpm <= BPM_MIN, onclick: () => rhythm.set('bpm', clampBpm(settings.bpm - BPM_STEP, rhythm.maxBpm)) }}
       more={{ id: 'bpmUp', label: 'Faster', title: settings.bpm >= rhythm.maxBpm ? `${rhythm.maxBpm} bpm is as fast as this pattern can be heard` : undefined, disabled: rhythm.running || settings.bpm >= rhythm.maxBpm, onclick: () => rhythm.set('bpm', clampBpm(settings.bpm + BPM_STEP, rhythm.maxBpm)) }}
     >
       <output class="time-value" id="bpmValue" aria-labelledby="bpmLabel">{settings.bpm} bpm</output>
     </Stepper>
-  </div>
-  <div class="control">
-    <span class="field-label" id="repeatsLabel">Times through</span>
+  </Field>
+  <Field label="Times through" labelId="repeatsLabel">
     <Segmented
       id="repeatsSeg"
       aria-labelledby="repeatsLabel"
@@ -55,5 +52,5 @@
       disabled={rhythm.running}
       onpick={(n) => rhythm.set('repeats', n)}
     />
-  </div>
+  </Field>
 </section>

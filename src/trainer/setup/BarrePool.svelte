@@ -7,6 +7,7 @@
   import { settings } from '../../settings/settings.svelte.ts';
   import SidePanel from '../../ui/SidePanel.svelte';
   import Stepper from '../../ui/Stepper.svelte';
+  import Row from '../../ui/Row.svelte';
 
   const QUALITY_IDS = CATEGORIES.map((c) => c.id);
   const ROOTS = BARRE_QUALITIES.major.roots;
@@ -67,8 +68,7 @@
     </div>
   </div>
   <div class="fret-range">
-    <div class="row">
-      <span class="row-label" id="barreFromLabel">From fret</span>
+    <Row label="From fret" labelId="barreFromLabel">
       <Stepper
         role="group"
         aria-labelledby="barreFromLabel"
@@ -77,9 +77,8 @@
       >
         <output id="barreFrom" aria-labelledby="barreFromLabel">{barre.from}</output>
       </Stepper>
-    </div>
-    <div class="row">
-      <span class="row-label" id="barreToLabel">To fret</span>
+    </Row>
+    <Row label="To fret" labelId="barreToLabel">
       <Stepper
         role="group"
         aria-labelledby="barreToLabel"
@@ -88,7 +87,7 @@
       >
         <output id="barreTo" aria-labelledby="barreToLabel">{barre.to}</output>
       </Stepper>
-    </div>
+    </Row>
   </div>
   {#if barre.shapes.length}
     <p class="hint facts" id="barreHint">{#each span as fact, i (i)}{i ? ' ' : ''}<span>{fact}</span>{/each}</p>

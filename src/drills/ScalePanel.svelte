@@ -19,6 +19,7 @@
   import Dropdown from '../ui/Dropdown.svelte';
   import Segmented from '../ui/Segmented.svelte';
   import SidePanel from '../ui/SidePanel.svelte';
+  import Field from '../ui/Field.svelte';
   import type { BoxLessonId } from '../learn/scale/box/box-drill.types.ts';
 
   const scale = $derived(drills.picks.scale);
@@ -49,8 +50,7 @@
     <span class={onStage ? 'badge' : 'hint'} id="drillsScaleState">{onStage ? 'On the stage' : `Box ${scale.box} ${SCALE_PATTERN_NAMES[scale.pattern]}`}</span>
   {/snippet}
   <div class="drills-pair">
-    <div class="control">
-      <span class="field-label" id="drillsKeyLabel">Key</span>
+    <Field label="Key" labelId="drillsKeyLabel">
       <Dropdown
         id="drillsKey"
         labelledby="drillsKeyLabel"
@@ -60,9 +60,8 @@
         repick
         onpick={(name) => drills.pickScale({ key: DRILL_KEYS.find((key) => key.name === name) ?? scale.key })}
       />
-    </div>
-    <div class="control">
-      <span class="field-label" id="drillsScalePatternLabel">Pattern</span>
+    </Field>
+    <Field label="Pattern" labelId="drillsScalePatternLabel">
       <Dropdown
         id="drillsScalePattern"
         labelledby="drillsScalePatternLabel"
@@ -72,10 +71,10 @@
         repick
         onpick={(pattern) => drills.pickScale({ pattern })}
       />
-    </div>
+    </Field>
   </div>
-  <div class="control">
-    <span class="field-label ends" id="drillsBoxLabel"><span>Box</span> <span class="note" id="drillsBoxNote">frets, lowest first</span></span>
+  <Field label="Box" labelId="drillsBoxLabel">
+    {#snippet note()}<span class="note" id="drillsBoxNote">frets, lowest first</span>{/snippet}
     <Segmented
       id="drillsBox"
       aria-labelledby="drillsBoxLabel"
@@ -90,5 +89,5 @@
           >Taught in lesson {lesson.no}</span
         > <a href="#learn/{lesson.id}">Go to lesson</a>{/if}
     </p>
-  </div>
+  </Field>
 </SidePanel>

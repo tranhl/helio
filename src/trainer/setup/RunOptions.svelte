@@ -13,6 +13,7 @@
   import { settings } from "../../settings/settings.svelte.ts";
   import Segmented from "../../ui/Segmented.svelte";
   import Stepper from '../../ui/Stepper.svelte';
+  import Field from '../../ui/Field.svelte';
   import type { Mode, Order } from "../../settings/settings.types.ts";
 
   const MODES: { value: Mode; label: string }[] = [
@@ -32,8 +33,7 @@
 </script>
 
 <section class="controls card run-options" aria-label="Run settings">
-  <div class="control" id="modeControl">
-    <span class="field-label" id="modeLabel">Mode</span>
+  <Field label="Mode" labelId="modeLabel" id="modeControl">
     <Segmented
       class="mode-seg"
       id="modeSeg"
@@ -42,9 +42,8 @@
       value={settings.mode}
       onpick={setMode}
     />
-  </div>
-  <div class="control" id="timeField" hidden={settings.mode === "practice"}>
-    <span class="field-label" id="timeLabel">Time per chord</span>
+  </Field>
+  <Field label="Time per chord" labelId="timeLabel" id="timeField" hidden={settings.mode === "practice"}>
     <Stepper
       less={{ id: 'timeDown', label: 'Less time', onclick: () => setTimeLimit(settings.timeLimit - TIME_STEP) }}
       more={{ id: 'timeUp', label: 'More time', onclick: () => setTimeLimit(settings.timeLimit + TIME_STEP) }}
@@ -53,9 +52,8 @@
         {formatSeconds(settings.timeLimit)}
       </output>
     </Stepper>
-  </div>
-  <div class="control" id="orderField" hidden={settings.mode === "practice"}>
-    <span class="field-label" id="orderLabel">Order</span>
+  </Field>
+  <Field label="Order" labelId="orderLabel" id="orderField" hidden={settings.mode === "practice"}>
     <Segmented
       id="orderSeg"
       aria-labelledby="orderLabel"
@@ -63,9 +61,8 @@
       value={settings.order}
       onpick={setOrder}
     />
-  </div>
-  <div class="control">
-    <span class="field-label" id="runLabel">Chords per run</span>
+  </Field>
+  <Field label="Chords per run" labelId="runLabel">
     <Segmented
       id="runSeg"
       aria-labelledby="runLabel"
@@ -73,9 +70,8 @@
       value={settings.runLength}
       onpick={setRunLength}
     />
-  </div>
-  <div class="control">
-    <span class="field-label" id="showLabel">Show</span>
+  </Field>
+  <Field label="Show" labelId="showLabel">
     <div class="toggles" role="group" aria-labelledby="showLabel">
       <label class="toggle" title="Chord chart (H)">
         <input
@@ -94,5 +90,5 @@
         /><span>Next</span>
       </label>
     </div>
-  </div>
+  </Field>
 </section>

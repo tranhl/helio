@@ -18,6 +18,7 @@
   import Fretboard from '../two-strings/Fretboard.svelte';
   import LessonBar from '../LessonBar.svelte';
   import Button from '../../../ui/Button.svelte';
+  import Field from '../../../ui/Field.svelte';
   import type { Mark } from '../two-strings/two-strings.types.ts';
   import type { RootsOption } from './find-it.types.ts';
 
@@ -103,8 +104,7 @@
 </section>
 
 <section class="controls card drill-options" aria-label="Run options">
-  <div class="control">
-    <span class="field-label" id="findQualitiesLabel">Chords</span>
+  <Field label="Chords" labelId="findQualitiesLabel">
     <div class="chips" id="findQualities" role="group" aria-labelledby="findQualitiesLabel">
       {#each SHAPE_QUALITIES as quality (quality)}
         <button
@@ -117,9 +117,8 @@
         >
       {/each}
     </div>
-  </div>
-  <div class="control">
-    <span class="field-label" id="findRootsLabel">Roots</span>
+  </Field>
+  <Field label="Roots" labelId="findRootsLabel">
     <Segmented
       id="findRoots"
       aria-labelledby="findRootsLabel"
@@ -128,7 +127,7 @@
       disabled={drill.running}
       onpick={(v) => drill.setRoots(v)}
     />
-  </div>
+  </Field>
   <span class="spacer"></span>
   <Button variant="primary" class={['start', { running: drill.running }]} id="findStart" onclick={() => drill.toggle()}>
     <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>

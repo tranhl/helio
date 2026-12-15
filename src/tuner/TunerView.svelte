@@ -12,6 +12,7 @@
   import MicStatus from '../settings/microphone/MicStatus.svelte';
   import Check from '../ui/Check.svelte';
   import Stepper from '../ui/Stepper.svelte';
+  import Row from '../ui/Row.svelte';
   import type { Heard, Reading } from './tuner.types.ts';
 
   const noteLabel = (midi: number) => {
@@ -108,8 +109,7 @@
   </section>
 
   <section class="card tuner-settings" aria-label="Tuner settings">
-    <div class="row">
-      <span class="row-label" id="a4Label">Reference</span>
+    <Row label="Reference" labelId="a4Label">
       <Stepper
         role="group"
         aria-labelledby="a4Label"
@@ -118,19 +118,17 @@
       >
         <output id="a4Value" aria-live="polite">A4 = {settings.a4} Hz</output>
       </Stepper>
-    </div>
+    </Row>
     <div id="tunerMicOn" class="tuner-mic-on" hidden={mic.state !== 'on'}>
-      <div class="row">
-        <span class="row-label" id="tunerDeviceLabel">Input</span>
+      <Row label="Input" labelId="tunerDeviceLabel">
         <DevicePicker id="tunerDevice" labelledby="tunerDeviceLabel" />
-      </div>
-      <div class="row">
-        <span class="row-label">Level</span>
+      </Row>
+      <Row label="Level">
         <div class="meter" title="Input level. Below the line counts as silence.">
           <div class="meter-fill" class:open={tuner.level?.loud} id="tunerMeterFill" style:width={tuner.level ? `${tuner.level.percent}%` : undefined}></div>
           <div class="meter-gate" id="tunerMeterGate" style:left="{meterPercent(settings.gateDb)}%"></div>
         </div>
-      </div>
+      </Row>
     </div>
   </section>
 </main>

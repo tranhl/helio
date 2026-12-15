@@ -27,6 +27,7 @@
   import { calibrator } from './timing/calibrator.svelte.ts';
   import Button from '../ui/Button.svelte';
   import Switch from '../ui/Switch.svelte';
+  import Row from '../ui/Row.svelte';
   import type { StrictnessName } from '../common/audio/chroma.types.ts';
   import type { ResponseName } from '../common/audio/response.types.ts';
 
@@ -103,8 +104,7 @@
       </section>
       <section class="modal-section" aria-labelledby="soundHeading">
         <h3 class="sub-head" id="soundHeading">Sound cues</h3>
-        <div class="row">
-          <span class="row-label" id="volumeLabel">Volume</span>
+        <Row label="Volume" labelId="volumeLabel">
           <input
             type="range"
             id="volume"
@@ -119,13 +119,12 @@
               cue('success'); // let the new level be heard
             }}
           />
-        </div>
+        </Row>
       </section>
       <TimingSection />
       <section class="modal-section" aria-labelledby="screenHeading">
         <h3 class="sub-head" id="screenHeading">Screen</h3>
-        <div class="row">
-          <span class="row-label" id="keepAwakeLabel">Keep awake</span>
+        <Row label="Keep awake" labelId="keepAwakeLabel">
           <Switch
             id="keepAwake"
             labelledby="keepAwakeLabel"
@@ -135,7 +134,7 @@
             text={awake ? 'On' : 'Off'}
             onchange={(keepAwake) => updateSettings({ keepAwake })}
           />
-        </div>
+        </Row>
         <p class="hint" id="keepAwakeHint">
           {canKeepAwake ? 'The screen won’t dim or lock while Helio is showing.' : 'This browser can’t keep the screen awake.'}
         </p>
@@ -152,18 +151,15 @@
             </p>
           </div>
         {/if}
-        <div class="row">
-          <span class="row-label" id="strictLabel">Strictness</span>
+        <Row label="Strictness" labelId="strictLabel">
           <Segmented id="strictSeg" aria-labelledby="strictLabel" options={options(STRICTNESS)} value={settings.strictness} onpick={setStrictness} />
-        </div>
-        <div class="row">
-          <span class="row-label" id="responseLabel">Responsiveness</span>
+        </Row>
+        <Row label="Responsiveness" labelId="responseLabel">
           <Segmented id="responseSeg" aria-labelledby="responseLabel" options={options(RESPONSE)} value={settings.response} onpick={setResponse} />
-        </div>
-        <div class="row">
-          <span class="row-label" id="toneLabel">Guitar tone</span>
+        </Row>
+        <Row label="Guitar tone" labelId="toneLabel">
           <Segmented id="toneSeg" aria-labelledby="toneLabel" options={options(TONES)} value={settings.tone} onpick={(t) => tone.set(t)} />
-        </div>
+        </Row>
       </section>
       <BuzzSection />
       <section class="modal-section">

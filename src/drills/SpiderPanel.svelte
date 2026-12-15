@@ -16,6 +16,7 @@
   import SidePanel from '../ui/SidePanel.svelte';
   import Stepper from '../ui/Stepper.svelte';
   import Switch from '../ui/Switch.svelte';
+  import Field from '../ui/Field.svelte';
   import type { FingerOrder, SpiderPattern } from '../today/today.types.ts';
 
   const spider = $derived(drills.picks.spider);
@@ -41,8 +42,7 @@
       >{onStage ? 'On the stage' : `${spaced(pattern.order)}${pattern.upTheNeck ? ' up the neck' : ''} from fret ${spider.fret}`}</span
     >
   {/snippet}
-  <div class="control">
-    <span class="field-label" id="drillsModeLabel">Pattern</span>
+  <Field label="Pattern" labelId="drillsModeLabel">
     <Segmented
       id="drillsMode"
       aria-labelledby="drillsModeLabel"
@@ -53,16 +53,13 @@
       value={advanced}
       onpick={(open) => drills.showEditor(open)}
     />
-  </div>
+  </Field>
   <!-- Under Advanced, the order is picked in the editor's list instead. On Basic, one picked plays on one string, Reverse as it was. -->
   {#if advanced}
     <PatternPanel />
   {:else}
-    <div class="control">
-      <span class="field-label ends" id="drillsPatternLabel"
-        ><span>Finger order</span
-        >{#if !isSimple(pattern)}{' '}<span class="note drills-pattern-note" id="drillsPatternNote">custom pattern</span>{/if}</span
-      >
+    <Field label="Finger order" labelId="drillsPatternLabel">
+      {#snippet note()}{#if !isSimple(pattern)}<span class="note drills-pattern-note" id="drillsPatternNote">custom pattern</span>{/if}{/snippet}
       <Segmented
         id="drillsPattern"
         aria-labelledby="drillsPatternLabel"
@@ -71,10 +68,9 @@
         disabled={running}
         onpick={(order) => order && change({ order, strings: ONE_STRING, mirror: false })}
       />
-    </div>
+    </Field>
   {/if}
-  <div class="control">
-    <span class="field-label" id="drillsWalkLabel">Walk</span>
+  <Field label="Walk" labelId="drillsWalkLabel">
     <Segmented
       id="drillsWalk"
       class="grid"
@@ -87,10 +83,9 @@
       disabled={running}
       onpick={(upTheNeck) => change({ upTheNeck })}
     />
-  </div>
+  </Field>
   <!-- On Basic, on one string, Mirror would play what Reverse does: Reverse alone. -->
-  <div class="control">
-    <span class="field-label" id="drillsBackLabel">On the way back up</span>
+  <Field label="On the way back up" labelId="drillsBackLabel">
     <div class="pattern-back" id="drillsBack" role="group" aria-labelledby="drillsBackLabel">
       <Switch
         id="drillsReverse"
@@ -114,14 +109,13 @@
         />
       {/if}
     </div>
-  </div>
-  <div class="control">
-    <span class="field-label" id="drillsFretLabel">Index finger on</span>
+  </Field>
+  <Field label="Index finger on" labelId="drillsFretLabel">
     <Stepper
       less={{ id: 'drillsFretDown', label: 'Lower fret', disabled: running || spider.fret <= MIN_DRILL_FRET, onclick: () => drills.pickSpider({ fret: spider.fret - 1 }) }}
       more={{ id: 'drillsFretUp', label: 'Higher fret', disabled: running || spider.fret >= maxFret(pattern), onclick: () => drills.pickSpider({ fret: spider.fret + 1 }) }}
     >
       <output class="time-value" id="drillsFret" aria-labelledby="drillsFretLabel">Fret {spider.fret}</output>
     </Stepper>
-  </div>
+  </Field>
 </SidePanel>

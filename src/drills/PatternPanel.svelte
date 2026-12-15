@@ -12,6 +12,7 @@
   import { FINGERS as FINGER_NAMES } from '../learn/scale/scale.ts';
   import OrderMenu from './OrderMenu.svelte';
   import Segmented from '../ui/Segmented.svelte';
+  import Field from '../ui/Field.svelte';
   import type { Finger, FingerOrder, SpiderPattern, StringUp } from '../today/today.types.ts';
 
   const ROWS: StringUp[] = [3, 2, 1, 0];
@@ -52,8 +53,7 @@
 />
 
 <div class="pattern-panel" class:running={disabled} id="drillsPatternPanel">
-  <div class="control">
-    <span class="field-label" id="drillsShapeLabel">Shape</span>
+  <Field label="Shape" labelId="drillsShapeLabel">
     <Segmented
       id="drillsShape"
       class="grid"
@@ -63,7 +63,7 @@
       {disabled}
       onpick={(i) => change({ strings: SHAPES[i].strings })}
     />
-  </div>
+  </Field>
 
   <div class="control">
     <div class="shape-neck" id="drillsShapeNeck" class:entering={entry} role="group" aria-label="Each finger's string, in a group of four">
@@ -99,8 +99,7 @@
     {#if entry}<p class="hint" id="drillsShapeHint" aria-live="polite">Step {entry.length + 1} of 3: tap the finger you play {NTH[entry.length]}.</p>{/if}
   </div>
 
-  <div class="control">
-    <span class="field-label" id="drillsOrderLabel">Order</span>
+  <Field label="Order" labelId="drillsOrderLabel">
     <OrderMenu
       id="drillsOrder"
       labelledby="drillsOrderLabel"
@@ -117,5 +116,5 @@
       }}
       onremove={(order) => drills.forgetOrder(order)}
     />
-  </div>
+  </Field>
 </div>

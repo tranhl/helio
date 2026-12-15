@@ -42,6 +42,7 @@
   import Button from '../ui/Button.svelte';
   import Stepper from '../ui/Stepper.svelte';
   import Switch from '../ui/Switch.svelte';
+  import Field from '../ui/Field.svelte';
   import type { FingerOrder } from '../today/today.types.ts';
 
   const runner = drills.runner;
@@ -163,8 +164,7 @@
 
     <!-- What both exercises are played in, each remembering its own: these act on the one on the stage. -->
     <section class="controls card run-options" aria-label="Run settings">
-      <div class="control">
-        <span class="field-label" id="drillsNotesLabel">Notes to a click</span>
+      <Field label="Notes to a click" labelId="drillsNotesLabel">
         <Dropdown
           id="drillsNotes"
           labelledby="drillsNotesLabel"
@@ -173,18 +173,16 @@
           disabled={running}
           onpick={(notes) => drills.setNotes(notes)}
         />
-      </div>
-      <div class="control drills-tempo">
-        <span class="field-label ends" id="drillsTempoLabel"
-          ><span>Tempo</span> <span class="note drills-tempo-note" class:off={!climbing} id="drillsTempoNote">on the ladder</span></span
-        >
+      </Field>
+      <Field label="Tempo" labelId="drillsTempoLabel" class="drills-tempo">
+        {#snippet note()}<span class="note drills-tempo-note" class:off={!climbing} id="drillsTempoNote">on the ladder</span>{/snippet}
         <Stepper
           less={{ id: 'drillsSlower', label: 'Slower', disabled: running || bpm <= MIN_BPM, onclick: () => drills.setBpm(bpm - BPM_STEP) }}
           more={{ id: 'drillsFaster', label: 'Faster', disabled: running || bpm >= MAX_BPM, onclick: () => drills.setBpm(bpm + BPM_STEP) }}
         >
           <output class="time-value" id="drillsTempo" aria-labelledby="drillsTempoLabel">{bpm} bpm</output>
         </Stepper>
-      </div>
+      </Field>
     </section>
   </div>
 

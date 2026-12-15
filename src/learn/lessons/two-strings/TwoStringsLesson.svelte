@@ -14,6 +14,7 @@
   import LessonBar from '../LessonBar.svelte';
   import Button from '../../../ui/Button.svelte';
   import Stepper from '../../../ui/Stepper.svelte';
+  import Field from '../../../ui/Field.svelte';
   import type { NotesOption, StringsOption } from './two-strings.types.ts';
 
   const STRING_OPTIONS: { value: StringsOption; label: string }[] = [
@@ -86,8 +87,7 @@
 </section>
 
 <section class="controls card drill-options" aria-label="Drill options">
-  <div class="control">
-    <span class="field-label" id="drillStringsLabel">String</span>
+  <Field label="String" labelId="drillStringsLabel">
     <Segmented
       id="drillStrings"
       aria-labelledby="drillStringsLabel"
@@ -96,9 +96,8 @@
       disabled={drill.running}
       onpick={(v) => drill.setStrings(v)}
     />
-  </div>
-  <div class="control">
-    <span class="field-label" id="drillNotesLabel">Notes</span>
+  </Field>
+  <Field label="Notes" labelId="drillNotesLabel">
     <Segmented
       id="drillNotes"
       aria-labelledby="drillNotesLabel"
@@ -107,16 +106,15 @@
       disabled={drill.running}
       onpick={(v) => drill.setNotes(v)}
     />
-  </div>
-  <div class="control">
-    <span class="field-label" id="drillTimeLabel">Time per note</span>
+  </Field>
+  <Field label="Time per note" labelId="drillTimeLabel">
     <Stepper
       less={{ label: 'Less time', disabled: drill.running || drill.options.time <= TIME_PER_NOTE.min, onclick: () => drill.setTime(drill.options.time - TIME_PER_NOTE.step) }}
       more={{ label: 'More time', disabled: drill.running || drill.options.time >= TIME_PER_NOTE.max, onclick: () => drill.setTime(drill.options.time + TIME_PER_NOTE.step) }}
     >
       <output class="time-value" id="drillTime" aria-labelledby="drillTimeLabel">{formatSeconds(drill.options.time)}</output>
     </Stepper>
-  </div>
+  </Field>
   <span class="spacer"></span>
   <Button variant="primary" class={['start', { running: drill.running }]} id="drillStart" onclick={() => drill.toggle()}>
     <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>

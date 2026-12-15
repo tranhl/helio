@@ -10,6 +10,7 @@
   import { buzzDetectionOn, settings, updateSettings } from '../settings.svelte.ts';
   import Segmented from '../../ui/Segmented.svelte';
   import Button from '../../ui/Button.svelte';
+  import Row from '../../ui/Row.svelte';
   import type { BuzzSensitivity } from '../../common/audio/buzz.types.ts';
 
   const SENSITIVITY = Object.keys(BUZZ_SENSITIVITY)
@@ -46,8 +47,7 @@
   <p class="hint warn" id="buzzOff" hidden={available}>Off on the Distorted tone.</p>
   <div class="buzz-controls" id="buzzControls" hidden={!available}>
     {#if shown}
-      <div class="row">
-        <span class="row-label">Level</span>
+      <Row label="Level">
         <div class="meter buzz-meter" title="Fret buzz level. The line marks where buzz starts counting.">
           <div
             class="meter-fill"
@@ -58,13 +58,12 @@
           ></div>
           <div class="meter-gate" id="buzzMark" style:left="{buzzPercent(threshold)}%"></div>
         </div>
-      </div>
+      </Row>
       <p class="hint ends" id="buzzStatus"><span>{status}</span>{#if learning}{' '}<span class="note">{learned}/{BASELINE_MIN_SAMPLES}</span>{/if}</p>
     {/if}
-    <div class="row">
-      <span class="row-label" id="buzzSensLabel">Sensitivity</span>
+    <Row label="Sensitivity" labelId="buzzSensLabel">
       <Segmented id="buzzSeg" aria-labelledby="buzzSensLabel" options={SENSITIVITY} value={settings.buzzSensitivity} onpick={setSensitivity} />
-    </div>
+    </Row>
     <Button small id="relearnBuzz" disabled={learned === 0} onclick={relearnBuzz}>Re-learn clean sound</Button>
   </div>
 </section>
