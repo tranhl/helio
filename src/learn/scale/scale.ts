@@ -81,6 +81,12 @@ export function boxIn(number: BoxNumber, key: Key): Box {
   return { number, index: box.index + shift, frets: box.frets.map((frets) => frets.map((fret) => fret + shift)) };
 }
 
+/**
+ * A key's five boxes as they lie on the neck, the lowest first. A box's number is its fingering,
+ * the same in every key, so only G, A♭ and F♯ have them 1 to 5: C's are 4, 5, 1, 2, 3.
+ */
+export const boxesIn = (key: Key): Box[] => BOX_NUMBERS.map((number) => boxIn(number, key)).sort((a, b) => spanOf(a).lo - spanOf(b).lo);
+
 /** A box's notes, lowest to highest: each string's, low E first. */
 export const notesOf = (box: Box): Note[] =>
   box.frets.flatMap((frets, string) => frets.map((fret) => ({ string, fret, midi: midiAt({ string, fret }) })));

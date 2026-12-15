@@ -133,7 +133,7 @@ test("today: a scale played in Drills doesn't finish the Drills block, the spide
   await expect(banner.locator('.block-time')).toContainText(/^6\d:\d{2} of /);
 
   // A scale, played to the end: the block is still to do.
-  const box = page.locator('#drillsBox').getByRole('button', { name: '1' });
+  const box = page.locator('#drillsBox').getByRole('button', { name: /^Box 1,/ });
   await box.click();
   await expect(page.locator('#drillsWhere')).toHaveText('Scale G major box 1 up and back down');
   await expect(box, 'a click leaves no focus on the button, so Space is the run’s').not.toBeFocused();

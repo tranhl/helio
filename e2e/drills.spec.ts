@@ -1540,12 +1540,15 @@ test('drills: picking a box puts the scale on the stage, drawn on the neck as th
   const where = page.locator('#drillsWhere');
   await expect(spider, 'the walk on the stage to start with').toHaveText('On the stage');
   await expect(scale, 'the scale idle, saying what it would play').toHaveText('Box 1 up and back down');
-  await expect(page.locator('#drillsBox button'), 'every box open, none locked behind a lesson').toHaveText(['1', '2', '3', '4', '5']);
+  await expect(page.locator('#drillsBox .seg-label'), 'every box open, none locked behind a lesson').toHaveText(['1', '2', '3', '4', '5']);
+  await expect(page.locator('#drillsBox .seg-note'), "each with its frets under it: G's go up the neck from box 1").toHaveText(['2–5', '4–8', '7–10', '9–13', '11–15']);
+  const tops = await page.locator('#drillsKey, #drillsBox, #drillsScalePattern').evaluateAll((all) => all.map((el) => [el.id, el.getBoundingClientRect().top] as const));
+  expect(tops.sort((a, b) => a[1] - b[1]).map(([id]) => id), 'the key first, then its boxes, then the pattern').toEqual(['drillsKey', 'drillsBox', 'drillsScalePattern']);
   for (const box of await page.locator('#drillsBox button').all()) await expect(box).toBeEnabled();
   expect(await drawn(page.locator('#drillsBox [aria-pressed="true"]')), "the idle panel's box, outlined").toBe('outlined');
   expect(await drawn(page.locator('#drillsPattern [aria-pressed="true"]')), "the walk's finger order, filled").toBe('filled');
 
-  await page.locator('#drillsBox').getByRole('button', { name: '2' }).click();
+  await page.locator('#drillsBox').getByRole('button', { name: /^Box 2,/ }).click();
   await expect(page.locator('#drillsStage')).toHaveAttribute('aria-label', 'Scale');
   await expect(where, 'the scale, its key, its box and its pattern').toHaveText('Scale G major box 2 up and back down');
   await expect(where.locator('b'), 'the key and the box number marked').toHaveText(['G', '2']);
@@ -1701,7 +1704,7 @@ test('drills: there is no switch between the exercises; pressing the pick a pane
   await expect(where).toHaveText(walk);
   await expect(spider).toHaveText('On the stage');
   await expect(scale).toHaveText('Box 2 in thirds');
-  await page.locator('#drillsBox').getByRole('button', { name: '2' }).click();
+  await page.locator('#drillsBox').getByRole('button', { name: /^Box 2,/ }).click();
   await expect(where).toHaveText(box);
   await page.locator('#drillsMode').getByRole('button', { name: 'Basic' }).click();
   await expect(where).toHaveText(walk);
@@ -1718,7 +1721,7 @@ test('drills: there is no switch between the exercises; pressing the pick a pane
 
   // The stage's Preview steps through whichever exercise is on it, and a pick in the other panel ends it.
   const preview = page.locator('#drillsPreview');
-  await page.locator('#drillsBox').getByRole('button', { name: '2' }).click();
+  await page.locator('#drillsBox').getByRole('button', { name: /^Box 2,/ }).click();
   await preview.click();
   await expect(where).toHaveText(/^Preview\snote\s\d+\sof\s59$/);
   await expect(scale, 'the scale stays on the stage').toHaveText('On the stage');
@@ -1771,6 +1774,10 @@ test("drills: a scale run played to the end climbs its own ladder; G major in ei
   await choose(page.locator('#drillsKey'), 'D major');
   await expect(page.locator('#drillsWhere')).toHaveText('Scale D major box 1 up and back down');
   await expect(page.locator('#drillsNeck .neck-no').first(), 'box 1 of D from fret 9').toHaveText('8');
+  // A box's number is its fingering, so D's five don't run 1 to 5 up the neck: they're listed as they lie, the lowest first.
+  await expect(page.locator('#drillsBox .seg-label'), "D's boxes, lowest first").toHaveText(['3', '4', '5', '1', '2']);
+  await expect(page.locator('#drillsBox .seg-note'), 'and their frets').toHaveText(['2–5', '4–8', '6–10', '9–12', '11–15']);
+  await expect(page.locator('#drillsBox [aria-pressed="true"]'), 'box 1 still the one picked').toHaveAccessibleName('Box 1, frets 9 to 12');
   await expect(page.locator('#drillsTempo')).toHaveText('96 bpm');
   await expect(page.locator('#drillsLadders button[aria-pressed="true"]')).toHaveText('Box 1 up and back D major eighths 96 bpm');
   await playScale(page, { box: 1, pattern: 'straight', key: 'D', bpm: 96 }, 400);
@@ -1784,7 +1791,7 @@ test('drills: Notes to a click and Tempo act on the exercise on the stage, each 
   const notes = page.locator('#drillsNotes');
   const tempo = page.locator('#drillsTempo');
   const walk = page.locator('#drillsPattern').getByRole('button', { name: '1 2 3 4' });
-  const box = page.locator('#drillsBox').getByRole('button', { name: '1' });
+  const box = page.locator('#drillsBox').getByRole('button', { name: /^Box 1,/ });
   await page.locator('#drillsView .drills-ladder label.switch').click();
   await expect(page.getByRole('switch', { name: 'Tempo ladder' })).not.toBeChecked();
 
@@ -1846,7 +1853,7 @@ test("drills: Your ladders, under the stage, lists both exercises' ladders as ti
   await expect(where).toHaveText('Scale B♭ major box 3 in fours');
   expect(await where.evaluate((el) => (el as HTMLElement).innerText), 'the key spelled as it is, set in capitals').toContain('B♭ MAJOR');
   await expect(page.locator('#drillsScaleState')).toHaveText('On the stage');
-  await expect(page.locator('#drillsBox [aria-pressed="true"]')).toHaveText('3');
+  await expect(page.locator('#drillsBox [aria-pressed="true"] .seg-label')).toHaveText('3');
   await expect(page.locator('#drillsScalePattern [aria-pressed="true"]')).toHaveText('Fours');
   await expect(page.locator('#drillsKey')).toHaveText('B♭ major');
   await expect(page.locator('#drillsNotes')).toHaveText('Sixteenths');
@@ -1898,14 +1905,14 @@ test("drills: under the boxes, the lesson that teaches the one picked: learned, 
   await expect(lesson.getByRole('link', { name: 'Revisit' })).toHaveAttribute('href', '#learn/scale-box-1');
 
   // Box 2, two clean runs of three in: not learned yet.
-  await page.locator('#drillsBox').getByRole('button', { name: '2' }).click();
+  await page.locator('#drillsBox').getByRole('button', { name: /^Box 2,/ }).click();
   await expect(lesson).toHaveText('Taught in lesson 3 Go to lesson');
   await expect(lesson.locator('svg.check')).toHaveCount(0);
   await expect(lesson.getByRole('link', { name: 'Go to lesson' })).toHaveAttribute('href', '#learn/scale-box-2');
   await expect(page.locator('#drillsWhere'), 'open all the same').toHaveText('Scale G major box 2 up and back down');
 
   // Boxes 3 to 5 share a lesson, which the link opens.
-  await page.locator('#drillsBox').getByRole('button', { name: '5' }).click();
+  await page.locator('#drillsBox').getByRole('button', { name: /^Box 5,/ }).click();
   await expect(lesson).toHaveText('Taught in lesson 4 Go to lesson');
   await lesson.getByRole('link', { name: 'Go to lesson' }).click();
   await expect(page).toHaveURL(/#learn\/scale-boxes-3-5$/);

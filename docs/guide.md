@@ -426,9 +426,11 @@ The neck draws every fret the walk plays and one either side, so a walk up the n
 
 | Setting | Choices |
 | --- | --- |
-| Box | 1 to 5, each of the major scale's five boxes. Every box can be played here, learned or not. |
-| Pattern | **Up and back**, **Threes**, **Fours** or **Thirds**, as in [Today](#the-plan). |
 | Key | Any of the twelve major keys, G first. It starts on G major. The box moves along the neck with the key: box 1 of G major is played from fret 2, of D major from fret 9. |
+| Box | Each of the major scale's five boxes, with its frets in the key under its number. Every box can be played here, learned or not. |
+| Pattern | **Up and back**, **Threes**, **Fours** or **Thirds**, as in [Today](#the-plan). |
+
+The boxes are listed as they lie on the neck in the key picked, the lowest first. A box's number is its fingering, and the fingering is the same in every key: box 1 always has the key's root under the middle finger on the low E string. Changing key slides all five along the neck together, and a box that would start past fret 12 is played an octave lower, twelve frets down, where the notes repeat. So the five keep their order up the neck, 1 2 3 4 5 and round to 1 again, but only G, A♭ and F♯ start it on box 1. In C major the boxes read 4, 5, 1, 2, 3: box 4 on frets 2–6, box 5 on 4–8, box 1 on 7–10, box 2 on 9–13 and box 3 on 12–15.
 
 Under the boxes is the lesson that teaches the box picked. A box you've learned has a check, *Learned in lesson 2*, and **Revisit**, which opens the lesson. One you haven't says *Taught in lesson 3*, with **Go to lesson**.
 

@@ -17,7 +17,7 @@
 - [Captures folder](captures-folder.md) — helioDiagnose() files go in captures/ (git-ignored); Downloads is unreadable
 - [Latency is measured](latency-measured.md) — a timing offset on the browser's latency: the player's own wins, else measured from the click; the Settings bar is the user's design; unchecked on a phone or by ear
 - [Tempo ladder rule](tempo-ladder-rule.md) — two runs in a row move it, up or down; the user's rule, "in a row" for the way down is my reading
-- [Scales in Drills](scales-in-drills.md) — built to the approved design; which calls were the user's and which mine, and the rules old saved ladders, picks and runs depend on
+- [Scales in Drills](scales-in-drills.md) — built to the approved design; which calls were the user's and which mine; a box's number is its fingering, listed by fret in a key, never renumbered; the rules old saved ladders, picks and runs depend on
 - [Reverse and Mirror](reverse-mirror-names.md) — Reverse plays each group backwards, Mirror flips the shape; swapped on 2026-12-14, saved patterns kept their names
 - [Drills tab strip](drills-tab-strip.md) — the Drills stage for the walk and scales: tab stepping under a white box fixed on a still line, a map, the whole run on the neck; what the user asked for, the motions they turned down, my calls
 - [Spider walk options](spider-walk-options.md) — end string both ways, Reverse and Mirror outside Advanced, the walk up the neck; whose calls, what saved data depends on, repeats and the wrong-note report left open

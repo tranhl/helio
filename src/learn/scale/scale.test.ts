@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOX_NUMBERS, boxIn, degreeOf, fingerFor, G_MAJOR, judge, KEYS, midiAt, noteName, notesOf, OPEN, scaleNames, spanOf, stepUp, upAndDown } from './scale.ts';
+import { BOX_NUMBERS, boxesIn, boxIn, degreeOf, fingerFor, G_MAJOR, judge, KEYS, midiAt, noteName, notesOf, OPEN, scaleNames, spanOf, stepUp, upAndDown } from './scale.ts';
 
 const key = (name: string) => KEYS.find((k) => k.name === name) ?? G_MAJOR;
 
@@ -49,6 +49,20 @@ describe('the five boxes', () => {
   it('start between frets 1 and 12 in every key', () => {
     for (const k of KEYS) for (const number of BOX_NUMBERS) expect(spanOf(boxIn(number, k)).lo).toBeGreaterThanOrEqual(1);
     for (const k of KEYS) for (const number of BOX_NUMBERS) expect(spanOf(boxIn(number, k)).lo).toBeLessThanOrEqual(12);
+  });
+
+  it('are listed as they lie on the neck in a key, the lowest first: the same five in a loop, started where the key puts it', () => {
+    const order = (name: string) => boxesIn(KEYS.find((k) => k.name === name)!).map((box) => box.number);
+    expect(order('G')).toEqual([1, 2, 3, 4, 5]);
+    expect(order('C')).toEqual([4, 5, 1, 2, 3]);
+    expect(order('F')).toEqual([2, 3, 4, 5, 1]);
+    for (const k of KEYS) {
+      const boxes = boxesIn(k);
+      for (let i = 1; i < boxes.length; i++) {
+        expect(spanOf(boxes[i]).lo, `${k.name}: box ${boxes[i].number} above box ${boxes[i - 1].number}`).toBeGreaterThan(spanOf(boxes[i - 1]).lo);
+        expect(boxes[i].number, `${k.name}: the next fingering up`).toBe((boxes[i - 1].number % 5) + 1);
+      }
+    }
   });
 
   it('cover every note of G major from fret 2 to fret 15, between them', () => {
