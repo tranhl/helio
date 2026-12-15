@@ -47,8 +47,10 @@ test('today: the Drills block plays the spider walk in Drills, climbing the ladd
   const tab = await page.locator('#drillsTab .tab-note').evaluateAll((notes) => notes.map((note) => note.getAttribute('title')));
   expect(tab).toHaveLength(44);
   expect(tab.slice(24), 'the way back: the B to the low E, each string as on the way up').toEqual([16, 12, 8, 4, 0].flatMap((group) => tab.slice(group, group + 4)));
-  // On the neck, the first two strings alone.
-  await expect(page.locator('#drillsNeck .walk-dot:not(.away)'), 'the first two strings').toHaveCount(8);
+  // On the neck: the same, the second note at each place waiting behind the first.
+  await expect(page.locator('#drillsNeck .walk-dot')).toHaveCount(44);
+  await expect(page.locator('#drillsNeck .walk-dot.behind')).toHaveCount(20);
+  await expect(page.locator('#drillsNeck .walk-dot:not(.far)'), 'the first two strings stand out').toHaveCount(8);
   // Shaded: the first group's places, the low E from fret 5 to 8, each numbered by when it's played.
   await expect(page.locator('#drillsNeck .neck-cell.hand')).toHaveCount(4);
   await expect(page.locator('#drillsNeck .neck-cell.hand .walk-dot:not(.behind)')).toHaveText(['1', '2', '3', '4'].map((finger) => String(pattern.indexOf(finger) + 1)));

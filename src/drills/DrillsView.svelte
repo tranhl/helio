@@ -2,10 +2,10 @@
   The Drills view, laid out as the Chords view is: the exercise on the stage, the spider walk or
   a scale box, with Start, and the legend for the neck at its top right. The spider walk's stage
   reads the walk as it's played (see spiderRun): a line naming the time across the strings at the
-  hand, the neck holding the group being played and the next, the whole walk as tab moving under a
-  line that stands still (TabStrip), and the map of its groups (WalkMap). A scale's has its neck
-  alone, every note of the box on it. Under the stage, what both are
-  played in (the note value and the tempo, each exercise remembering its own), the tempo ladder,
+  hand, the neck holding the whole walk with the group being played and the next standing out, the
+  walk as tab moving under a line that stands still (TabStrip), and the map of its groups
+  (WalkMap). A scale's has its neck alone, every note of the box on it. Under the stage, what both
+  are played in (the note value and the tempo, each exercise remembering its own), the tempo ladder,
   how the run is going, and the runs played before (see history/DrillHistory.svelte); beside
   them, a panel for each exercise (SpiderPanel, ScalePanel), pressing anything in which puts it
   on the stage. On one column, the panels come between the run's settings and the ladder. The
@@ -126,7 +126,7 @@
               <span><PassName {pass} /></span>{#if next && next.fret !== pass.fret}{' '}<span>Next turn: fret <b>{next.fret}</b></span>{/if}
             </p>
           {/if}
-          <WalkNeck {runner} plan={run} neckNotes={neck} name="The spider walk" numbered="by when it's played in its group of four" preview={neckAt} handOnly id="drillsNeck" />
+          <WalkNeck {runner} plan={run} neckNotes={neck} name="The spider walk" numbered="by when it's played in its group of four" preview={neckAt} tally id="drillsNeck" />
           <TabStrip run={walk} {grades} {at} {over} onlook={free ? (note) => drills.look(note) : null} id="drillsTab" />
           <WalkMap run={walk} {grades} {at} onpick={free ? (group) => drills.look(walk.groups[group].notes[0].i) : null} id="drillsMap" />
         </div>

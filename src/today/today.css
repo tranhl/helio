@@ -474,12 +474,7 @@
   color: var(--grade);
 }
 
-/* Off the two groups in view, on a neck that holds only those (the spider walk's in Drills): there, but out of sight. */
-.walk-dot.away {
-  visibility: hidden;
-}
-
-/* On that neck once the run is over, a place where every note was right and in time: a tick (and in its legend). Elsewhere a count, tinted as a note far off is. */
+/* On a neck that counts each place once the run is over (the spider walk's in Drills), a place where every note was right and in time: a tick (and in its legend). Elsewhere a count, tinted as a note far off is. */
 :is(.walk-dot, .key-swatch).ok {
   background: none;
   border-color: var(--border);

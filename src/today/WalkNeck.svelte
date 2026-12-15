@@ -15,11 +15,9 @@
   Given `preview`, a note's place in the plan, the neck shows the run as it stands when that note
   is the one to play, whatever the runner holds, and grades nothing: a preview steps through it.
 
-  Given `handOnly` (the spider walk in Drills, whose run its tab strip holds), the neck holds the
-  notes in view alone, the group being played and the next, piled where they share a place; the
-  rest are there but out of sight, so nothing is laid out again as the run moves on. Once the run
-  is over it counts each place the run played instead (see tallyPlaces): a tick where every note
-  there was right and in time, else how many weren't, tinted as the worst of them.
+  Given `tally` (the spider walk in Drills, whose run its tab strip holds), once the run is over
+  the neck counts each place the run played in place of its notes (see tallyPlaces): a tick where
+  every note there was right and in time, else how many weren't, tinted as the worst of them.
 
   It draws every fret the run plays and one either side. Wider than its room (a walk up the neck,
   on a phone), it scrolls sideways, the page never, the strings' names staying at its left; and it
@@ -48,12 +46,12 @@
     numbered: string;
     /** The note a preview is on, shown as the one to play; null with no preview. */
     preview?: number | null;
-    /** Only the notes in view show: the group being played and the next. */
-    handOnly?: boolean;
+    /** Once the run is over, each place it played is counted in place of its notes. */
+    tally?: boolean;
     id: string;
   }
 
-  let { runner, plan, neckNotes, name, numbered, preview = null, handOnly = false, id }: Props = $props();
+  let { runner, plan, neckNotes, name, numbered, preview = null, tally = false, id }: Props = $props();
 
   const STRINGS = [5, 4, 3, 2, 1, 0];
   const PILE = 2; // notes shown behind the front one, either way; more sit under the last
@@ -83,8 +81,8 @@
     return new Set(plan.notes.filter((_, i) => groups[i] === group).map((note) => `${note.string}:${note.fret}`));
   });
 
-  /** With `handOnly`, once the run is over: how it went at each place it played, by 'string:fret'; otherwise null. */
-  const tallies = $derived(handOnly && upto === Infinity ? tallyPlaces(plan.notes, notes.map(gradeNote)) : null);
+  /** With `tally`, once the run is over: how it went at each place it played, by 'string:fret'; otherwise null. */
+  const tallies = $derived(tally && upto === Infinity ? tallyPlaces(plan.notes, notes.map(gradeNote)) : null);
 
   /** A place's count, for its title: "played twice, 1 not right and in time". */
   const said = ({ played, off }: PlaceTally) =>
@@ -153,8 +151,7 @@
               <span
                 class="walk-dot {grade(i)}"
                 class:now={i === now}
-                class:far={!handOnly && !inView(i, upto, groups)}
-                class:away={handOnly && !inView(i, upto, groups)}
+                class:far={!inView(i, upto, groups)}
                 class:behind={depth !== 0}
                 style:--depth={depth}
                 style:z-index={i === now ? PILE + 2 : PILE + 1 - Math.abs(depth)}
