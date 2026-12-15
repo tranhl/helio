@@ -6,13 +6,13 @@
   from the click, and Reset goes back to that.
 -->
 <script lang="ts">
-  import Icon from '../../ui/Icon.svelte';
   import { offsetInUse } from '../../common/audio/latency.ts';
   import { OFFSET_MAX, OFFSET_MIN } from '../settings.ts';
   import { settings, updateSettings } from '../settings.svelte.ts';
   import { barPosition, clampOffset } from './calibration.ts';
   import { calibrator } from './calibrator.svelte.ts';
   import Button from '../../ui/Button.svelte';
+  import Stepper from '../../ui/Stepper.svelte';
 
   const MIN = OFFSET_MIN * 1000;
   const MAX = OFFSET_MAX * 1000;
@@ -45,10 +45,13 @@
   </div>
   <div class="row">
     <span class="row-label" id="timingLabel">Offset</span>
-    <div class="stepper timing-stepper" role="group" aria-labelledby="timingLabel">
-      <Button icon id="timingDown" aria-label="1 ms less" disabled={calibrator.running || ms <= MIN} onclick={() => set(ms - 1)}
-        ><Icon name="minus" /></Button
-      >
+    <Stepper
+      class="timing-stepper"
+      role="group"
+      aria-labelledby="timingLabel"
+      less={{ id: 'timingDown', label: '1 ms less', disabled: calibrator.running || ms <= MIN, onclick: () => set(ms - 1) }}
+      more={{ id: 'timingUp', label: '1 ms more', disabled: calibrator.running || ms >= MAX, onclick: () => set(ms + 1) }}
+    >
       <label class="timing-value">
         <input
           type="number"
@@ -65,10 +68,7 @@
           }}
         /> ms</label
       >
-      <Button icon id="timingUp" aria-label="1 ms more" disabled={calibrator.running || ms >= MAX} onclick={() => set(ms + 1)}
-        ><Icon name="plus" /></Button
-      >
-    </div>
+    </Stepper>
     <Button
       small
       id="timingCalibrate"

@@ -1,4 +1,4 @@
-/* A value stepped by the buttons either side of it (.stepper), and the value's figure (.time-value). */
+/* A value stepped by the buttons either side of it (Stepper.svelte), and the value's figure (.time-value). */
 
 .time-value {
   min-width: 3.4em;
@@ -19,6 +19,12 @@
   text-align: center;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* The minus and plus, as big as the font's own glyphs drew them in its place: a 9 px mark. */
+.stepper .btn .icon {
+  width: 12px;
+  height: 12px;
 }
 
 :is(.controls, .drills-panel) .stepper {

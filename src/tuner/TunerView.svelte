@@ -11,7 +11,7 @@
   import DevicePicker from '../settings/microphone/DevicePicker.svelte';
   import MicStatus from '../settings/microphone/MicStatus.svelte';
   import Check from '../ui/Check.svelte';
-  import Button from '../ui/Button.svelte';
+  import Stepper from '../ui/Stepper.svelte';
   import type { Heard, Reading } from './tuner.types.ts';
 
   const noteLabel = (midi: number) => {
@@ -110,15 +110,14 @@
   <section class="card tuner-settings" aria-label="Tuner settings">
     <div class="row">
       <span class="row-label" id="a4Label">Reference</span>
-      <div class="stepper" role="group" aria-labelledby="a4Label">
-        <Button icon id="a4Down" aria-label="Lower reference pitch" disabled={settings.a4 <= A4_MIN} onclick={() => tuner.setA4(settings.a4 - 1)}
-          >−</Button
-        >
+      <Stepper
+        role="group"
+        aria-labelledby="a4Label"
+        less={{ id: 'a4Down', label: 'Lower reference pitch', disabled: settings.a4 <= A4_MIN, onclick: () => tuner.setA4(settings.a4 - 1) }}
+        more={{ id: 'a4Up', label: 'Raise reference pitch', disabled: settings.a4 >= A4_MAX, onclick: () => tuner.setA4(settings.a4 + 1) }}
+      >
         <output id="a4Value" aria-live="polite">A4 = {settings.a4} Hz</output>
-        <Button icon id="a4Up" aria-label="Raise reference pitch" disabled={settings.a4 >= A4_MAX} onclick={() => tuner.setA4(settings.a4 + 1)}
-          >+</Button
-        >
-      </div>
+      </Stepper>
     </div>
     <div id="tunerMicOn" class="tuner-mic-on" hidden={mic.state !== 'on'}>
       <div class="row">

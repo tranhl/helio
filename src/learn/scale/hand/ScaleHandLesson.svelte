@@ -16,6 +16,7 @@
   import ScaleNeck from '../ScaleNeck.svelte';
   import Segmented from '../../../ui/Segmented.svelte';
   import Button from '../../../ui/Button.svelte';
+  import Stepper from '../../../ui/Stepper.svelte';
   import type { NeckDot } from '../scale-neck.types.ts';
 
   onMount(() => scrollTo(0, 0));
@@ -160,11 +161,14 @@
     </p>
   </div>
   <div class="play-row">
-    <div class="stepper" role="group" aria-label="Where your hand is">
-      <Button icon aria-label="Hand down a fret" disabled={lesson.hand <= 1} onclick={() => lesson.moveHand(lesson.hand - 1)}>−</Button>
+    <Stepper
+      role="group"
+      aria-label="Where your hand is"
+      less={{ label: 'Hand down a fret', disabled: lesson.hand <= 1, onclick: () => lesson.moveHand(lesson.hand - 1) }}
+      more={{ label: 'Hand up a fret', disabled: lesson.hand >= 12, onclick: () => lesson.moveHand(lesson.hand + 1) }}
+    >
       <output id="handFret">Index on fret {lesson.hand}</output>
-      <Button icon aria-label="Hand up a fret" disabled={lesson.hand >= 12} onclick={() => lesson.moveHand(lesson.hand + 1)}>+</Button>
-    </div>
+    </Stepper>
     <Segmented id="handJump" aria-label="Jump to a box" options={jumps} value={lesson.hand} onpick={(fret) => lesson.moveHand(fret)} />
   </div>
   <p class="say" class:good={at.box !== null} id="handSaid" aria-live="polite">{at.text}</p>

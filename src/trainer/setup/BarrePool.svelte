@@ -6,7 +6,7 @@
   import { setBarre } from './run-setup.ts';
   import { settings } from '../../settings/settings.svelte.ts';
   import SidePanel from '../../ui/SidePanel.svelte';
-  import Button from '../../ui/Button.svelte';
+  import Stepper from '../../ui/Stepper.svelte';
 
   const QUALITY_IDS = CATEGORIES.map((c) => c.id);
   const ROOTS = BARRE_QUALITIES.major.roots;
@@ -69,27 +69,25 @@
   <div class="fret-range">
     <div class="row">
       <span class="row-label" id="barreFromLabel">From fret</span>
-      <div class="stepper" role="group" aria-labelledby="barreFromLabel">
-        <Button icon id="barreFromDown" aria-label="Lower first fret" disabled={barre.from <= BARRE_FRET_MIN} onclick={() => setBarre({ from: barre.from - 1 })}
-          >−</Button
-        >
+      <Stepper
+        role="group"
+        aria-labelledby="barreFromLabel"
+        less={{ id: 'barreFromDown', label: 'Lower first fret', disabled: barre.from <= BARRE_FRET_MIN, onclick: () => setBarre({ from: barre.from - 1 }) }}
+        more={{ id: 'barreFromUp', label: 'Raise first fret', disabled: barre.from >= barre.to, onclick: () => setBarre({ from: barre.from + 1 }) }}
+      >
         <output id="barreFrom" aria-labelledby="barreFromLabel">{barre.from}</output>
-        <Button icon id="barreFromUp" aria-label="Raise first fret" disabled={barre.from >= barre.to} onclick={() => setBarre({ from: barre.from + 1 })}
-          >+</Button
-        >
-      </div>
+      </Stepper>
     </div>
     <div class="row">
       <span class="row-label" id="barreToLabel">To fret</span>
-      <div class="stepper" role="group" aria-labelledby="barreToLabel">
-        <Button icon id="barreToDown" aria-label="Lower last fret" disabled={barre.to <= barre.from} onclick={() => setBarre({ to: barre.to - 1 })}
-          >−</Button
-        >
+      <Stepper
+        role="group"
+        aria-labelledby="barreToLabel"
+        less={{ id: 'barreToDown', label: 'Lower last fret', disabled: barre.to <= barre.from, onclick: () => setBarre({ to: barre.to - 1 }) }}
+        more={{ id: 'barreToUp', label: 'Raise last fret', disabled: barre.to >= BARRE_FRET_MAX, onclick: () => setBarre({ to: barre.to + 1 }) }}
+      >
         <output id="barreTo" aria-labelledby="barreToLabel">{barre.to}</output>
-        <Button icon id="barreToUp" aria-label="Raise last fret" disabled={barre.to >= BARRE_FRET_MAX} onclick={() => setBarre({ to: barre.to + 1 })}
-          >+</Button
-        >
-      </div>
+      </Stepper>
     </div>
   </div>
   {#if barre.shapes.length}

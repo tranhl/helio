@@ -13,6 +13,7 @@
   import Fretboard from './Fretboard.svelte';
   import LessonBar from '../LessonBar.svelte';
   import Button from '../../../ui/Button.svelte';
+  import Stepper from '../../../ui/Stepper.svelte';
   import type { NotesOption, StringsOption } from './two-strings.types.ts';
 
   const STRING_OPTIONS: { value: StringsOption; label: string }[] = [
@@ -109,21 +110,12 @@
   </div>
   <div class="control">
     <span class="field-label" id="drillTimeLabel">Time per note</span>
-    <div class="stepper">
-      <Button
-        icon
-        aria-label="Less time"
-        disabled={drill.running || drill.options.time <= TIME_PER_NOTE.min}
-        onclick={() => drill.setTime(drill.options.time - TIME_PER_NOTE.step)}>−</Button
-      >
+    <Stepper
+      less={{ label: 'Less time', disabled: drill.running || drill.options.time <= TIME_PER_NOTE.min, onclick: () => drill.setTime(drill.options.time - TIME_PER_NOTE.step) }}
+      more={{ label: 'More time', disabled: drill.running || drill.options.time >= TIME_PER_NOTE.max, onclick: () => drill.setTime(drill.options.time + TIME_PER_NOTE.step) }}
+    >
       <output class="time-value" id="drillTime" aria-labelledby="drillTimeLabel">{formatSeconds(drill.options.time)}</output>
-      <Button
-        icon
-        aria-label="More time"
-        disabled={drill.running || drill.options.time >= TIME_PER_NOTE.max}
-        onclick={() => drill.setTime(drill.options.time + TIME_PER_NOTE.step)}>+</Button
-      >
-    </div>
+    </Stepper>
   </div>
   <span class="spacer"></span>
   <Button variant="primary" class={['start', { running: drill.running }]} id="drillStart" onclick={() => drill.toggle()}>

@@ -14,6 +14,7 @@
   import Check from '../../../ui/Check.svelte';
   import LessonBar from '../LessonBar.svelte';
   import Button from '../../../ui/Button.svelte';
+  import Stepper from '../../../ui/Stepper.svelte';
   import type { BarreShape } from '../../../common/chords/chords.types.ts';
   import type { ShapeQuality } from './two-shapes.types.ts';
 
@@ -51,11 +52,15 @@
       <div class="sb-head">
         <h2 class="sb-shape">{shape} shape</h2>
         <span class="sb-root">Root on {describeStrings([BARRE_SHAPES[shape].rootString])}</span>
-        <div class="stepper sb-fret" role="group" aria-label="Where the {shape} shape's charts are">
-          <Button icon aria-label="Down a fret" disabled={fret <= BARRE_FRET_MIN} onclick={() => lesson.nudge(shape, -1)}>−</Button>
+        <Stepper
+          class="sb-fret"
+          role="group"
+          aria-label="Where the {shape} shape's charts are"
+          less={{ label: 'Down a fret', disabled: fret <= BARRE_FRET_MIN, onclick: () => lesson.nudge(shape, -1) }}
+          more={{ label: 'Up a fret', disabled: fret >= BARRE_FRET_MAX, onclick: () => lesson.nudge(shape, 1) }}
+        >
           <output id="shapeFret{shape}">fret {fret}</output>
-          <Button icon aria-label="Up a fret" disabled={fret >= BARRE_FRET_MAX} onclick={() => lesson.nudge(shape, 1)}>+</Button>
-        </div>
+        </Stepper>
       </div>
       <div class="sb-cells">
         {#each SHAPE_QUALITIES as quality (quality)}

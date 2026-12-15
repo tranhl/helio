@@ -40,6 +40,7 @@
   import WalkNeck from '../today/WalkNeck.svelte';
   import { showWhole } from '../common/in-view.ts';
   import Button from '../ui/Button.svelte';
+  import Stepper from '../ui/Stepper.svelte';
   import type { FingerOrder } from '../today/today.types.ts';
 
   const runner = drills.runner;
@@ -176,23 +177,12 @@
         <span class="field-label ends" id="drillsTempoLabel"
           ><span>Tempo</span> <span class="note drills-tempo-note" class:off={!climbing} id="drillsTempoNote">on the ladder</span></span
         >
-        <div class="stepper">
-          <Button
-            icon
-            id="drillsSlower"
-            aria-label="Slower"
-            disabled={running || bpm <= MIN_BPM}
-            onclick={() => drills.setBpm(bpm - BPM_STEP)}>−</Button
-          >
+        <Stepper
+          less={{ id: 'drillsSlower', label: 'Slower', disabled: running || bpm <= MIN_BPM, onclick: () => drills.setBpm(bpm - BPM_STEP) }}
+          more={{ id: 'drillsFaster', label: 'Faster', disabled: running || bpm >= MAX_BPM, onclick: () => drills.setBpm(bpm + BPM_STEP) }}
+        >
           <output class="time-value" id="drillsTempo" aria-labelledby="drillsTempoLabel">{bpm} bpm</output>
-          <Button
-            icon
-            id="drillsFaster"
-            aria-label="Faster"
-            disabled={running || bpm >= MAX_BPM}
-            onclick={() => drills.setBpm(bpm + BPM_STEP)}>+</Button
-          >
-        </div>
+        </Stepper>
       </div>
     </section>
   </div>

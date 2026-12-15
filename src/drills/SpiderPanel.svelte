@@ -15,7 +15,7 @@
   import PatternPanel from './PatternPanel.svelte';
   import Segmented from '../ui/Segmented.svelte';
   import SidePanel from '../ui/SidePanel.svelte';
-  import Button from '../ui/Button.svelte';
+  import Stepper from '../ui/Stepper.svelte';
   import type { FingerOrder, SpiderPattern } from '../today/today.types.ts';
 
   const spider = $derived(drills.picks.spider);
@@ -113,22 +113,11 @@
   </div>
   <div class="control">
     <span class="field-label" id="drillsFretLabel">Index finger on</span>
-    <div class="stepper">
-      <Button
-        icon
-        id="drillsFretDown"
-        aria-label="Lower fret"
-        disabled={running || spider.fret <= MIN_DRILL_FRET}
-        onclick={() => drills.pickSpider({ fret: spider.fret - 1 })}>−</Button
-      >
+    <Stepper
+      less={{ id: 'drillsFretDown', label: 'Lower fret', disabled: running || spider.fret <= MIN_DRILL_FRET, onclick: () => drills.pickSpider({ fret: spider.fret - 1 }) }}
+      more={{ id: 'drillsFretUp', label: 'Higher fret', disabled: running || spider.fret >= maxFret(pattern), onclick: () => drills.pickSpider({ fret: spider.fret + 1 }) }}
+    >
       <output class="time-value" id="drillsFret" aria-labelledby="drillsFretLabel">Fret {spider.fret}</output>
-      <Button
-        icon
-        id="drillsFretUp"
-        aria-label="Higher fret"
-        disabled={running || spider.fret >= maxFret(pattern)}
-        onclick={() => drills.pickSpider({ fret: spider.fret + 1 })}>+</Button
-      >
-    </div>
+    </Stepper>
   </div>
 </SidePanel>
