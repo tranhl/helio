@@ -48,7 +48,7 @@
     <h2 id="drillsScaleHeading">Scale</h2>
     <span class={onStage ? 'badge' : 'hint'} id="drillsScaleState">{onStage ? 'On the stage' : `Box ${scale.box} ${SCALE_PATTERN_NAMES[scale.pattern]}`}</span>
   {/snippet}
-  <div class="ends drills-row">
+  <div class="control">
     <span class="field-label" id="drillsKeyLabel">Key</span>
     <Dropdown
       id="drillsKey"

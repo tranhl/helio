@@ -1544,6 +1544,14 @@ test('drills: picking a box puts the scale on the stage, drawn on the neck as th
   await expect(page.locator('#drillsBox .seg-note'), "each with its frets under it: G's go up the neck from box 1").toHaveText(['2–5', '4–8', '7–10', '9–13', '11–15']);
   const tops = await page.locator('#drillsKey, #drillsBox, #drillsScalePattern').evaluateAll((all) => all.map((el) => [el.id, el.getBoundingClientRect().top] as const));
   expect(tops.sort((a, b) => a[1] - b[1]).map(([id]) => id), 'the key first, then its boxes, then the pattern').toEqual(['drillsKey', 'drillsBox', 'drillsScalePattern']);
+  // A list's label, and the walk's fret's, over it, not beside it.
+  const at = Object.fromEntries(
+    await page.locator('#drillsKeyLabel, #drillsKey, #drillsFretLabel, .stepper:has(#drillsFret)').evaluateAll((all) => all.map((el) => [el.id || 'fret', el.getBoundingClientRect().toJSON() as DOMRect] as const)),
+  );
+  for (const [label, control] of [['drillsKeyLabel', 'drillsKey'], ['drillsFretLabel', 'fret']]) {
+    expect(at[label].bottom, `${label} over its control`).toBeLessThanOrEqual(at[control].top);
+    expect(at[label].left, `${label} at its control's left edge`).toBe(at[control].left);
+  }
   for (const box of await page.locator('#drillsBox button').all()) await expect(box).toBeEnabled();
   expect(await drawn(page.locator('#drillsBox [aria-pressed="true"]')), "the idle panel's box, outlined").toBe('outlined');
   expect(await drawn(page.locator('#drillsPattern [aria-pressed="true"]')), "the walk's finger order, filled").toBe('filled');

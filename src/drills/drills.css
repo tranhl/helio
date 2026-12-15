@@ -1177,13 +1177,10 @@
   box-shadow: none;
 }
 
-/* A panel's row: its label at the left, the control at the right, as tall as the choices. */
-.drills-row {
-  align-items: center;
-}
-
-.drills-row .stepper {
-  height: 40px;
+/* A panel's list or stepper under its label, across the panel as its rows of choices are. */
+.drills-panel .control > .dropdown-btn,
+.drills-panel .control > .stepper {
+  align-self: stretch;
 }
 
 .drills-panel .stepper output {
@@ -1432,10 +1429,6 @@
 
 /* A touch screen: the editor's squares a fingertip each way. */
 @media (pointer: coarse) {
-  .drills-row .stepper {
-    height: 48px;
-  }
-
   .drills-panel .segmented.grid button {
     min-height: 44px;
   }

@@ -110,7 +110,7 @@
       {/if}
     </div>
   </div>
-  <div class="ends drills-row">
+  <div class="control">
     <span class="field-label" id="drillsFretLabel">Index finger on</span>
     <div class="stepper">
       <button

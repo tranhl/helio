@@ -19,6 +19,7 @@ The user's calls, on 2026-12-13 unless dated:
 
 - A box's number stays its fingering, the same in every key. On 2026-12-15 the user read C major's boxes as out of order ("Box 1 starts on fret 7 while box 5 starts on fret 5... the boxes should move up the fret"). Told that a number names a fingering, slid to the key's root and played an octave lower when it would start past fret 12, they chose to keep the numbers and have the Scale panel list a key's boxes lowest first, each with its frets. Numbering the boxes up the neck in each key was the other choice put to them and not taken: it would break the Any key lesson's rule that box 1 has the root under the middle finger on the low E string, and change what saved ladders and runs in nine keys point at.
 - In the Scale panel the key comes first and the box second ("Make the key selector first, the box second", 2026-12-16).
+- In both panels a control's label sits over it, not beside it. The user marked the scale's Key and the walk's Index finger on, on 2026-12-16: "Instead of side by side, have the label sitting above." The editor's Order was the third row laid out that way; moving it too was mine.
 
 Mine, approved only as part of G2 as a whole, so open to change:
 

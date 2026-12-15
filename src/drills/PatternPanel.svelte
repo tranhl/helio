@@ -99,7 +99,7 @@
     {#if entry}<p class="hint" id="drillsShapeHint" aria-live="polite">Step {entry.length + 1} of 3: tap the finger you play {NTH[entry.length]}.</p>{/if}
   </div>
 
-  <div class="ends drills-row">
+  <div class="control">
     <span class="field-label" id="drillsOrderLabel">Order</span>
     <OrderMenu
       id="drillsOrder"
