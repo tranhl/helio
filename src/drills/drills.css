@@ -1183,6 +1183,17 @@
   align-self: stretch;
 }
 
+.drills-panel .control > .dropdown-btn {
+  min-width: 0;
+}
+
+/* Two lists side by side, each under its label; one under the other where a pick would be cut short. */
+.drills-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+  gap: 14px 12px;
+}
+
 .drills-panel .stepper output {
   min-width: 84px;
 }

@@ -1,11 +1,11 @@
 <!--
-  Drills' Scale panel, beside the stage (see DrillsView), under the Spider walk's: the key; the
-  box, every one of the five open, and the lesson that teaches it, to revisit or go to; and the
-  pattern it's played in. The boxes are listed as they lie on the neck in the key, the lowest
-  first, each with its frets: a box's number is its fingering, the same in every key, so in C
-  they read 4, 5, 1, 2, 3. As in the Spider walk's panel, pressing anything here, the pick it
-  already has too, puts the scale on the stage; off the stage, its head says what it would play
-  and its picks are outlined.
+  Drills' Scale panel, beside the stage (see DrillsView), under the Spider walk's: the key and
+  the pattern it's played in, a list each, side by side; then the box, every one of the five
+  open, and the lesson that teaches it, to revisit or go to. The boxes are listed as they lie on
+  the neck in the key, the lowest first, each with its frets: a box's number is its fingering,
+  the same in every key, so in C they read 4, 5, 1, 2, 3. As in the Spider walk's panel,
+  pressing anything here, the pick it already has too, puts the scale on the stage; off the
+  stage, its head says what it would play and its box is outlined.
 -->
 <script lang="ts">
   import { drills } from './drills.svelte.ts';
@@ -48,17 +48,31 @@
     <h2 id="drillsScaleHeading">Scale</h2>
     <span class={onStage ? 'badge' : 'hint'} id="drillsScaleState">{onStage ? 'On the stage' : `Box ${scale.box} ${SCALE_PATTERN_NAMES[scale.pattern]}`}</span>
   {/snippet}
-  <div class="control">
-    <span class="field-label" id="drillsKeyLabel">Key</span>
-    <Dropdown
-      id="drillsKey"
-      labelledby="drillsKeyLabel"
-      value={scale.key.name}
-      options={DRILL_KEYS.map((key) => ({ value: key.name, label: `${key.name} major` }))}
-      disabled={running}
-      repick
-      onpick={(name) => drills.pickScale({ key: DRILL_KEYS.find((key) => key.name === name) ?? scale.key })}
-    />
+  <div class="drills-pair">
+    <div class="control">
+      <span class="field-label" id="drillsKeyLabel">Key</span>
+      <Dropdown
+        id="drillsKey"
+        labelledby="drillsKeyLabel"
+        value={scale.key.name}
+        options={DRILL_KEYS.map((key) => ({ value: key.name, label: `${key.name} major` }))}
+        disabled={running}
+        repick
+        onpick={(name) => drills.pickScale({ key: DRILL_KEYS.find((key) => key.name === name) ?? scale.key })}
+      />
+    </div>
+    <div class="control">
+      <span class="field-label" id="drillsScalePatternLabel">Pattern</span>
+      <Dropdown
+        id="drillsScalePattern"
+        labelledby="drillsScalePatternLabel"
+        value={scale.pattern}
+        options={SCALE_PATTERNS.map((pattern) => ({ value: pattern, label: capital(SCALE_PATTERN_WORDS[pattern]) }))}
+        disabled={running}
+        repick
+        onpick={(pattern) => drills.pickScale({ pattern })}
+      />
+    </div>
   </div>
   <div class="control">
     <span class="field-label ends" id="drillsBoxLabel"><span>Box</span> <span class="note" id="drillsBoxNote">frets, lowest first</span></span>
@@ -76,17 +90,5 @@
           >Taught in lesson {lesson.no}</span
         > <a href="#learn/{lesson.id}">Go to lesson</a>{/if}
     </p>
-  </div>
-  <div class="control">
-    <span class="field-label" id="drillsScalePatternLabel">Pattern</span>
-    <Segmented
-      id="drillsScalePattern"
-      class="grid"
-      aria-labelledby="drillsScalePatternLabel"
-      options={SCALE_PATTERNS.map((pattern) => ({ value: pattern, label: capital(SCALE_PATTERN_WORDS[pattern]) }))}
-      value={scale.pattern}
-      disabled={running}
-      onpick={(pattern) => drills.pickScale({ pattern })}
-    />
   </div>
 </SidePanel>

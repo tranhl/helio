@@ -1542,16 +1542,20 @@ test('drills: picking a box puts the scale on the stage, drawn on the neck as th
   await expect(scale, 'the scale idle, saying what it would play').toHaveText('Box 1 up and back down');
   await expect(page.locator('#drillsBox .seg-label'), 'every box open, none locked behind a lesson').toHaveText(['1', '2', '3', '4', '5']);
   await expect(page.locator('#drillsBox .seg-note'), "each with its frets under it: G's go up the neck from box 1").toHaveText(['2–5', '4–8', '7–10', '9–13', '11–15']);
-  const tops = await page.locator('#drillsKey, #drillsBox, #drillsScalePattern').evaluateAll((all) => all.map((el) => [el.id, el.getBoundingClientRect().top] as const));
-  expect(tops.sort((a, b) => a[1] - b[1]).map(([id]) => id), 'the key first, then its boxes, then the pattern').toEqual(['drillsKey', 'drillsBox', 'drillsScalePattern']);
-  // A list's label, and the walk's fret's, over it, not beside it.
+  // The key and the pattern, a list each, side by side, and the boxes under them; a list's label, and the walk's fret's, over it, not beside it.
   const at = Object.fromEntries(
-    await page.locator('#drillsKeyLabel, #drillsKey, #drillsFretLabel, .stepper:has(#drillsFret)').evaluateAll((all) => all.map((el) => [el.id || 'fret', el.getBoundingClientRect().toJSON() as DOMRect] as const)),
+    await page
+      .locator('#drillsKeyLabel, #drillsKey, #drillsScalePatternLabel, #drillsScalePattern, #drillsBox, #drillsFretLabel, .stepper:has(#drillsFret)')
+      .evaluateAll((all) => all.map((el) => [el.id || 'fret', el.getBoundingClientRect().toJSON() as DOMRect] as const)),
   );
-  for (const [label, control] of [['drillsKeyLabel', 'drillsKey'], ['drillsFretLabel', 'fret']]) {
+  expect(at.drillsScalePattern.top, 'the pattern beside the key').toBe(at.drillsKey.top);
+  expect(at.drillsScalePattern.left, 'at its right').toBeGreaterThan(at.drillsKey.right);
+  expect(at.drillsBox.top, 'the boxes under them').toBeGreaterThan(at.drillsKey.bottom);
+  for (const [label, control] of [['drillsKeyLabel', 'drillsKey'], ['drillsScalePatternLabel', 'drillsScalePattern'], ['drillsFretLabel', 'fret']]) {
     expect(at[label].bottom, `${label} over its control`).toBeLessThanOrEqual(at[control].top);
     expect(at[label].left, `${label} at its control's left edge`).toBe(at[control].left);
   }
+  await expect(page.locator('#drillsScalePattern'), 'the pattern, a list').toHaveText('Up and back');
   for (const box of await page.locator('#drillsBox button').all()) await expect(box).toBeEnabled();
   expect(await drawn(page.locator('#drillsBox [aria-pressed="true"]')), "the idle panel's box, outlined").toBe('outlined');
   expect(await drawn(page.locator('#drillsPattern [aria-pressed="true"]')), "the walk's finger order, filled").toBe('filled');
@@ -1716,7 +1720,7 @@ test('drills: there is no switch between the exercises; pressing the pick a pane
   await expect(where).toHaveText(box);
   await page.locator('#drillsMode').getByRole('button', { name: 'Basic' }).click();
   await expect(where).toHaveText(walk);
-  await page.locator('#drillsScalePattern').getByRole('button', { name: 'Thirds' }).click();
+  await choose(page.locator('#drillsScalePattern'), 'Thirds');
   await expect(where).toHaveText(box);
   await page.locator('#drillsMode').getByRole('button', { name: 'Advanced' }).click();
   await expect(where).toHaveText(walk);
@@ -1862,7 +1866,7 @@ test("drills: Your ladders, under the stage, lists both exercises' ladders as ti
   expect(await where.evaluate((el) => (el as HTMLElement).innerText), 'the key spelled as it is, set in capitals').toContain('B♭ MAJOR');
   await expect(page.locator('#drillsScaleState')).toHaveText('On the stage');
   await expect(page.locator('#drillsBox [aria-pressed="true"] .seg-label')).toHaveText('3');
-  await expect(page.locator('#drillsScalePattern [aria-pressed="true"]')).toHaveText('Fours');
+  await expect(page.locator('#drillsScalePattern')).toHaveText('Fours');
   await expect(page.locator('#drillsKey')).toHaveText('B♭ major');
   await expect(page.locator('#drillsNotes')).toHaveText('Sixteenths');
   await expect(page.locator('#drillsTempo')).toHaveText('84 bpm');

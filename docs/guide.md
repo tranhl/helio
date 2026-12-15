@@ -427,8 +427,10 @@ The neck draws every fret the walk plays and one either side, so a walk up the n
 | Setting | Choices |
 | --- | --- |
 | Key | Any of the twelve major keys, G first. It starts on G major. The box moves along the neck with the key: box 1 of G major is played from fret 2, of D major from fret 9. |
-| Box | Each of the major scale's five boxes, with its frets in the key under its number. Every box can be played here, learned or not. |
 | Pattern | **Up and back**, **Threes**, **Fours** or **Thirds**, as in [Today](#the-plan). |
+| Box | Each of the major scale's five boxes, with its frets in the key under its number. Every box can be played here, learned or not. |
+
+**Key** and **Pattern** are lists, side by side, each under its name. On a small phone they come one under the other.
 
 The boxes are listed as they lie on the neck in the key picked, the lowest first. A box's number is its fingering, and the fingering is the same in every key: box 1 always has the key's root under the middle finger on the low E string. Changing key slides all five along the neck together, and a box that would start past fret 12 is played an octave lower, twelve frets down, where the notes repeat. So the five keep their order up the neck, 1 2 3 4 5 and round to 1 again, but only G, A♭ and F♯ start it on box 1. In C major the boxes read 4, 5, 1, 2, 3: box 4 on frets 2–6, box 5 on 4–8, box 1 on 7–10, box 2 on 9–13 and box 3 on 12–15.
 
@@ -677,7 +679,7 @@ Some browsers can't keep the screen awake. There the switch is off, and the line
 | `→` | Skip the chord | Chords, in Practice mode |
 | `↑` `↓` | Time per chord, ±0.5 s. Hold `Shift` for ±1 s. | Chords, in Challenge mode |
 | `↓` on the view menu, then `↑` `↓` and `Enter` | Open the menu and pick a view | The view menu |
-| `↓` on a dropdown, then `↑` `↓`, `Home` `End` and `Enter` | Open its list and pick from it. In the **Order** list, `→` reaches a saved order's **X**, and `←` goes back. | Every dropdown: **Notes to a click** and **Order** in Drills, **Progression**, **Strumming** and each bar's chord in Rhythm, and **Input** in Settings, the intro and the tuner |
+| `↓` on a dropdown, then `↑` `↓`, `Home` `End` and `Enter` | Open its list and pick from it. In the **Order** list, `→` reaches a saved order's **X**, and `←` goes back. | Every dropdown: **Notes to a click**, **Order** and the scale's **Key** and **Pattern** in Drills, **Progression**, **Strumming** and each bar's chord in Rhythm, and **Input** in Settings, the intro and the tuner |
 | `Escape` | Close a dropdown's list. In Settings, the next `Escape` closes Settings. | Every dropdown |
 | `Escape` | Stop entering an order on the dots | Drills, under **Advanced** |
 | `Escape` | Skip the intro | The intro |

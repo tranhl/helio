@@ -69,6 +69,7 @@ async function fingertip(locator: Locator, what: string) {
 const DROPDOWNS = [
   { hash: '#drills', id: 'drillsNotes', what: 'notes to a click' },
   { hash: '#drills', id: 'drillsKey', what: "the scale's key" },
+  { hash: '#drills', id: 'drillsScalePattern', what: "the scale's pattern" },
   { hash: '#rhythm', id: 'rhythmProgression', what: 'the progression' },
   { hash: '#rhythm', id: 'rhythmPattern', what: 'the strumming' },
   { hash: '#rhythm', id: 'barChord1', what: "a bar's chord" },
@@ -146,7 +147,6 @@ for (const screen of SCREENS) {
       await fingertip(page.locator('#drillsFretDown, #drillsFretUp'), 'a fret lower or higher');
       await fingertip(page.locator('#drillsBox button'), 'a box');
       await fingertip(page.locator('#drillsBoxLesson a'), "the link to the box's lesson");
-      await fingertip(page.locator('#drillsScalePattern button'), "a scale's pattern");
       await fingertip(page.locator('#drillsView details > summary'), "a panel's head, to fold it");
       await page.locator('#drillsOrder').tap();
       const list = page.locator('#drillsOrderList');
