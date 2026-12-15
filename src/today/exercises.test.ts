@@ -2,7 +2,9 @@ import { expect, test } from 'vitest';
 import {
   inView,
   isFingerOrder,
+  isTodays,
   neckNotes,
+  ONE_STRING,
   patternCode,
   placesOf,
   plainest,
@@ -18,7 +20,7 @@ import {
 } from './exercises.ts';
 import { G_MAJOR, KEYS, degreeOf, midiAt } from '../learn/scale/scale.ts';
 import { BOX_NUMBERS } from '../learn/scale/scale.ts';
-import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
+import type { BoxNumber, Key, Place } from '../learn/scale/scale.types.ts';
 import type { FingerOrder, NoteValue, ScalePattern, SpiderPattern, SpiderShape, StringUp, TimedExercise } from './today.types.ts';
 
 const frets = (places: { string: number; fret: number }[]) => places.map((p) => `${p.string}:${p.fret}`).join(' ');
@@ -39,24 +41,34 @@ const ALL_SHAPES = STRING_UPS.flatMap((a) => STRING_UPS.flatMap((b) => STRING_UP
   (shape) => Math.min(...shape) === 0,
 );
 const EVERY_PATTERN: SpiderPattern[] = ORDERS.flatMap((order) =>
-  ALL_SHAPES.flatMap((strings) => [false, true].flatMap((reverse) => [false, true].map((mirror) => ({ order, strings, reverse, mirror })))),
+  ALL_SHAPES.flatMap((strings) =>
+    [false, true].flatMap((reverse) => [false, true].flatMap((mirror) => [false, true].map((upTheNeck) => ({ order, strings, reverse, mirror, upTheNeck })))),
+  ),
 );
 
-const pattern = (order: FingerOrder, strings: SpiderShape, way: { reverse?: boolean; mirror?: boolean } = {}): SpiderPattern => ({
+const pattern = (order: FingerOrder, strings: SpiderShape, way: { reverse?: boolean; mirror?: boolean; upTheNeck?: boolean } = {}): SpiderPattern => ({
   order,
   strings,
   reverse: way.reverse ?? false,
   mirror: way.mirror ?? false,
+  upTheNeck: way.upTheNeck ?? false,
 });
 
 /**
  * Groups of a walk from `fret` as tab, in finger numbers, the high e on top and the low E at
  * the bottom: each note three columns, the finger in the middle.
  */
-function tab(walk: { string: number; fret: number }[], fret: number, groups: number[]) {
+function tab(walk: Place[], fret: number, groups: number[]) {
+  return tabOf(walk, groups, (p) => `-${p.fret - fret + 1}-`);
+}
+
+/** Groups of a walk as tab, in frets, the high e on top: each note three columns, a dash then its fret, and a dash after each group. */
+const fretTab = (walk: Place[], groups: number[]) => tabOf(walk, groups, (p) => `-${p.fret}`.padEnd(3, '-'), '-');
+
+function tabOf(walk: Place[], groups: number[], note: (place: Place) => string, after = '') {
   const names = ['E', 'A', 'D', 'G', 'B', 'e'];
   return [5, 4, 3, 2, 1, 0]
-    .map((string) => `${names[string]}|${groups.map((g) => walk.slice(4 * g, 4 * g + 4).map((p) => (p.string === string ? `-${p.fret - fret + 1}-` : '---')).join('')).join('|')}|`)
+    .map((string) => `${names[string]}|${groups.map((g) => walk.slice(4 * g, 4 * g + 4).map((p) => (p.string === string ? note(p) : '---')).join('') + after).join('|')}|`)
     .join('\n');
 }
 
@@ -230,7 +242,7 @@ test('on one string, reversing and mirroring play the same, and the two together
   expect(spiderWalk(5, pattern('1324', [0, 0, 0, 0], { reverse: true, mirror: true }))).toEqual(plain);
 });
 
-test('two patterns play the same notes exactly when they are the same once switches that change nothing are off', () => {
+test('two patterns play the same notes exactly when they are the same once switches that change nothing are off, in place and up the neck', () => {
   const byRun = new Map<string, string>();
   const byCode = new Map<string, string>();
   for (const each of EVERY_PATTERN) {
@@ -241,15 +253,106 @@ test('two patterns play the same notes exactly when they are the same once switc
     byRun.set(run, code);
     byCode.set(code, run);
   }
-  // For each order, 7 shapes read the same both ways (one string among them): two of their four ways back are the other two.
-  expect(byCode.size).toBe(EVERY_PATTERN.length - 24 * 7 * 2);
+  // For each order, 7 shapes read the same both ways (one string among them): two of their four ways back are the other two, in place and up the neck.
+  expect(byCode.size).toBe(EVERY_PATTERN.length - 24 * 7 * 2 * 2);
 });
 
 test('a pattern is kept as a word and read back as it was; a word it never writes is not read', () => {
   for (const each of EVERY_PATTERN) expect(readPattern(patternCode(each))).toEqual(each);
   expect(patternCode(simplePattern('1324')), 'one string, the same both ways: the order alone, as kept before patterns').toBe('1324');
   expect(patternCode(pattern('1234', [0, 1, 0, 1], { reverse: true, mirror: true }))).toBe('1234.0101rm');
-  for (const word of ['1123', '12345', '5234', '1234.0000', '1234.1212', '1234.0104', '1234mr', '1234 ', 1234, null, undefined]) expect(readPattern(word), String(word)).toBeNull();
+  expect(patternCode(pattern('1324', ONE_STRING, { upTheNeck: true })), 'up the neck: u, last').toBe('1324u');
+  expect(patternCode(pattern('1234', [0, 1, 2, 3], { reverse: true, mirror: true, upTheNeck: true }))).toBe('1234.0123rmu');
+  expect(readPattern('1324.0101rm'), 'kept before the walk went up the neck: in place').toEqual(pattern('1324', [0, 1, 0, 1], { reverse: true, mirror: true }));
+  for (const word of ['1123', '12345', '5234', '1234.0000', '1234.1212', '1234.0104', '1234mr', '1234ur', '1234uu', '1234U', '1234 ', 1234, null, undefined])
+    expect(readPattern(word), String(word)).toBeNull();
+  // Words with c and a string at the end, kept by a version of the walk never committed, may still be in a browser: they read as nothing.
+  for (const word of ['1234c0', '1324c5', '1324.0101c4', '1234.0123c2', '1234rc0']) expect(readPattern(word), word).toBeNull();
+});
+
+/** Each group's frets, in the order played. */
+const groupFrets = (places: Place[]) => Array.from({ length: places.length / 4 }, (_, g) => places.slice(4 * g, 4 * g + 4).map((p) => p.fret).join(' '));
+/** A string's groups in a walk, in the order played: on one string, one each time across. */
+const onString = (walk: Place[], string: number) => groupFrets(walk.filter((p) => p.string === string));
+
+test('up the neck from fret 5 in 1 2 3 4, reversed: down the strings, back with the hand a fret higher, down again a fret higher still, till the pinky is on 12; each string 5 6 7 8, 9 8 7 6, 7 8 9 10', () => {
+  const walk = spiderWalk(5, pattern('1234', ONE_STRING, { reverse: true, upTheNeck: true }));
+  expect(walk, 'across five times, each string once each time').toHaveLength(120);
+  for (const string of [0, 1, 2, 3, 4, 5]) expect(onString(walk, string), `string ${string}`).toEqual(['5 6 7 8', '9 8 7 6', '7 8 9 10', '11 10 9 8', '9 10 11 12']);
+  expect(fretTab(walk, [4, 5, 6, 7]), 'at the high e, the hand on 5 down, then on 6 back: the high e both times across').toBe(
+    [
+      'e|-------------|-5--6--7--8--|-9--8--7--6--|-------------|',
+      'B|-5--6--7--8--|-------------|-------------|-9--8--7--6--|',
+      'G|-------------|-------------|-------------|-------------|',
+      'D|-------------|-------------|-------------|-------------|',
+      'A|-------------|-------------|-------------|-------------|',
+      'E|-------------|-------------|-------------|-------------|',
+    ].join('\n'),
+  );
+  expect(fretTab(walk, [10, 11, 12, 13]), 'at the low E, the hand on 6 back, then on 7 down').toBe(
+    [
+      'e|-------------|-------------|-------------|-------------|',
+      'B|-------------|-------------|-------------|-------------|',
+      'G|-------------|-------------|-------------|-------------|',
+      'D|-------------|-------------|-------------|-------------|',
+      'A|-9--8--7--6--|-------------|-------------|-7--8--9--10-|',
+      'E|-------------|-9--8--7--6--|-7--8--9--10-|-------------|',
+    ].join('\n'),
+  );
+  expect(frets(walk.slice(-4)), 'the run ends where the last time across does, on the high e, the pinky on 12').toBe('5:9 5:10 5:11 5:12');
+  // The same both ways, the way back is the way down a fret higher: still both times across at each end.
+  const plain = spiderWalk(5, pattern('1234', ONE_STRING, { upTheNeck: true }));
+  expect(plain).toHaveLength(120);
+  for (const string of [0, 1, 2, 3, 4, 5]) expect(onString(plain, string), `string ${string}`).toEqual(['5 6 7 8', '6 7 8 9', '7 8 9 10', '8 9 10 11', '9 10 11 12']);
+});
+
+test('up the neck on one string, every order from every fret 1 to 8: across once for each fret the index finger is on, to the 9th, each way back in the order or, reversed or mirrored (not both), backwards', () => {
+  // Down the strings in the order with the hand on the fret picked, then back a fret higher, and so on.
+  const walk = (fret: number, order: string, backwards: boolean) =>
+    Array.from({ length: 9 - fret + 1 }, (_, k) => {
+      const fingers = k % 2 && backwards ? [...order].toReversed() : [...order];
+      return (k % 2 ? [5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5]).flatMap((string) => fingers.map((finger) => ({ string, fret: fret + k + Number(finger) - 1 })));
+    }).flat();
+  for (const order of ORDERS)
+    for (let fret = 1; fret <= 8; fret++)
+      for (const reverse of [false, true])
+        for (const mirror of [false, true])
+          expect(spiderWalk(fret, pattern(order, ONE_STRING, { reverse, mirror, upTheNeck: true })), `${order}${reverse ? 'r' : ''}${mirror ? 'm' : ''} from fret ${fret}`).toEqual(
+            walk(fret, order, reverse !== mirror),
+          );
+  expect(spiderWalk(1, pattern('1234', ONE_STRING, { upTheNeck: true })), 'from fret 1, nine times across').toHaveLength(216);
+});
+
+test('up the neck, a shape across strings goes across once each time, from the low E till its top string is the high e, and never round again; the diagonal reversed at the turn', () => {
+  // From fret 5, five times across: six groups each on one string, five on two, four skipping a string, three on the diagonal.
+  const notes = [120, 100, 80, 60];
+  for (const [i, { name, strings }] of SHAPES.entries()) expect(spiderWalk(5, pattern('1234', strings, { upTheNeck: true })), name).toHaveLength(notes[i]);
+  const diagonal = spiderWalk(5, pattern('1234', [0, 1, 2, 3], { reverse: true, upTheNeck: true }));
+  expect(fretTab(diagonal, [2, 3, 4, 5, 6]), 'the top group down on 5, back on 6 backwards, to the low E, then down on 7').toBe(
+    [
+      'e|----------8--|-9-----------|-------------|-------------|-------------|',
+      'B|-------7-----|----8--------|-9-----------|-------------|-------------|',
+      'G|----6--------|-------7-----|----8--------|-9-----------|----------10-|',
+      'D|-5-----------|----------6--|-------7-----|----8--------|-------9-----|',
+      'A|-------------|-------------|----------6--|-------7-----|----8--------|',
+      'E|-------------|-------------|-------------|----------6--|-7-----------|',
+    ].join('\n'),
+  );
+});
+
+test('up the neck, a place is played by up to four times across: the note due there in front, the rest behind it in the order played', () => {
+  const exercise = walk(1, pattern('1234', ONE_STRING, { upTheNeck: true }));
+  const walked = placesOf(exercise);
+  const groups = groupsOf(exercise);
+  // The low E's 4th fret: down with the hand on 1, back on 2, down on 3, back on 4.
+  const at = walked.flatMap((p, i) => (p.string === 0 && p.fret === 4 ? [i] : []));
+  expect(at).toEqual([3, 46, 49, 92]);
+  const pile = (now: number) => at.map((i) => stackDepths(walked, now, groups)[i]);
+  expect(pile(-1), 'before a run: the first in front').toEqual([0, 1, 2, 3]);
+  expect(pile(36), 'back on the D string: the next time there not yet in view, the one played in front').toEqual([0, 1, 2, 3]);
+  expect(pile(40), 'on the A string: the low E back in view, its note in front').toEqual([-1, 0, 1, 2]);
+  expect(pile(47), 'played back on the low E: the time down after it in view, in front').toEqual([-2, -1, 0, 1]);
+  expect(pile(Infinity), 'after a run: the last').toEqual([-3, -2, -1, 0]);
 });
 
 test('a finger moved to another string takes the shape with it, its lowest string the bottom row', () => {
@@ -290,6 +393,22 @@ test('each note of the spider walk is played by the finger for its fret, both wa
   expect(plain.slice(24, 28)).toEqual(inOrder);
   const reversed = said(walk(5, pattern('1324', [0, 1, 0, 1], { reverse: true })));
   expect(reversed.slice(20, 24), 'back up, reversed').toEqual(['finger 4, played 1 of 4', 'finger 2, played 2 of 4', 'finger 3, played 3 of 4', 'finger 1, played 4 of 4']);
+  const upTheNeck = said(walk(5, pattern('1234', ONE_STRING, { reverse: true, upTheNeck: true })));
+  expect(upTheNeck.slice(24, 28), 'up the neck, back with the hand a fret higher, reversed').toEqual([
+    'finger 4, played 1 of 4',
+    'finger 3, played 2 of 4',
+    'finger 2, played 3 of 4',
+    'finger 1, played 4 of 4',
+  ]);
+  expect(upTheNeck.slice(-4), 'the last time across, the index on 9').toEqual(['finger 1, played 1 of 4', 'finger 2, played 2 of 4', 'finger 3, played 3 of 4', 'finger 4, played 4 of 4']);
+});
+
+test("Today's walk is an order Basic plays, the same both ways, in place: reversed, or up the neck, it's a walk of its own", () => {
+  expect(isTodays(simplePattern('1324'))).toBe(true);
+  expect(isTodays(pattern('1324', ONE_STRING, { reverse: true, mirror: true })), 'both, which plays it as on the way down').toBe(true);
+  expect(isTodays(pattern('1324', ONE_STRING, { reverse: true }))).toBe(false);
+  expect(isTodays(pattern('1324', ONE_STRING, { upTheNeck: true }))).toBe(false);
+  expect(isTodays(pattern('1243', ONE_STRING)), 'an order Basic has no button for').toBe(false);
 });
 
 test('the spider walk is played in groups of four, and its neck has a note for each of its notes', () => {

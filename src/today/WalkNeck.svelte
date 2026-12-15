@@ -8,14 +8,21 @@
   and the next (see inView); the rest are quieter until the run is over. The places of the group
   being played are shaded, each note's string at its fret, which tells it from the next: on one
   string a bar from the index finger's fret to the pinky's, across strings a square a note (on
-  the diagonal, a staircase). A place the run plays twice piles its notes up, the one due there
-  in front (see stackDepths): the next one waits behind, up and to the right, and slides into
-  place as it comes up; the one played drops behind, down and to the left.
+  the diagonal, a staircase). A place the run plays more than once piles its notes up, the one
+  due there in front (see stackDepths): the next one waits behind, up and to the right, and slides
+  into place as it comes up; the one played drops behind, down and to the left.
 
   Given `preview`, a note's place in the plan, the neck shows the run as it stands when that note
   is the one to play, whatever the runner holds, and grades nothing: a preview steps through it.
+
+  It draws every fret the run plays and one either side. Wider than its room (a walk up the neck,
+  on a phone), it scrolls sideways, the page never, the strings' names staying at its left; and it
+  follows the hand by itself, through a run and a preview, keeping the frets of the notes in view
+  in sight, a fret either side where there's room.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import { followTo } from '../common/in-view.ts';
   import { gradeNote } from './timing.ts';
   import { INLAYS, STRING_LABELS, STRING_NAMES } from '../learn/scale/scale.ts';
   import { inView, stackDepths } from './exercises.ts';
@@ -67,6 +74,32 @@
     return new Set(plan.notes.filter((_, i) => groups[i] === group).map((note) => `${note.string}:${note.fret}`));
   });
 
+  /** The frets of the notes in view (see inView): the group being played and the next, or the first two before a run; none once it's over. */
+  const inSight = $derived.by(() => {
+    if (upto === Infinity) return null;
+    const shown = plan.notes.filter((_, i) => inView(i, upto, groups)).map((note) => note.fret);
+    return shown.length ? { from: Math.min(...shown), to: Math.max(...shown) } : null;
+  });
+
+  let wrap: HTMLDivElement;
+  $effect(() => {
+    const span = inSight;
+    if (span) untrack(() => follow(span.from, span.to));
+  });
+
+  /** Scrolls the neck, where it's wider than its room, to keep frets `from` to `to` in sight past the strings' names, a fret either side where there's room. */
+  function follow(from: number, to: number) {
+    if (wrap.scrollWidth <= wrap.clientWidth) return;
+    const numbers = wrap.querySelectorAll<HTMLElement>('.neck-no'); // a fret's number over each column, lowest first
+    const [first, last] = [numbers[from - frets[0]], numbers[to - frets[0]]];
+    if (!first || !last) return;
+    const names = wrap.querySelector<HTMLElement>('.neck-corner')!.offsetWidth; // the column of the strings' names, stuck at the left
+    const view = wrap.getBoundingClientRect().left - wrap.scrollLeft + names;
+    const at = (column: HTMLElement) => column.getBoundingClientRect().left - view;
+    const left = followTo(wrap.scrollLeft, wrap.clientWidth - names, at(first), at(last) + last.offsetWidth, first.offsetWidth);
+    if (left !== null) wrap.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
+
   /** How a note went: graded once heard, or once the clock is well past it (or the run over). */
   const grade = (i: number) => {
     const result = notes[i];
@@ -74,7 +107,7 @@
   };
 </script>
 
-<div class="neck-wrap">
+<div class="neck-wrap" bind:this={wrap}>
   <div
     class="neck walk-neck"
     {id}

@@ -373,6 +373,20 @@
   transition: background-color 80ms ease;
 }
 
+/*
+ * A neck too wide for its room scrolls sideways under the strings' names, which stay at its left,
+ * over any square (see WalkNeck). Each reaches down over the gap to the next row, the low E's to
+ * the neck's foot, so no pile scrolled under them shows between them.
+ */
+.walk-neck .neck-name,
+.walk-neck .neck-corner {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  background: var(--surface);
+  box-shadow: 0 12px 0 var(--surface);
+}
+
 .walk-dot {
   grid-area: 1 / 1;
   width: 26px;

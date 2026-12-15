@@ -1,8 +1,8 @@
 <!--
   The legend for a timed exercise's notes: how to read them (on the neck, the spider walk, by
-  string or, across strings, by group of four, or a scale box, by its place in the scale; or as
-  a strip), what each colour says about how a note went, and what makes a run clean; the
-  children add to it.
+  string or, across strings or up the neck, by group of four, or a scale box, by its place in the
+  scale; or as a strip), what each colour says about how a note went, and what makes a run clean;
+  the children add to it.
 -->
 <script lang="ts">
   import { CLEAN_RULE, TIMING } from './run-key.ts';
@@ -12,7 +12,7 @@
 
   interface Props {
     id: string;
-    /** What's on the neck: the spider walk on one string, or across strings in each group of four, or a scale box. None, a strip. */
+    /** What's on the neck: the spider walk on one string in place, or by group of four (across strings, or up the neck), or a scale box. None, a strip. */
     neck?: 'string' | 'across' | 'scale';
     children?: Snippet;
   }

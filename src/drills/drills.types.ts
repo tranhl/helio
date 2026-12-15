@@ -23,7 +23,7 @@ export interface LadderRow {
 /** The spider walk as picked. */
 export interface SpiderPicks {
   pattern: SpiderPattern;
-  /** The fret the index finger starts on, MIN_DRILL_FRET to MAX_DRILL_FRET. */
+  /** The fret the index finger starts on, MIN_DRILL_FRET to maxFret: MAX_DRILL_FRET, or a fret lower up the neck. */
   fret: number;
   /** How many notes to each click. */
   notes: NoteValue;

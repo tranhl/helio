@@ -109,7 +109,7 @@
           <tbody>
             <tr class="run-figures">
               <td class="run-when">{formatWhen(record.started)}</td>
-              <!-- A walk as a ladder's tile has it: the order, the shape's drawing and each way back's icon, then the fret. A scale as the stage says it: its box and pattern, then its key. -->
+              <!-- A walk as a ladder's tile has it: the order, the shape's drawing and each way back's icon, then the fret (up the neck, said with it). A scale as the stage says it: its box and pattern, then its key. -->
               <td
                 >{#if record.kind === 'spider' && pattern}<span class="facts run-walk"
                     ><span
@@ -118,7 +118,7 @@
                         >{/if}{#each waysBack(pattern) as { icon, name, title } (icon)}{' '}<span class="way-mark" {title}
                           ><Icon name={icon} /><span class="sr-only">{name}</span></span
                         >{/each}</span
-                    >{' '}<span>fret <b>{record.fret}</b></span></span
+                    >{' '}<span>{pattern.upTheNeck ? 'up the neck from ' : ''}fret <b>{record.fret}</b></span></span
                   >{:else if record.kind === 'scale'}<span class="facts run-walk"
                     ><span><b>Box {record.box}</b> {SCALE_PATTERN_NAMES[record.pattern]}</span>{' '}<span><b>{record.key}</b> major</span></span
                   >{/if}</td

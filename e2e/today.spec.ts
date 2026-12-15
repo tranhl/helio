@@ -150,6 +150,35 @@ test("today: a scale played in Drills doesn't finish the Drills block, the spide
   await expect(banner).toContainText('Done.');
 });
 
+test('today: a walk up the neck, played in Drills, finishes the Drills block too, once its time is up', async ({ page }) => {
+  // Off the ladder at 160 bpm, so a run played to the end with nothing heard is over in seconds.
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('helio:drills:v1')) localStorage.setItem('helio:drills:v1', JSON.stringify({ spider: { bpm: 160 }, ladder: false }));
+  });
+  await page.goto('/#today');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  await page.locator('#todayBlocks li[data-kind="spider"]').getByRole('button', { name: 'Go to Drills' }).click();
+  await expect(page).toHaveURL(/#drills$/);
+  const banner = page.locator('#todayBanner');
+  await page.evaluate(() => {
+    const now = Date.now.bind(Date);
+    Date.now = () => now() + 3_600_000;
+  });
+  await expect(banner.locator('.block-time')).toContainText(/^6\d:\d{2} of /);
+
+  // From fret 8, twice across: 48 notes.
+  const upTheNeck = page.locator('#drillsWalk').getByRole('button', { name: 'Up the neck' });
+  await upTheNeck.click();
+  for (let i = 0; i < 3; i++) await page.locator('#drillsFretUp').click();
+  await expect(page.locator('#drillsWhere')).toHaveText(/^Spider walk \d \d \d \d up the neck from fret 8$/);
+  await expect(page.locator('#drillsMeter')).toHaveText('160 bpm eighths 48 notes');
+  await expect(page.locator('#drillsFretUp')).not.toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#drillsWhere'), 'under way').toHaveText(/Count-in|Note/);
+  await expect(page.locator('#drillsRuns')).toHaveText('1', { timeout: 15_000 });
+  await expect(banner).toContainText('Done.');
+});
+
 test('today: a block skipped can be taken back, and the plan is done once every block is done or skipped', async ({ page }) => {
   await page.goto('/#today');
   await page.locator('#todayLength button', { hasText: '10 min' }).click();

@@ -138,6 +138,11 @@ for (const screen of SCREENS) {
       await fingertip(page.locator('#drillsOrder'), 'the order');
       await expect(page.locator('#drillsBack label.switch')).toHaveCount(2);
       await fingertip(page.locator('#drillsBack label.switch'), 'Reverse or Mirror');
+      await fingertip(page.locator('#drillsWalk button'), 'in place or up the neck');
+      await page.locator('#drillsWalk').getByRole('button', { name: 'Up the neck' }).tap();
+      await expect(page.locator('#drillsWhere')).toHaveText('Spider walk 2 4 1 3 two strings reversed up the neck from fret 5');
+      await expect.poll(() => sideways(page), "up the neck, the panel and the stage don't scroll sideways").toBe(0);
+      await page.locator('#drillsWalk').getByRole('button', { name: 'In place' }).tap();
       await fingertip(page.locator('#drillsFretDown, #drillsFretUp'), 'a fret lower or higher');
       await fingertip(page.locator('#drillsBox button'), 'a box');
       await fingertip(page.locator('#drillsBoxLesson a'), "the link to the box's lesson");

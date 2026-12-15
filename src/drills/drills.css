@@ -462,6 +462,11 @@
   font-size: 12px;
 }
 
+/* A walk up the neck says so before its fret: where there's no room for both, the line breaks between the two, never inside either. */
+.ladder-fret > span {
+  white-space: nowrap;
+}
+
 .ladder-bpm,
 .ladder-notes {
   grid-column: 2;

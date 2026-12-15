@@ -1,15 +1,15 @@
 <!--
   Drills' Spider walk panel, beside the stage (see DrillsView): the walk's pattern, Basic (a
-  finger order on one string) or Advanced (the whole pattern, in the editor, PatternPanel); what
-  changes on the way back up, Reverse and Mirror, Reverse alone on Basic, where on one string
-  Mirror plays what Reverse does; the fret the index finger starts on. There is no switch between
-  the exercises: pressing anything here, the pick it already has too, puts the walk on the stage.
-  Off the stage, its head says what it would play and its picks are outlined, so pressing the one
-  it has reads as doing something.
+  finger order on one string) or Advanced (the whole pattern, in the editor, PatternPanel);
+  whether the hand stays in place or moves up the neck; what changes on the way back up, Reverse
+  and Mirror, Reverse alone on Basic, where on one string Mirror plays what Reverse does; the fret
+  the index finger starts on. There is no switch between the exercises: pressing anything here,
+  the pick it already has too, puts the walk on the stage. Off the stage, its head says what it
+  would play and its picks are outlined, so pressing the one it has reads as doing something.
 -->
 <script lang="ts">
   import { drills } from './drills.svelte.ts';
-  import { MAX_DRILL_FRET, MIN_DRILL_FRET } from './drills.ts';
+  import { maxFret, MIN_DRILL_FRET } from './drills.ts';
   import { isSimple, ONE_STRING, plainest, SIMPLE_ORDERS } from '../today/exercises.ts';
   import Icon from '../common/Icon.svelte';
   import PatternPanel from './PatternPanel.svelte';
@@ -36,7 +36,9 @@
 <SidePanel panel="spider" class="drills-panel {onStage ? 'on-stage' : 'idle'}">
   {#snippet head()}
     <h2 id="drillsSpiderHeading">Spider walk</h2>
-    <span class={onStage ? 'badge' : 'hint'} id="drillsSpiderState">{onStage ? 'On the stage' : `${spaced(pattern.order)} from fret ${spider.fret}`}</span>
+    <span class={onStage ? 'badge' : 'hint'} id="drillsSpiderState"
+      >{onStage ? 'On the stage' : `${spaced(pattern.order)}${pattern.upTheNeck ? ' up the neck' : ''} from fret ${spider.fret}`}</span
+    >
   {/snippet}
   <div class="control">
     <span class="field-label" id="drillsModeLabel">Pattern</span>
@@ -70,6 +72,21 @@
       />
     </div>
   {/if}
+  <div class="control">
+    <span class="field-label" id="drillsWalkLabel">Walk</span>
+    <Segmented
+      id="drillsWalk"
+      class="grid"
+      aria-labelledby="drillsWalkLabel"
+      options={[
+        { value: false, label: 'In place' },
+        { value: true, label: 'Up the neck', title: 'The hand moves a fret up the neck each time it crosses the strings, till the pinky is on the 12th fret' },
+      ]}
+      value={pattern.upTheNeck}
+      disabled={running}
+      onpick={(upTheNeck) => change({ upTheNeck })}
+    />
+  </div>
   <!-- On Basic, on one string, Mirror would play what Reverse does: Reverse alone. -->
   <div class="control">
     <span class="field-label" id="drillsBackLabel">On the way back up</span>
@@ -110,7 +127,7 @@
         class="btn icon"
         id="drillsFretUp"
         aria-label="Higher fret"
-        disabled={running || spider.fret >= MAX_DRILL_FRET}
+        disabled={running || spider.fret >= maxFret(pattern)}
         onclick={() => drills.pickSpider({ fret: spider.fret + 1 })}>+</button
       >
     </div>

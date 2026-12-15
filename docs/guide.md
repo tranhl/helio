@@ -402,7 +402,7 @@ There's no switch between the two exercises. Press anything in a panel and its e
 
 Both are the exercise on the stage's. Each exercise keeps its own, and they're kept when you leave. The tempo ladder is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
 
-The line over the neck names the exercise. A walk's has its finger order, then its shape and what changes on the way back, where they aren't the plain walk's, then the fret it's walked from. The shape has its small drawing before it, and **Reverse** and **Mirror** have their icons, as they do under **Your ladders**. A scale's has its key, its box and its pattern: *G major box 2 in thirds*. Beside the line are the tempo, the note value and how many notes the run has, and **Legend**, at the stage's top right. A line that doesn't fit beside the tempo has the tempo, the note value and the note count under it. On a phone on its side the tempo and notes sit under **Start** instead, so a long name leaves the neck its room.
+The line over the neck names the exercise. A walk's has its finger order, then its shape and what changes on the way back, where they aren't the plain walk's, then *up the neck* if the hand moves, then the fret it's walked from: *Spider walk 1 2 3 4 up the neck from fret 5*. The shape has its small drawing before it, and **Reverse** and **Mirror** have their icons, as they do under **Your ladders**. A scale's has its key, its box and its pattern: *G major box 2 in thirds*. Beside the line are the tempo, the note value and how many notes the run has, and **Legend**, at the stage's top right. A line that doesn't fit beside the tempo has the tempo, the note value and the note count under it. On a phone on its side the tempo and notes sit under **Start** instead, so a long name leaves the neck its room.
 
 ### The spider walk
 
@@ -410,10 +410,15 @@ The line over the neck names the exercise. A walk's has its finger order, then i
 | --- | --- |
 | Pattern | **Basic** or **Advanced**. Basic plays the walk on one string in the finger order picked. Advanced opens the [pattern editor](#advanced-a-pattern-of-your-own). |
 | Finger order, on Basic | 1 2 3 4, 1 3 2 4 or 1 4 2 3. Any other pattern is set under **Advanced**. |
+| Walk | **In place**, the walk as Today plays it, or **Up the neck**. On Basic and Advanced alike. |
 | On the way back up | **Reverse**: each group of four is played backwards once the walk turns at the high e, the same notes with the last first. Under **Advanced**, **Mirror** too. On Basic, **Reverse** is alone, since on one string mirroring plays what reversing does. |
-| Index finger on | The fret the index finger starts on: any from 1 to 9, with − and +. It starts on 5. |
+| Index finger on | The fret the index finger starts on: any from 1 to 9, with − and +, or 1 to 8 up the neck. It starts on 5. |
 
-Picking a finger order on Basic keeps **Reverse** as it was. Reversed, each order climbs a ladder of its own: only the plain walk's are Today's.
+Picking a finger order on Basic keeps **Reverse** and **Walk** as they were. Reversed, each order climbs a ladder of its own: only the plain walk's are Today's.
+
+**Up the neck** the hand moves a fret each time it crosses the strings. The walk goes down from the low E to the high e with the index on the fret picked, as it always does. Then it comes back with the whole hand a fret higher, played as on the way back up, then down again a fret higher still, and so on, until it has crossed with the pinky on fret 12. It doesn't come back down the neck. The string at each end is played both times the walk meets it, since the hand has moved between. On one string from fret 5 in 1 2 3 4 with **Reverse** on, each string is played on 5 6 7 8, then 9 8 7 6, 7 8 9 10, 11 10 9 8 and 9 10 11 12: five times across, 120 notes. A shape across strings crosses once each time, not two or three times as in place. From fret 9 the pinky would start on 12, with nowhere to move, so a walk up the neck starts on fret 8 at most: one kept on 9 starts on 8. Each pattern up the neck, from each fret, in each note value, climbs a ladder of its own, and none is Today's, though a walk up the neck finishes Today's Drills block as any spider walk does.
+
+The neck draws every fret the walk plays and one either side, so a walk up the neck from fret 1 shows frets 0 to 13. Where that's wider than the stage, as on a phone, the neck scrolls sideways inside it, the page never, and the strings' names stay at its left. Through a run or a preview it follows your hand by itself, keeping the group being played and the next in sight.
 
 ### The scale
 
@@ -427,7 +432,7 @@ Under the boxes is the lesson that teaches the box picked. A box you've learned 
 
 ### Advanced: a pattern of your own
 
-**Pattern**, at the top of the **Spider walk** panel, is on **Basic** or **Advanced**. **Advanced** opens the pattern editor in the panel, and it stays open until you pick **Basic**. While it's open, the order is picked in the editor, so the three order buttons are hidden. **On the way back up** stays under it, with **Mirror** beside **Reverse**. Every change shows on the stage's neck at once.
+**Pattern**, at the top of the **Spider walk** panel, is on **Basic** or **Advanced**. **Advanced** opens the pattern editor in the panel, and it stays open until you pick **Basic**. While it's open, the order is picked in the editor, so the three order buttons are hidden. **Walk** and **On the way back up** stay under it, with **Mirror** beside **Reverse**. Every change shows on the stage's neck at once.
 
 A pattern has three parts:
 
@@ -437,7 +442,7 @@ A pattern has three parts:
 | Order | The order the fingers play in. | Pick it from the **Order** list: seven common orders, then your own, then **Custom…**. |
 | On the way back up | What changes once the walk turns at the high e. | The switches under the editor. **Reverse**: each group of four is played backwards, the same notes with the last first. **Mirror**: the shape is flipped, each note keeping its string while the fingers run backwards. Each switch has an icon, which marks its ladders under **Your ladders**. |
 
-The small neck has a column for each finger, with its fret over it, and a row for each string of the group, the lowest at the bottom. Each finger's dot is numbered by when it's played. An empty square a finger can move to shows a faint box. A tap on a dot does nothing. The walk starts each group a string higher than the last, from the low E, until the group reaches the high e. Then it comes back a string at a time. A shape that spans three strings, such as **Skip a string**, goes down and back twice, and one that spans four, such as **Diagonal**, three times. So a run is about as long on any shape as on one string. Where the way back plays the same notes as the way down, the walk plays the group at each end once: the top group at the turn, and the low E's each time it comes back to it, as on the way back, before it starts down again from the next string.
+The small neck has a column for each finger, with its fret over it, and a row for each string of the group, the lowest at the bottom. Each finger's dot is numbered by when it's played. An empty square a finger can move to shows a faint box. A tap on a dot does nothing. The walk starts each group a string higher than the last, from the low E, until the group reaches the high e. Then it comes back a string at a time. In place, a shape that spans three strings, such as **Skip a string**, goes down and back twice, and one that spans four, such as **Diagonal**, three times. So a run is about as long on any shape as on one string. Where the way back plays the same notes as the way down, the walk plays the group at each end once: the top group at the turn, and the low E's each time it comes back to it, as on the way back, before it starts down again from the next string.
 
 With **Reverse** or **Mirror** on, the way back plays the group otherwise, so the walk turns on the group at each end: the top group is played as on the way down, then again as on the way back. Each time the walk comes back to the low E between times down and back, that group is played as on the way back, then again as on the way down. Reversed on one string from fret 5, the high e is played on frets 5 6 7 8, then 8 7 6 5, and the walk is 48 notes, not 44.
 
@@ -447,7 +452,7 @@ On one string, mirroring would make the same walk as reversing, so **Mirror** is
 
 **Basic** keeps the pattern set under **Advanced**. If the three order buttons and **Reverse** don't play it, none is pressed and *custom pattern* shows beside **Finger order**. Press one to play it on one string, in that order, with **Reverse** as it was and **Mirror** off.
 
-Today's Drills block always opens Drills on the plain walk in the day's order, whatever you played here last. Only a spider walk finishes it: a scale played here while it's under way doesn't.
+Today's Drills block always opens Drills on the plain walk in the day's order, whatever you played here last. Only a spider walk finishes it, in place or up the neck: a scale played here while it's under way doesn't.
 
 ### Preview
 
@@ -468,11 +473,11 @@ The exercise is drawn on the neck as you look down at it, with the high e on top
 
 ### The tempo ladder in Drills
 
-Each spider walk pattern, from each fret, in each note value, climbs its own ladder. Two patterns that make the same walk share one: on one string, reversed and mirrored do. Each scale box climbs its own too, for each pattern, key and note value. The plain walk's ladders from fret 5 in eighths are the ones Today's Drills block climbs, and a learned box's ladders in G major in eighths are the ones Today's Scale block climbs, so practice here counts there.
+Each spider walk pattern, in place or up the neck, from each fret, in each note value, climbs its own ladder. Two patterns that make the same walk share one: on one string, reversed and mirrored do. Each scale box climbs its own too, for each pattern, key and note value. The plain walk's ladders from fret 5 in eighths are the ones Today's Drills block climbs, and a learned box's ladders in G major in eighths are the ones Today's Scale block climbs, so practice here counts there.
 
 The switch at the right of the **Tempo ladder** card's head turns the ladder on or off, and the **i** beside the card's name says what the ladder does. Under them the ladder is drawn as three rungs on their side: the one below at the left, the tempo you're on, lit, in the middle, and the one above at the right. On a phone held upright they stack, the one above on top. The one above is the tempo two clean runs in a row reach, and a square on it fills for each clean run. The one below is the tempo two runs in a row that aren't clean drop to, and a crossed square on it fills for each. At 160 bpm, the top, there's no rung above, and at 40 bpm none below. With the ladder off, the rungs are dimmed.
 
-**Your ladders**, in the same card, has a tile for each ladder you've climbed, and the one picked, both exercises' together, as many to a row as fit. A ladder is climbed once its tempo has moved from 60 bpm, or a run that counts towards its next step has been played on it. A walk's tile has the finger order over the fret at the left; a shape across strings is drawn small beside the order, and the **Reverse** and **Mirror** switches' icons mark what changes on the way back. A scale's has the box and pattern, such as *Box 2 thirds*, over the key. Each has the tempo over the note value at the right. The tile picked is lit, and those Today climbs are tagged **Today**. Pick a tile to play that ladder: its exercise goes on the stage, with everything it plays. The scales come first, by box, then pattern, then key, G first, then note value. Then the walks, by finger order, then shape, then the way back, then fret, then note value.
+**Your ladders**, in the same card, has a tile for each ladder you've climbed, and the one picked, both exercises' together, as many to a row as fit. A ladder is climbed once its tempo has moved from 60 bpm, or a run that counts towards its next step has been played on it. A walk's tile has the finger order over the fret at the left; a shape across strings is drawn small beside the order, and the **Reverse** and **Mirror** switches' icons mark what changes on the way back. A walk up the neck says so before the fret: *up the neck from fret 5*. A scale's has the box and pattern, such as *Box 2 thirds*, over the key. Each has the tempo over the note value at the right. The tile picked is lit, and those Today climbs are tagged **Today**. Pick a tile to play that ladder: its exercise goes on the stage, with everything it plays. The scales come first, by box, then pattern, then key, G first, then note value. Then the walks, by finger order, then shape, then in place before up the neck, then the way back, then fret, then note value.
 
 | Ladder | What − and + do | What a run does |
 | --- | --- | --- |
@@ -490,7 +495,7 @@ Every walk or scale played to the end is saved in this browser, in Drills or as 
 - a chart of the notes right and in time in recent runs
 - a table of the last 8 runs: when, the exercise, the note value, the tempo, and the notes right and in time
 
-A walk is named as under **Your ladders**, with its fret: the shape's small drawing, and the **Reverse** and **Mirror** icons. A scale is named as on the stage: its box and pattern, then its key, such as *Box 2 in thirds G major*. Under each run is a tick for every note, in the colours of the notes on the neck. Hover a tick, or tap it on a touch screen, to see its number and how far off it was. After the ticks, a run can say *off the ladder*, *in Today* and *clean*. **Legend**, at the card's top right, says what the colours mean and what makes a run clean.
+A walk is named as under **Your ladders**, with its fret: the shape's small drawing, the **Reverse** and **Mirror** icons, and *up the neck* if the hand moved. A scale is named as on the stage: its box and pattern, then its key, such as *Box 2 in thirds G major*. Under each run is a tick for every note, in the colours of the notes on the neck. Hover a tick, or tap it on a touch screen, to see its number and how far off it was. After the ticks, a run can say *off the ladder*, *in Today* and *clean*. **Legend**, at the card's top right, says what the colours mean and what makes a run clean.
 
 **Export** downloads everything the app keeps as JSON. **Clear** deletes the Drills runs only. Your tempo ladders, your settings and your Chords and Rhythm history are kept.
 

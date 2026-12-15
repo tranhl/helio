@@ -2,13 +2,22 @@
 import { ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES, readLadderKey, rungOf, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
 import { COMMON_ORDERS, isFingerOrder, isTodays, patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern } from '../today/exercises.ts';
 import { BOX_NUMBERS, G_MAJOR, KEYS } from '../learn/scale/scale.ts';
-import type { DrillExercise, DrillPicks, LadderRow } from './drills.types.ts';
+import type { DrillExercise, DrillPicks, LadderRow, SpiderPicks } from './drills.types.ts';
 import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
 import type { Ladder, NoteValue, Rung, ScalePattern, SpiderPattern, TimedExercise } from '../today/today.types.ts';
 
 /** The frets the index finger can start on: the 9th keeps the walk's highest note at the 12th. */
 export const MIN_DRILL_FRET = 1;
 export const MAX_DRILL_FRET = 9;
+
+/** The highest fret a walk starts on: up the neck, the 8th, so the hand moves at least once; from the 9th the pinky is on the 12th already (see spiderWalk). */
+export const maxFret = (pattern: SpiderPattern) => (pattern.upTheNeck ? MAX_DRILL_FRET - 1 : MAX_DRILL_FRET);
+
+/**
+ * The spider walk's picks as Drills plays them: the pattern the plainest that plays its notes
+ * (see plainest), which is what the switches show; up the neck, from the 8th fret at most.
+ */
+export const playable = (spider: SpiderPicks): SpiderPicks => ({ ...spider, pattern: plainest(spider.pattern), fret: Math.min(spider.fret, maxFret(spider.pattern)) });
 
 /** The keys Drills plays a scale in, as its Key list and the ladders list them: G first, Today's key, then the rest from C. */
 export const DRILL_KEYS: Key[] = [G_MAJOR, ...KEYS.filter((key) => key.name !== G_MAJOR.name)];
@@ -37,9 +46,10 @@ const noteValue = (raw: unknown, fallback: NoteValue) => NOTE_VALUES.find((n) =>
 /**
  * The picks as stored, read back: any that aren't one of the choices are the default. The
  * spider's pattern is kept as a word (see keptPicks): a finger order alone, as kept before the
- * walk had patterns, is that order on one string. It's read as the plainest that plays its notes.
- * The scale's key is kept as its name. Picks kept before Drills played scales have the spider
- * walk's at the top level: they're the spider walk's, nothing lost.
+ * walk had patterns, is that order on one string. It's read as Drills plays it (see playable):
+ * up the neck, from the 9th fret it starts on the 8th. The scale's key is kept as its name.
+ * Picks kept before Drills played scales have the spider walk's at the top level: they're the
+ * spider walk's, nothing lost.
  */
 export function sanitizePicks(raw: unknown): DrillPicks {
   const picks = isObject(raw) ? raw : {};
@@ -48,12 +58,12 @@ export function sanitizePicks(raw: unknown): DrillPicks {
   const { spider: spiderDefault, scale: scaleDefault } = DEFAULT_PICKS;
   return {
     playing: picks.playing === 'scale' ? 'scale' : 'spider',
-    spider: {
-      pattern: plainest(readPattern(spider.pattern) ?? spiderDefault.pattern),
+    spider: playable({
+      pattern: readPattern(spider.pattern) ?? spiderDefault.pattern,
       fret: wholeIn(spider.fret, MIN_DRILL_FRET, MAX_DRILL_FRET, spiderDefault.fret),
       notes: noteValue(spider.notes, spiderDefault.notes),
       bpm: wholeIn(spider.bpm, MIN_BPM, MAX_BPM, spiderDefault.bpm),
-    },
+    }),
     scale: {
       box: BOX_NUMBERS.find((b) => b === scale.box) ?? scaleDefault.box,
       pattern: SCALE_PATTERNS.find((p) => p === scale.pattern) ?? scaleDefault.pattern,
@@ -83,22 +93,30 @@ export const waysBack = ({ reverse, mirror }: SpiderPattern) => [
 /** Whether a ladder has been climbed: its rung moved off the start, or a run played there that counts towards a step. */
 export const climbed = (rung: Rung) => rung.bpm !== START_BPM || rung.clean > 0 || rung.messy > 0;
 
-/** Whether Drills plays an exercise: any scale, and the spider walk from a fret the index finger can start on. */
+/** Whether Drills plays an exercise: any scale, and the spider walk from a fret the index finger can start on (see maxFret). */
 const isDrill = (exercise: TimedExercise | null): exercise is DrillExercise =>
-  exercise?.kind === 'scale' || (exercise?.kind === 'spider' && exercise.fret >= MIN_DRILL_FRET && exercise.fret <= MAX_DRILL_FRET);
+  exercise?.kind === 'scale' || (exercise?.kind === 'spider' && exercise.fret >= MIN_DRILL_FRET && exercise.fret <= maxFret(exercise.pattern));
 
 /** A number as a word that sorts as the number does. */
 const sorted = (n: number) => String(n).padStart(2, '0');
 
 /**
  * Where a ladder is listed: scales first, by box, then pattern, then key (G first, then the
- * rest from C), then note value; then spider walks, by finger order, then shape, then the way
- * back, then fret, then note value.
+ * rest from C), then note value; then spider walks, by finger order, then shape, then in place
+ * before up the neck, then the way back, then fret, then note value.
  */
 const listedAt = (exercise: DrillExercise) =>
   exercise.kind === 'scale'
     ? ['0', exercise.box, SCALE_PATTERNS.indexOf(exercise.pattern), sorted(DRILL_KEYS.findIndex((k) => k.name === exercise.key.name)), NOTE_VALUES.indexOf(exercise.notes)].join(' ')
-    : ['1', exercise.pattern.order, exercise.pattern.strings.join(''), Number(exercise.pattern.reverse) + 2 * Number(exercise.pattern.mirror), sorted(exercise.fret), NOTE_VALUES.indexOf(exercise.notes)].join(' ');
+    : [
+        '1',
+        exercise.pattern.order,
+        exercise.pattern.strings.join(''),
+        Number(exercise.pattern.upTheNeck),
+        Number(exercise.pattern.reverse) + 2 * Number(exercise.pattern.mirror),
+        sorted(exercise.fret),
+        NOTE_VALUES.indexOf(exercise.notes),
+      ].join(' ');
 
 /** Whether Today climbs an exercise's ladder too, with these boxes learned (see Today.learned). */
 const todays = (exercise: DrillExercise, learned: BoxNumber[]) =>

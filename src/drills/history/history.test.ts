@@ -42,7 +42,7 @@ const finished = (results: NoteResult[], extras = 0): FinishedRun => ({
   extras: Array.from({ length: extras }, (_, i) => ({ at: 2 + i, midi: 50, lag: 0.1 })),
 });
 
-const walk = { kind: 'spider', pattern: { order: '1324', strings: [0, 1, 0, 1], reverse: true, mirror: false }, fret: 7, notes: 'eighths' } as const;
+const walk = { kind: 'spider', pattern: { order: '1324', strings: [0, 1, 0, 1], reverse: true, mirror: false, upTheNeck: false }, fret: 7, notes: 'eighths' } as const;
 
 /** A saved walk of ten notes, each `offset` from its time. */
 const sampleRun = (overrides: Partial<Extract<DrillRecord, { kind: 'spider' }>> = {}, offset: number | null = 0): DrillRecord => ({
@@ -146,6 +146,14 @@ test('a walk saved before its pattern played more notes is read back with the no
   assert(run, 'it reads back');
   expect(runGrades(run), 'a grade, and a tick, for each of its notes').toHaveLength(44);
   expect(runSummary(run)).toEqual({ notes: 44, good: 44, clean: true });
+});
+
+test('a walk up the neck is saved as its pattern word, u in it, and read back; a word of a walk never committed is not a run', () => {
+  const record = runRecord(finished(MIXED), { ...walk, pattern: { ...walk.pattern, upTheNeck: true }, ladder: true, today: true });
+  expect(record).toMatchObject({ kind: 'spider', pattern: '1324.0101ru', fret: 7 });
+  expect(sanitizeRun(JSON.parse(JSON.stringify(record)))).toEqual(record);
+  // c and a string at the end of the word, kept by a version of the walk never committed.
+  expect(sanitizeRun({ ...record, pattern: '1324.0101c2' })).toEqual(null);
 });
 
 test('a run saved before Drills played scales has no kind: it is read back as the spider walk it was', () => {

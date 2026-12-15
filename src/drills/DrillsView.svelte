@@ -68,13 +68,13 @@
     <section class="card drills-stage" class:running id="drillsStage" aria-label={exercise.kind === 'spider' ? 'Spider walk' : 'Scale'} bind:this={stage}>
       <div class="drills-top">
         <div class="drills-line">
-          <!-- The facts each start at something that marks them: the walk's order and the fret's number in the text's colour, its shape and each way back at the mark they have in a ladder's tile; the scale's key and box number. -->
+          <!-- The facts each start at something that marks them: the walk's order and the fret's number in the text's colour, its shape and each way back at the mark they have in a ladder's tile, up the neck in words, a fact of its own, so the line breaks before the fret where it must; the scale's key and box number. -->
           <span class="facts" id="drillsWhere"
             ><strong>{where.head}</strong
             >{#if where.between && exercise.kind === 'spider'}{' '}<b>{spaced(exercise.pattern.order)}</b
               >{#if !onOneString(exercise.pattern.strings)}{' '}<span
                   ><ShapeMark strings={exercise.pattern.strings} />{shapeName(exercise.pattern.strings)?.toLowerCase() ?? 'custom shape'}</span
-                >{/if}{#each waysBack(exercise.pattern) as { icon, name } (icon)}{' '}<span><Icon name={icon} />{name.toLowerCase()}</span>{/each}{' '}<span
+                >{/if}{#each waysBack(exercise.pattern) as { icon, name } (icon)}{' '}<span><Icon name={icon} />{name.toLowerCase()}</span>{/each}{#if exercise.pattern.upTheNeck}{' '}<span>up the neck</span>{/if}{' '}<span
                 >from fret <b>{exercise.fret}</b></span
               >{:else if where.between && exercise.kind === 'scale'}{' '}<span><b>{exercise.key.name}</b> major</span>{' '}<span>box <b>{exercise.box}</b></span
               >{' '}<span>{SCALE_PATTERN_NAMES[exercise.pattern]}</span>{:else if where.note}{' '}<span>{where.note}</span>{/if}</span
@@ -83,7 +83,7 @@
             ><span><b>{bpm}</b> bpm</span> <span><b>{exercise.notes}</b></span> <span><b>{run.notes.length}</b> notes</span></span
           >
         </div>
-        <RunKey id="drillsLegend" neck={exercise.kind === 'scale' ? 'scale' : onOneString(exercise.pattern.strings) ? 'string' : 'across'} />
+        <RunKey id="drillsLegend" neck={exercise.kind === 'scale' ? 'scale' : onOneString(exercise.pattern.strings) && !exercise.pattern.upTheNeck ? 'string' : 'across'} />
       </div>
       <WalkNeck
         {runner}
@@ -217,7 +217,10 @@
                         {title}><Icon name={icon} /><span class="sr-only">{name}</span></span
                       >{/each}{#if todays}{' '}<span class="badge">Today</span>{/if}</span
                   >
-                  <span class="ladder-fret">fret {row.fret}</span>
+                  <!-- Up the neck, said before the fret, breaking between the two where there's no room for both. -->
+                  <span class="ladder-fret"
+                    >{#if row.pattern.upTheNeck}<span>up the neck</span>{' '}{/if}<span>{row.pattern.upTheNeck ? 'from ' : ''}fret {row.fret}</span></span
+                  >
                 {:else}
                   <span class="ladder-order">Box {row.box} {SCALE_PATTERN_WORDS[row.pattern]}{#if todays}{' '}<span class="badge">Today</span>{/if}</span>
                   <span class="ladder-fret">{row.key.name} major</span>

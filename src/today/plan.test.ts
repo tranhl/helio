@@ -113,6 +113,17 @@ test('each spider pattern climbs its own rung, and so does each fret and note va
   const one = (way: Partial<SpiderPattern>) => ladderKey({ kind: 'spider', pattern: { ...simplePattern('1324'), ...way }, fret: SPIDER_FRET, notes: 'eighths' });
   expect(one({ mirror: true })).toBe(one({ reverse: true }));
   expect(one({ reverse: true, mirror: true }), "Today's").toBe('spider:1324');
+
+  // Up the neck, a ladder of its own for each pattern, fret and note value; on one string, mirrored is reversed there too, and both are neither.
+  const up = (fret: number, way: Partial<SpiderPattern> = {}) => ladderKey({ kind: 'spider', pattern: { ...simplePattern('1324'), ...way, upTheNeck: true }, fret, notes: 'eighths' });
+  expect([up(SPIDER_FRET), up(1), up(SPIDER_FRET, { reverse: true }), ladderKey({ kind: 'spider', pattern: across([0, 1, 0, 1], { upTheNeck: true }), fret: 8, notes: 'quarters' })]).toEqual([
+    'spider:1324u',
+    'spider:1324u@1',
+    'spider:1324ru',
+    'spider:1234.0101u@8/quarters',
+  ]);
+  expect(up(SPIDER_FRET, { mirror: true })).toBe('spider:1324ru');
+  expect(up(SPIDER_FRET, { reverse: true, mirror: true })).toBe('spider:1324u');
 });
 
 test('each box in each pattern climbs its own rung, and so does each key but G major and each note value but eighths; in G major in eighths, the key Today has always kept', () => {
@@ -137,6 +148,8 @@ test('a ladder key is read back as the exercise it was written for; a key it nev
     'spider:4321r@9',
     'spider:2413.0202m/quarters',
     'spider:1234.0123rm',
+    'spider:1234u',
+    'spider:1324.0101rmu@1/sixteenths',
     'scale:1:straight',
     'scale:5:thirds',
     'scale:2:threes@B♭',
@@ -150,7 +163,13 @@ test('a ladder key is read back as the exercise it was written for; a key it nev
     expect(exercise && ladderKey(exercise), key).toBe(key);
   }
   expect(readLadderKey('spider:1324@8/sixteenths')).toEqual({ kind: 'spider', pattern: simplePattern('1324'), fret: 8, notes: 'sixteenths' });
-  expect(readLadderKey('spider:1234.0101r')).toEqual({ kind: 'spider', pattern: { order: '1234', strings: [0, 1, 0, 1], reverse: true, mirror: false }, fret: 5, notes: 'eighths' });
+  expect(readLadderKey('spider:1234.0101r')).toEqual({
+    kind: 'spider',
+    pattern: { order: '1234', strings: [0, 1, 0, 1], reverse: true, mirror: false, upTheNeck: false },
+    fret: 5,
+    notes: 'eighths',
+  });
+  expect(readLadderKey('spider:1234ru@8')).toEqual({ kind: 'spider', pattern: { ...simplePattern('1234'), reverse: true, upTheNeck: true }, fret: 8, notes: 'eighths' });
   expect(readLadderKey('scale:5:thirds'), "Today's: G major, eighths").toEqual({ kind: 'scale', box: 5, pattern: 'thirds', key: G_MAJOR, notes: 'eighths' });
   expect(readLadderKey('scale:4:thirds@F♯/quarters')).toEqual({ kind: 'scale', box: 4, pattern: 'thirds', key: { name: 'F♯', pc: 6 }, notes: 'quarters' });
   const unread = [
@@ -159,6 +178,10 @@ test('a ladder key is read back as the exercise it was written for; a key it nev
     'spider:1234@07',
     'spider:1234m',
     'spider:1234.0000',
+    'spider:1234mu',
+    'spider:1234ur',
+    'spider:1234c0', // kept by a version of the walk never committed
+    'spider:1324.0101c4@1/sixteenths',
     'spider:1123',
     'spider:1234/halves',
     'scale:6:threes',

@@ -19,3 +19,4 @@
 - [Tempo ladder rule](tempo-ladder-rule.md) — two runs in a row move it, up or down; the user's rule, "in a row" for the way down is my reading
 - [Scales in Drills](scales-in-drills.md) — built to the approved design; which calls were the user's and which mine, and the rules old saved ladders, picks and runs depend on
 - [Reverse and Mirror](reverse-mirror-names.md) — Reverse plays each group backwards, Mirror flips the shape; swapped on 2026-12-14, saved patterns kept their names
+- [Spider walk options](spider-walk-options.md) — end string both ways, Reverse and Mirror outside Advanced, the walk up the neck; whose calls, what saved data depends on, repeats and the wrong-note report left open

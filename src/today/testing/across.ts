@@ -20,7 +20,7 @@ const WAYS = {
 
 /** The spider walk across strings with one way back: each shape the pattern editor offers (see SHAPES). */
 const acrossBy = (way: keyof typeof WAYS): SpiderPattern[] =>
-  SHAPES.filter(({ strings }) => !onOneString(strings)).map(({ strings }) => ({ order: '1234', strings, ...WAYS[way] }));
+  SHAPES.filter(({ strings }) => !onOneString(strings)).map(({ strings }) => ({ order: '1234', strings, ...WAYS[way], upTheNeck: false }));
 
 /** The walk across strings in every shape, with every way back. */
 const ACROSS: SpiderPattern[] = (Object.keys(WAYS) as (keyof typeof WAYS)[]).flatMap(acrossBy);

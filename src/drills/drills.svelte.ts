@@ -6,7 +6,7 @@
  * one Today climbs too (see ladder.svelte.ts), or with the ladder off at a tempo of the player's;
  * either way it counts on the grid, and is kept in the history (see history/).
  */
-import { keptPicks, sanitizePicks } from './drills.ts';
+import { keptPicks, playable, sanitizePicks } from './drills.ts';
 import { NoteRunner } from '../today/runner.svelte.ts';
 import { ladder } from '../today/ladder.svelte.ts';
 import { clampBpm, judgeRun, PER_BEAT } from '../today/plan.ts';
@@ -16,7 +16,7 @@ import { today } from '../today/today.svelte.ts';
 import { drillHistory } from './history/history.svelte.ts';
 import { runRecord } from './history/history.ts';
 import { readJson, storageKey, writeJson } from '../common/storage.ts';
-import { COMMON_ORDERS, placesOf, plainest } from '../today/exercises.ts';
+import { COMMON_ORDERS, placesOf } from '../today/exercises.ts';
 import type { DrillExercise, DrillPicks, ScalePicks, SpiderPicks } from './drills.types.ts';
 import type { FinishedRun, TimingPlan } from '../today/timing.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
@@ -69,12 +69,12 @@ class Drills {
 
   /**
    * Picks the spider walk, in another pattern, from another fret or in another note value, or
-   * as it was: on the stage, between runs. A pattern is kept as the plainest that plays its notes
-   * (see plainest), which is what the editor's switches show.
+   * as it was: on the stage, between runs. It's kept as Drills plays it (see playable): the
+   * pattern the plainest that plays its notes, which is what the switches show; up the neck,
+   * from the 9th fret it starts on the 8th.
    */
   pickSpider(changes: Partial<SpiderPicks> = {}) {
-    const spider = { ...this.picks.spider, ...changes, ...(changes.pattern && { pattern: plainest(changes.pattern) }) };
-    this.#set({ ...this.picks, playing: 'spider', spider });
+    this.#set({ ...this.picks, playing: 'spider', spider: playable({ ...this.picks.spider, ...changes }) });
   }
 
   /** Picks the scale, in another box, pattern, key or note value, or as it was: on the stage, between runs. */

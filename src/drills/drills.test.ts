@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { DEFAULT_PICKS, DRILL_KEYS, keptPicks, ladderRows, sanitizePicks } from './drills.ts';
+import { DEFAULT_PICKS, DRILL_KEYS, keptPicks, ladderRows, maxFret, playable, sanitizePicks } from './drills.ts';
+import { SPIDER_FRET } from '../today/plan.ts';
 import { simplePattern } from '../today/exercises.ts';
 import { G_MAJOR, KEYS } from '../learn/scale/scale.ts';
 import type { DrillExercise, DrillPicks } from './drills.types.ts';
@@ -15,7 +16,7 @@ const spiderPicks = (changes: Partial<DrillPicks['spider']>): DrillPicks => ({ .
 test('the picks kept are read back, and any that are not a choice are the default', () => {
   expect(sanitizePicks(null), 'the spider walk on the stage, in quarters, from fret 5, on the ladder; the scale box 1 straight up and down, in G major, in eighths').toEqual({
     playing: 'spider',
-    spider: { pattern: { order: '1234', strings: [0, 0, 0, 0], reverse: false, mirror: false }, fret: 5, notes: 'quarters', bpm: 60 },
+    spider: { pattern: { order: '1234', strings: [0, 0, 0, 0], reverse: false, mirror: false, upTheNeck: false }, fret: 5, notes: 'quarters', bpm: 60 },
     scale: { box: 1, pattern: 'straight', key: { name: 'G', pc: 7 }, notes: 'eighths', bpm: 60 },
     ladder: true,
     advanced: false,
@@ -42,7 +43,7 @@ test('the picks kept are read back, and any that are not a choice are the defaul
 test('each exercise keeps its own picks, the one on the stage too, and they are read back as they were; the scale’s key is kept by its name', () => {
   const picks: DrillPicks = {
     playing: 'scale',
-    spider: { pattern: { order: '2413', strings: [0, 2, 0, 2], reverse: false, mirror: true }, fret: 7, notes: 'sixteenths', bpm: 92 },
+    spider: { pattern: { order: '2413', strings: [0, 2, 0, 2], reverse: false, mirror: true, upTheNeck: false }, fret: 7, notes: 'sixteenths', bpm: 92 },
     scale: { box: 4, pattern: 'thirds', key: keyNamed('B♭'), notes: 'quarters', bpm: 120 },
     ladder: false,
     advanced: true,
@@ -59,7 +60,7 @@ test('each exercise keeps its own picks, the one on the stage too, and they are 
 test('the picks kept before Drills played scales are the spider walk’s, nothing lost, the scale as it starts', () => {
   expect(sanitizePicks({ pattern: '2413.0101r', fret: 2, notes: 'sixteenths', ladder: false, bpm: 92, advanced: true, orders: ['2413'] })).toEqual({
     playing: 'spider',
-    spider: { pattern: { order: '2413', strings: [0, 1, 0, 1], reverse: true, mirror: false }, fret: 2, notes: 'sixteenths', bpm: 92 },
+    spider: { pattern: { order: '2413', strings: [0, 1, 0, 1], reverse: true, mirror: false, upTheNeck: false }, fret: 2, notes: 'sixteenths', bpm: 92 },
     scale: DEFAULT_PICKS.scale,
     ladder: false,
     advanced: true,
@@ -72,7 +73,7 @@ test('the picks kept before Drills played scales are the spider walk’s, nothin
 test('the picks kept before the walk had patterns read back as that order on one string, the same both ways, nothing else lost', () => {
   expect(sanitizePicks({ pattern: '1423', fret: 2, notes: 'eighths', ladder: false, bpm: 92 })).toEqual({
     playing: 'spider',
-    spider: { pattern: { order: '1423', strings: [0, 0, 0, 0], reverse: false, mirror: false }, fret: 2, notes: 'eighths', bpm: 92 },
+    spider: { pattern: { order: '1423', strings: [0, 0, 0, 0], reverse: false, mirror: false, upTheNeck: false }, fret: 2, notes: 'eighths', bpm: 92 },
     scale: DEFAULT_PICKS.scale,
     ladder: false,
     ...SIMPLE,
@@ -83,11 +84,59 @@ test('a pattern kept mirrored where mirroring plays what reversing does is read 
   const read = (pattern: string) => sanitizePicks({ spider: { pattern } }).spider.pattern;
   expect(read('1324m')).toEqual({ ...simplePattern('1324'), reverse: true });
   expect(read('1324rm')).toEqual(simplePattern('1324'));
-  expect(read('1243.0101m'), 'two strings, the same both ways in the order played').toEqual({ order: '1243', strings: [0, 1, 0, 1], reverse: true, mirror: false });
-  expect(read('1234.0101m'), 'two strings that differ both ways: mirrored stays').toEqual({ order: '1234', strings: [0, 1, 0, 1], reverse: false, mirror: true });
+  expect(read('1243.0101m'), 'two strings, the same both ways in the order played').toEqual({ order: '1243', strings: [0, 1, 0, 1], reverse: true, mirror: false, upTheNeck: false });
+  expect(read('1234.0101m'), 'two strings that differ both ways: mirrored stays').toEqual({ order: '1234', strings: [0, 1, 0, 1], reverse: false, mirror: true, upTheNeck: false });
+  expect(read('1324mu'), 'up the neck too').toEqual({ ...simplePattern('1324'), reverse: true, upTheNeck: true });
+});
+
+test('a walk up the neck is kept as its own word and read back; from fret 9, where the hand would never move, it starts on 8', () => {
+  const upTheNeck: SpiderPattern = { ...simplePattern('1324'), reverse: true, upTheNeck: true };
+  const picks = spiderPicks({ pattern: upTheNeck, fret: 2, notes: 'sixteenths', bpm: 92 });
+  const kept = JSON.parse(JSON.stringify(keptPicks(picks)));
+  expect(kept.spider.pattern).toBe('1324ru');
+  expect(sanitizePicks(kept)).toEqual(picks);
+  expect(sanitizePicks({ spider: { pattern: '1324u', fret: 9 } }).spider.fret, 'fret 9, kept before').toBe(8);
+  expect(sanitizePicks({ spider: { pattern: '1324', fret: 9 } }).spider.fret, 'in place, fret 9 as it was').toBe(9);
+  // c and a string at the end of the word, kept by a version of the walk never committed: the walk as it starts, the rest as kept.
+  expect(sanitizePicks({ spider: { pattern: '1324c3', fret: 9, notes: 'sixteenths', bpm: 92 } }).spider).toEqual({ pattern: simplePattern('1234'), fret: 9, notes: 'sixteenths', bpm: 92 });
+});
+
+test('the walk picked is played as Drills can: the plainest pattern that plays its notes, up the neck from fret 8 at most', () => {
+  const diagonal: SpiderPattern = { order: '1234', strings: [0, 1, 2, 3], reverse: true, mirror: true, upTheNeck: false };
+  expect(playable({ ...DEFAULT_PICKS.spider, pattern: diagonal, fret: 9 }), 'in place, as picked').toEqual({ ...DEFAULT_PICKS.spider, pattern: diagonal, fret: 9 });
+  expect(playable({ ...DEFAULT_PICKS.spider, pattern: { ...diagonal, upTheNeck: true }, fret: 9 }), 'up the neck, from 8').toEqual({
+    ...DEFAULT_PICKS.spider,
+    pattern: { ...diagonal, upTheNeck: true },
+    fret: 8,
+  });
+  expect(playable({ ...DEFAULT_PICKS.spider, pattern: { ...simplePattern('1324'), mirror: true, upTheNeck: true } }).pattern, 'mirrored on one string: reversed').toEqual({
+    ...simplePattern('1324'),
+    reverse: true,
+    upTheNeck: true,
+  });
+  expect(maxFret(simplePattern('1234'))).toBe(9);
+  expect(maxFret({ ...simplePattern('1234'), upTheNeck: true })).toBe(8);
 });
 
 const spider = (pattern: SpiderPattern, fret: number, notes: NoteValue): DrillExercise => ({ kind: 'spider', pattern, fret, notes });
+
+test('a walk up the neck climbs a ladder of its own, listed after the walk in place in its order and shape, never Today’s; from fret 9, which it never starts on, it is not listed', () => {
+  const rungs = {
+    'spider:1324u': { bpm: 64, clean: 0, messy: 0 },
+    'spider:1324ru@1': { bpm: 64, clean: 0, messy: 0 },
+    'spider:1324u@9': { bpm: 64, clean: 0, messy: 0 },
+    'spider:1324': { bpm: 88, clean: 0, messy: 0 },
+    'spider:1324r': { bpm: 64, clean: 0, messy: 0 },
+    'spider:1324c0': { bpm: 72, clean: 0, messy: 0 }, // kept by a version of the walk never committed: not a key the ladder writes
+  };
+  const upTheNeck = (reverse = false) => ({ ...simplePattern('1324'), reverse, upTheNeck: true });
+  expect(ladderRows(rungs, spider(upTheNeck(), SPIDER_FRET, 'eighths'), [])).toEqual([
+    { exercise: spider(simplePattern('1324'), 5, 'eighths'), rung: { bpm: 88, clean: 0, messy: 0 }, current: false, today: true },
+    { exercise: spider({ ...simplePattern('1324'), reverse: true }, 5, 'eighths'), rung: { bpm: 64, clean: 0, messy: 0 }, current: false, today: false },
+    { exercise: spider(upTheNeck(), 5, 'eighths'), rung: { bpm: 64, clean: 0, messy: 0 }, current: true, today: false },
+    { exercise: spider(upTheNeck(true), 1, 'eighths'), rung: { bpm: 64, clean: 0, messy: 0 }, current: false, today: false },
+  ]);
+});
 const scale = (box: BoxNumber, pattern: ScalePattern, key: Key, notes: NoteValue): DrillExercise => ({ kind: 'scale', box, pattern, key, notes });
 
 test('the spider walks listed are those climbed and the one picked, read back from the keys: by order, then shape, then the way back, then fret, then note value', () => {
@@ -103,7 +152,7 @@ test('the spider walks listed are those climbed and the one picked, read back fr
     'spider:1234@12': { bpm: 80, clean: 0, messy: 0 }, // not a fret Drills starts from
     'spider:1234@5': { bpm: 80, clean: 0, messy: 0 }, // not a key the ladder writes
   };
-  const twoStrings: SpiderPattern = { order: '1234', strings: [0, 1, 0, 1], reverse: false, mirror: false };
+  const twoStrings: SpiderPattern = { order: '1234', strings: [0, 1, 0, 1], reverse: false, mirror: false, upTheNeck: false };
   const picked = spider(simplePattern('1234'), 7, 'sixteenths');
   expect(ladderRows(rungs, picked, [])).toEqual([
     { exercise: spider(simplePattern('1234'), 5, 'quarters'), rung: { bpm: 60, clean: 1, messy: 0 }, current: false, today: false },

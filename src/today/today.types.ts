@@ -20,8 +20,9 @@ export type StringUp = 0 | 1 | 2 | 3;
 export type SpiderShape = readonly [StringUp, StringUp, StringUp, StringUp];
 
 /**
- * How a spider walk is played: the fingers' order, the string each plays, and what changes on
- * the way back up. Each finger keeps its fret: the index on the walk's fret, the pinky 3 up.
+ * How a spider walk is played: the fingers' order, the string each plays, what changes on the
+ * way back up, and whether the hand stays where it starts. Each finger keeps its fret in the
+ * hand: the index on the hand's fret, the pinky 3 up.
  */
 export interface SpiderPattern {
   order: FingerOrder;
@@ -30,6 +31,12 @@ export interface SpiderPattern {
   reverse: boolean;
   /** Back up, the shape is mirrored: each note keeps its string and the fingers run backwards. */
   mirror: boolean;
+  /**
+   * Up the neck: each time across the strings, down or back, the hand is a fret higher than the
+   * time before, till it has gone across with the pinky on the 12th (see spiderWalk). Off, the
+   * walk is in place, as every pattern was before: down and back on the frets it starts on.
+   */
+  upTheNeck: boolean;
 }
 
 /**
