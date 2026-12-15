@@ -44,9 +44,9 @@
         <p>The stage: the exercise being played, and Start.</p>
       </Card>
     </Specimen>
-    <Specimen label="SidePanel: folds to its head, and keeps it so (the Chords card's fold, shared with the app)" component="SidePanel" wide>
+    <Specimen label="SidePanel: folds to its head; the app keeps each panel's fold in Settings (SavedPanel)" component="SidePanel" wide>
       <div style:width="100%">
-        <SidePanel panel="chords">
+        <SidePanel panel="example">
           {#snippet head()}<h2>Chords</h2>
             <span class="hint">3 picked</span>{/snippet}
           <div class="chips"><LinkButton>All</LinkButton></div>

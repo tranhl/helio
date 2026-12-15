@@ -5,7 +5,7 @@
   import { describeStrings } from '../../common/audio/chroma.ts';
   import { setBarre } from './run-setup.ts';
   import { settings } from '../../settings/settings.svelte.ts';
-  import SidePanel from '../../ui/SidePanel.svelte';
+  import SavedPanel from '../../settings/SavedPanel.svelte';
   import Stepper from '../../ui/Stepper.svelte';
   import Row from '../../ui/Row.svelte';
   import Chip from '../../ui/Chip.svelte';
@@ -30,7 +30,7 @@
   );
 </script>
 
-<SidePanel panel="barre">
+<SavedPanel panel="barre">
   {#snippet head()}
     <h2 id="barreHeading">Barre chords</h2>
     <span class="hint" id="barreCount">{count} selected</span>
@@ -90,4 +90,4 @@
   {#if barre.shapes.length}
     <p class="hint facts" id="barreHint">{#each span as fact, i (i)}{i ? ' ' : ''}<span>{fact}</span>{/each}</p>
   {/if}
-</SidePanel>
+</SavedPanel>

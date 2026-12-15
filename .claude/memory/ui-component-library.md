@@ -18,4 +18,4 @@ The UI every view is drawn with lives in `src/ui/`: each component, its `.types.
 - `bind:this` on a component gives the component, not its element: Button and Card take `bind:element`. A variable bound that way must be `$state`, or Svelte warns `non_reactive_update`.
 - A hero card is `<Card hero>`, drawn by `.card.hero`; the views' main cards no longer list themselves in cards.css.
 - The stepper's minus and plus are icons (12 px boxes, a 9 px mark, the size the font drew its plus). They had been the font's glyphs, the minus narrower than the plus; the Timing offset's stepper drew them at 13 px and now shares the 9.
-- SidePanel still reads and saves its fold in Settings (`collapsed`), so folding the gallery's example folds the Chords card in the app too. Making it take `open` from its caller instead was left for the user to ask for.
+- SidePanel only binds `open`; it knows nothing of Settings. The app's four panels use `settings/SavedPanel.svelte`, which keeps each fold in Settings (`collapsed`). Library components don't import app state, so the gallery can show them without writing the player's settings.

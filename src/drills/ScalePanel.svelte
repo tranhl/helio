@@ -18,7 +18,7 @@
   import Check from '../ui/Check.svelte';
   import Dropdown from '../ui/Dropdown.svelte';
   import Segmented from '../ui/Segmented.svelte';
-  import SidePanel from '../ui/SidePanel.svelte';
+  import SavedPanel from '../settings/SavedPanel.svelte';
   import Field from '../ui/Field.svelte';
   import Badge from '../ui/Badge.svelte';
   import type { BoxLessonId } from '../learn/scale/box/box-drill.types.ts';
@@ -45,7 +45,7 @@
   const capital = (word: string) => word[0].toUpperCase() + word.slice(1);
 </script>
 
-<SidePanel panel="scale" class="drills-panel {onStage ? 'on-stage' : 'idle'}">
+<SavedPanel panel="scale" class="drills-panel {onStage ? 'on-stage' : 'idle'}">
   {#snippet head()}
     <h2 id="drillsScaleHeading">Scale</h2>
     {#if onStage}
@@ -95,4 +95,4 @@
         > <a href="#learn/{lesson.id}">Go to lesson</a>{/if}
     </p>
   </Field>
-</SidePanel>
+</SavedPanel>

@@ -2,7 +2,7 @@
   The component gallery (ui.html): every component and shared class in the library, in each state
   it's drawn in, the colours and the type. A bar picks the theme, and whether to show both themes
   side by side or the page at a phone's width; those two show the gallery itself in frames, each
-  frame a page of its own (?frame) in its own theme. Nothing here is saved, but a SidePanel's fold.
+  frame a page of its own (?frame) in its own theme. Nothing here is saved.
 -->
 <script lang="ts">
   import Segmented from '../Segmented.svelte';

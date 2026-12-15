@@ -13,7 +13,7 @@
   import { isSimple, ONE_STRING, plainest, SIMPLE_ORDERS } from '../today/exercises.ts';
   import PatternPanel from './PatternPanel.svelte';
   import Segmented from '../ui/Segmented.svelte';
-  import SidePanel from '../ui/SidePanel.svelte';
+  import SavedPanel from '../settings/SavedPanel.svelte';
   import Stepper from '../ui/Stepper.svelte';
   import Switch from '../ui/Switch.svelte';
   import Field from '../ui/Field.svelte';
@@ -36,7 +36,7 @@
   const change = (to: Partial<SpiderPattern>) => drills.pickSpider({ pattern: { ...pattern, ...to } });
 </script>
 
-<SidePanel panel="spider" class="drills-panel {onStage ? 'on-stage' : 'idle'}">
+<SavedPanel panel="spider" class="drills-panel {onStage ? 'on-stage' : 'idle'}">
   {#snippet head()}
     <h2 id="drillsSpiderHeading">Spider walk</h2>
     {#if onStage}
@@ -121,4 +121,4 @@
       <output class="time-value" id="drillsFret" aria-labelledby="drillsFretLabel">Fret {spider.fret}</output>
     </Stepper>
   </Field>
-</SidePanel>
+</SavedPanel>

@@ -4,7 +4,7 @@
   import { PRESETS } from './presets.ts';
   import { setPool } from './run-setup.ts';
   import { settings } from '../../settings/settings.svelte.ts';
-  import SidePanel from '../../ui/SidePanel.svelte';
+  import SavedPanel from '../../settings/SavedPanel.svelte';
   import Chip from '../../ui/Chip.svelte';
   import LinkButton from '../../ui/LinkButton.svelte';
   import type { Chord } from '../../common/chords/chords.types.ts';
@@ -21,7 +21,7 @@
   const toggleChord = (id: string) => setPool(picked(id) ? settings.pool.filter((x) => x !== id) : [...settings.pool, id]);
 </script>
 
-<SidePanel panel="chords">
+<SavedPanel panel="chords">
   {#snippet head()}
     <h2 id="chordsHeading">Chords</h2>
     <span class="hint" id="poolCount">{settings.pool.length} selected</span>
@@ -48,4 +48,4 @@
       </div>
     {/each}
   </div>
-</SidePanel>
+</SavedPanel>

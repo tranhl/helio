@@ -32,8 +32,11 @@ test('the gallery switches theme, and shows both themes side by side or the page
   await expect(root).not.toHaveAttribute('data-theme', 'light');
   await page.locator('#galleryTheme button', { hasText: 'Light' }).click();
   await expect(root).toHaveAttribute('data-theme', 'light');
-  // Not saved: the app keeps its own theme.
+  // Not saved: the app keeps its own theme, and its panels their folds.
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('helio:settings:v1') ?? '{}').theme)).toBe('dark');
+  await page.locator('[data-component~="SidePanel"] summary').first().click();
+  await expect(page.locator('[data-component~="SidePanel"] details').first()).not.toHaveAttribute('open');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('helio:settings:v1') ?? '{}').collapsed ?? [])).toEqual([]);
 
   await page.locator('#galleryView button', { hasText: 'Both themes' }).click();
   const frames = page.locator('.gallery-frames iframe');
