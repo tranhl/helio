@@ -17,6 +17,7 @@ import {
   spiderRun,
   spiderWalk,
   stackDepths,
+  tallyPlaces,
   withFingerOn,
 } from './exercises.ts';
 import { G_MAJOR, KEYS, STRING_NAMES, degreeOf, midiAt } from '../learn/scale/scale.ts';
@@ -644,4 +645,21 @@ test('in a scale, a place played on the way up and again on the way down shows t
   expect(pile(26, [1, 31]), 'on the D string down').toEqual([0, 1]);
   expect(pile(27, [1, 31]), 'on the A string down').toEqual([-1, 0]);
   expect(pile(Infinity, [1, 31])).toEqual([-1, 0]);
+});
+
+test("once a run is over, each place it played is counted: how many notes there, how many weren't right and in time, and the worst of those", () => {
+  const places: Place[] = [
+    { string: 0, fret: 5 },
+    { string: 0, fret: 6 },
+    { string: 0, fret: 5 },
+    { string: 1, fret: 5 },
+    { string: 0, fret: 5 },
+    { string: 0, fret: 6 },
+  ];
+  const tally = tallyPlaces(places, ['tight', 'late', 'close', 'close', 'missed', 'early']);
+  expect(Object.fromEntries(tally)).toEqual({
+    '0:5': { played: 3, off: 1, worst: 'missed' },
+    '0:6': { played: 2, off: 2, worst: 'late' },
+    '1:5': { played: 1, off: 0, worst: 'close' },
+  });
 });

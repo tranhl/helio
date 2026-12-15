@@ -2,6 +2,7 @@
 import type { Countdown } from '../common/countdown.types.ts';
 import type { BoxNumber, Key, Place } from '../learn/scale/scale.types.ts';
 import type { DayKey } from './log/log.types.ts';
+import type { NoteGrade } from './timing.types.ts';
 
 /** A finger: 1 the index to 4 the pinky. */
 export type Finger = 1 | 2 | 3 | 4;
@@ -131,6 +132,16 @@ export interface NeckNote {
   group: number;
   label: string;
   title: string;
+}
+
+/** How the notes a run played at one place on the neck went, as the walk's neck counts them once it's over (see tallyPlaces). */
+export interface PlaceTally {
+  /** How many notes the run played there. */
+  played: number;
+  /** How many of them weren't right and in time. */
+  off: number;
+  /** The worst grade of those that weren't, or of them all where every one was. */
+  worst: NoteGrade;
 }
 
 export type BlockStatus = 'todo' | 'done' | 'skipped';

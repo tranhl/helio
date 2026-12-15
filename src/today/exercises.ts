@@ -6,7 +6,9 @@
  */
 import { boxIn, degreeOf, G_MAJOR, midiAt, notesOf } from '../learn/scale/scale.ts';
 import type { BoxNumber, Key, Place } from '../learn/scale/scale.types.ts';
-import type { Finger, FingerOrder, NeckNote, ScalePattern, SpiderPattern, SpiderRun, SpiderShape, StringUp, TimedExercise, WalkGroup, WalkPass } from './today.types.ts';
+import { rightInTime, worstGrade } from './timing.ts';
+import type { Finger, FingerOrder, NeckNote, PlaceTally, ScalePattern, SpiderPattern, SpiderRun, SpiderShape, StringUp, TimedExercise, WalkGroup, WalkPass } from './today.types.ts';
+import type { NoteGrade } from './timing.types.ts';
 
 /** The finger orders Today's plan turns through, each on one string, the same both ways; and Drills offers as buttons, on Basic. */
 export const SIMPLE_ORDERS: FingerOrder[] = ['1234', '1324', '1423'];
@@ -190,6 +192,22 @@ export function stackDepths(places: Place[], now: number, groups: readonly numbe
     notes.forEach((i, k) => (depths[i] = k - front));
   }
   return depths;
+}
+
+/**
+ * How a run went at each place it played, by 'string:fret', from its notes' places and grades in
+ * the order played: how many notes it played there, how many weren't right and in time, and the
+ * worst of those, or of them all where every one was.
+ */
+export function tallyPlaces(places: Place[], grades: readonly NoteGrade[]): Map<string, PlaceTally> {
+  const at = new Map<string, NoteGrade[]>();
+  places.forEach(({ string, fret }, i) => at.set(`${string}:${fret}`, [...(at.get(`${string}:${fret}`) ?? []), grades[i]]));
+  return new Map(
+    [...at].map(([place, all]) => {
+      const off = all.filter((grade) => !rightInTime(grade));
+      return [place, { played: all.length, off: off.length, worst: worstGrade(off.length ? off : all) }];
+    }),
+  );
 }
 
 /** Runs of `size` notes, each starting a note further on: 1 2 3, 2 3 4, … */

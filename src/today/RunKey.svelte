@@ -21,9 +21,9 @@
 
   /**
    * The walk's neck holds the group being played and the next, each note numbered, the one to play
-   * outlined, the places being played shaded. Under it the tab, a fret number a note, moves under a
-   * line that stands still; under that, a mark a group. A scale's neck holds the whole box, the rest
-   * of it quieter.
+   * outlined, the places being played shaded; once a run is over, a tick or a count at each place.
+   * Under it the tab, a fret number a note, moves under a line that stands still; under that, a
+   * mark a group. A scale's neck holds the whole box, the rest of it quieter.
    */
   const STAGE: Record<NonNullable<Props['neck']>, LegendGroup[]> = {
     walk: [
@@ -33,6 +33,8 @@
           { swatch: '', digit: '1', text: 'Order in its group of four' },
           { swatch: 'now', digit: '1', text: 'Play now' },
           { swatch: 'hand', text: 'Under your fingers' },
+          { swatch: 'ok', icon: 'check', text: 'Once a run is over: every note there right and in time' },
+          { swatch: 'far late', digit: '2', text: "Or how many weren't, coloured as the worst" },
         ],
       },
       {

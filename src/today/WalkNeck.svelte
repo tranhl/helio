@@ -17,7 +17,9 @@
 
   Given `handOnly` (the spider walk in Drills, whose run its tab strip holds), the neck holds the
   notes in view alone, the group being played and the next, piled where they share a place; the
-  rest are there but out of sight, so nothing is laid out again as the run moves on.
+  rest are there but out of sight, so nothing is laid out again as the run moves on. Once the run
+  is over it counts each place the run played instead (see tallyPlaces): a tick where every note
+  there was right and in time, else how many weren't, tinted as the worst of them.
 
   It draws every fret the run plays and one either side. Wider than its room (a walk up the neck,
   on a phone), it scrolls sideways, the page never, the strings' names staying at its left; and it
@@ -29,8 +31,9 @@
   import { followTo } from '../common/in-view.ts';
   import { gradeNote } from './timing.ts';
   import { INLAYS, STRING_LABELS, STRING_NAMES } from '../learn/scale/scale.ts';
-  import { inView, stackDepths } from './exercises.ts';
-  import type { NeckNote } from './today.types.ts';
+  import { inView, stackDepths, tallyPlaces } from './exercises.ts';
+  import Icon from '../common/Icon.svelte';
+  import type { NeckNote, PlaceTally } from './today.types.ts';
   import type { NoteRunner } from './runner.svelte.ts';
   import type { TimingPlan } from './timing.types.ts';
 
@@ -80,6 +83,13 @@
     return new Set(plan.notes.filter((_, i) => groups[i] === group).map((note) => `${note.string}:${note.fret}`));
   });
 
+  /** With `handOnly`, once the run is over: how it went at each place it played, by 'string:fret'; otherwise null. */
+  const tallies = $derived(handOnly && upto === Infinity ? tallyPlaces(plan.notes, notes.map(gradeNote)) : null);
+
+  /** A place's count, for its title: "played twice, 1 not right and in time". */
+  const said = ({ played, off }: PlaceTally) =>
+    `played ${played === 1 ? 'once' : played === 2 ? 'twice' : `${played} times`}, ${off ? `${off} not right and in time` : played === 1 ? 'right and in time' : 'each right and in time'}`;
+
   /** The frets of the notes in view (see inView): the group being played and the next, or the first two before a run; none once it's over. */
   const inSight = $derived.by(() => {
     if (upto === Infinity) return null;
@@ -119,7 +129,9 @@
     {id}
     data-downbeat={runner.downbeat ?? ''}
     role="img"
-    aria-label="{name} on the neck, frets {lo} to {hi}, each note numbered {numbered}, the places of the group being played shaded"
+    aria-label={tallies
+      ? `${name} on the neck, frets ${lo} to ${hi}, each place the run played ticked where every note there was right and in time, or saying how many weren't`
+      : `${name} on the neck, frets ${lo} to ${hi}, each note numbered ${numbered}, the places of the group being played shaded`}
     style:--frets={frets.length}
   >
     <span class="neck-corner" style:grid-row={1}></span>
@@ -128,19 +140,28 @@
       <span class="neck-name" style:grid-row={2 + row}>{STRING_NAMES[string]}</span>
       {#each frets as fret, column (column)}
         <span class="neck-cell" class:nut={fret === 0} class:hand={hand.has(`${string}:${fret}`)} style:grid-row={2 + row}>
-          {#each at.get(`${string}:${fret}`) ?? [] as i (i)}
-            {@const depth = Math.max(-PILE, Math.min(PILE, depths[i]))}
-            <span
-              class="walk-dot {grade(i)}"
-              class:now={i === now}
-              class:far={!handOnly && !inView(i, upto, groups)}
-              class:away={handOnly && !inView(i, upto, groups)}
-              class:behind={depth !== 0}
-              style:--depth={depth}
-              style:z-index={i === now ? PILE + 2 : PILE + 1 - Math.abs(depth)}
-              title="{STRING_LABELS[string]} string, fret {fret}, {neckNotes[i].title}">{neckNotes[i].label}</span
-            >
-          {/each}
+          {#if tallies}
+            {@const tally = tallies.get(`${string}:${fret}`)}
+            {#if tally}
+              <span class={['walk-dot', tally.off ? ['far', tally.worst] : 'ok']} title="{STRING_LABELS[string]} string, fret {fret}, {said(tally)}"
+                >{#if tally.off}{tally.off}{:else}<Icon name="check" />{/if}</span
+              >
+            {/if}
+          {:else}
+            {#each at.get(`${string}:${fret}`) ?? [] as i (i)}
+              {@const depth = Math.max(-PILE, Math.min(PILE, depths[i]))}
+              <span
+                class="walk-dot {grade(i)}"
+                class:now={i === now}
+                class:far={!handOnly && !inView(i, upto, groups)}
+                class:away={handOnly && !inView(i, upto, groups)}
+                class:behind={depth !== 0}
+                style:--depth={depth}
+                style:z-index={i === now ? PILE + 2 : PILE + 1 - Math.abs(depth)}
+                title="{STRING_LABELS[string]} string, fret {fret}, {neckNotes[i].title}">{neckNotes[i].label}</span
+              >
+            {/each}
+          {/if}
         </span>
       {/each}
     {/each}

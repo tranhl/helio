@@ -13,6 +13,10 @@
   goes, and settles with one there. A note brought to the line from outside, by the map, is
   scrolled to.
 
+  Once a run is over (`over`), the line goes: the note picked, where the strip stopped (see
+  stopAt) or where the player has brought it since, is in the middle, ringed in the text's colour
+  and keeping its grade's.
+
   The time across at the line keeps its name at the strip's left once its own has scrolled off,
   as long as the next one's is clear of it.
 -->
@@ -29,12 +33,14 @@
     grades: readonly (NoteGrade | '')[];
     /** The note on the line. */
     at: number;
+    /** The run is over: no line, the note `at` in the middle. */
+    over: boolean;
     /** Told of each note the player brings to the line, with no run or preview under way; null while one moves the strip. */
     onlook: ((note: number) => void) | null;
     id: string;
   }
 
-  let { run, grades, at, onlook, id }: Props = $props();
+  let { run, grades, at, over, onlook, id }: Props = $props();
 
   const STRINGS = [5, 4, 3, 2, 1, 0];
   const free = $derived(onlook !== null);
@@ -47,11 +53,11 @@
   let width = $state(0);
   let heldWidth = $state(0);
 
-  /** px: from a note to the next, and from the view's left to the line; read from the strip's CSS (--step, --line) whenever its width changes. */
+  /** px: from a note to the next, and from the view's left to the line (the middle, once the run is over); read from the strip's CSS (--step, --line) whenever its width changes. */
   const measure = $derived.by(() => {
     if (!width) return { step: 0, line: 0 };
     const style = getComputedStyle(view);
-    return { step: parseFloat(style.getPropertyValue('--step')), line: width * parseFloat(style.getPropertyValue('--line')) };
+    return { step: parseFloat(style.getPropertyValue('--step')), line: width * (over ? 0.5 : parseFloat(style.getPropertyValue('--line'))) };
   });
 
   /** Whether the time across at the line keeps its name at the left: its own name gone off the strip, the next's clear of where it's kept. */
@@ -64,27 +70,43 @@
 
   // Through a run or a preview the track moves by its transform, the view not scrolled. Between them the view is scrolled
   // to the note at the line: at once when that begins, smoothly after, unless the player's own scrolling put it there.
+  // What a smooth scroll of ours passes on its way isn't the player's: it's told once it ends (seeking).
   let wasFree = false;
   let reported = -1; // the note the player's scrolling last brought to the line
+  let seeking = false;
   $effect(() => {
     const [target, isFree, { step }] = [at, free, measure];
     untrack(() => {
       if (!isFree) {
         view.scrollLeft = 0;
         reported = -1;
-      } else if (step && target !== reported && Math.round(view.scrollLeft / step) !== target)
-        view.scrollTo({ left: target * step, behavior: wasFree && !reduced() ? 'smooth' : 'instant' });
+        seeking = false;
+      } else if (step && target !== reported && Math.round(view.scrollLeft / step) !== target) {
+        seeking = wasFree && !reduced();
+        view.scrollTo({ left: target * step, behavior: seeking ? 'smooth' : 'instant' });
+      }
       wasFree = isFree;
     });
   });
 
-  function onscroll() {
+  /** Tells of the note the player's scrolling has brought to the line. */
+  function report() {
     if (!onlook || !measure.step) return;
     reported = Math.max(0, Math.min(run.notes.length - 1, Math.round(view.scrollLeft / measure.step)));
     if (reported !== at) onlook(reported);
   }
 
-  /** Once the player stops scrolling, the note nearest the line comes to rest on it. */
+  function onscroll() {
+    if (!seeking) report();
+  }
+
+  /** Once a scroll stops, the note nearest the line comes to rest on it. */
+  function onscrollend() {
+    seeking = false;
+    report();
+    settle();
+  }
+
   function settle() {
     const { step } = measure;
     if (!free || drag || !step) return;
@@ -92,7 +114,7 @@
     if (Math.abs(left - view.scrollLeft) > 0.5) view.scrollTo({ left, behavior: reduced() ? 'instant' : 'smooth' });
   }
 
-  // A mouse drags it; a finger, a trackpad and the keys scroll it as any view.
+  // A mouse drags it; a finger and a trackpad scroll it as any view.
   let drag: { x: number; left: number } | null = null;
   function onpointerdown(event: PointerEvent) {
     if (!free || event.pointerType !== 'mouse' || event.button !== 0) return;
@@ -111,7 +133,7 @@
   }
 </script>
 
-<div class="tab" class:free {id} style:--notes={run.notes.length}>
+<div class="tab" class:free class:over {id} style:--notes={run.notes.length}>
   <span class="tab-names" aria-hidden="true">{#each STRINGS as string (string)}<span>{STRING_NAMES[string]}</span>{/each}</span>
   {#each STRINGS as string, row (string)}<i class="tab-string" style:--y={row}></i>{/each}
   <i class="tab-line" aria-hidden="true"></i>
@@ -122,7 +144,7 @@
     bind:this={view}
     bind:clientWidth={width}
     {onscroll}
-    onscrollend={settle}
+    {onscrollend}
     {onpointerdown}
     {onpointermove}
     {onpointerup}
@@ -138,7 +160,8 @@
         {#each run.notes as { i, string, fret, group } (i)}
           <span
             class={['tab-note', grades[i], (group < note.group || group > note.group + 1) && 'far']}
-            class:now={i === at}
+            class:now={i === at && !over}
+            class:sel={i === at && over}
             style:--x={i}
             style:--y={5 - string}
             title="{STRING_LABELS[string]} string, fret {fret}">{fret}</span

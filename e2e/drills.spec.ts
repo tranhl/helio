@@ -955,6 +955,23 @@ test('drills: the walk is written as tab under the neck, moving by its transform
   await expect(line).toHaveAttribute('title', 'high e string, fret 9');
   await page.keyboard.press('Home');
   await expect(line).toHaveAttribute('title', 'low E string, fret 5');
+  // On its way back, the strip passes the notes between, and says nothing of them: the line stays on the first.
+  const passed = await page.evaluate(
+    () =>
+      new Promise<string[]>((resolve) => {
+        const seen = new Set<string>();
+        const view = document.querySelector('#drillsTab .tab-view')!;
+        const frame = () => {
+          seen.add(document.querySelector('#drillsTab .tab-note.now')?.getAttribute('title') ?? '');
+          requestAnimationFrame(frame);
+        };
+        frame();
+        view.addEventListener('scrollend', () => resolve([...seen]), { once: true });
+        setTimeout(() => resolve([...seen]), 2000); // the scroll already over
+      }),
+  );
+  expect(passed, 'the line on the first note all the way back').toEqual(['low E string, fret 5']);
+  await expect.poll(offLine, 'back on the line').toBeLessThan(1);
 
   // By hand: scrolled three notes and a bit along, it settles with the fourth note on the line, and the neck shows it.
   await page.locator('#drillsTab .tab-view').evaluate((view) => view.scrollBy({ left: 3.3 * parseFloat(getComputedStyle(view).getPropertyValue('--step')), behavior: 'instant' }));
@@ -974,6 +991,78 @@ test('drills: the walk is written as tab under the neck, moving by its transform
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await track.evaluate((el) => getComputedStyle(el).transitionDuration), 'stepping').toBe('0s');
   await expect.poll(offLine, 'the note on the line').toBeLessThan(1);
+});
+
+test('drills: once a walk is over, its tab stops on the first note that went wrong, the neck counts each place, and the map is the way round it', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('helio:drills:v1')) localStorage.setItem('helio:drills:v1', JSON.stringify({ spider: { pattern: '1234', fret: 5, notes: 'eighths', bpm: 120 }, ladder: false }));
+  });
+  await page.goto('/#drills');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  // The plain walk, 44 notes: the third (the low E's fret 7) played late, the seventh (the A's fret 7) not played.
+  await page.evaluate(async () => {
+    const { planRun } = await import('/src/today/timing.ts');
+    const { spiderWalk } = await import('/src/today/exercises.ts');
+    const plan = planRun(spiderWalk(5), { bpm: 120, perBeat: 2 });
+    const ids: number[] = [];
+    for (const [i, note] of plan.notes.entries()) {
+      const frets = [-1, -1, -1, -1, -1, -1];
+      frets[note.string] = note.fret;
+      ids.push(await window.fakeMic.prepare(frets, { until: plan.slot, strumMs: 0, pick: 0.4, length: 24000, seed: 900 + i }));
+    }
+    window.preparedWalk = { plan, ids };
+  });
+  await page.keyboard.press('Space');
+  await expect(page.locator('#drillsNeck')).toHaveAttribute('data-downbeat', /\d/);
+  await page.evaluate(() => {
+    const { plan, ids } = window.preparedWalk;
+    const downbeat = Number(document.getElementById('drillsNeck')?.dataset.downbeat);
+    const now = performance.now();
+    plan.notes.forEach((note, i) => i !== 6 && window.fakeMic.play(ids[i], (downbeat - now) / 1000 + note.at + (i === 2 ? 0.09 : 0)));
+  });
+  await expect(page.locator('#drillsRuns')).toHaveText('1', { timeout: 25_000 });
+
+  // The tab: no line, the A's fret 7 in the middle, ringed, past the late note before it.
+  const picked = page.locator('#drillsTab .tab-note.sel');
+  await expect(picked).toHaveAttribute('title', 'A string, fret 7');
+  await expect(picked).toHaveClass(/missed/);
+  await expect(page.locator('#drillsTab .tab-note.now'), 'nothing to play now').toHaveCount(0);
+  await expect(page.locator('#drillsTab .tab-line')).toBeHidden();
+  const offMiddle = () =>
+    page.evaluate(() => {
+      const [view, note] = ['#drillsTab .tab-view', '#drillsTab .tab-note.sel'].map((selector) => document.querySelector(selector)!.getBoundingClientRect());
+      return Math.abs(note.left + note.width / 2 - (view.left + view.width / 2));
+    });
+  await expect.poll(offMiddle, 'in the middle').toBeLessThan(1);
+  await expect(page.locator('#drillsPos'), "no line over the neck: the hand's place is the tab's to say").toHaveCount(0);
+
+  // The neck: each of the walk's 24 places once, ticked where every note was right and in time; else how many weren't, tinted as the worst.
+  const neck = page.locator('#drillsNeck .walk-dot');
+  await expect(neck).toHaveCount(24);
+  await expect(page.locator('#drillsNeck .walk-dot.ok')).toHaveCount(22);
+  await expect(page.locator('#drillsNeck .walk-dot.ok .icon'), 'a tick each').toHaveCount(22);
+  await expect(page.locator('#drillsNeck .walk-dot.missed')).toHaveAttribute('title', 'A string, fret 7, played twice, 1 not right and in time');
+  await expect(page.locator('#drillsNeck .walk-dot.missed')).toHaveText('1');
+  await expect(page.locator('#drillsNeck .walk-dot.late')).toHaveAttribute('title', 'low E string, fret 7, played twice, 1 not right and in time');
+  await expect(page.locator('#drillsNeck [title="high e string, fret 5, played once, right and in time"]')).toHaveCount(1);
+
+  // The map: each group as its worst note, the A's group on the line; a mark pressed brings its group to the middle.
+  const marks = page.locator('#drillsMap .map-mark');
+  await expect(marks.nth(0)).toHaveClass(/late/);
+  await expect(marks.nth(1)).toHaveClass(/missed/);
+  await expect(marks.nth(1)).toHaveClass(/now/);
+  await expect(marks.nth(2)).toHaveClass(/tight|close/);
+  await marks.nth(5).click();
+  await expect(picked).toHaveAttribute('title', 'high e string, fret 5');
+  await expect.poll(offMiddle, 'brought to the middle').toBeLessThan(1);
+  await expect(neck, 'the neck keeps its count').toHaveCount(24);
+
+  // Another pick starts the stage over: the line back, the first note on it, the neck the hand's.
+  await page.locator('#drillsPattern').getByRole('button', { name: '1 3 2 4' }).click();
+  await expect(picked).toHaveCount(0);
+  await expect(page.locator('#drillsTab .tab-note.now')).toHaveAttribute('title', 'low E string, fret 5');
+  await expect(page.locator('#drillsTab .tab-line')).toBeVisible();
+  await expect(page.locator('#drillsNeck .walk-dot:not(.away)')).toHaveCount(8);
 });
 
 test("drills: a place played by the group being played and the next piles their notes whole on the neck, which doesn't scroll up and down, on a desktop or a short phone", async ({ page }) => {
@@ -1128,7 +1217,14 @@ test('drills: the Legend on the neck’s card opens what its notes and colours m
   await legend.click();
   await expect(key.locator('.legend-label'), "the stage's three parts and the colours, each named").toHaveText(['Neck', 'Tab', 'Map', 'Timing']);
   // Each item a swatch, a digit on those drawn with one, then what it means.
-  await expect(key.getByRole('list', { name: 'Neck' }).locator('li')).toHaveText(['1Order in its group of four', '1Play now', 'Under your fingers']);
+  await expect(key.getByRole('list', { name: 'Neck' }).locator('li')).toHaveText([
+    '1Order in its group of four',
+    '1Play now',
+    'Under your fingers',
+    'Once a run is over: every note there right and in time',
+    "2Or how many weren't, coloured as the worst",
+  ]);
+  await expect(key.locator('.key-swatch.ok .icon'), 'the tick drawn as on the neck').toHaveCount(1);
   await expect(key.getByRole('list', { name: 'Tab' }).locator('li')).toHaveText(['5Fret, on its string', 'The note to play is on the line']);
   await expect(key.getByRole('list', { name: 'Map' }).locator('li')).toHaveText(['A group of four, coloured once played', 'The group on the line']);
   await expect(key.getByRole('list', { name: 'Timing' }).locator('li')).toHaveText(['Within 30 ms', 'Within 60 ms', 'Early or late', 'Wrong note', 'Not heard']);

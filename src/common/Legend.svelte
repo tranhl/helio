@@ -82,7 +82,7 @@
       {#if groups.length > 1}<p class="legend-label" aria-hidden="true">{group.label}</p>{/if}
       <ul class="key-row" aria-label={group.label}>
         {#each group.items as item (item.text)}
-          <li><span class="key-swatch {item.swatch}" aria-hidden="true">{item.digit ?? ''}</span>{item.text}</li>
+          <li><span class="key-swatch {item.swatch}" aria-hidden="true">{#if item.icon}<Icon name={item.icon} />{:else}{item.digit ?? ''}{/if}</span>{item.text}</li>
         {/each}
       </ul>
     </div>

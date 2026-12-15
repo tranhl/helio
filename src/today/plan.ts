@@ -5,7 +5,7 @@
  * two messy ones in a row bring it back down.
  */
 import { daysBetween } from './log/log.ts';
-import { gradeNote } from './timing.ts';
+import { gradeNote, rightInTime } from './timing.ts';
 import { BOX_NUMBERS, G_MAJOR, KEYS } from '../learn/scale/scale.ts';
 import { patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern, SIMPLE_ORDERS } from './exercises.ts';
 import type { Block, BlockStatus, DayPlan, DayRecord, ExerciseKind, Ladder, Learned, Length, NoteValue, Rung, RunVerdict, TimedExercise } from './today.types.ts';
@@ -146,7 +146,7 @@ export function climb(rung: Rung, clean: boolean): Rung {
  * as it's played (judgeRun) and as it's saved (see runSummary) are both judged by this.
  */
 export function judgeGrades(grades: NoteGrade[]): Omit<RunVerdict, 'step'> {
-  const good = grades.filter((grade) => grade === 'tight' || grade === 'close').length;
+  const good = grades.filter(rightInTime).length;
   return { notes: grades.length, good, clean: grades.length > 0 && good >= CLEAN_SHARE * grades.length };
 }
 

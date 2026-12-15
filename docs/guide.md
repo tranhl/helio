@@ -473,6 +473,15 @@ With no run or preview under way, you can look along the walk. Drag the tab, or 
 
 A run moves the tab a note at a time. It's moved whole, so nothing on the page is laid out again as it goes. With reduced motion asked for, it steps rather than slides. On a phone on its side the stage has no room for the neck, so it shows the tab, bigger, and the map.
 
+Once a run is over, played to the end or stopped, the stage shows how it went:
+
+- The tab's line goes, and the tab stops with the first note that went wrong in the middle, ringed: the first wrong note or note not heard, past any played early or late. With none, it's the first early or late one, and with none of those, the first note.
+- The neck counts each place the run played: a tick where every note there was right and in time, else how many weren't, tinted as the worst of them. Hover a place, or tap it, for how many times it was played. On a phone held upright the neck goes, and the tab and the map say how the run went.
+- The line over the neck goes.
+- The map is the way round the run: press a mark, or slide along them, and its group comes to the middle of the tab.
+
+Changing anything, or starting a run, starts the stage over.
+
 ### Reading the neck
 
 The exercise is drawn on the neck as you look down at it, with the high e on top. The list below is for the walk. A scale is drawn the same way, but each square is numbered by its place in the scale, 1 for the root, and its groups follow its pattern: a string's notes for **Up and back**, each run of three or four notes, or each note and the one after next for **Thirds**.

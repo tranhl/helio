@@ -1,10 +1,12 @@
-/** The Drills view's picks, reading them back, the ladders listed under the stage, how a walk's way back is marked, and a scale's keys and patterns as Drills names them. */
+/** The Drills view's picks, reading them back, the ladders listed under the stage, how a walk's way back is marked, where the walk's tab stops once a run is over, and a scale's keys and patterns as Drills names them. */
 import { ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES, readLadderKey, rungOf, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
 import { COMMON_ORDERS, isFingerOrder, isTodays, patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern } from '../today/exercises.ts';
 import { BOX_NUMBERS, G_MAJOR, KEYS } from '../learn/scale/scale.ts';
+import { rightInTime } from '../today/timing.ts';
 import type { DrillExercise, DrillPicks, LadderRow, SpiderPicks } from './drills.types.ts';
 import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
 import type { Ladder, NoteValue, Rung, ScalePattern, SpiderPattern, TimedExercise } from '../today/today.types.ts';
+import type { NoteGrade } from '../today/timing.types.ts';
 
 /** The frets the index finger can start on: the 9th keeps the walk's highest note at the 12th. */
 export const MIN_DRILL_FRET = 1;
@@ -89,6 +91,16 @@ export const waysBack = ({ reverse, mirror }: SpiderPattern) => [
   ...(reverse ? [{ icon: 'reverse', name: 'Reversed', title: 'Reversed on the way back up' } as const] : []),
   ...(mirror ? [{ icon: 'mirror', name: 'Mirrored', title: 'Mirrored on the way back up' } as const] : []),
 ];
+
+/**
+ * Where the spider walk's tab stops once a run is over, by each note's grade: on the first note
+ * that went wrong, a wrong note or one not heard; with none, the first that wasn't right and in
+ * time; with none of those either, the first note.
+ */
+export function stopAt(grades: readonly NoteGrade[]): number {
+  const wrong = grades.findIndex((grade) => grade === 'wrong' || grade === 'missed');
+  return wrong >= 0 ? wrong : Math.max(0, grades.findIndex((grade) => !rightInTime(grade)));
+}
 
 /** Whether a ladder has been climbed: its rung moved off the start, or a run played there that counts towards a step. */
 export const climbed = (rung: Rung) => rung.bpm !== START_BPM || rung.clean > 0 || rung.messy > 0;

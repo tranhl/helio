@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { DEFAULT_PICKS, DRILL_KEYS, keptPicks, ladderRows, maxFret, playable, sanitizePicks } from './drills.ts';
+import { DEFAULT_PICKS, DRILL_KEYS, keptPicks, ladderRows, maxFret, playable, sanitizePicks, stopAt } from './drills.ts';
 import { SPIDER_FRET } from '../today/plan.ts';
 import { simplePattern } from '../today/exercises.ts';
 import { G_MAJOR, KEYS } from '../learn/scale/scale.ts';
@@ -221,4 +221,12 @@ test('the keys offered for a scale are the twelve, each once, G major first, the
   expect(DRILL_KEYS.map((key) => key.name)).toEqual(['G', ...KEYS.map((key) => key.name).filter((name) => name !== 'G')]);
   expect(DRILL_KEYS[1].name).toBe('C');
   expect(new Set(DRILL_KEYS.map((key) => key.pc)).size).toBe(12);
+});
+
+test('once a run is over, the tab stops on the first note that went wrong, a wrong note or one not heard, past any early or late; with none, on the first early or late; with neither, on the first note', () => {
+  expect(stopAt(['tight', 'late', 'close', 'missed', 'wrong'])).toBe(3);
+  expect(stopAt(['early', 'tight', 'wrong', 'missed'])).toBe(2);
+  expect(stopAt(['tight', 'close', 'late', 'early'])).toBe(2);
+  expect(stopAt(['tight', 'close', 'tight'])).toBe(0);
+  expect(stopAt([])).toBe(0);
 });

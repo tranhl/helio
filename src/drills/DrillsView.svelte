@@ -15,7 +15,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { BPM_STEP, CLEAN_TO_CLIMB, goodNotes, ladderKey, MAX_BPM, MESSY_TO_DROP, MIN_BPM, NOTE_VALUES } from '../today/plan.ts';
-  import { ladderRows, SCALE_PATTERN_WORDS, waysBack } from './drills.ts';
+  import { ladderRows, SCALE_PATTERN_WORDS, stopAt, waysBack } from './drills.ts';
   import { drills } from './drills.svelte.ts';
   import { ladder } from '../today/ladder.svelte.ts';
   import { today } from '../today/today.svelte.ts';
@@ -68,10 +68,13 @@
   const walk = $derived(exercise.kind === 'spider' ? spiderRun(exercise.fret, exercise.pattern) : null);
   /** With no run or preview under way, the player moves the strip and its map, and the neck shows the group at the line. */
   const free = $derived(!running && !previewing);
-  /** The note at the strip's line: the run's or the preview's; between them the one the player brought there, else the first. */
-  const at = $derived(Math.min(run.notes.length - 1, drills.preview ?? (running ? Math.max(0, runner.now) : (drills.looking ?? 0))));
+  /** A run played, or stopped, and nothing since: the neck counts each place, and the strip stops on the first note that went wrong. */
+  const over = $derived(free && runner.results.length > 0);
+  const graded = $derived(runner.results.map(gradeNote));
+  /** The note at the strip's line: the run's or the preview's; between them the one the player brought there, else where the run stopped, else the first. */
+  const at = $derived(Math.min(run.notes.length - 1, drills.preview ?? (running ? Math.max(0, runner.now) : (drills.looking ?? (over ? stopAt(graded) : 0)))));
   /** How each note went, as the stage colours it: graded once heard, or once the clock is well past it or the run is over; nothing in a preview. */
-  const grades = $derived(previewing ? [] : runner.results.map((result, i) => (result.heard || !running || i < runner.now - 1 ? gradeNote(result) : '')));
+  const grades = $derived(previewing ? [] : graded.map((grade, i) => (runner.results[i].heard || !running || i < runner.now - 1 ? grade : '')));
   /** The note the walk's neck shows as the one to play: the preview's, or with nothing played, the one at the line; null for a run's, played or under way. */
   const neckAt = $derived(previewing ? drills.preview : free && !runner.results.length ? at : null);
 
@@ -107,14 +110,16 @@
       {#if walk}
         {@const pass = walk.passes[walk.notes[at].pass]}
         {@const next = walk.passes[pass.i + 1]}
-        <!-- The neck, the tab and the map, one under the other; on a phone on its side the tab and the map alone. -->
-        <div class="drills-walk">
-          <!-- Where the hand is, in words, and up the neck the fret the index finger goes to when the walk next turns. -->
-          <p class="ends drills-pos" id="drillsPos">
-            <span><PassName {pass} /></span>{#if next && next.fret !== pass.fret}{' '}<span>Next turn: fret <b>{next.fret}</b></span>{/if}
-          </p>
+        <!-- The neck, the tab and the map, one under the other; on a phone on its side the tab and the map alone, and held upright once the run is over. -->
+        <div class="drills-walk" class:over>
+          <!-- Where the hand is, in words, and up the neck the fret the index finger goes to when the walk next turns; none once the run is over. -->
+          {#if !over}
+            <p class="ends drills-pos" id="drillsPos">
+              <span><PassName {pass} /></span>{#if next && next.fret !== pass.fret}{' '}<span>Next turn: fret <b>{next.fret}</b></span>{/if}
+            </p>
+          {/if}
           <WalkNeck {runner} plan={run} neckNotes={neck} name="The spider walk" numbered="by when it's played in its group of four" preview={neckAt} handOnly id="drillsNeck" />
-          <TabStrip run={walk} {grades} {at} onlook={free ? (note) => drills.look(note) : null} id="drillsTab" />
+          <TabStrip run={walk} {grades} {at} {over} onlook={free ? (note) => drills.look(note) : null} id="drillsTab" />
           <WalkMap run={walk} {grades} {at} onpick={free ? (group) => drills.look(walk.groups[group].notes[0].i) : null} id="drillsMap" />
         </div>
       {:else if exercise.kind === 'scale'}

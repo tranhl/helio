@@ -176,6 +176,9 @@ export const gradeHeard = (offset: number | null, wrongPitch: boolean): NoteGrad
 
 export const gradeNote = ({ note, heard }: NoteResult): NoteGrade => gradeHeard(heard ? heard.at - note.at : null, heard !== null && heard.midi !== note.midi);
 
+/** A note played right and within 60 ms of the click: what a run is judged by (see judgeGrades). */
+export const rightInTime = (grade: NoteGrade) => grade === 'tight' || grade === 'close';
+
 /** How far each grade is from right and in time: the colours, from green to red. */
 const GRADE_RANK: Record<NoteGrade, number> = { tight: 0, close: 1, early: 2, late: 2, wrong: 3, missed: 3 };
 

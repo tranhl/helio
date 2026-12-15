@@ -1,4 +1,5 @@
 /** A legend's types (see Legend.svelte and legend.ts). */
+import type { IconName } from './icons.types.ts';
 
 /** One line of a legend: a swatch drawn as the mark it stands for is, and what that mark means. */
 export interface LegendItem {
@@ -6,6 +7,8 @@ export interface LegendItem {
   swatch: string;
   /** What the mark carries, drawn on the swatch too: a note's number. */
   digit?: string;
+  /** An icon the mark carries in place of a number: the tick on a place of the walk's neck once a run is over. */
+  icon?: IconName;
   text: string;
 }
 

@@ -298,6 +298,29 @@
     0 0 0 4px var(--accent);
 }
 
+/* The run over: the note picked in the middle, with no line, ringed in the text's colour round its grade's. */
+.tab.over {
+  --line: 0.5;
+}
+
+.tab.over .tab-line {
+  display: none;
+}
+
+.tab-note.sel {
+  z-index: 2;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--text);
+}
+
+.tab-note.missed.sel {
+  box-shadow:
+    inset 0 0 0 2px var(--bad),
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--text);
+}
+
 .tab-rule,
 .tab-turn {
   position: absolute;
@@ -536,6 +559,11 @@
 
   .drills-walk .walk-neck {
     min-width: calc(28px + var(--frets) * max(36px, (100cqw - 28px) / 7));
+  }
+
+  /* Once the run is over, the tab and the map say how it went: no room for the neck's count too. */
+  .drills-walk.over .neck-wrap {
+    display: none;
   }
 
   /* The map's frets by their numbers alone. */
