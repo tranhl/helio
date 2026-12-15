@@ -26,6 +26,7 @@
   import TimingSection from './timing/TimingSection.svelte';
   import { calibrator } from './timing/calibrator.svelte.ts';
   import Button from '../ui/Button.svelte';
+  import Switch from '../ui/Switch.svelte';
   import type { StrictnessName } from '../common/audio/chroma.types.ts';
   import type { ResponseName } from '../common/audio/response.types.ts';
 
@@ -125,18 +126,15 @@
         <h3 class="sub-head" id="screenHeading">Screen</h3>
         <div class="row">
           <span class="row-label" id="keepAwakeLabel">Keep awake</span>
-          <label class="switch">
-            <input
-              type="checkbox"
-              role="switch"
-              id="keepAwake"
-              aria-labelledby="keepAwakeLabel"
-              aria-describedby="keepAwakeHint"
-              checked={awake}
-              disabled={!canKeepAwake}
-              onchange={(e) => updateSettings({ keepAwake: e.currentTarget.checked })}
-            /><span class="track"></span><span>{awake ? 'On' : 'Off'}</span>
-          </label>
+          <Switch
+            id="keepAwake"
+            labelledby="keepAwakeLabel"
+            describedby="keepAwakeHint"
+            checked={awake}
+            disabled={!canKeepAwake}
+            text={awake ? 'On' : 'Off'}
+            onchange={(keepAwake) => updateSettings({ keepAwake })}
+          />
         </div>
         <p class="hint" id="keepAwakeHint">
           {canKeepAwake ? 'The screen won’t dim or lock while Helio is showing.' : 'This browser can’t keep the screen awake.'}

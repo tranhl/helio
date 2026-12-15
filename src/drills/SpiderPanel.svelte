@@ -11,11 +11,11 @@
   import { drills } from './drills.svelte.ts';
   import { maxFret, MIN_DRILL_FRET } from './drills.ts';
   import { isSimple, ONE_STRING, plainest, SIMPLE_ORDERS } from '../today/exercises.ts';
-  import Icon from '../ui/Icon.svelte';
   import PatternPanel from './PatternPanel.svelte';
   import Segmented from '../ui/Segmented.svelte';
   import SidePanel from '../ui/SidePanel.svelte';
   import Stepper from '../ui/Stepper.svelte';
+  import Switch from '../ui/Switch.svelte';
   import type { FingerOrder, SpiderPattern } from '../today/today.types.ts';
 
   const spider = $derived(drills.picks.spider);
@@ -92,22 +92,26 @@
   <div class="control">
     <span class="field-label" id="drillsBackLabel">On the way back up</span>
     <div class="pattern-back" id="drillsBack" role="group" aria-labelledby="drillsBackLabel">
-      <label class="switch" title="Each group of four is played backwards">
-        <input type="checkbox" role="switch" id="drillsReverse" checked={pattern.reverse} disabled={running} onchange={(e) => change({ reverse: e.currentTarget.checked })} /><span
-          class="track"
-        ></span><span>Reverse</span><Icon name="reverse" />
-      </label>
+      <Switch
+        id="drillsReverse"
+        title="Each group of four is played backwards"
+        text="Reverse"
+        icon="reverse"
+        checked={pattern.reverse}
+        disabled={running}
+        onchange={(reverse) => change({ reverse })}
+      />
       {#if advanced}
-        <label class="switch" class:off={twin} title={twin ? 'Here mirroring plays what Reverse does' : 'The shape is mirrored: the fingers run backwards, each note on its string'}>
-          <input
-            type="checkbox"
-            role="switch"
-            id="drillsMirror"
-            checked={pattern.mirror}
-            disabled={running || twin}
-            onchange={(e) => change({ mirror: e.currentTarget.checked })}
-          /><span class="track"></span><span>Mirror</span><Icon name="mirror" />
-        </label>
+        <Switch
+          id="drillsMirror"
+          class={{ off: twin }}
+          title={twin ? 'Here mirroring plays what Reverse does' : 'The shape is mirrored: the fingers run backwards, each note on its string'}
+          text="Mirror"
+          icon="mirror"
+          checked={pattern.mirror}
+          disabled={running || twin}
+          onchange={(mirror) => change({ mirror })}
+        />
       {/if}
     </div>
   </div>

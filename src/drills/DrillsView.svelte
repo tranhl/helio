@@ -41,6 +41,7 @@
   import { showWhole } from '../common/in-view.ts';
   import Button from '../ui/Button.svelte';
   import Stepper from '../ui/Stepper.svelte';
+  import Switch from '../ui/Switch.svelte';
   import type { FingerOrder } from '../today/today.types.ts';
 
   const runner = drills.runner;
@@ -200,17 +201,7 @@
           Two clean runs in a row raise the tempo by {BPM_STEP} bpm. Two in a row that aren't clean lower it by {BPM_STEP}. Each spider walk keeps a tempo of its own for its pattern, fret and note
           value, and each scale for its box, pattern, key and note value.
         </Legend>
-        <label class="switch">
-          <input
-            type="checkbox"
-            role="switch"
-            id="drillsLadderOn"
-            aria-labelledby="drillsLadderHeading"
-            checked={climbing}
-            disabled={running}
-            onchange={(e) => drills.useLadder(e.currentTarget.checked)}
-          /><span class="track"></span>
-        </label>
+        <Switch id="drillsLadderOn" labelledby="drillsLadderHeading" checked={climbing} disabled={running} onchange={(on) => drills.useLadder(on)} />
       </div>
       <!--
         The ladder drawn, in place of words (those are in the i's popover): the rung you're on, the one above with a square to fill for each clean run it takes, and
