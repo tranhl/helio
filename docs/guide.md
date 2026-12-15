@@ -391,7 +391,7 @@ The spider walk and the scale boxes on their own, with the click, for as long as
 
 ### The page
 
-The stage holds the exercise on the neck, with **Start**. Under it are the run's settings, then the [tempo ladder](#the-tempo-ladder-in-drills), then how the run went, then the [History](#drills-history) card. Beside them are two panels: **Spider walk**, then **Scale**. On a phone the cards come one under the other: the stage, the run's settings, the two panels, the ladder, **This run** and History.
+The stage holds the exercise, with **Start**: a scale box on the neck, or the spider walk on the neck, written as tab under it, and mapped under that (see [the walk's stage](#reading-the-walks-stage)). Under it are the run's settings, then the [tempo ladder](#the-tempo-ladder-in-drills), then how the run went, then the [History](#drills-history) card. Beside them are two panels: **Spider walk**, then **Scale**. On a phone the cards come one under the other: the stage, the run's settings, the two panels, the ladder, **This run** and History.
 
 There's no switch between the two exercises. Press anything in a panel and its exercise goes on the stage: a choice, even the one already picked, **Basic** or **Advanced**, the fret or the key. A row under **Your ladders** does the same. The panel on the stage says *On the stage* in its head, and has a brighter border and a filled square before its name. The other's head says what it would play, such as *1 2 3 4 from fret 5* or *Box 2 in thirds*, and its picks are outlined rather than filled. Click a panel's head to fold it away to that line. The panels stay as you left them. During a run the panels and the run's settings can't be changed.
 
@@ -418,7 +418,7 @@ Picking a finger order on Basic keeps **Reverse** and **Walk** as they were. Rev
 
 **Up the neck** the hand moves a fret each time it crosses the strings. The walk goes down from the low E to the high e with the index on the fret picked, as it always does. Then it comes back with the whole hand a fret higher, played as on the way back up, then down again a fret higher still, and so on, until it has crossed with the pinky on fret 12. It doesn't come back down the neck. The string at each end is played both times the walk meets it, since the hand has moved between. On one string from fret 5 in 1 2 3 4 with **Reverse** on, each string is played on 5 6 7 8, then 9 8 7 6, 7 8 9 10, 11 10 9 8 and 9 10 11 12: five times across, 120 notes. A shape across strings crosses once each time, not two or three times as in place. From fret 9 the pinky would start on 12, with nowhere to move, so a walk up the neck starts on fret 8 at most: one kept on 9 starts on 8. Each pattern up the neck, from each fret, in each note value, climbs a ladder of its own, and none is Today's, though a walk up the neck finishes Today's Drills block as any spider walk does.
 
-The neck draws every fret the walk plays and one either side, so a walk up the neck from fret 1 shows frets 0 to 13. Where that's wider than the stage, as on a phone, the neck scrolls sideways inside it, the page never, and the strings' names stay at its left. Through a run or a preview it follows your hand by itself, keeping the group being played and the next in sight.
+The neck draws every fret the walk plays and one either side, so a walk up the neck from fret 1 shows frets 0 to 13. On a phone held upright it's a window on your hand, seven frets of the stage's width at most. Where the neck is wider than that, it scrolls sideways inside the stage, the page never, and the strings' names stay at its left. It follows your hand by itself, keeping the group being played and the next in sight.
 
 ### The scale
 
@@ -456,9 +456,22 @@ Today's Drills block always opens Drills on the plain walk in the day's order, w
 
 ### Preview
 
-**Preview**, at the stage's bottom right, in line with **Start**, shows how the exercise on the stage is played before you play it. On a phone held upright **Start** takes the rest of the line, and with the phone on its side **Preview** is at the foot of the column under **Start**. The stage's neck steps through every note in the order played, about eight a second, with the note it's on outlined and its group shaded. The stage's heading counts the notes. On a phone or tablet, the stage scrolls into view if it isn't.
+**Preview**, at the stage's bottom right, in line with **Start**, shows how the exercise on the stage is played before you play it. On a phone held upright **Start** takes the rest of the line, and with the phone on its side **Preview** is at the foot of the column under **Start**. The stage's neck steps through every note in the order played, about eight a second, with the note it's on outlined and its group shaded. The walk's tab moves under its line as it does in a run. The stage's heading counts the notes. On a phone or tablet, the stage scrolls into view if it isn't.
 
-Nothing sounds, nothing is listened for, and no run is counted. The button reads **Stop** while the preview runs. Press it to end the preview, or change what's played, or start a run. Left alone, the preview ends after the last note.
+Nothing sounds, nothing is listened for, nothing is coloured, and no run is counted. The button reads **Stop** while the preview runs. Press it to end the preview, or change what's played, or start a run. Left alone, the preview ends after the last note. Stopped, or ended, it leaves the walk's tab and neck on the note it had reached.
+
+### Reading the walk's stage
+
+The spider walk's stage reads the walk four ways, one under the other.
+
+- **The line over the neck** says where your hand is: which way the walk is crossing the strings and the frets under your fingers, such as *Down, frets 5 to 8*. Up the neck, its right end says the fret your index finger goes to when the walk next turns, *Next turn: fret 6*. The last time across has none, and in place the hand doesn't move, so there's none. On a phone under 600 px tall held upright, the line is left out: the tab names each time across.
+- **The neck** holds only the group of four you're on and the next, at your hand's place. See [Reading the neck](#reading-the-neck).
+- **The tab** is the whole walk as guitar tab: six lines, the high e on top, a fret number for each note in the order played. A thin rule parts the groups of four, and a stronger one each time across from the next, its name over it, *Back, frets 6 to 9*. A yellow line stands still left of the middle, so more of what's coming shows than of what's gone, and the tab moves under it: the note on the line is the one to play. The group you're on and the next are in the text's colour, the rest quieter. Each note takes its colour as it's heard. Once a time across's own name has gone past the left edge, its name stays there.
+- **The map**, under the tab, has a mark for each group of four, a time across's marks together, and a gap before the next. Under each time across is the fret your index finger is on, or in place the way it goes, *down* or *back*. The group on the line stands out, and a group takes the colour of its worst note once all four are heard: green, blue, yellow, then red.
+
+With no run or preview under way, you can look along the walk. Drag the tab, or scroll it, and the neck and the line over it go with the note on the tab's line. Press a mark on the map, or slide along it, and its group comes to the line. The map takes the keys too: the arrows move a group, **Page Up** and **Page Down** a time across, **Home** and **End** to either end. Picking anything else, or starting a run, brings the walk back to its first note.
+
+A run moves the tab a note at a time. It's moved whole, so nothing on the page is laid out again as it goes. With reduced motion asked for, it steps rather than slides. On a phone on its side the stage has no room for the neck, so it shows the tab, bigger, and the map.
 
 ### Reading the neck
 
@@ -466,9 +479,9 @@ The exercise is drawn on the neck as you look down at it, with the high e on top
 
 - A square marks each note's string and fret. It's numbered by when it's played in its group of four, so on one string 1 3 2 4 reads 1 3 2 4 across the frets. Hover a square, or tap it on a touch screen, for its finger.
 - The places of the group you're on are shaded, each note's string at its fret. On one string that's a bar from the index finger's fret to the pinky's. Across strings it's a square for each note, so on **Diagonal** it's a staircase. Before a run, the first group's places are shaded.
-- Only the four notes of the group you're on and the four of the next stand out, on every shape. The shading tells the two apart. The rest are drawn quieter until the run is over.
-- Where the walk plays a note more than once, the ones still to come wait behind the one in front, offset up and to the right. Each slides to the front as its group comes up. The ones played drop behind, down and to the left. However deep a pile gets, it stays whole on the neck, and the neck doesn't scroll up and down.
-- Each note is coloured as it's heard. **Legend**, at the stage's top right, says what each colour and mark means.
+- The walk's neck holds only the four notes of the group you're on and the four of the next, on every shape. The tab under it has the rest. The shading tells the two apart. A scale's neck has the whole box, the rest drawn quieter until the run is over.
+- Where the notes shown share a place, the ones still to come wait behind the one in front, offset up and to the right. Each slides to the front as its group comes up. The ones played drop behind, down and to the left. However deep a pile gets, it stays whole on the neck, and the neck doesn't scroll up and down. On a short phone held upright the squares get smaller for it, 16 px at the least.
+- Each note is coloured as it's heard. **Legend**, at the stage's top right, says what each colour and mark means. For the walk it has the neck, the tab and the map.
 - Once a run is over, a line under the neck says how many notes were right and in time, whether that's clean, and where the tempo goes. The line is gone when you change a setting. Before a run it shows only if something is in the way, such as a microphone that isn't on.
 
 ### The tempo ladder in Drills

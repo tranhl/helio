@@ -156,13 +156,17 @@ for (const screen of SCREENS) {
       await page.locator('#drillsOrder').tap();
       await expect(list).toBeHidden();
 
-      // Preview, tapped with the stage scrolled off the top, brings back the neck it's watched on.
+      // Preview, tapped with the stage scrolled off the top, brings back what it's watched on: the neck and the tab under it, on a phone on its side the tab alone.
       const preview = page.locator('#drillsPreview');
+      const onItsSide = screen.width > screen.height && screen.height <= 500;
+      await expect(page.locator('#drillsNeck'), 'the neck, but not on a phone on its side').toBeVisible({ visible: !onItsSide });
       await preview.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
-      await expect(page.locator('#drillsNeck')).not.toBeInViewport({ ratio: 1 });
+      await expect(page.locator('#drillsTab')).not.toBeInViewport({ ratio: 1 });
       await preview.tap();
       await expect(preview).toHaveText('Stop');
-      await expect(page.locator('#drillsNeck'), 'the neck, whole, for the preview').toBeInViewport({ ratio: 1 });
+      if (!onItsSide) await expect(page.locator('#drillsNeck'), 'the neck, whole, for the preview').toBeInViewport({ ratio: 1 });
+      await expect(page.locator('#drillsTab'), 'the tab, whole, for the preview').toBeInViewport({ ratio: 1 });
+      await expect.poll(() => sideways(page), "the tab, moving, doesn't scroll the page sideways").toBe(0);
       await preview.tap();
       await expect(preview).toHaveText('Preview');
     });
@@ -280,10 +284,16 @@ for (const screen of SHORT) {
         });
       }
 
+      // What the walk is played from: the neck, the tab under it and the map under that; on a phone on its side, the tab and the map alone.
+      const walk = (): Record<string, Locator> => ({
+        ...(screen.height > screen.width && { 'the neck': page.locator('#drillsNeck') }),
+        'the tab': page.locator('#drillsTab'),
+        'the map': page.locator('#drillsMap'),
+      });
       await page.goto('/#drills');
       await page.locator('#drillsStart').tap();
       await expectAllOnScreen({
-        'the neck': page.locator('#drillsNeck'),
+        ...walk(),
         'where the walk is': page.locator('#drillsWhere'),
         'the bar along the foot': page.locator('#drillsStage .progress'),
         Stop: stop,
@@ -299,7 +309,7 @@ for (const screen of SHORT) {
       await expect(page.locator('#drillsWhere')).toHaveText('Spider walk 2 4 1 3 custom shape reversed mirrored from fret 7');
       await page.locator('#drillsStart').tap();
       await expectAllOnScreen({
-        'the neck': page.locator('#drillsNeck'),
+        ...walk(),
         'where the walk is': page.locator('#drillsWhere'),
         'the bar along the foot': page.locator('#drillsStage .progress'),
         Stop: stop,

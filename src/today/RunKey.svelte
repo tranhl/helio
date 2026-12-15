@@ -1,47 +1,69 @@
 <!--
-  The legend for a timed exercise's notes: how to read them (on the neck, the spider walk, by
-  string or, across strings or up the neck, by group of four, or a scale box, by its place in the
-  scale; or as a strip), what each colour says about how a note went, and what makes a run clean;
-  the children add to it.
+  The legend for a timed exercise's notes: how to read them (the spider walk's stage in Drills, its
+  neck, its tab strip and its map; a scale box on the neck, each note numbered by its place in the
+  scale; or a strip), what each colour says about how a note went, and what makes a run clean; the
+  children add to it.
 -->
 <script lang="ts">
   import { CLEAN_RULE, TIMING } from './run-key.ts';
   import Legend from '../common/Legend.svelte';
   import type { Snippet } from 'svelte';
-  import type { LegendGroup, LegendItem } from '../common/legend.types.ts';
+  import type { LegendGroup } from '../common/legend.types.ts';
 
   interface Props {
     id: string;
-    /** What's on the neck: the spider walk on one string in place, or by group of four (across strings, or up the neck), or a scale box. None, a strip. */
-    neck?: 'string' | 'across' | 'scale';
+    /** What's on the stage: the spider walk's neck, tab and map, or a scale box on the neck. None, a strip. */
+    neck?: 'walk' | 'scale';
     children?: Snippet;
   }
 
   let { id, neck, children }: Props = $props();
 
-  /** The notes on the neck: each one's number, the one to play, the places being played (shaded) and the rest (quieter). */
-  const NECK: Record<NonNullable<Props['neck']>, LegendItem[]> = {
-    string: [
-      { swatch: '', digit: '1', text: 'Order on its string' },
-      { swatch: 'now', digit: '1', text: 'Play now' },
-      { swatch: 'hand', text: 'Under your fingers' },
-      { swatch: 'far', digit: '1', text: 'Other strings' },
-    ],
-    across: [
-      { swatch: '', digit: '1', text: 'Order in its group of four' },
-      { swatch: 'now', digit: '1', text: 'Play now' },
-      { swatch: 'hand', text: 'Under your fingers' },
-      { swatch: 'far', digit: '1', text: 'Other groups' },
+  /**
+   * The walk's neck holds the group being played and the next, each note numbered, the one to play
+   * outlined, the places being played shaded. Under it the tab, a fret number a note, moves under a
+   * line that stands still; under that, a mark a group. A scale's neck holds the whole box, the rest
+   * of it quieter.
+   */
+  const STAGE: Record<NonNullable<Props['neck']>, LegendGroup[]> = {
+    walk: [
+      {
+        label: 'Neck',
+        items: [
+          { swatch: '', digit: '1', text: 'Order in its group of four' },
+          { swatch: 'now', digit: '1', text: 'Play now' },
+          { swatch: 'hand', text: 'Under your fingers' },
+        ],
+      },
+      {
+        label: 'Tab',
+        items: [
+          { swatch: 'tab-fret', digit: '5', text: 'Fret, on its string' },
+          { swatch: 'tab-line', text: 'The note to play is on the line' },
+        ],
+      },
+      {
+        label: 'Map',
+        items: [
+          { swatch: 'map-mark', text: 'A group of four, coloured once played' },
+          { swatch: 'map-mark now', text: 'The group on the line' },
+        ],
+      },
     ],
     scale: [
-      { swatch: '', digit: '1', text: 'Its number in the scale' },
-      { swatch: 'now', digit: '1', text: 'Play now' },
-      { swatch: 'hand', text: 'Being played' },
-      { swatch: 'far', digit: '1', text: 'The rest of the box' },
+      {
+        label: 'Notes',
+        items: [
+          { swatch: '', digit: '1', text: 'Its number in the scale' },
+          { swatch: 'now', digit: '1', text: 'Play now' },
+          { swatch: 'hand', text: 'Being played' },
+          { swatch: 'far', digit: '1', text: 'The rest of the box' },
+        ],
+      },
     ],
   };
 
-  const groups: LegendGroup[] = $derived([{ label: 'Notes', items: neck ? NECK[neck] : [{ swatch: 'strip', digit: '5', text: 'Fret' }] }, TIMING]);
+  const groups: LegendGroup[] = $derived([...(neck ? STAGE[neck] : [{ label: 'Notes', items: [{ swatch: 'strip', digit: '5', text: 'Fret' }] }]), TIMING]);
 </script>
 
 <Legend {id} {groups}>

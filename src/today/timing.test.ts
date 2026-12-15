@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { matchNotes, planRun, summarize } from './timing.ts';
+import { matchNotes, planRun, summarize, worstGrade } from './timing.ts';
 import { spiderWalk } from './exercises.ts';
 import { SCENARIOS, time } from './testing/run.ts';
 import type { HeardNote } from './timing.types.ts';
@@ -75,4 +75,13 @@ test('a loud click heard back through the speakers is taken for the pick by a pl
   expect(left.medianError, 'timing error with the click left in, ms').toBeGreaterThan(10);
   expect(taken.medianError, 'timing error with the click taken out, ms').toBeLessThan(3);
   expect(taken.right, 'notes heard right with the click taken out').toBeGreaterThanOrEqual(taken.notes - 1);
+});
+
+test('a group of notes goes as its worst note went: in time, then near it, then early or late, then wrong or missed, the first where two are as bad', () => {
+  expect(worstGrade(['tight', 'tight', 'tight', 'tight'])).toBe('tight');
+  expect(worstGrade(['tight', 'close', 'tight', 'tight'])).toBe('close');
+  expect(worstGrade(['close', 'late', 'early', 'tight'])).toBe('late');
+  expect(worstGrade(['early', 'close', 'late', 'tight'])).toBe('early');
+  expect(worstGrade(['late', 'missed', 'wrong', 'tight'])).toBe('missed');
+  expect(worstGrade(['wrong', 'tight', 'missed', 'close'])).toBe('wrong');
 });

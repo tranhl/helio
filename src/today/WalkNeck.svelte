@@ -15,6 +15,10 @@
   Given `preview`, a note's place in the plan, the neck shows the run as it stands when that note
   is the one to play, whatever the runner holds, and grades nothing: a preview steps through it.
 
+  Given `handOnly` (the spider walk in Drills, whose run its tab strip holds), the neck holds the
+  notes in view alone, the group being played and the next, piled where they share a place; the
+  rest are there but out of sight, so nothing is laid out again as the run moves on.
+
   It draws every fret the run plays and one either side. Wider than its room (a walk up the neck,
   on a phone), it scrolls sideways, the page never, the strings' names staying at its left; and it
   follows the hand by itself, through a run and a preview, keeping the frets of the notes in view
@@ -41,10 +45,12 @@
     numbered: string;
     /** The note a preview is on, shown as the one to play; null with no preview. */
     preview?: number | null;
+    /** Only the notes in view show: the group being played and the next. */
+    handOnly?: boolean;
     id: string;
   }
 
-  let { runner, plan, neckNotes, name, numbered, preview = null, id }: Props = $props();
+  let { runner, plan, neckNotes, name, numbered, preview = null, handOnly = false, id }: Props = $props();
 
   const STRINGS = [5, 4, 3, 2, 1, 0];
   const PILE = 2; // notes shown behind the front one, either way; more sit under the last
@@ -127,7 +133,8 @@
             <span
               class="walk-dot {grade(i)}"
               class:now={i === now}
-              class:far={!inView(i, upto, groups)}
+              class:far={!handOnly && !inView(i, upto, groups)}
+              class:away={handOnly && !inView(i, upto, groups)}
               class:behind={depth !== 0}
               style:--depth={depth}
               style:z-index={i === now ? PILE + 2 : PILE + 1 - Math.abs(depth)}

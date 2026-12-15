@@ -474,6 +474,11 @@
   color: var(--grade);
 }
 
+/* Off the two groups in view, on a neck that holds only those (the spider walk's in Drills): there, but out of sight. */
+.walk-dot.away {
+  visibility: hidden;
+}
+
 /* Off the two groups in view: as solid, but quieter, a grade only a tint. */
 :is(.walk-dot, .key-swatch).far {
   border-color: var(--border);

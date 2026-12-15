@@ -1,6 +1,10 @@
 <!--
   The Drills view, laid out as the Chords view is: the exercise on the stage, the spider walk or
-  a scale box, with Start, and the legend for the neck at its top right; under it what both are
+  a scale box, with Start, and the legend for the neck at its top right. The spider walk's stage
+  reads the walk as it's played (see spiderRun): a line naming the time across the strings at the
+  hand, the neck holding the group being played and the next, the whole walk as tab moving under a
+  line that stands still (TabStrip), and the map of its groups (WalkMap). A scale's has its neck
+  alone, every note of the box on it. Under the stage, what both are
   played in (the note value and the tempo, each exercise remembering its own), the tempo ladder,
   how the run is going, and the runs played before (see history/DrillHistory.svelte); beside
   them, a panel for each exercise (SpiderPanel, ScalePanel), pressing anything in which puts it
@@ -16,17 +20,21 @@
   import { ladder } from '../today/ladder.svelte.ts';
   import { today } from '../today/today.svelte.ts';
   import { navigation } from '../app/navigation.svelte.ts';
-  import { neckNotes, onOneString, SCALE_PATTERN_NAMES, shapeName } from '../today/exercises.ts';
+  import { neckNotes, onOneString, SCALE_PATTERN_NAMES, shapeName, spiderRun } from '../today/exercises.ts';
+  import { gradeNote } from '../today/timing.ts';
   import DrillHistory from './history/DrillHistory.svelte';
   import Dropdown from '../common/Dropdown.svelte';
   import Icon from '../common/Icon.svelte';
   import Legend from '../common/Legend.svelte';
+  import PassName from './PassName.svelte';
   import RunKey from '../today/RunKey.svelte';
   import RunSay from '../today/RunSay.svelte';
   import ScalePanel from './ScalePanel.svelte';
   import ShapeMark from './ShapeMark.svelte';
   import SpiderPanel from './SpiderPanel.svelte';
   import StartIcon from '../common/StartIcon.svelte';
+  import TabStrip from './TabStrip.svelte';
+  import WalkMap from './WalkMap.svelte';
   import WalkNeck from '../today/WalkNeck.svelte';
   import { showWhole } from '../common/in-view.ts';
   import type { FingerOrder } from '../today/today.types.ts';
@@ -56,6 +64,17 @@
   });
   const good = $derived(runner.results.length ? goodNotes(runner.results) : null);
 
+  /** The spider walk as its stage reads it: each time across, its groups and its notes. */
+  const walk = $derived(exercise.kind === 'spider' ? spiderRun(exercise.fret, exercise.pattern) : null);
+  /** With no run or preview under way, the player moves the strip and its map, and the neck shows the group at the line. */
+  const free = $derived(!running && !previewing);
+  /** The note at the strip's line: the run's or the preview's; between them the one the player brought there, else the first. */
+  const at = $derived(Math.min(run.notes.length - 1, drills.preview ?? (running ? Math.max(0, runner.now) : (drills.looking ?? 0))));
+  /** How each note went, as the stage colours it: graded once heard, or once the clock is well past it or the run is over; nothing in a preview. */
+  const grades = $derived(previewing ? [] : runner.results.map((result, i) => (result.heard || !running || i < runner.now - 1 ? gradeNote(result) : '')));
+  /** The note the walk's neck shows as the one to play: the preview's, or with nothing played, the one at the line; null for a run's, played or under way. */
+  const neckAt = $derived(previewing ? drills.preview : free && !runner.results.length ? at : null);
+
   // A run or a preview is watched on the stage's neck, so the stage is brought into view for it.
   let stage: HTMLElement;
   $effect(() => {
@@ -83,17 +102,32 @@
             ><span><b>{bpm}</b> bpm</span> <span><b>{exercise.notes}</b></span> <span><b>{run.notes.length}</b> notes</span></span
           >
         </div>
-        <RunKey id="drillsLegend" neck={exercise.kind === 'scale' ? 'scale' : onOneString(exercise.pattern.strings) && !exercise.pattern.upTheNeck ? 'string' : 'across'} />
+        <RunKey id="drillsLegend" neck={exercise.kind === 'scale' ? 'scale' : 'walk'} />
       </div>
-      <WalkNeck
-        {runner}
-        plan={run}
-        neckNotes={neck}
-        name={exercise.kind === 'spider' ? 'The spider walk' : `Box ${exercise.box} of ${exercise.key.name} major`}
-        numbered={exercise.kind === 'spider' ? "by when it's played in its group of four" : 'by its place in the scale'}
-        preview={drills.preview}
-        id="drillsNeck"
-      />
+      {#if walk}
+        {@const pass = walk.passes[walk.notes[at].pass]}
+        {@const next = walk.passes[pass.i + 1]}
+        <!-- The neck, the tab and the map, one under the other; on a phone on its side the tab and the map alone. -->
+        <div class="drills-walk">
+          <!-- Where the hand is, in words, and up the neck the fret the index finger goes to when the walk next turns. -->
+          <p class="ends drills-pos" id="drillsPos">
+            <span><PassName {pass} /></span>{#if next && next.fret !== pass.fret}{' '}<span>Next turn: fret <b>{next.fret}</b></span>{/if}
+          </p>
+          <WalkNeck {runner} plan={run} neckNotes={neck} name="The spider walk" numbered="by when it's played in its group of four" preview={neckAt} handOnly id="drillsNeck" />
+          <TabStrip run={walk} {grades} {at} onlook={free ? (note) => drills.look(note) : null} id="drillsTab" />
+          <WalkMap run={walk} {grades} {at} onpick={free ? (group) => drills.look(walk.groups[group].notes[0].i) : null} id="drillsMap" />
+        </div>
+      {:else if exercise.kind === 'scale'}
+        <WalkNeck
+          {runner}
+          plan={run}
+          neckNotes={neck}
+          name="Box {exercise.box} of {exercise.key.name} major"
+          numbered="by its place in the scale"
+          preview={drills.preview}
+          id="drillsNeck"
+        />
+      {/if}
       <RunSay {runner} verdict={drills.verdict} neck id="drillsSay" />
       <!-- The stage's foot: Start, and at its right end Preview, which steps the neck through the notes of what's on the stage. -->
       <div class="drills-foot">

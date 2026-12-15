@@ -176,6 +176,12 @@ export const gradeHeard = (offset: number | null, wrongPitch: boolean): NoteGrad
 
 export const gradeNote = ({ note, heard }: NoteResult): NoteGrade => gradeHeard(heard ? heard.at - note.at : null, heard !== null && heard.midi !== note.midi);
 
+/** How far each grade is from right and in time: the colours, from green to red. */
+const GRADE_RANK: Record<NoteGrade, number> = { tight: 0, close: 1, early: 2, late: 2, wrong: 3, missed: 3 };
+
+/** The worst of some notes' grades, the first of it where two are as bad (late or early, wrong or missed): how a group of them went, at a glance. */
+export const worstGrade = (grades: NoteGrade[]): NoteGrade => grades.reduce((worst, grade) => (GRADE_RANK[grade] > GRADE_RANK[worst] ? grade : worst));
+
 const median = (values: number[]) => {
   if (!values.length) return null;
   const sorted = values.toSorted((a, b) => a - b);

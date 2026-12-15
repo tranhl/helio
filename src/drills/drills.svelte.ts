@@ -40,6 +40,12 @@ class Drills {
   /** The note a preview is on (see togglePreview), or null with none under way. */
   preview = $state<number | null>(null);
   #previewTimer = 0;
+  /**
+   * The note at the line of the spider walk's tab strip with no run or preview under way: where
+   * the player brought it, moving the strip by hand or by its map (see look), or where a preview
+   * left it; null till then, and again once a run starts or the picks change.
+   */
+  looking = $state<number | null>(null);
 
   /** The exercise on the stage, as picked. */
   get exercise(): DrillExercise {
@@ -132,24 +138,33 @@ class Drills {
   /** Space: starts or stops a run. */
   toggle() {
     this.#endPreview();
+    this.looking = null;
     if (this.runner.running) this.runner.stop('Stopped.');
     else this.runner.start(this.run);
   }
 
   stop(message = '') {
     this.#endPreview();
+    this.looking = null;
     this.runner.stop(message);
+  }
+
+  /** Brings a note of the walk to the tab strip's line, with no run or preview under way. */
+  look(note: number) {
+    if (!this.runner.running && this.preview === null) this.looking = note;
   }
 
   /**
    * Starts a preview of the exercise on the stage, or stops the one under way: the stage's neck
    * steps through the run's notes, one after the other, to show how it's played. Nothing sounds,
-   * nothing is listened for and nothing is kept. A run, or another pick, ends it.
+   * nothing is listened for and nothing is kept. A run, or another pick, ends it. Stopped, or at
+   * its last note, it leaves the spider walk's tab strip where it was (see looking).
    */
   togglePreview() {
     if (this.runner.running) return;
     if (this.preview !== null) return this.#endPreview();
     const last = this.run.notes.length - 1;
+    this.looking = null;
     this.preview = 0;
     this.#previewTimer = window.setInterval(() => {
       if (this.preview === null || this.preview >= last) this.#endPreview();
@@ -159,6 +174,7 @@ class Drills {
 
   #endPreview() {
     clearInterval(this.#previewTimer);
+    if (this.preview !== null) this.looking = this.preview;
     this.preview = null;
   }
 
@@ -173,6 +189,7 @@ class Drills {
     this.picks = picks;
     this.runner.clear();
     this.verdict = null;
+    this.looking = null;
     this.#save();
   }
 
@@ -185,6 +202,7 @@ class Drills {
     const { plan, results } = run;
     const exercise = this.exercise;
     this.verdict = this.picks.ladder ? ladder.step(exercise, results) : judgeRun(results);
+    this.looking = null;
     this.runs += 1;
     drillHistory.record(runRecord(run, { ...exercise, ladder: this.picks.ladder, today: exercise.kind === 'spider' && today.active === 'spider' }));
     practice.record('exercise', plan.length + COUNT_IN * plan.beat);

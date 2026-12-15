@@ -112,6 +112,354 @@
   align-self: stretch;
 }
 
+/* The spider walk's stage: where the hand is, the neck, the tab and the map, one under the other. */
+.drills-walk {
+  align-self: stretch;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Where the hand is, at the left (Down, frets 5 to 8); up the neck, the fret the walk turns to next at the right. */
+.drills-pos {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.drills-pos b {
+  color: var(--text);
+  font-weight: 800;
+}
+
+/* The turn kept at the right on a line of its own. */
+.drills-pos > :last-child:not(:first-child) {
+  margin-left: auto;
+}
+
+/*
+ * The walk as tab (TabStrip.svelte): the strings' names at the left, and beside them the view the
+ * tab moves in, six lines under a band for the names of the times across. A note's number sits on
+ * its string, masking the line; a rule between groups, a stronger one between times across. The
+ * line the note to play is on stands still (--line: how far along the view, a share of it), under
+ * the notes and the names, so the note on it masks it too.
+ */
+.tab {
+  --step: 30px; /* from a note to the next */
+  --row: 20px; /* from a string to the next */
+  --band: 22px; /* the names' band, over the strings */
+  --line: 0.28;
+  --note-w: 22px;
+  --note-h: 18px;
+  --string: color-mix(in oklab, var(--faint) 55%, var(--surface));
+  position: relative;
+  padding-left: 28px;
+  border-block: 2px solid var(--surface-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tab-names {
+  position: absolute;
+  top: var(--band);
+  left: 0;
+  width: 28px;
+  display: grid;
+  grid-template-rows: repeat(6, var(--row));
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.tab-names span {
+  display: grid;
+  place-items: center;
+}
+
+.tab-string {
+  position: absolute;
+  top: calc(var(--band) + (var(--y) + 0.5) * var(--row));
+  left: 28px;
+  right: 0;
+  height: 1px;
+  background: var(--string);
+}
+
+.tab-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(28px + (100% - 28px) * var(--line));
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+}
+
+/* A pointer at its top, drawn as a border's corner. */
+.tab-line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -4px;
+  border: 5px solid transparent;
+  border-top-color: var(--accent);
+}
+
+/* The view: moved by its track's transform through a run or a preview; between them it scrolls, with no bar. */
+.tab-view {
+  position: relative;
+  height: calc(var(--band) + 6 * var(--row) + 4px);
+  overflow: hidden;
+  scrollbar-width: none;
+  outline-offset: -3px;
+}
+
+.tab.free .tab-view {
+  overflow-x: auto;
+  cursor: grab;
+}
+
+.tab-view::-webkit-scrollbar {
+  display: none;
+}
+
+/* The notes, a step apart, with room either side for the first and the last to come to the line. */
+.tab-track {
+  box-sizing: content-box;
+  width: calc(var(--notes) * var(--step));
+  height: 100%;
+  padding: 0 calc((1 - var(--line)) * 100%) 0 calc(var(--line) * 100%);
+}
+
+.tab-track.moving {
+  transition: transform 240ms cubic-bezier(0.22, 0.8, 0.24, 1);
+  will-change: transform;
+}
+
+.tab-notes {
+  position: relative;
+  height: 100%;
+}
+
+.tab-note {
+  position: absolute;
+  top: calc(var(--band) + (var(--y) + 0.5) * var(--row));
+  left: calc(var(--x) * var(--step));
+  width: var(--note-w);
+  height: var(--note-h);
+  margin: calc(var(--note-h) / -2) 0 0 calc(var(--note-w) / -2);
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.tab-note.far {
+  color: var(--muted);
+}
+
+/* Graded as the neck's squares are (see today.css). */
+.tab-note.tight {
+  background: var(--good);
+  color: var(--signal-ink);
+}
+
+.tab-note.close {
+  background: var(--info);
+  color: var(--signal-ink);
+}
+
+.tab-note:is(.early, .late) {
+  background: var(--accent);
+  color: var(--signal-ink);
+}
+
+.tab-note.wrong {
+  background: var(--bad);
+  color: var(--signal-ink);
+}
+
+.tab-note.missed {
+  box-shadow: inset 0 0 0 2px var(--bad);
+  color: var(--bad);
+}
+
+.tab-note.now {
+  z-index: 2;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
+}
+
+.tab-rule,
+.tab-turn {
+  position: absolute;
+  top: var(--band);
+  bottom: 4px;
+  left: calc((var(--x) - 0.5) * var(--step));
+  width: 1px;
+  background: var(--surface-3);
+}
+
+.tab-turn {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--muted);
+}
+
+/* A time across's name, after the rule it starts at; the one at the line kept at the strip's left once its own has gone. */
+.tab-pass {
+  position: absolute;
+  top: 2px;
+  left: calc((var(--x) - 0.5) * var(--step) + 8px);
+  padding-right: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: calc(var(--band) - 4px);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tab-pass b {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.tab-pass.gone {
+  visibility: hidden;
+}
+
+.tab-held {
+  left: 36px;
+  visibility: hidden;
+}
+
+.tab-held.shown {
+  visibility: visible;
+}
+
+/*
+ * The walk's map (WalkMap.svelte): a mark a group, each time across's marks as wide as its
+ * groups are many, a gap between, its fret under it; a mark coloured as its group's worst note.
+ */
+.walk-map {
+  display: flex;
+  gap: 10px;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.walk-map.free {
+  cursor: pointer;
+}
+
+/* On a touch screen, a fingertip's height to press or slide along, taken from the room either side. */
+@media (pointer: coarse) {
+  .walk-map.free {
+    position: relative;
+  }
+
+  .walk-map.free::before {
+    content: '';
+    position: absolute;
+    inset: -11px 0;
+  }
+}
+
+.map-pass {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.map-marks {
+  display: flex;
+  gap: 2px;
+}
+
+.map-mark {
+  flex: 1 1 0;
+  min-width: 1px;
+  height: 10px;
+  background: var(--surface-3);
+}
+
+.map-mark.tight {
+  background: var(--good);
+}
+
+.map-mark.close {
+  background: var(--info);
+}
+
+.map-mark:is(.early, .late) {
+  background: var(--accent);
+}
+
+.map-mark:is(.wrong, .missed) {
+  background: var(--bad);
+}
+
+.map-mark.now {
+  position: relative;
+  z-index: 1;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.map-fret {
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 10px;
+  line-height: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.map-pass.on .map-fret {
+  color: var(--text);
+  font-weight: 800;
+}
+
+/* The walk's legend: a fret on its string, the line, and the map's marks, drawn as they are. */
+.key-swatch.tab-fret {
+  width: 24px;
+  border: 0;
+  background: linear-gradient(to right, var(--faint) 0 5px, transparent 5px 19px, var(--faint) 19px) center / 100% 1px no-repeat;
+  color: var(--text);
+  font-size: 10px;
+}
+
+.key-swatch.tab-line {
+  border: 0;
+  background: linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat;
+}
+
+.key-swatch.map-mark {
+  height: 8px;
+  border: 0;
+  background: var(--faint);
+}
+
+.key-swatch.map-mark.now {
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
 /* The stage's foot: Start in the middle, and Preview at the right end, in line with it. */
 .drills-foot {
   align-self: stretch;
@@ -173,6 +521,41 @@
   .drills-preview {
     grid-column: 2;
   }
+
+  /* The tab closer, its line a little further along. */
+  .tab {
+    --step: 24px;
+    --row: 18px;
+    --line: 0.3;
+  }
+
+  /* The walk's neck a window on the hand: seven frets of the room at most, following the hand along the neck (see WalkNeck). */
+  .drills-walk .neck-wrap {
+    container-type: inline-size;
+  }
+
+  .drills-walk .walk-neck {
+    min-width: calc(28px + var(--frets) * max(36px, (100cqw - 28px) / 7));
+  }
+
+  /* The map's frets by their numbers alone. */
+  .walk-map {
+    gap: 5px;
+  }
+
+  .map-mark {
+    height: 8px;
+  }
+
+  .map-word {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .tab {
+    --step: 22px;
+  }
 }
 
 /*
@@ -191,6 +574,13 @@
     padding: 8px 10px;
   }
 
+  /* The walk's neck takes the room its tab and map leave. */
+  .drills-walk {
+    flex: 1;
+    min-height: 0;
+    gap: 8px;
+  }
+
   .drills-stage .neck-wrap {
     flex: 1;
     min-height: 0;
@@ -206,6 +596,50 @@
   .drills-stage .walk-neck {
     --cell: clamp(26px, (100cqh - 42px) / 5.75, 40px);
     row-gap: 2px;
+  }
+}
+
+/*
+ * A short phone held upright: the walk's tab, its neck and the line over them closer, so the
+ * neck's six strings fit over the tab and the map. The neck's squares as big as its strings are
+ * far apart, 16 px at the least.
+ */
+@media (orientation: portrait) and (max-height: 700px) and (max-width: 600px) {
+  .drills-walk {
+    gap: 6px;
+  }
+
+  .tab {
+    --row: 13px;
+    --band: 18px;
+    --note-h: 14px;
+  }
+
+  .drills-pos {
+    font-size: 11px;
+  }
+
+  /* As the short screens' neck (above), with 4 px more under it: where the squares are smaller than 26 px, their pile reaches further below them. */
+  .drills-walk .walk-neck {
+    --cell: clamp(16px, (100cqh - 46px) / 5.75, 40px);
+  }
+
+  .drills-walk .walk-dot {
+    width: min(26px, var(--cell));
+    height: min(26px, var(--cell));
+    font-size: 11px;
+  }
+
+  /* A string's name no taller than its string's row. */
+  .drills-walk .neck-name {
+    line-height: 1;
+  }
+}
+
+/* Shorter still: the tab's names for the times across say where the hand is, so the line over the neck goes. */
+@media (orientation: portrait) and (max-height: 600px) and (max-width: 600px) {
+  .drills-pos {
+    display: none;
   }
 }
 
@@ -250,8 +684,27 @@
     grid-area: meter;
   }
 
-  .drills-stage .neck-wrap {
+  .drills-stage .neck-wrap,
+  .drills-walk {
     grid-area: neck;
+  }
+
+  /* The walk's tab and map alone, the tab bigger: the neck and the line naming the hand's place go. */
+  .drills-walk .neck-wrap,
+  .drills-pos {
+    display: none;
+  }
+
+  .tab {
+    --step: 36px;
+    --row: 26px;
+    --line: 0.28;
+    --note-w: 28px;
+    --note-h: 24px;
+  }
+
+  .tab-note {
+    font-size: 15px;
   }
 
   .drills-stage .say {
