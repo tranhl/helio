@@ -25,6 +25,7 @@
   import MicStatus from './microphone/MicStatus.svelte';
   import TimingSection from './timing/TimingSection.svelte';
   import { calibrator } from './timing/calibrator.svelte.ts';
+  import Button from '../ui/Button.svelte';
   import type { StrictnessName } from '../common/audio/chroma.types.ts';
   import type { ResponseName } from '../common/audio/response.types.ts';
 
@@ -81,7 +82,7 @@
 <dialog class="modal" id="settingsDialog" aria-labelledby="settingsHeading" bind:this={dialog} onclose={close} {onclick}>
   <div class="modal-head">
     <h2 id="settingsHeading">Settings</h2>
-    <button type="button" class="btn icon ghost" id="settingsClose" aria-label="Close settings" onclick={close}><Icon name="cross" /></button>
+    <Button variant="ghost" icon id="settingsClose" aria-label="Close settings" onclick={close}><Icon name="cross" /></Button>
   </div>
   <div class="modal-body">
     <div class="modal-col">

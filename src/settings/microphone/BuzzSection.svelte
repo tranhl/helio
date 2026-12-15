@@ -9,6 +9,7 @@
   import { mic } from '../../common/audio/mic.svelte.ts';
   import { buzzDetectionOn, settings, updateSettings } from '../settings.svelte.ts';
   import Segmented from '../../ui/Segmented.svelte';
+  import Button from '../../ui/Button.svelte';
   import type { BuzzSensitivity } from '../../common/audio/buzz.types.ts';
 
   const SENSITIVITY = Object.keys(BUZZ_SENSITIVITY)
@@ -64,6 +65,6 @@
       <span class="row-label" id="buzzSensLabel">Sensitivity</span>
       <Segmented id="buzzSeg" aria-labelledby="buzzSensLabel" options={SENSITIVITY} value={settings.buzzSensitivity} onpick={setSensitivity} />
     </div>
-    <button type="button" class="btn small" id="relearnBuzz" disabled={learned === 0} onclick={relearnBuzz}>Re-learn clean sound</button>
+    <Button small id="relearnBuzz" disabled={learned === 0} onclick={relearnBuzz}>Re-learn clean sound</Button>
   </div>
 </section>

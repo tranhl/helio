@@ -13,6 +13,7 @@
   import Icon from '../../../ui/Icon.svelte';
   import LessonBar from '../../lessons/LessonBar.svelte';
   import Segmented from '../../../ui/Segmented.svelte';
+  import Button from '../../../ui/Button.svelte';
 
   onMount(() => scrollTo(0, 0));
 
@@ -26,9 +27,9 @@
 </script>
 
 <div class="learn-head">
-  <a class="btn small ghost lesson-back" href="#learn/major-scale" id="lessonBack">
+  <Button variant="ghost" small class="lesson-back" href="#learn/major-scale" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </a>
+  </Button>
   <div class="kicker ends"><span>Start here</span> <span class="facts"><span><Icon name="clock" /> 5 min</span></span></div>
   <span class="interactive-tag"><span aria-hidden="true"></span>Interactive lesson: have your guitar ready</span>
   <h1 class="learn-title small">What a scale is</h1>
@@ -50,9 +51,9 @@
   <div class="play-row">
     <span class="field-label">Start on</span>
     <Segmented id="scaleKey" aria-label="Start on" options={keyOptions} value={lesson.root} onpick={(fret) => lesson.pick(fret)} />
-    <button type="button" class="btn" id="scaleListen" onclick={() => lesson.listen()}>
+    <Button id="scaleListen" onclick={() => lesson.listen()}>
       <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="currentColor" /></svg>Hear it
-    </button>
+    </Button>
   </div>
   <ol class="scale-notes" id="scaleNotes" aria-label="{lesson.key.name} major: {names.join(' ')}">
     {#each names as name, i (i)}
@@ -134,7 +135,7 @@
   <div class="play-row">
     <span class="hint">Up next: the scale under one hand.</span>
     <span class="spacer"></span>
-    <a class="btn primary" href="#learn/scale-hand" id="lessonDone" onclick={() => lesson.finish()}>Finish the lesson</a>
+    <Button variant="primary" href="#learn/scale-hand" id="lessonDone" onclick={() => lesson.finish()}>Finish the lesson</Button>
   </div>
 </section>
 

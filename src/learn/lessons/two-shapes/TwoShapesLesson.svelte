@@ -13,6 +13,7 @@
   import { twoShapes as lesson } from './two-shapes.svelte.ts';
   import Check from '../../../ui/Check.svelte';
   import LessonBar from '../LessonBar.svelte';
+  import Button from '../../../ui/Button.svelte';
   import type { BarreShape } from '../../../common/chords/chords.types.ts';
   import type { ShapeQuality } from './two-shapes.types.ts';
 
@@ -32,9 +33,9 @@
 </script>
 
 <div class="learn-head">
-  <a class="btn small ghost lesson-back" href="#learn" id="lessonBack">
+  <Button variant="ghost" small class="lesson-back" href="#learn" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </a>
+  </Button>
   <div class="kicker ends"><span>Lesson 2</span> <span>{LESSON_SHAPES.length} shapes</span></div>
   <h1 class="learn-title small">The two shapes</h1>
   <p class="learn-lede">
@@ -51,9 +52,9 @@
         <h2 class="sb-shape">{shape} shape</h2>
         <span class="sb-root">Root on {describeStrings([BARRE_SHAPES[shape].rootString])}</span>
         <div class="stepper sb-fret" role="group" aria-label="Where the {shape} shape's charts are">
-          <button type="button" class="btn icon" aria-label="Down a fret" disabled={fret <= BARRE_FRET_MIN} onclick={() => lesson.nudge(shape, -1)}>−</button>
+          <Button icon aria-label="Down a fret" disabled={fret <= BARRE_FRET_MIN} onclick={() => lesson.nudge(shape, -1)}>−</Button>
           <output id="shapeFret{shape}">fret {fret}</output>
-          <button type="button" class="btn icon" aria-label="Up a fret" disabled={fret >= BARRE_FRET_MAX} onclick={() => lesson.nudge(shape, 1)}>+</button>
+          <Button icon aria-label="Up a fret" disabled={fret >= BARRE_FRET_MAX} onclick={() => lesson.nudge(shape, 1)}>+</Button>
         </div>
       </div>
       <div class="sb-cells">
@@ -86,7 +87,7 @@
 
 <div class="drill-foot">
   <span class="drill-solid" id="shapesPlayed"><strong>{lesson.played.length}</strong> of {LESSON_SHAPES.length} played</span>
-  {#if lesson.done}<a class="btn primary" href="#learn/find-it" id="shapesNext">Next: Find it</a>{/if}
+  {#if lesson.done}<Button variant="primary" href="#learn/find-it" id="shapesNext">Next: Find it</Button>{/if}
 </div>
 
 <LessonBar heard={lesson.heard ?? 'Play the shape marked.'} />

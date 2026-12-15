@@ -17,6 +17,7 @@
   import Legend from '../../ui/Legend.svelte';
   import ShapeMark from '../ShapeMark.svelte';
   import TrendChart from '../../trainer/history/TrendChart.svelte';
+  import Button from '../../ui/Button.svelte';
   import type { NoteGrade } from '../../today/timing.types.ts';
 
   const RECENT_RUNS = 8;
@@ -73,8 +74,8 @@
     <h2 id="drillsHistoryHeading">History</h2>
     {#if hasRuns}<Legend id="drillsHistoryLegend" groups={[TIMING]}>{CLEAN_RULE}</Legend>{/if}
     <div class="card-actions" id="drillsHistoryActions" hidden={!hasRuns}>
-      <button type="button" class="btn ghost small" id="drillsHistoryExport" onclick={downloadEverything}>Export</button>
-      <button type="button" class="btn ghost small" id="drillsHistoryClear" onclick={clearRuns}>Clear</button>
+      <Button variant="ghost" small id="drillsHistoryExport" onclick={downloadEverything}>Export</Button>
+      <Button variant="ghost" small id="drillsHistoryClear" onclick={clearRuns}>Clear</Button>
     </div>
   </div>
   <p class="hint" id="drillsHistoryEmpty" hidden={hasRuns}>No runs yet.</p>

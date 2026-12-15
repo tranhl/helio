@@ -10,6 +10,7 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
   import { placePopover } from './legend.ts';
+  import Button from './Button.svelte';
   import type { Snippet } from 'svelte';
   import type { LegendGroup } from './legend.types.ts';
 
@@ -25,13 +26,14 @@
 
   let { id, groups = [], info, children }: Props = $props();
 
-  let button: HTMLButtonElement;
+  let button = $state<HTMLElement>(); // bound by Button
   let popover: HTMLDivElement;
   let open = $state(false);
 
   // Measured at its own size, then placed in the page's coordinates: the top layer places an
   // absolutely positioned box from the page's top left, so it scrolls with the button.
   function place() {
+    if (!button) return;
     popover.style.maxHeight = '';
     const screen = { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight };
     const spot = placePopover(button.getBoundingClientRect(), { width: popover.offsetWidth, height: popover.offsetHeight }, screen);
@@ -47,7 +49,7 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (open && event.key === 'Escape') button.focus();
+    if (open && event.key === 'Escape') button?.focus();
   }
 </script>
 
@@ -58,15 +60,16 @@
   }}
 />
 
-<button
-  type="button"
-  class={['btn ghost small', info ? 'info-btn' : 'legend-btn']}
+<Button
+  variant="ghost"
+  small
+  class={info ? 'info-btn' : 'legend-btn'}
   {id}
   popovertarget="{id}Popover"
   aria-label={info}
   aria-expanded={open}
   aria-controls="{id}Popover"
-  bind:this={button}
+  bind:element={button}
 >
   {#if info}
     <Icon name="info" />
@@ -75,7 +78,7 @@
       ><rect class="good" x="0" y="1" width="4" height="4" /><rect class="accent" x="0" y="9" width="4" height="4" /><path d="M7 3h7M7 11h7" /></svg
     >Legend
   {/if}
-</button>
+</Button>
 <div class={['legend-pop', info && 'info-pop']} id="{id}Popover" popover="auto" bind:this={popover} {onbeforetoggle}>
   {#each groups as group (group.label)}
     <div>

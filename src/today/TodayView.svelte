@@ -15,6 +15,7 @@
   import ExerciseRun from './ExerciseRun.svelte';
   import MoveOn from './MoveOn.svelte';
   import Segmented from '../ui/Segmented.svelte';
+  import Button from '../ui/Button.svelte';
 
   const plan = $derived(today.plan);
   const run = $derived(today.run);
@@ -64,15 +65,15 @@
           <div class="block-actions">
             {#if block.status === 'todo'}
               {#if !(active && playedHere(block))}
-                <button type="button" class="btn small" class:primary={block.kind === next} onclick={() => openBlock(block)}>
+                <Button variant={block.kind === next ? 'primary' : undefined} small onclick={() => openBlock(block)}>
                   {active ? 'Carry on' : startLabel(block)}
-                </button>
+                </Button>
               {/if}
-              {#if active}<button type="button" class="btn small" onclick={() => today.mark(block.kind, 'done')}>Done</button>{/if}
-              <button type="button" class="btn small ghost" onclick={() => today.mark(block.kind, 'skipped')}>Skip</button>
+              {#if active}<Button small onclick={() => today.mark(block.kind, 'done')}>Done</Button>{/if}
+              <Button variant="ghost" small onclick={() => today.mark(block.kind, 'skipped')}>Skip</Button>
             {:else}
               <span class="block-status">{block.status === 'done' ? 'Done' : 'Skipped'}</span>
-              <button type="button" class="btn small ghost" onclick={() => today.mark(block.kind, 'todo')}>Undo</button>
+              <Button variant="ghost" small onclick={() => today.mark(block.kind, 'todo')}>Undo</Button>
             {/if}
           </div>
           {#if active && playedHere(block) && run}

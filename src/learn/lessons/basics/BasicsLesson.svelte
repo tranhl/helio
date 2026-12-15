@@ -13,6 +13,7 @@
   import Icon from '../../../ui/Icon.svelte';
   import LessonBar from '../LessonBar.svelte';
   import ShapeChart from './ShapeChart.svelte';
+  import Button from '../../../ui/Button.svelte';
   import type { Heard } from './basics.types.ts';
   import type { HeardLine } from '../lesson-bar.types.ts';
 
@@ -67,9 +68,9 @@
 <svelte:window onscroll={findPart} onresize={findPart} />
 
 <div class="learn-head">
-  <a class="btn small ghost lesson-back" href="#learn" id="lessonBack">
+  <Button variant="ghost" small class="lesson-back" href="#learn" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </a>
+  </Button>
   <div class="kicker ends"><span>Start here</span> <span class="facts"><span>3 ideas</span> <span><Icon name="clock" /> 5 min</span></span></div>
   <span class="interactive-tag"><span aria-hidden="true"></span>Interactive lesson: have your guitar ready</span>
   <h1 class="learn-title small">How barre chords work</h1>
@@ -191,7 +192,7 @@
   <div class="play-row">
     <span class="hint">Up next: the notes on the low E and A strings, to find any root.</span>
     <span class="spacer"></span>
-    <a class="btn primary" href="#learn" id="lessonDone" onclick={() => basics.finish()}>Finish the lesson</a>
+    <Button variant="primary" href="#learn" id="lessonDone" onclick={() => basics.finish()}>Finish the lesson</Button>
   </div>
 </section>
 

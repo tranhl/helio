@@ -12,6 +12,7 @@
   import { tuner } from '../tuner/tuner.svelte.ts';
   import Check from '../ui/Check.svelte';
   import MoveOn from './MoveOn.svelte';
+  import Button from '../ui/Button.svelte';
 
   const block = $derived(today.away && navigation.view !== 'today' ? today.plan.blocks.find((b) => b.kind === today.away) : null);
 
@@ -27,11 +28,11 @@
     {#if block.status === 'todo'}
       <span class="banner-goal">{blockGoal(block)}</span>
       <span class="block-time">{clock(today.elapsed)} of {block.minutes}:00</span>
-      <button type="button" class="btn small" onclick={() => today.mark(block.kind, 'done')}>Done</button>
+      <Button small onclick={() => today.mark(block.kind, 'done')}>Done</Button>
     {:else}
       <span class="banner-goal done"><Check /> {block.status === 'done' ? 'Done.' : 'Skipped.'}</span>
     {/if}
-    <button type="button" class="btn small" class:primary={!today.upNext} onclick={() => navigation.show('today')}>Back to Today</button>
+    <Button variant={!today.upNext ? 'primary' : undefined} small onclick={() => navigation.show('today')}>Back to Today</Button>
     <MoveOn id="todayBannerNext" />
   </div>
 {/if}

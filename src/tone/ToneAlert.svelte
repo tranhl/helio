@@ -3,6 +3,7 @@
   import { navigation } from '../app/navigation.svelte.ts';
   import { tone } from './tone.svelte.ts';
   import Icon from '../ui/Icon.svelte';
+  import Button from '../ui/Button.svelte';
   import type { ToneAlertKey } from './tone.types.ts';
 
   const ALERTS: Record<ToneAlertKey, { text: string; action: string | null }> = {
@@ -23,8 +24,8 @@
 <div class="tone-alert" id="toneAlert" role="status" data-key={key ?? undefined} hidden={!alert}>
   <svg class="tone-alert-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14H1z" /><path d="M8 6v4M8 11.6v.4" /></svg>
   <p id="toneAlertText">{alert?.text ?? ''}</p>
-  <button type="button" class="btn small" id="toneAlertAction" hidden={!alert?.action} onclick={() => tone.set('distorted')}
-    >{alert?.action ?? ''}</button
+  <Button small id="toneAlertAction" hidden={!alert?.action} onclick={() => tone.set('distorted')}
+    >{alert?.action ?? ''}</Button
   >
-  <button type="button" class="btn icon ghost small" id="toneAlertClose" aria-label="Dismiss" onclick={() => key && tone.dismiss(key)}><Icon name="cross" /></button>
+  <Button variant="ghost" small icon id="toneAlertClose" aria-label="Dismiss" onclick={() => key && tone.dismiss(key)}><Icon name="cross" /></Button>
 </div>

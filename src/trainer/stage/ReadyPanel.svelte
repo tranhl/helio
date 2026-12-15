@@ -6,6 +6,7 @@
   import { formatClock, formatSeconds } from '../../common/format.ts';
   import { mic } from '../../common/audio/mic.svelte.ts';
   import { buzzDetectionOn, runChordIds, settings } from '../../settings/settings.svelte.ts';
+  import Button from '../../ui/Button.svelte';
 
   const count = $derived(runChordIds().length);
   const inOrder = $derived(settings.mode === 'challenge' && settings.order === 'sequential');
@@ -51,7 +52,7 @@
       <div class="ready-mic">
         <p class="error">{mic.error || 'No microphone.'}</p>
         {#if mic.canRetry}
-          <button type="button" class="btn small" onclick={() => mic.request()}>Try again</button>
+          <Button small onclick={() => mic.request()}>Try again</Button>
         {/if}
       </div>
     {/if}

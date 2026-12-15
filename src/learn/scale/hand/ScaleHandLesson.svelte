@@ -15,6 +15,7 @@
   import LessonBar from '../../lessons/LessonBar.svelte';
   import ScaleNeck from '../ScaleNeck.svelte';
   import Segmented from '../../../ui/Segmented.svelte';
+  import Button from '../../../ui/Button.svelte';
   import type { NeckDot } from '../scale-neck.types.ts';
 
   onMount(() => scrollTo(0, 0));
@@ -56,9 +57,9 @@
 </script>
 
 <div class="learn-head">
-  <a class="btn small ghost lesson-back" href="#learn/major-scale" id="lessonBack">
+  <Button variant="ghost" small class="lesson-back" href="#learn/major-scale" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </a>
+  </Button>
   <div class="kicker ends"><span>Lesson 1</span> <span class="facts"><span>3 ideas</span> <span><Icon name="clock" /> 10 min</span></span></div>
   <span class="interactive-tag"><span aria-hidden="true"></span>Interactive lesson: have your guitar ready</span>
   <h1 class="learn-title small">The scale under one hand</h1>
@@ -114,9 +115,9 @@
     </p>
   </div>
   <div class="play-row">
-    <button type="button" class="btn primary" id="handNext" disabled={lesson.step === BUILD.length} onclick={() => lesson.go(1)}>Next note</button>
-    <button type="button" class="btn" disabled={lesson.step === 1} onclick={() => lesson.go(-1)}>Back</button>
-    <button type="button" class="btn ghost" onclick={() => lesson.restart()}>Start over</button>
+    <Button variant="primary" id="handNext" disabled={lesson.step === BUILD.length} onclick={() => lesson.go(1)}>Next note</Button>
+    <Button disabled={lesson.step === 1} onclick={() => lesson.go(-1)}>Back</Button>
+    <Button variant="ghost" onclick={() => lesson.restart()}>Start over</Button>
     <span class="field-label" id="handStep">Note {lesson.step} of {BUILD.length}</span>
   </div>
   {#if lesson.feedback}
@@ -160,9 +161,9 @@
   </div>
   <div class="play-row">
     <div class="stepper" role="group" aria-label="Where your hand is">
-      <button type="button" class="btn icon" aria-label="Hand down a fret" disabled={lesson.hand <= 1} onclick={() => lesson.moveHand(lesson.hand - 1)}>−</button>
+      <Button icon aria-label="Hand down a fret" disabled={lesson.hand <= 1} onclick={() => lesson.moveHand(lesson.hand - 1)}>−</Button>
       <output id="handFret">Index on fret {lesson.hand}</output>
-      <button type="button" class="btn icon" aria-label="Hand up a fret" disabled={lesson.hand >= 12} onclick={() => lesson.moveHand(lesson.hand + 1)}>+</button>
+      <Button icon aria-label="Hand up a fret" disabled={lesson.hand >= 12} onclick={() => lesson.moveHand(lesson.hand + 1)}>+</Button>
     </div>
     <Segmented id="handJump" aria-label="Jump to a box" options={jumps} value={lesson.hand} onpick={(fret) => lesson.moveHand(fret)} />
   </div>
@@ -182,7 +183,7 @@
   <div class="play-row">
     <span class="hint">Up next: play box 1 up and back down while the app listens.</span>
     <span class="spacer"></span>
-    <a class="btn primary" href="#learn/scale-box-1" id="lessonDone" onclick={() => lesson.finish()}>Finish the lesson</a>
+    <Button variant="primary" href="#learn/scale-box-1" id="lessonDone" onclick={() => lesson.finish()}>Finish the lesson</Button>
   </div>
 </section>
 

@@ -7,6 +7,7 @@
   import { audio } from '../../common/audio/audio.svelte.ts';
   import { mic } from '../../common/audio/mic.svelte.ts';
   import Icon from '../../ui/Icon.svelte';
+  import Button from '../../ui/Button.svelte';
   import type { HeardLine } from './lesson-bar.types.ts';
 
   interface Props {
@@ -54,7 +55,7 @@
         >{/if}</span
     >
     {#if canTurnOn}
-      <button type="button" class="btn small" id="lessonMicOn" onclick={() => mic.request()}>{mic.state === 'off' ? 'Turn on' : 'Try again'}</button>
+      <Button small id="lessonMicOn" onclick={() => mic.request()}>{mic.state === 'off' ? 'Turn on' : 'Try again'}</Button>
     {/if}
   </div>
   {#if played}

@@ -16,6 +16,7 @@
   import IconText from '../../ui/IconText.svelte';
   import { VERDICT_MARK, verdictLine } from './verdict.ts';
   import { showWhole } from '../../common/in-view.ts';
+  import Button from '../../ui/Button.svelte';
 
   const idle = $derived(!trainer.running);
   const progress = $derived(trainer.progress.value);
@@ -65,10 +66,9 @@
   <div class="stage-bottom">
     <LiveReadout />
     <div class="stage-actions">
-      <button
-        type="button"
-        class="btn primary start"
-        class:running={trainer.running}
+      <Button
+        variant="primary"
+        class={['start', { running: trainer.running }]}
         id="startBtn"
         disabled={runChordIds().length === 0 && trainer.phase === 'idle'}
         onclick={() => trainer.toggle()}
@@ -76,13 +76,12 @@
         <StartIcon countdown={trainer.countdown} />
         <span id="startLabel">{trainer.running ? 'Stop' : 'Start'}</span>
         <kbd aria-hidden="true">Space</kbd>
-      </button>
-      <button
-        type="button"
-        class="btn skip"
+      </Button>
+      <Button
+        class="skip"
         id="skipBtn"
         hidden={!(trainer.phase === 'playing' && settings.mode === 'practice')}
-        onclick={() => trainer.skip()}>Skip <kbd aria-hidden="true"><Icon name="arrow-right" /></kbd></button
+        onclick={() => trainer.skip()}>Skip <kbd aria-hidden="true"><Icon name="arrow-right" /></kbd></Button
       >
     </div>
   </div>

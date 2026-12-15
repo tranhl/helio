@@ -8,6 +8,7 @@
   import { settings } from '../settings.svelte.ts';
   import DevicePicker from './DevicePicker.svelte';
   import StrumDot from './StrumDot.svelte';
+  import Button from '../../ui/Button.svelte';
 
   let { prefix }: { prefix: string } = $props();
 </script>
@@ -31,7 +32,7 @@
     <input type="range" id="{prefix}Gate" aria-labelledby="{prefix}GateLabel" min="-80" max="-20" step="1" value={settings.gateDb} oninput={(e) => mic.setGate(Number(e.currentTarget.value))} />
     <output id="{prefix}GateValue" for="{prefix}Gate">{settings.gateDb} dB</output>
   </div>
-  <button type="button" class="btn small" id="{prefix}Calibrate" disabled={mic.calibrating} onclick={() => mic.calibrate()}
-    >{mic.calibrating ? 'Stay quiet…' : 'Calibrate'}</button
+  <Button small id="{prefix}Calibrate" disabled={mic.calibrating} onclick={() => mic.calibrate()}
+    >{mic.calibrating ? 'Stay quiet…' : 'Calibrate'}</Button
   >
 </div>

@@ -12,6 +12,7 @@
   import { runChordIds } from '../../settings/settings.svelte.ts';
   import Legend from '../../ui/Legend.svelte';
   import TrendChart from './TrendChart.svelte';
+  import Button from '../../ui/Button.svelte';
   import type { LegendGroup } from '../../ui/legend.types.ts';
   import type { Result } from '../attempt.types.ts';
   import type { RunRecord } from './history.types.ts';
@@ -116,8 +117,8 @@
     <h2 id="runsHeading">History</h2>
     <div class="card-actions" id="historyActions" hidden={!hasRuns && !hasCards}>
       <Legend id="historyLegend" groups={LEGEND} />
-      <button type="button" class="btn ghost small" id="exportHistory" onclick={downloadEverything}>Export</button>
-      <button type="button" class="btn ghost small" id="clearHistory" onclick={clearHistory}>Clear</button>
+      <Button variant="ghost" small id="exportHistory" onclick={downloadEverything}>Export</Button>
+      <Button variant="ghost" small id="clearHistory" onclick={clearHistory}>Clear</Button>
     </div>
   </div>
   <p class="hint" id="historyEmpty" hidden={hasRuns}>No runs yet.</p>

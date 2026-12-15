@@ -17,6 +17,7 @@
   import IconText from '../../../ui/IconText.svelte';
   import Fretboard from '../two-strings/Fretboard.svelte';
   import LessonBar from '../LessonBar.svelte';
+  import Button from '../../../ui/Button.svelte';
   import type { Mark } from '../two-strings/two-strings.types.ts';
   import type { RootsOption } from './find-it.types.ts';
 
@@ -40,9 +41,9 @@
 </script>
 
 <div class="learn-head">
-  <a class="btn small ghost lesson-back" href="#learn" id="lessonBack">
+  <Button variant="ghost" small class="lesson-back" href="#learn" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </a>
+  </Button>
   <div class="kicker ends"><span>Lesson 3</span> <span class="facts"><span>{RUN_LENGTH} chords</span> <span>timed</span></span></div>
   <h1 class="learn-title small">Find it</h1>
   <p class="learn-lede">A chord comes up. Play it as a barre chord, in either shape, anywhere on the neck.</p>
@@ -92,9 +93,9 @@
         </div>
       {/if}
       {#if drill.phase === 'playing' && drill.hints < HINTS}
-        <button type="button" class="btn" id="findHint" onclick={() => drill.hint()}>
+        <Button id="findHint" onclick={() => drill.hint()}>
           {drill.hints === 0 ? "Where's the root?" : 'Which shape?'}<kbd aria-hidden="true">H</kbd>
-        </button>
+        </Button>
       {/if}
     </div>
   {/if}
@@ -129,12 +130,12 @@
     />
   </div>
   <span class="spacer"></span>
-  <button type="button" class="btn primary start" class:running={drill.running} id="findStart" onclick={() => drill.toggle()}>
+  <Button variant="primary" class={['start', { running: drill.running }]} id="findStart" onclick={() => drill.toggle()}>
     <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
     <svg class="icon-stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" /></svg>
     <span>{drill.running ? 'Stop' : 'Start'}</span>
     <kbd aria-hidden="true">Space</kbd>
-  </button>
+  </Button>
 </section>
 
 <div class="drill-foot">

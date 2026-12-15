@@ -11,6 +11,7 @@
   import DevicePicker from '../settings/microphone/DevicePicker.svelte';
   import MicStatus from '../settings/microphone/MicStatus.svelte';
   import Check from '../ui/Check.svelte';
+  import Button from '../ui/Button.svelte';
   import type { Heard, Reading } from './tuner.types.ts';
 
   const noteLabel = (midi: number) => {
@@ -110,12 +111,12 @@
     <div class="row">
       <span class="row-label" id="a4Label">Reference</span>
       <div class="stepper" role="group" aria-labelledby="a4Label">
-        <button type="button" class="btn icon" id="a4Down" aria-label="Lower reference pitch" disabled={settings.a4 <= A4_MIN} onclick={() => tuner.setA4(settings.a4 - 1)}
-          >−</button
+        <Button icon id="a4Down" aria-label="Lower reference pitch" disabled={settings.a4 <= A4_MIN} onclick={() => tuner.setA4(settings.a4 - 1)}
+          >−</Button
         >
         <output id="a4Value" aria-live="polite">A4 = {settings.a4} Hz</output>
-        <button type="button" class="btn icon" id="a4Up" aria-label="Raise reference pitch" disabled={settings.a4 >= A4_MAX} onclick={() => tuner.setA4(settings.a4 + 1)}
-          >+</button
+        <Button icon id="a4Up" aria-label="Raise reference pitch" disabled={settings.a4 >= A4_MAX} onclick={() => tuner.setA4(settings.a4 + 1)}
+          >+</Button
         >
       </div>
     </div>

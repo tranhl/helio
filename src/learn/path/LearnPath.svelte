@@ -13,6 +13,7 @@
   import Icon from '../../ui/Icon.svelte';
   import LessonCards from './LessonCards.svelte';
   import PathTabs from './PathTabs.svelte';
+  import Button from '../../ui/Button.svelte';
   import type { LessonId } from '../learn.types.ts';
   import type { PathLesson } from './path.types.ts';
 
@@ -75,9 +76,9 @@
   </div>
   {#if done}
     <span class="lesson-status good" id="startHereDone"><Check />Done</span>
-    <a class="btn" href="#learn/{BASICS}" id="startHereOpen">Revisit</a>
+    <Button href="#learn/{BASICS}" id="startHereOpen">Revisit</Button>
   {:else}
-    <a class="btn primary" href="#learn/{BASICS}" id="startHereOpen">Start</a>
+    <Button variant="primary" href="#learn/{BASICS}" id="startHereOpen">Start</Button>
   {/if}
 </section>
 

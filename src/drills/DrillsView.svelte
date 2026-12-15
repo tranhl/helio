@@ -39,6 +39,7 @@
   import WalkMap from './WalkMap.svelte';
   import WalkNeck from '../today/WalkNeck.svelte';
   import { showWhole } from '../common/in-view.ts';
+  import Button from '../ui/Button.svelte';
   import type { FingerOrder } from '../today/today.types.ts';
 
   const runner = drills.runner;
@@ -144,14 +145,14 @@
       <RunSay {runner} verdict={drills.verdict} neck id="drillsSay" />
       <!-- The stage's foot: Start, and at its right end Preview, which steps the neck through the notes of what's on the stage. -->
       <div class="drills-foot">
-        <button type="button" class="btn primary start" class:running id="drillsStart" onclick={() => drills.toggle()}>
+        <Button variant="primary" class={['start', { running }]} id="drillsStart" onclick={() => drills.toggle()}>
           <StartIcon countdown={runner.countdown} />
           <span>{running ? 'Stop' : 'Start'}</span>
           <kbd aria-hidden="true">Space</kbd>
-        </button>
-        <button type="button" class="btn ghost drills-preview" id="drillsPreview" aria-pressed={previewing} disabled={running} onclick={() => drills.togglePreview()}>
+        </Button>
+        <Button variant="ghost" class="drills-preview" id="drillsPreview" aria-pressed={previewing} disabled={running} onclick={() => drills.togglePreview()}>
           <Icon name={previewing ? 'stop' : 'play'} />{previewing ? 'Stop' : 'Preview'}
-        </button>
+        </Button>
       </div>
       <div class="progress" aria-hidden="true">
         <div class="progress-fill" style:transform="scaleX({runner.progress.toFixed(4)})"></div>
@@ -176,22 +177,20 @@
           ><span>Tempo</span> <span class="note drills-tempo-note" class:off={!climbing} id="drillsTempoNote">on the ladder</span></span
         >
         <div class="stepper">
-          <button
-            type="button"
-            class="btn icon"
+          <Button
+            icon
             id="drillsSlower"
             aria-label="Slower"
             disabled={running || bpm <= MIN_BPM}
-            onclick={() => drills.setBpm(bpm - BPM_STEP)}>−</button
+            onclick={() => drills.setBpm(bpm - BPM_STEP)}>−</Button
           >
           <output class="time-value" id="drillsTempo" aria-labelledby="drillsTempoLabel">{bpm} bpm</output>
-          <button
-            type="button"
-            class="btn icon"
+          <Button
+            icon
             id="drillsFaster"
             aria-label="Faster"
             disabled={running || bpm >= MAX_BPM}
-            onclick={() => drills.setBpm(bpm + BPM_STEP)}>+</button
+            onclick={() => drills.setBpm(bpm + BPM_STEP)}>+</Button
           >
         </div>
       </div>

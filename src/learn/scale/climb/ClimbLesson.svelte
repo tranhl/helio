@@ -9,6 +9,7 @@
   import Check from '../../../ui/Check.svelte';
   import LessonBar from '../../lessons/LessonBar.svelte';
   import ScaleNeck from '../ScaleNeck.svelte';
+  import Button from '../../../ui/Button.svelte';
   import type { NeckBand, NeckDot } from '../scale-neck.types.ts';
 
   onMount(() => scrollTo(0, 0));
@@ -45,9 +46,9 @@
 </script>
 
 <div class="learn-head">
-  <a class="btn small ghost lesson-back" href="#learn/major-scale" id="lessonBack">
+  <Button variant="ghost" small class="lesson-back" href="#learn/major-scale" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </a>
+  </Button>
   <div class="kicker ends"><span>Lesson 5</span> <span class="facts"><span>G major</span> <span>{CLIMB.length} notes</span></span></div>
   <h1 class="learn-title small">Climb the neck</h1>
   <p class="learn-lede">
@@ -93,7 +94,7 @@
   <div class="play-row">
     <span class="field-label" id="climbCount">{climb.at} of {CLIMB.length} notes</span>
     <span class="spacer"></span>
-    <button type="button" class="btn ghost" id="climbRestart" disabled={climb.at === 0} onclick={() => climb.restart()}>Start again</button>
+    <Button variant="ghost" id="climbRestart" disabled={climb.at === 0} onclick={() => climb.restart()}>Start again</Button>
   </div>
 </section>
 <p class="key-note">

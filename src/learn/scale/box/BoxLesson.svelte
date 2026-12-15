@@ -14,6 +14,7 @@
   import NeckMap from './NeckMap.svelte';
   import ScaleNeck from '../ScaleNeck.svelte';
   import Segmented from '../../../ui/Segmented.svelte';
+  import Button from '../../../ui/Button.svelte';
   import type { BoxLessonId } from './box-drill.types.ts';
   import type { NeckDot } from '../scale-neck.types.ts';
 
@@ -64,9 +65,9 @@
 </script>
 
 <div class="learn-head">
-  <a class="btn small ghost lesson-back" href="#learn/major-scale" id="lessonBack">
+  <Button variant="ghost" small class="lesson-back" href="#learn/major-scale" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </a>
+  </Button>
   <div class="kicker ends"><span>Lesson {lesson.no}</span> <span class="facts"><span>G major</span> <span>up and back down</span></span></div>
   <h1 class="learn-title small">{lesson.title}</h1>
   <p class="learn-lede">{lesson.lede}</p>
@@ -155,7 +156,7 @@
     <div class="play-row">
       <span class="heard-badge" id="boxLearned"><Check />{boxes.length > 1 ? 'All three learned' : `Box ${drill.box} learned`}</span>
       <span class="spacer"></span>
-      <a class="btn primary" href={lesson.next.href} id="boxNextLesson">{lesson.next.label}</a>
+      <Button variant="primary" href={lesson.next.href} id="boxNextLesson">{lesson.next.label}</Button>
     </div>
   {/if}
 </section>

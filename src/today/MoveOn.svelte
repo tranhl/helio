@@ -6,6 +6,7 @@
   import { blockTitle } from './blocks.ts';
   import { MOVE_ON, today } from './today.svelte.ts';
   import Countdown from '../ui/Countdown.svelte';
+  import Button from '../ui/Button.svelte';
 
   let { id }: { id: string } = $props();
   const to = $derived(today.upcoming);
@@ -17,8 +18,8 @@
       <span class="countdown-text move-on-text">
         {#if to}Moving on to <strong>{blockTitle(to)}</strong>{:else}Plan done: back to <strong>Today</strong>{/if}<span class="sr-only"> in {MOVE_ON} seconds</span>
       </span>
-      <button type="button" class="btn small primary" onclick={() => today.moveOn()}>Go now</button>
-      <button type="button" class="btn small ghost" onclick={() => today.stay()}>Stay here</button>
+      <Button variant="primary" small onclick={() => today.moveOn()}>Go now</Button>
+      <Button variant="ghost" small onclick={() => today.stay()}>Stay here</Button>
     </Countdown>
   </div>
 {/if}

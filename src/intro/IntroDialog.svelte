@@ -13,6 +13,7 @@
   import Icon from '../ui/Icon.svelte';
   import Logo from '../ui/Logo.svelte';
   import MicControls from '../settings/microphone/MicControls.svelte';
+  import Button from '../ui/Button.svelte';
   import type { IntroStep } from './intro.types.ts';
 
   let dialog: HTMLDialogElement;
@@ -76,7 +77,7 @@
       <li><strong>Tuner</strong> Get in tune before you start.</li>
     </ul>
     <div class="intro-actions">
-      <button type="button" class="btn primary" data-action="next">Get started</button>
+      <Button variant="primary" data-action="next">Get started</Button>
     </div>
   </section>
 
@@ -92,8 +93,8 @@
     </ol>
     <p class="hint">Your times, streaks and lessons are saved in this browser, so you can watch yourself get better.</p>
     <div class="intro-actions">
-      <button type="button" class="btn ghost" data-action="back">Back</button>
-      <button type="button" class="btn primary" data-action="next">Next</button>
+      <Button variant="ghost" data-action="back">Back</Button>
+      <Button variant="primary" data-action="next">Next</Button>
     </div>
   </section>
 
@@ -112,7 +113,7 @@
     </ul>
     <div class="intro-mic" id="introMic" aria-live="polite">
       <div data-mic="off" hidden={mic.state !== 'off'}>
-        <button type="button" class="btn primary" data-action="mic">Turn on the microphone</button>
+        <Button variant="primary" data-action="mic">Turn on the microphone</Button>
         <p class="hint">Your browser will ask for permission.</p>
       </div>
       <div data-mic="pending" hidden={mic.state !== 'pending'}>
@@ -127,13 +128,13 @@
       </div>
       <div data-mic="failed" hidden={mic.state !== 'failed'}>
         <p class="error" id="introMicError">{mic.error}</p>
-        <button type="button" class="btn" data-action="mic" id="introMicRetry">Try again</button>
+        <Button data-action="mic" id="introMicRetry">Try again</Button>
       </div>
     </div>
     <div class="intro-actions">
-      <button type="button" class="btn ghost" data-action="back">Back</button>
-      <button type="button" class="btn" data-action="next" id="introMicLater" hidden={on}>Not now</button>
-      <button type="button" class="btn primary" data-action="next" id="introMicNext" hidden={!on}>Next</button>
+      <Button variant="ghost" data-action="back">Back</Button>
+      <Button data-action="next" id="introMicLater" hidden={on}>Not now</Button>
+      <Button variant="primary" data-action="next" id="introMicNext" hidden={!on}>Next</Button>
     </div>
   </section>
 
@@ -158,8 +159,8 @@
     </div>
     <p class="hint">You can change this later in Settings.</p>
     <div class="intro-actions">
-      <button type="button" class="btn ghost" data-action="back">Back</button>
-      <button type="button" class="btn primary" data-action="next">Next</button>
+      <Button variant="ghost" data-action="back">Back</Button>
+      <Button variant="primary" data-action="next">Next</Button>
     </div>
   </section>
 
@@ -176,8 +177,8 @@
       {/if}
     </p>
     <div class="intro-actions">
-      <button type="button" class="btn" data-action="tuner">Tune first</button>
-      <button type="button" class="btn primary" data-action="chords">Start practising</button>
+      <Button data-action="tuner">Tune first</Button>
+      <Button variant="primary" data-action="chords">Start practising</Button>
     </div>
     <p class="hint intro-again">You can see this intro again from Settings.</p>
   </section>

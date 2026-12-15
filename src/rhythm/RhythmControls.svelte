@@ -6,6 +6,7 @@
   import { settings } from '../settings/settings.svelte.ts';
   import Dropdown from '../ui/Dropdown.svelte';
   import Segmented from '../ui/Segmented.svelte';
+  import Button from '../ui/Button.svelte';
 
   // A dropdown's rows: the presets, then Custom.
   const options = (presets: { id: string; label: string }[]) => [...presets, { id: CUSTOM, label: 'Custom' }].map(({ id, label }) => ({ value: id, label }));
@@ -38,23 +39,21 @@
   <div class="control">
     <span class="field-label" id="bpmLabel">Tempo</span>
     <div class="stepper">
-      <button
-        type="button"
-        class="btn icon"
+      <Button
+        icon
         id="bpmDown"
         aria-label="Slower"
         disabled={rhythm.running || settings.bpm <= BPM_MIN}
-        onclick={() => rhythm.set('bpm', clampBpm(settings.bpm - BPM_STEP, rhythm.maxBpm))}>−</button
+        onclick={() => rhythm.set('bpm', clampBpm(settings.bpm - BPM_STEP, rhythm.maxBpm))}>−</Button
       >
       <output class="time-value" id="bpmValue" aria-labelledby="bpmLabel">{settings.bpm} bpm</output>
-      <button
-        type="button"
-        class="btn icon"
+      <Button
+        icon
         id="bpmUp"
         aria-label="Faster"
         title={settings.bpm >= rhythm.maxBpm ? `${rhythm.maxBpm} bpm is as fast as this pattern can be heard` : undefined}
         disabled={rhythm.running || settings.bpm >= rhythm.maxBpm}
-        onclick={() => rhythm.set('bpm', clampBpm(settings.bpm + BPM_STEP, rhythm.maxBpm))}>+</button
+        onclick={() => rhythm.set('bpm', clampBpm(settings.bpm + BPM_STEP, rhythm.maxBpm))}>+</Button
       >
     </div>
   </div>

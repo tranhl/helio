@@ -7,6 +7,7 @@
   import { settings, updateSettings } from '../settings/settings.svelte.ts';
   import Icon from '../ui/Icon.svelte';
   import Logo from '../ui/Logo.svelte';
+  import Button from '../ui/Button.svelte';
   import type { MenuView } from './navigation.types.ts';
 
   interface Props {
@@ -140,19 +141,21 @@
   {/if}
   <div class="top-actions">
     <!-- Named for what a press does; it shows the theme it switches to. -->
-    <button
-      type="button"
-      class="btn icon ghost theme-btn"
+    <Button
+      variant="ghost"
+      icon
+      class="theme-btn"
       id="themeBtn"
       aria-label="Switch to {otherTheme} theme"
       title="Switch to {otherTheme} theme"
       onclick={() => updateSettings({ theme: otherTheme })}
     >
       <Icon name={otherTheme === 'light' ? 'sun' : 'moon'} />
-    </button>
-    <button
-      type="button"
-      class="btn icon ghost tuner-btn"
+    </Button>
+    <Button
+      variant="ghost"
+      icon
+      class="tuner-btn"
       id="tunerBtn"
       aria-label="Tuner"
       aria-pressed={tuning ? 'true' : 'false'}
@@ -165,11 +168,11 @@
         <path d="M8 2.5v8a4 4 0 0 0 8 0v-8" stroke-width="3" />
         <path d="M12 14.5v7.5" stroke-width="3.4" />
       </svg>
-    </button>
-    <button
-      type="button"
-      class="btn icon ghost settings-btn"
-      class:alert={failed}
+    </Button>
+    <Button
+      variant="ghost"
+      icon
+      class={['settings-btn', { alert: failed }]}
       id="settingsBtn"
       aria-label={failed ? 'Settings: the microphone is off' : 'Settings'}
       aria-haspopup="dialog"
@@ -177,6 +180,6 @@
       onclick={onOpenSettings}
     >
       <Icon name="gear" />
-    </button>
+    </Button>
   </div>
 </header>

@@ -12,6 +12,7 @@
   import IconText from '../../../ui/IconText.svelte';
   import Fretboard from './Fretboard.svelte';
   import LessonBar from '../LessonBar.svelte';
+  import Button from '../../../ui/Button.svelte';
   import type { NotesOption, StringsOption } from './two-strings.types.ts';
 
   const STRING_OPTIONS: { value: StringsOption; label: string }[] = [
@@ -31,9 +32,9 @@
 </script>
 
 <div class="learn-head">
-  <a class="btn small ghost lesson-back" href="#learn" id="lessonBack">
+  <Button variant="ghost" small class="lesson-back" href="#learn" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </a>
+  </Button>
   <div class="kicker ends"><span>Lesson 1</span> <span class="facts"><span>{TARGETS.length} notes</span> <span>timed</span></span></div>
   <h1 class="learn-title small">Notes on two strings</h1>
   <p class="learn-lede">
@@ -109,30 +110,28 @@
   <div class="control">
     <span class="field-label" id="drillTimeLabel">Time per note</span>
     <div class="stepper">
-      <button
-        type="button"
-        class="btn icon"
+      <Button
+        icon
         aria-label="Less time"
         disabled={drill.running || drill.options.time <= TIME_PER_NOTE.min}
-        onclick={() => drill.setTime(drill.options.time - TIME_PER_NOTE.step)}>−</button
+        onclick={() => drill.setTime(drill.options.time - TIME_PER_NOTE.step)}>−</Button
       >
       <output class="time-value" id="drillTime" aria-labelledby="drillTimeLabel">{formatSeconds(drill.options.time)}</output>
-      <button
-        type="button"
-        class="btn icon"
+      <Button
+        icon
         aria-label="More time"
         disabled={drill.running || drill.options.time >= TIME_PER_NOTE.max}
-        onclick={() => drill.setTime(drill.options.time + TIME_PER_NOTE.step)}>+</button
+        onclick={() => drill.setTime(drill.options.time + TIME_PER_NOTE.step)}>+</Button
       >
     </div>
   </div>
   <span class="spacer"></span>
-  <button type="button" class="btn primary start" class:running={drill.running} id="drillStart" onclick={() => drill.toggle()}>
+  <Button variant="primary" class={['start', { running: drill.running }]} id="drillStart" onclick={() => drill.toggle()}>
     <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
     <svg class="icon-stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" /></svg>
     <span>{drill.running ? 'Stop' : 'Start'}</span>
     <kbd aria-hidden="true">Space</kbd>
-  </button>
+  </Button>
 </section>
 
 <div class="drill-foot">

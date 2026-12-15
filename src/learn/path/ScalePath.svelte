@@ -17,6 +17,7 @@
   import LessonCards from './LessonCards.svelte';
   import PathTabs from './PathTabs.svelte';
   import ScaleNeck from '../scale/ScaleNeck.svelte';
+  import Button from '../../ui/Button.svelte';
   import type { BoxLessonId } from '../scale/box/box-drill.types.ts';
   import type { LegendGroup } from '../../ui/legend.types.ts';
   import type { LessonId } from '../learn.types.ts';
@@ -131,9 +132,9 @@
     </div>
     {#if done}
       <span class="lesson-status good"><Check />Done</span>
-      <a class="btn" href="#learn/{start.id}" id="{start.key}Open">Revisit</a>
+      <Button href="#learn/{start.id}" id="{start.key}Open">Revisit</Button>
     {:else}
-      <a class="btn" class:primary={next === start.id} href="#learn/{start.id}" id="{start.key}Open">Start</a>
+      <Button variant={next === start.id ? 'primary' : undefined} href="#learn/{start.id}" id="{start.key}Open">Start</Button>
     {/if}
   </section>
 {/each}

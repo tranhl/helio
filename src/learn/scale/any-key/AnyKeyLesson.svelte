@@ -13,6 +13,7 @@
   import LessonBar from '../../lessons/LessonBar.svelte';
   import ScaleNeck from '../ScaleNeck.svelte';
   import Segmented from '../../../ui/Segmented.svelte';
+  import Button from '../../../ui/Button.svelte';
   import type { AnyKeyOptions } from './any-key.types.ts';
   import type { NeckDot } from '../scale-neck.types.ts';
 
@@ -51,9 +52,9 @@
 </script>
 
 <div class="learn-head">
-  <a class="btn small ghost lesson-back" href="#learn/major-scale" id="lessonBack">
+  <Button variant="ghost" small class="lesson-back" href="#learn/major-scale" id="lessonBack">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </a>
+  </Button>
   <div class="kicker ends"><span>Lesson 6</span> <span class="facts"><span>{ROUND} boxes a round</span> <span>timed</span></span></div>
   <h1 class="learn-title small">Any key</h1>
   <p class="learn-lede">A key and a box number come up. Find the root, put your hand around it, and play the box from its lowest note to its highest.</p>
@@ -106,9 +107,9 @@
   {/if}
 
   <div class="play-row">
-    <button type="button" class="btn primary" id="anyKeyStart" onclick={() => round.toggle()}>{round.running ? 'Stop' : 'Start a round'}</button>
+    <Button variant="primary" id="anyKeyStart" onclick={() => round.toggle()}>{round.running ? 'Stop' : 'Start a round'}</Button>
     {#if round.ask}
-      <button type="button" class="btn" id="anyKeyHint" disabled={round.hints >= HINTS} onclick={() => round.hint()}>Next hint</button>
+      <Button id="anyKeyHint" disabled={round.hints >= HINTS} onclick={() => round.hint()}>Next hint</Button>
     {/if}
     <span class="spacer"></span>
     {#if round.best !== null}<span class="field-label" id="anyKeyBest">Best round: {formatClock(round.best)}</span>{/if}

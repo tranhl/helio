@@ -2,6 +2,7 @@
 <script lang="ts">
   import { progress } from '../learn.svelte.ts';
   import Check from '../../ui/Check.svelte';
+  import Button from '../../ui/Button.svelte';
   import type { LessonId } from '../learn.types.ts';
   import type { PathLesson } from './path.types.ts';
 
@@ -33,8 +34,8 @@
       <p>{lesson.text}</p>
       <div class="lesson-progress" aria-hidden="true"><span style:width="{lesson.share * 100}%"></span></div>
       <span class="lesson-meta" id="{lesson.key}Meta">{lesson.meta}</span>
-      <a class="btn lesson-open" class:primary={next === lesson.id} href="#learn/{lesson.id}" id="{lesson.key}Open"
-        >{finished ? 'Revisit' : lesson.started ? 'Continue' : 'Start'}</a
+      <Button variant={next === lesson.id ? 'primary' : undefined} class="lesson-open" href="#learn/{lesson.id}" id="{lesson.key}Open"
+        >{finished ? 'Revisit' : lesson.started ? 'Continue' : 'Start'}</Button
       >
     </li>
   {/each}

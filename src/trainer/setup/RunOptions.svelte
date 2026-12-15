@@ -12,6 +12,7 @@
   } from "./run-setup.ts";
   import { settings } from "../../settings/settings.svelte.ts";
   import Segmented from "../../ui/Segmented.svelte";
+  import Button from '../../ui/Button.svelte';
   import type { Mode, Order } from "../../settings/settings.types.ts";
 
   const MODES: { value: Mode; label: string }[] = [
@@ -45,27 +46,25 @@
   <div class="control" id="timeField" hidden={settings.mode === "practice"}>
     <span class="field-label" id="timeLabel">Time per chord</span>
     <div class="stepper">
-      <button
-        type="button"
-        class="btn icon"
+      <Button
+        icon
         id="timeDown"
         aria-label="Less time"
         onclick={() => setTimeLimit(settings.timeLimit - TIME_STEP)}
       >
         −
-      </button>
+      </Button>
       <output class="time-value" id="timeValue" aria-labelledby="timeLabel">
         {formatSeconds(settings.timeLimit)}
       </output>
-      <button
-        type="button"
-        class="btn icon"
+      <Button
+        icon
         id="timeUp"
         aria-label="More time"
         onclick={() => setTimeLimit(settings.timeLimit + TIME_STEP)}
       >
         +
-      </button>
+      </Button>
     </div>
   </div>
   <div class="control" id="orderField" hidden={settings.mode === "practice"}>

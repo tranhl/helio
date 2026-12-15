@@ -12,6 +12,7 @@
   import { settings, updateSettings } from '../settings.svelte.ts';
   import { barPosition, clampOffset } from './calibration.ts';
   import { calibrator } from './calibrator.svelte.ts';
+  import Button from '../../ui/Button.svelte';
 
   const MIN = OFFSET_MIN * 1000;
   const MAX = OFFSET_MAX * 1000;
@@ -45,8 +46,8 @@
   <div class="row">
     <span class="row-label" id="timingLabel">Offset</span>
     <div class="stepper timing-stepper" role="group" aria-labelledby="timingLabel">
-      <button type="button" class="btn icon" id="timingDown" aria-label="1 ms less" disabled={calibrator.running || ms <= MIN} onclick={() => set(ms - 1)}
-        ><Icon name="minus" /></button
+      <Button icon id="timingDown" aria-label="1 ms less" disabled={calibrator.running || ms <= MIN} onclick={() => set(ms - 1)}
+        ><Icon name="minus" /></Button
       >
       <label class="timing-value">
         <input
@@ -64,16 +65,15 @@
           }}
         /> ms</label
       >
-      <button type="button" class="btn icon" id="timingUp" aria-label="1 ms more" disabled={calibrator.running || ms >= MAX} onclick={() => set(ms + 1)}
-        ><Icon name="plus" /></button
+      <Button icon id="timingUp" aria-label="1 ms more" disabled={calibrator.running || ms >= MAX} onclick={() => set(ms + 1)}
+        ><Icon name="plus" /></Button
       >
     </div>
-    <button
-      type="button"
-      class="btn small"
+    <Button
+      small
       id="timingCalibrate"
       aria-label={calibrator.running ? 'Stop calibrating' : 'Calibrate timing'}
-      onclick={() => (calibrator.running ? calibrator.stop() : calibrator.start())}>{calibrator.running ? 'Stop' : 'Calibrate'}</button
+      onclick={() => (calibrator.running ? calibrator.stop() : calibrator.start())}>{calibrator.running ? 'Stop' : 'Calibrate'}</Button
     >
   </div>
   <p class="hint timing-said">
