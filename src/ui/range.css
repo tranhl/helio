@@ -1,0 +1,74 @@
+/* A slider (input type range): a flat track and a square thumb. */
+
+input[type='range'] {
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  background: var(--surface-3);
+}
+
+input[type='range']::-moz-range-track {
+  height: 6px;
+  background: var(--surface-3);
+}
+
+input[type='range']::-moz-range-progress {
+  height: 6px;
+  background: var(--accent);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 22px;
+  margin-top: -8px;
+  border: 0;
+  border-radius: 0;
+  background: var(--text);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: var(--text);
+}
+
+@media (hover: hover) {
+  input[type='range']:hover::-webkit-slider-thumb {
+    background: var(--accent);
+  }
+}
+
+@media (hover: hover) {
+  input[type='range']:hover::-moz-range-thumb {
+    background: var(--accent);
+  }
+}
+
+/* A touch screen: the whole height of a fingertip to land on, and a thumb wide enough to drag. */
+@media (pointer: coarse) {
+  input[type='range'] {
+    height: 44px;
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    width: 20px;
+    height: 30px;
+    margin-top: -12px;
+  }
+
+  input[type='range']::-moz-range-thumb {
+    width: 20px;
+    height: 30px;
+  }
+}

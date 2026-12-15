@@ -1,0 +1,54 @@
+/* A value stepped by the buttons either side of it (.stepper), and the value's figure (.time-value). */
+
+.time-value {
+  min-width: 3.4em;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepper output {
+  min-width: 116px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.controls, .drills-panel) .stepper {
+  gap: 0;
+  padding: 0;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+}
+
+/* Stretched to its column (the run options' grid), the value stays centred between the buttons. */
+:is(.controls, .drills-panel) .stepper output {
+  flex: 1;
+}
+
+:is(.controls, .drills-panel) .stepper .btn.icon {
+  width: 36px;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  :is(.controls, .drills-panel) .stepper .btn.icon:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+}
+
+:is(.controls, .drills-panel) .time-value {
+  min-width: 3.6em;
+  font-size: 16px;
+}

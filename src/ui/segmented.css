@@ -1,0 +1,63 @@
+/* A row of choices, the one picked pressed (Segmented.svelte). */
+
+.segmented {
+  display: inline-flex;
+  align-self: flex-start;
+  max-width: 100%; /* too many choices for the width: the buttons narrow, their words wrapping (see below) */
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+}
+
+.segmented button {
+  border: 0;
+  background: transparent;
+  padding: 5px 12px;
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+  min-width: 38px;
+}
+
+.segmented button + button {
+  border-left: 2px solid var(--border);
+}
+
+@media (hover: hover) {
+  .segmented button:hover {
+    color: var(--text);
+  }
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* A choice with a note: the note under its label, smaller and lighter. */
+.segmented button.noted {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+}
+
+.seg-note {
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .segmented button {
+    padding-inline: 8px;
+  }
+}
+
+/* A touch screen: each choice a fingertip each way. */
+@media (pointer: coarse) {
+  .segmented button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

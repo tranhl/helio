@@ -1,0 +1,47 @@
+/* The top bar's buttons (TopBar.svelte): theme, Tuner and Settings, after the buttons they restyle (ui/buttons.css). */
+
+.top-actions {
+  justify-self: end;
+  display: flex;
+  gap: 8px;
+}
+
+.theme-btn,
+.settings-btn,
+.tuner-btn {
+  position: relative;
+  color: var(--muted);
+}
+
+.theme-btn svg,
+.settings-btn svg,
+.tuner-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+}
+
+.tuner-btn svg {
+  stroke-linecap: square;
+}
+
+/* The tuner is open: its button stays lit, and closes it again. */
+.tuner-btn[aria-pressed='true'],
+.tuner-btn[aria-pressed='true']:hover {
+  background: var(--accent-fill);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* The microphone is off: there is something to see in Settings. */
+.settings-btn.alert::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  background: var(--bad);
+  box-shadow: 0 0 0 2px var(--bg);
+}

@@ -1,105 +1,7 @@
-/* Buttons, switches, steppers, segmented controls and dropdowns, and the controls cards. */
-
-button,
-input {
-  font: inherit;
-  color: inherit;
-}
-
-/* A quick second tap on a control is a second press, not a zoom (iOS). */
-a,
-button,
-input,
-label,
-summary {
-  touch-action: manipulation;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: var(--surface-2);
-  border: 2px solid var(--border);
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: inherit;
-  text-decoration: none; /* a link drawn as a button */
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .btn:hover {
-    border-color: var(--text);
-    background: var(--text);
-    color: var(--bg);
-  }
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.btn.small {
-  font-size: 12px;
-  padding: 5px 10px;
-}
-
-.btn.ghost {
-  background: transparent;
-}
-
-@media (hover: hover) {
-  .btn.ghost:hover {
-    background: var(--text);
-  }
-}
-
-/* An icon button (settings, close) takes the same border as any button on hover, but its
-   icon lights up yellow rather than the button turning into a block. */
-@media (hover: hover) {
-  .btn.icon.ghost:hover {
-    background: transparent;
-    border-color: var(--text);
-    color: var(--accent);
-  }
-}
-
-.btn.icon {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  font-size: 18px;
-}
-
-.btn.primary {
-  background: var(--accent-fill);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 800;
-  box-shadow: var(--lift);
-}
-
-@media (hover: hover) {
-  .btn.primary:hover {
-    background: var(--accent-fill);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--text);
-  }
-}
-
-/* Pressed: the button drops onto its shadow. */
-.btn.primary:active {
-  transform: translate(4px, 4px);
-  box-shadow: 0 0 0 var(--text);
-}
+/*
+ * The controls card (.controls) and what is in it: a label over its control (.control), a label
+ * beside its control (.row), and the run options' toggles (.toggle).
+ */
 
 .controls {
   display: flex;
@@ -127,44 +29,6 @@ summary {
 
 .control .mode-seg button {
   padding: 5px 12px;
-}
-
-:is(.controls, .drills-panel) .stepper {
-  gap: 0;
-  padding: 0;
-  background: var(--surface-2);
-  border: 2px solid var(--border);
-}
-
-/* Stretched to its column (the run options' grid), the value stays centred between the buttons. */
-:is(.controls, .drills-panel) .stepper output {
-  flex: 1;
-}
-
-:is(.controls, .drills-panel) .stepper .btn.icon {
-  width: 36px;
-  height: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-}
-
-@media (hover: hover) {
-  :is(.controls, .drills-panel) .stepper .btn.icon:hover {
-    background: var(--text);
-    color: var(--bg);
-  }
-}
-
-:is(.controls, .drills-panel) .time-value {
-  min-width: 3.6em;
-  font-size: 16px;
-}
-
-.start {
-  flex: none;
-  min-width: 150px;
-  font-size: 16px;
 }
 
 /* Independent on/off toggles: highlighted like the chord chips when on. */
@@ -233,91 +97,6 @@ summary {
   outline-offset: 2px;
 }
 
-.top-actions {
-  justify-self: end;
-  display: flex;
-  gap: 8px;
-}
-
-.theme-btn,
-.settings-btn,
-.tuner-btn {
-  position: relative;
-  color: var(--muted);
-}
-
-.theme-btn svg,
-.settings-btn svg,
-.tuner-btn svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-}
-
-.tuner-btn svg {
-  stroke-linecap: square;
-}
-
-/* The tuner is open: its button stays lit, and closes it again. */
-.tuner-btn[aria-pressed='true'],
-.tuner-btn[aria-pressed='true']:hover {
-  background: var(--accent-fill);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
-
-/* The microphone is off: there is something to see in Settings. */
-.settings-btn.alert::after {
-  content: '';
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 9px;
-  height: 9px;
-  background: var(--bad);
-  box-shadow: 0 0 0 2px var(--bg);
-}
-
-.start svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-}
-
-.start .icon-stop,
-.start.running .icon-play {
-  display: none;
-}
-
-.start.running .icon-stop {
-  display: block;
-}
-
-/* While playing, Stop steps back so the chord stays the focus. */
-.start.running {
-  background: var(--surface-2);
-  border-color: var(--text);
-  color: var(--text);
-  box-shadow: none;
-}
-
-@media (hover: hover) {
-  .start.running:hover {
-    background: var(--text);
-    color: var(--bg);
-    transform: none;
-    box-shadow: none;
-  }
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
 .field-label,
 .row-label {
   font-size: 11px;
@@ -325,170 +104,6 @@ summary {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
-}
-
-.time-value {
-  min-width: 3.4em;
-  text-align: center;
-  font-size: 24px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-input[type='range'] {
-  width: 100%;
-  height: 22px;
-  margin: 0;
-  background: transparent;
-  -webkit-appearance: none;
-  appearance: none;
-  cursor: pointer;
-}
-
-input[type='range']::-webkit-slider-runnable-track {
-  height: 6px;
-  background: var(--surface-3);
-}
-
-input[type='range']::-moz-range-track {
-  height: 6px;
-  background: var(--surface-3);
-}
-
-input[type='range']::-moz-range-progress {
-  height: 6px;
-  background: var(--accent);
-}
-
-input[type='range']::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 12px;
-  height: 22px;
-  margin-top: -8px;
-  border: 0;
-  border-radius: 0;
-  background: var(--text);
-}
-
-input[type='range']::-moz-range-thumb {
-  width: 12px;
-  height: 22px;
-  border: 0;
-  border-radius: 0;
-  background: var(--text);
-}
-
-@media (hover: hover) {
-  input[type='range']:hover::-webkit-slider-thumb {
-    background: var(--accent);
-  }
-}
-
-@media (hover: hover) {
-  input[type='range']:hover::-moz-range-thumb {
-    background: var(--accent);
-  }
-}
-
-.segmented {
-  display: inline-flex;
-  align-self: flex-start;
-  max-width: 100%; /* too many choices for the width: the buttons narrow, their words wrapping (see below) */
-  background: var(--surface-2);
-  border: 2px solid var(--border);
-}
-
-.segmented button {
-  border: 0;
-  background: transparent;
-  padding: 5px 12px;
-  color: var(--muted);
-  font-weight: 700;
-  cursor: pointer;
-  min-width: 38px;
-}
-
-.segmented button + button {
-  border-left: 2px solid var(--border);
-}
-
-@media (hover: hover) {
-  .segmented button:hover {
-    color: var(--text);
-  }
-}
-
-.segmented button[aria-pressed='true'] {
-  background: var(--text);
-  color: var(--bg);
-}
-
-/* A choice with a note: the note under its label, smaller and lighter. */
-.segmented button.noted {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1.15;
-}
-
-.seg-note {
-  font-size: 11px;
-  font-weight: 400;
-  white-space: nowrap;
-}
-
-.switch {
-  position: relative; /* holds its unseen checkbox, which would else sit against the dialog and let it scroll */
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  user-select: none;
-}
-
-.switch input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-
-.switch .track {
-  flex: none;
-  position: relative;
-  width: 38px;
-  height: 22px;
-  background: var(--surface-3);
-  border: 2px solid var(--border);
-}
-
-/* The knob nearly fills the track: 1 px of it shows inside its 2 px border, all round. */
-.switch .track::after {
-  content: '';
-  position: absolute;
-  top: 1px;
-  left: 1px;
-  width: 16px;
-  height: 16px;
-  background: var(--muted);
-  transition: transform 80ms steps(2), background-color 80ms;
-}
-
-/* On: the edge a shade down from the inside, so it frames the knob as the grey one does when off. */
-.switch input:checked + .track {
-  background: var(--accent-fill);
-  border-color: var(--accent-edge);
-}
-
-.switch input:checked + .track::after {
-  transform: translateX(16px);
-  background: var(--accent-ink);
-}
-
-.switch input:focus-visible + .track {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
 }
 
 .row {
@@ -511,196 +126,22 @@ input[type='range']::-moz-range-thumb {
   font-variant-numeric: tabular-nums;
 }
 
-/* A dropdown (Dropdown.svelte): a button naming the value picked, as the view menu's does; its list opens under it. */
-.dropdown-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  align-self: flex-start;
-  min-width: 160px;
-  height: 40px;
-  padding: 0 12px;
-  background: var(--surface-2);
-  border: 2px solid var(--border);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-
-/* Words too long for the button end in an ellipsis: the list shows them whole. */
-.dropdown-btn span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Beside a row's label, it takes the rest of the row. */
-.row .dropdown-btn {
-  flex: 1;
-  min-width: 0;
-}
-
-.dropdown-btn .chevron {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-  transition: transform 120ms;
-}
-
-.dropdown-btn[aria-expanded='true'] {
-  border-color: var(--text);
-}
-
-.dropdown-btn[aria-expanded='true'] .chevron {
-  transform: rotate(180deg);
-}
-
-.dropdown-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-@media (hover: hover) {
-  .dropdown-btn:not(:disabled):hover {
-    border-color: var(--text);
-  }
-}
-
-/* In the top layer, placed by Dropdown.svelte (see legend.ts), drawn as the view menu is, and never wider than the screen. */
-.dropdown-list {
-  position: absolute;
-  inset: auto;
-  width: max-content;
-  max-width: calc(100% - 16px);
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  background: var(--surface);
-  border: 2px solid var(--text);
-  box-shadow: var(--lift-accent);
-  color: var(--text);
-}
-
-.dropdown-list ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dropdown-list li {
-  display: flex;
-}
-
-.dropdown-list li + li,
-.dropdown-list ul + .dropdown-group {
-  border-top: 2px solid var(--border);
-}
-
-/* A heading over the rows of one kind, as a select's optgroup, in line with the rows' words. */
-.dropdown-group {
-  margin: 0;
-  padding: 10px 12px 4px 32px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.dropdown-list button {
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-}
-
-/* Each row, the one picked marked as the view menu marks its view. */
-.dropdown-pick {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 16px 1fr;
-  column-gap: 8px;
-  align-items: center;
-  padding: 9px 12px 9px 8px;
-  font-weight: 700;
-  text-align: left;
-  font-variant-numeric: tabular-nums;
-}
-
-.dropdown-pick::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  justify-self: center;
-}
-
-.dropdown-pick[aria-pressed='true']::before {
-  background: var(--accent);
-}
-
-.dropdown-remove {
-  flex: none;
-  width: 40px;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-}
-
-.dropdown-remove .icon {
-  width: 12px;
-  height: 12px;
-}
-
-.dropdown-list button:focus-visible {
-  background: var(--text);
-  color: var(--bg);
-  outline: none;
-}
-
-@media (hover: hover) {
-  .dropdown-list button:hover {
-    background: var(--text);
-    color: var(--bg);
-  }
-}
-
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.stepper output {
-  min-width: 116px;
-  text-align: center;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
 @media (max-width: 600px) {
   .controls {
-      gap: 12px 16px;
-    }
-
-  .segmented button {
-      padding-inline: 8px;
-    }
+    gap: 12px 16px;
+  }
 
   #modeControl {
-      flex-basis: 100%;
-    }
+    flex-basis: 100%;
+  }
 
   .mode-seg {
-      align-self: stretch;
-    }
+    align-self: stretch;
+  }
 
   .mode-seg button {
-      flex: 1;
-    }
+    flex: 1;
+  }
 }
 
 /* A phone: a row's label goes above its control, which gets the width. */
@@ -720,23 +161,8 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
-/* A touch screen: every control at least 44 px each way, a fingertip's size. */
+/* A touch screen: a row of controls lines up at the height of one with a border round 44 px buttons. */
 @media (pointer: coarse) {
-  .btn,
-  .dropdown-btn {
-    min-height: 44px;
-  }
-
-  .btn.icon {
-    min-width: 44px;
-  }
-
-  .segmented button {
-    min-width: 44px;
-    min-height: 44px;
-  }
-
-  /* A row of controls lines up at the height of one with a border round 44 px buttons. */
   .control .segmented,
   .control .stepper,
   .control .dropdown-btn,
@@ -744,33 +170,7 @@ input[type='range']::-moz-range-thumb {
     height: 48px;
   }
 
-  .dropdown-pick,
-  .dropdown-remove {
-    min-height: 44px;
-  }
-
-  .dropdown-remove {
-    width: 48px;
-  }
-
-  .switch,
   .toggle {
     min-height: 44px;
-  }
-
-  /* A slider: the whole height of a fingertip to land on, and a thumb wide enough to drag. */
-  input[type='range'] {
-    height: 44px;
-  }
-
-  input[type='range']::-webkit-slider-thumb {
-    width: 20px;
-    height: 30px;
-    margin-top: -12px;
-  }
-
-  input[type='range']::-moz-range-thumb {
-    width: 20px;
-    height: 30px;
   }
 }

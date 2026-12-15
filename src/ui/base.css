@@ -152,7 +152,7 @@ p {
 
 /*
  * An icon (Icon.svelte): as big as its text, sitting on its baseline, drawn in its colour. Only the
- * drawing: a button that holds one is a .btn.icon (see controls.css).
+ * drawing: a button that holds one is a .btn.icon (see buttons.css).
  */
 :where(svg).icon {
   flex: none;
