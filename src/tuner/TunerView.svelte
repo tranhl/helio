@@ -13,6 +13,7 @@
   import Check from '../ui/Check.svelte';
   import Stepper from '../ui/Stepper.svelte';
   import Row from '../ui/Row.svelte';
+  import Badge from '../ui/Badge.svelte';
   import type { Heard, Reading } from './tuner.types.ts';
 
   const noteLabel = (midi: number) => {
@@ -57,7 +58,7 @@
   <section class="card tuner" class:idle={!reading.heard} class:in-tune={reading.heard && reading.inTune} id="tuner" aria-label="Tuner">
     <div class="tuner-top">
       <span class="tuner-tuning">Standard tuning</span>
-      <span class="badge" class:on={mic.state === 'on' && audio.running} id="tunerBadge">{badge}</span>
+      <Badge on={mic.state === 'on' && audio.running} id="tunerBadge">{badge}</Badge>
     </div>
 
     <div class="tuner-note" aria-hidden="true">

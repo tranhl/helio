@@ -44,6 +44,7 @@
   import Switch from '../ui/Switch.svelte';
   import Field from '../ui/Field.svelte';
   import Stat from '../ui/Stat.svelte';
+  import Badge from '../ui/Badge.svelte';
   import type { FingerOrder } from '../today/today.types.ts';
 
   const runner = drills.runner;
@@ -241,14 +242,14 @@
                     >{spaced(row.pattern.order)}{#if !onOneString(row.pattern.strings)}{' '}<ShapeMark strings={row.pattern.strings} /><span class="sr-only">{shapeName(row.pattern.strings) ?? 'custom shape'}</span>{/if}{#each waysBack(row.pattern) as { icon, name, title } (icon)}{' '}<span
                         class="way-mark"
                         {title}><Icon name={icon} /><span class="sr-only">{name}</span></span
-                      >{/each}{#if todays}{' '}<span class="badge">Today</span>{/if}</span
+                      >{/each}{#if todays}{' '}<Badge>Today</Badge>{/if}</span
                   >
                   <!-- Up the neck, said before the fret, breaking between the two where there's no room for both. -->
                   <span class="ladder-fret"
                     >{#if row.pattern.upTheNeck}<span>up the neck</span>{' '}{/if}<span>{row.pattern.upTheNeck ? 'from ' : ''}fret {row.fret}</span></span
                   >
                 {:else}
-                  <span class="ladder-order">Box {row.box} {SCALE_PATTERN_WORDS[row.pattern]}{#if todays}{' '}<span class="badge">Today</span>{/if}</span>
+                  <span class="ladder-order">Box {row.box} {SCALE_PATTERN_WORDS[row.pattern]}{#if todays}{' '}<Badge>Today</Badge>{/if}</span>
                   <span class="ladder-fret">{row.key.name} major</span>
                 {/if}
                 <span class="ladder-notes">{row.notes}</span>

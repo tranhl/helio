@@ -19,6 +19,7 @@
   import LessonBar from '../LessonBar.svelte';
   import Button from '../../../ui/Button.svelte';
   import Field from '../../../ui/Field.svelte';
+  import Chip from '../../../ui/Chip.svelte';
   import type { Mark } from '../two-strings/two-strings.types.ts';
   import type { RootsOption } from './find-it.types.ts';
 
@@ -107,13 +108,11 @@
   <Field label="Chords" labelId="findQualitiesLabel">
     <div class="chips" id="findQualities" role="group" aria-labelledby="findQualitiesLabel">
       {#each SHAPE_QUALITIES as quality (quality)}
-        <button
-          type="button"
-          class="chip"
+        <Chip
           data-quality={quality}
-          aria-pressed={drill.options.qualities.includes(quality) ? 'true' : 'false'}
+          pressed={drill.options.qualities.includes(quality)}
           disabled={drill.running}
-          onclick={() => drill.toggleQuality(quality)}>{BARRE_QUALITIES[quality].label}</button
+          onclick={() => drill.toggleQuality(quality)}>{BARRE_QUALITIES[quality].label}</Chip
         >
       {/each}
     </div>

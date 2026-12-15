@@ -17,6 +17,7 @@
   import Stepper from '../ui/Stepper.svelte';
   import Switch from '../ui/Switch.svelte';
   import Field from '../ui/Field.svelte';
+  import Badge from '../ui/Badge.svelte';
   import type { FingerOrder, SpiderPattern } from '../today/today.types.ts';
 
   const spider = $derived(drills.picks.spider);
@@ -38,9 +39,11 @@
 <SidePanel panel="spider" class="drills-panel {onStage ? 'on-stage' : 'idle'}">
   {#snippet head()}
     <h2 id="drillsSpiderHeading">Spider walk</h2>
-    <span class={onStage ? 'badge' : 'hint'} id="drillsSpiderState"
-      >{onStage ? 'On the stage' : `${spaced(pattern.order)}${pattern.upTheNeck ? ' up the neck' : ''} from fret ${spider.fret}`}</span
-    >
+    {#if onStage}
+      <Badge id="drillsSpiderState">On the stage</Badge>
+    {:else}
+      <span class="hint" id="drillsSpiderState">{spaced(pattern.order)}{pattern.upTheNeck ? ' up the neck' : ''} from fret {spider.fret}</span>
+    {/if}
   {/snippet}
   <Field label="Pattern" labelId="drillsModeLabel">
     <Segmented

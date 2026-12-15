@@ -28,6 +28,7 @@
   import Button from '../ui/Button.svelte';
   import Switch from '../ui/Switch.svelte';
   import Row from '../ui/Row.svelte';
+  import Badge from '../ui/Badge.svelte';
   import type { StrictnessName } from '../common/audio/chroma.types.ts';
   import type { ResponseName } from '../common/audio/response.types.ts';
 
@@ -91,7 +92,7 @@
       <section class="modal-section" aria-labelledby="micHeading">
         <div class="card-head">
           <h3 class="sub-head" id="micHeading">Microphone</h3>
-          <span class="badge" class:on={on && audio.running} id="micBadge">{badge}</span>
+          <Badge on={on && audio.running} id="micBadge">{badge}</Badge>
         </div>
 
         <MicStatus prefix="mic" class="mic-off">

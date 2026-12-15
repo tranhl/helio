@@ -20,6 +20,7 @@
   import Segmented from '../ui/Segmented.svelte';
   import SidePanel from '../ui/SidePanel.svelte';
   import Field from '../ui/Field.svelte';
+  import Badge from '../ui/Badge.svelte';
   import type { BoxLessonId } from '../learn/scale/box/box-drill.types.ts';
 
   const scale = $derived(drills.picks.scale);
@@ -47,7 +48,11 @@
 <SidePanel panel="scale" class="drills-panel {onStage ? 'on-stage' : 'idle'}">
   {#snippet head()}
     <h2 id="drillsScaleHeading">Scale</h2>
-    <span class={onStage ? 'badge' : 'hint'} id="drillsScaleState">{onStage ? 'On the stage' : `Box ${scale.box} ${SCALE_PATTERN_NAMES[scale.pattern]}`}</span>
+    {#if onStage}
+      <Badge id="drillsScaleState">On the stage</Badge>
+    {:else}
+      <span class="hint" id="drillsScaleState">Box {scale.box} {SCALE_PATTERN_NAMES[scale.pattern]}</span>
+    {/if}
   {/snippet}
   <div class="drills-pair">
     <Field label="Key" labelId="drillsKeyLabel">

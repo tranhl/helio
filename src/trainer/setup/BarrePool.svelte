@@ -8,6 +8,7 @@
   import SidePanel from '../../ui/SidePanel.svelte';
   import Stepper from '../../ui/Stepper.svelte';
   import Row from '../../ui/Row.svelte';
+  import Chip from '../../ui/Chip.svelte';
 
   const QUALITY_IDS = CATEGORIES.map((c) => c.id);
   const ROOTS = BARRE_QUALITIES.major.roots;
@@ -37,13 +38,11 @@
     <div class="group-head"><span class="group-title" id="barreShapesLabel">Shapes</span></div>
     <div class="chips" id="barreShapes" role="group" aria-labelledby="barreShapesLabel">
       {#each BARRE_SHAPE_IDS as shape (shape)}
-        <button
-          type="button"
-          class="chip"
+        <Chip
           data-shape={shape}
-          aria-pressed={barre.shapes.includes(shape) ? 'true' : 'false'}
+          pressed={barre.shapes.includes(shape)}
           title="Root on {describeStrings([BARRE_SHAPES[shape].rootString])}"
-          onclick={() => setBarre({ shapes: toggled(barre.shapes, shape, BARRE_SHAPE_IDS) })}>{shape} shape</button
+          onclick={() => setBarre({ shapes: toggled(barre.shapes, shape, BARRE_SHAPE_IDS) })}>{shape} shape</Chip
         >
       {/each}
     </div>
@@ -57,12 +56,10 @@
     </div>
     <div class="chips" id="barreQualities" role="group" aria-labelledby="barreQualitiesLabel">
       {#each QUALITY_IDS as quality (quality)}
-        <button
-          type="button"
-          class="chip"
+        <Chip
           data-quality={quality}
-          aria-pressed={barre.qualities.includes(quality) ? 'true' : 'false'}
-          onclick={() => setBarre({ qualities: toggled(barre.qualities, quality, QUALITY_IDS) })}>{BARRE_QUALITIES[quality].label}</button
+          pressed={barre.qualities.includes(quality)}
+          onclick={() => setBarre({ qualities: toggled(barre.qualities, quality, QUALITY_IDS) })}>{BARRE_QUALITIES[quality].label}</Chip
         >
       {/each}
     </div>

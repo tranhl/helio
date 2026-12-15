@@ -5,6 +5,7 @@
   import { setPool } from './run-setup.ts';
   import { settings } from '../../settings/settings.svelte.ts';
   import SidePanel from '../../ui/SidePanel.svelte';
+  import Chip from '../../ui/Chip.svelte';
   import type { Chord } from '../../common/chords/chords.types.ts';
 
   const GROUPS = CATEGORIES.map((category) => ({ ...category, chords: CHORDS.filter((c) => c.category === category.id) }));
@@ -26,7 +27,7 @@
   {/snippet}
   <div class="presets" id="presets" role="group" aria-label="Presets">
     {#each PRESETS as preset (preset.label)}
-      <button type="button" class="chip preset" onclick={() => setPool(preset.chords)}>{preset.label}</button>
+      <Chip preset onclick={() => setPool(preset.chords)}>{preset.label}</Chip>
     {/each}
   </div>
   <div class="chord-groups" id="chordGroups">
@@ -40,9 +41,7 @@
         </div>
         <div class="chips" role="group" aria-label="{group.label} chords">
           {#each group.chords as chord (chord.id)}
-            <button type="button" class="chip" data-id={chord.id} aria-pressed={picked(chord.id) ? 'true' : 'false'} onclick={() => toggleChord(chord.id)}
-              >{chord.name}</button
-            >
+            <Chip data-id={chord.id} pressed={picked(chord.id)} onclick={() => toggleChord(chord.id)}>{chord.name}</Chip>
           {/each}
         </div>
       </div>

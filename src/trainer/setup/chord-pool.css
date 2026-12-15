@@ -1,4 +1,4 @@
-/* Picking chords to practise: presets and chips, and the barre chords' fret range. */
+/* Picking chords to practise: presets and chips (see ui/chip.css), and the barre chords' fret range. */
 
 .presets {
   display: flex;
@@ -43,40 +43,6 @@
   }
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.chip {
-  border: 2px solid var(--border);
-  background: var(--surface-2);
-  color: var(--muted);
-  padding: 4px 10px;
-  min-width: 44px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .chip:hover {
-    border-color: var(--text);
-    color: var(--text);
-  }
-}
-
-.chip[aria-pressed='true'] {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
-}
-
-.chip.preset {
-  font-weight: 700;
-  font-size: 12px;
-}
-
 .fret-range {
   display: flex;
   flex-direction: column;
@@ -87,12 +53,8 @@
   min-width: 3em;
 }
 
-/* A touch screen: a chip a fingertip tall, and a text link with room round it to hit. */
+/* A touch screen: a text link with room round it to hit. */
 @media (pointer: coarse) {
-  .chip {
-    min-height: 44px;
-  }
-
   .link {
     min-width: 44px;
     min-height: 44px;
