@@ -9,6 +9,7 @@
   import Stepper from '../../ui/Stepper.svelte';
   import Row from '../../ui/Row.svelte';
   import Chip from '../../ui/Chip.svelte';
+  import LinkButton from '../../ui/LinkButton.svelte';
 
   const QUALITY_IDS = CATEGORIES.map((c) => c.id);
   const ROOTS = BARRE_QUALITIES.major.roots;
@@ -50,8 +51,8 @@
   <div class="chord-group">
     <div class="group-head">
       <span class="group-title" id="barreQualitiesLabel">Qualities</span>
-      <button type="button" class="link" id="barreQualitiesAll" onclick={() => setBarre({ qualities: allQualities ? [] : [...QUALITY_IDS] })}
-        >{allQualities ? 'Clear' : 'All'}</button
+      <LinkButton id="barreQualitiesAll" onclick={() => setBarre({ qualities: allQualities ? [] : [...QUALITY_IDS] })}
+        >{allQualities ? 'Clear' : 'All'}</LinkButton
       >
     </div>
     <div class="chips" id="barreQualities" role="group" aria-labelledby="barreQualitiesLabel">

@@ -9,6 +9,7 @@
   import Icon from '../ui/Icon.svelte';
   import { counts, slotIcon, slotLabel } from './text.ts';
   import Card from '../ui/Card.svelte';
+  import LinkButton from '../ui/LinkButton.svelte';
 
   // Each chord under its kind, as a select's optgroups.
   const CHORD_OPTIONS = CATEGORIES.flatMap(({ id, label }) => CHORDS.filter((c) => c.category === id).map((chord) => ({ value: chord.id, label: chord.name, group: label })));
@@ -47,7 +48,7 @@
   <div class="build-part">
     <div class="group-head">
       <span class="group-title" id="barEditLabel">Chords, one a bar</span>
-      <button type="button" class="link" id="addBar" disabled={rhythm.running || chords.length >= MAX_BARS} onclick={addBar}>+ Add a bar</button>
+      <LinkButton id="addBar" disabled={rhythm.running || chords.length >= MAX_BARS} onclick={addBar}>+ Add a bar</LinkButton>
     </div>
     <ol class="bar-edit" id="barEdit" aria-labelledby="barEditLabel" bind:this={list}>
       {#each chords as id, i (i)}

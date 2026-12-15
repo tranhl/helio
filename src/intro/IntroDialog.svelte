@@ -14,6 +14,7 @@
   import Logo from '../ui/Logo.svelte';
   import MicControls from '../settings/microphone/MicControls.svelte';
   import Button from '../ui/Button.svelte';
+  import LinkButton from '../ui/LinkButton.svelte';
   import type { IntroStep } from './intro.types.ts';
 
   let dialog: HTMLDialogElement;
@@ -61,7 +62,7 @@
       {#each INTRO_STEPS as name, i (name)}<li class:done={intro.shown && i <= intro.step}></li>{/each}
     </ol>
     <span class="sr-only" id="introProgress">Step {intro.step + 1} of {INTRO_STEPS.length}</span>
-    <button type="button" class="link" data-action="skip" id="introSkip" hidden={intro.step === last}>Skip intro</button>
+    <LinkButton data-action="skip" id="introSkip" hidden={intro.step === last}>Skip intro</LinkButton>
   </div>
 
   <section class="intro-step" data-step="welcome" hidden={step !== 'welcome'} bind:this={steps.welcome}>

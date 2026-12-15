@@ -18,6 +18,7 @@
   import { showWhole } from '../../common/in-view.ts';
   import Button from '../../ui/Button.svelte';
   import Card from '../../ui/Card.svelte';
+  import ProgressBar from '../../ui/ProgressBar.svelte';
 
   const idle = $derived(!trainer.running);
   const progress = $derived(trainer.progress.value);
@@ -79,12 +80,5 @@
       >
     </div>
   </div>
-  <div class="progress" aria-hidden="true">
-    <div
-      class="progress-fill"
-      class:low={trainer.progress.low}
-      id="progress"
-      style:transform={progress == null ? undefined : `scaleX(${progress.toFixed(4)})`}
-    ></div>
-  </div>
+  <ProgressBar value={progress} low={trainer.progress.low} id="progress" />
 </Card>

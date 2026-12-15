@@ -6,6 +6,7 @@
   import { settings } from '../../settings/settings.svelte.ts';
   import SidePanel from '../../ui/SidePanel.svelte';
   import Chip from '../../ui/Chip.svelte';
+  import LinkButton from '../../ui/LinkButton.svelte';
   import type { Chord } from '../../common/chords/chords.types.ts';
 
   const GROUPS = CATEGORIES.map((category) => ({ ...category, chords: CHORDS.filter((c) => c.category === category.id) }));
@@ -35,8 +36,8 @@
       <div class="chord-group">
         <div class="group-head">
           <span class="group-title">{group.label}</span>
-          <button type="button" class="link" data-group={group.id} onclick={() => toggleGroup(group)}
-            >{group.chords.every((c) => picked(c.id)) ? 'Clear' : 'All'}</button
+          <LinkButton data-group={group.id} onclick={() => toggleGroup(group)}
+            >{group.chords.every((c) => picked(c.id)) ? 'Clear' : 'All'}</LinkButton
           >
         </div>
         <div class="chips" role="group" aria-label="{group.label} chords">

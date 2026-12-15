@@ -19,6 +19,7 @@
   import { barText, counts, slotIcon, slotLabel } from './text.ts';
   import { showWhole } from '../common/in-view.ts';
   import Card from '../ui/Card.svelte';
+  import ProgressBar from '../ui/ProgressBar.svelte';
 
   const position = $derived(rhythm.running ? rhythm.position : null);
   const done = $derived(!rhythm.running && rhythm.result !== null);
@@ -100,7 +101,5 @@
     id="rhythmStart"
     onclick={() => rhythm.toggle()}
   />
-  <div class="progress" aria-hidden="true">
-    <div class="progress-fill" id="rhythmProgress" style:transform="scaleX({rhythm.progress})"></div>
-  </div>
+  <ProgressBar value={rhythm.progress} id="rhythmProgress" />
 </Card>

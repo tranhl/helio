@@ -27,22 +27,6 @@
   color: var(--faint);
 }
 
-.link {
-  border: 0;
-  background: none;
-  padding: 0;
-  font-size: 12px;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .link:hover {
-    color: var(--text);
-    text-decoration: underline;
-  }
-}
-
 .fret-range {
   display: flex;
   flex-direction: column;
@@ -51,12 +35,4 @@
 
 .fret-range .stepper output {
   min-width: 3em;
-}
-
-/* A touch screen: a text link with room round it to hit. */
-@media (pointer: coarse) {
-  .link {
-    min-width: 44px;
-    min-height: 44px;
-  }
 }

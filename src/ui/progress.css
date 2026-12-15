@@ -1,0 +1,20 @@
+/* The bar along the foot of a tool's card (ProgressBar.svelte), reaching across the card's padding. */
+
+.progress {
+  align-self: stretch;
+  height: 8px;
+  margin: 0 -22px;
+  background: var(--surface-3);
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* Challenge: the bar runs down and turns red near the end. */
+.progress-fill.low {
+  background: repeating-linear-gradient(-45deg, var(--bad) 0 6px, var(--bg) 6px 12px);
+}

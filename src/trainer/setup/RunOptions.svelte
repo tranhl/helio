@@ -15,6 +15,7 @@
   import Stepper from '../../ui/Stepper.svelte';
   import Field from '../../ui/Field.svelte';
   import Card from '../../ui/Card.svelte';
+  import Toggle from '../../ui/Toggle.svelte';
   import type { Mode, Order } from "../../settings/settings.types.ts";
 
   const MODES: { value: Mode; label: string }[] = [
@@ -74,22 +75,8 @@
   </Field>
   <Field label="Show" labelId="showLabel">
     <div class="toggles" role="group" aria-labelledby="showLabel">
-      <label class="toggle" title="Chord chart (H)">
-        <input
-          type="checkbox"
-          id="showChart"
-          checked={settings.showChart}
-          onchange={(e) => setShowChart(e.currentTarget.checked)}
-        /><span>Chart</span>
-      </label>
-      <label class="toggle" title="The next chord, waiting to the right">
-        <input
-          type="checkbox"
-          id="showNext"
-          checked={settings.showNext}
-          onchange={(e) => setShowNext(e.currentTarget.checked)}
-        /><span>Next</span>
-      </label>
+      <Toggle id="showChart" text="Chart" title="Chord chart (H)" checked={settings.showChart} onchange={setShowChart} />
+      <Toggle id="showNext" text="Next" title="The next chord, waiting to the right" checked={settings.showNext} onchange={setShowNext} />
     </div>
   </Field>
 </Card>

@@ -14,6 +14,7 @@
   import Button from '../../ui/Button.svelte';
   import Stepper from '../../ui/Stepper.svelte';
   import Row from '../../ui/Row.svelte';
+  import LinkButton from '../../ui/LinkButton.svelte';
 
   const MIN = OFFSET_MIN * 1000;
   const MAX = OFFSET_MAX * 1000;
@@ -79,7 +80,7 @@
   <p class="hint timing-said">
     <span id="timingSaid" role="status">{said}</span>
     {#if own && !calibrator.running}
-      <button type="button" class="link" id="timingReset" onclick={() => updateSettings({ timingOffset: null })}>Reset</button>
+      <LinkButton id="timingReset" onclick={() => updateSettings({ timingOffset: null })}>Reset</LinkButton>
     {/if}
   </p>
 </section>

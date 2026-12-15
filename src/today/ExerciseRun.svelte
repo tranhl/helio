@@ -10,6 +10,7 @@
   import RunKey from './RunKey.svelte';
   import RunSay from './RunSay.svelte';
   import StartButton from '../ui/StartButton.svelte';
+  import ProgressBar from '../ui/ProgressBar.svelte';
   import type { Block } from './today.types.ts';
   import type { TimingPlan } from './timing.types.ts';
 
@@ -34,7 +35,5 @@
   </div>
   <NoteStrip {runner} plan={run} id="todayStrip" />
   <RunSay {runner} verdict={today.verdict} id="todaySay" />
-  <div class="progress" aria-hidden="true">
-    <div class="progress-fill" style:transform="scaleX({runner.progress.toFixed(4)})"></div>
-  </div>
+  <ProgressBar value={runner.progress} />
 </div>

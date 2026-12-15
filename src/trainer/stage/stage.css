@@ -453,28 +453,9 @@
   border-color: var(--bad);
 }
 
-.progress {
-  align-self: stretch;
-  height: 8px;
-  margin: 0 -22px;
-  background: var(--surface-3);
-}
-
-.progress-fill {
-  height: 100%;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left center;
-}
-
 /* Practice has no time limit, so no bar but the count-in's, draining to the first chord. */
 .stage.practice:not(.counting) .progress {
   display: none;
-}
-
-/* Challenge: the bar runs down and turns red near the end. */
-.progress-fill.low {
-  background: repeating-linear-gradient(-45deg, var(--bad) 0 6px, var(--bg) 6px 12px);
 }
 
 /* Practice: the bar fills to the target time, and goes grey past it. */

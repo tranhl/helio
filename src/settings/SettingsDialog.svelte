@@ -29,6 +29,7 @@
   import Switch from '../ui/Switch.svelte';
   import Row from '../ui/Row.svelte';
   import Badge from '../ui/Badge.svelte';
+  import LinkButton from '../ui/LinkButton.svelte';
   import type { StrictnessName } from '../common/audio/chroma.types.ts';
   import type { ResponseName } from '../common/audio/response.types.ts';
 
@@ -164,14 +165,12 @@
       </section>
       <BuzzSection />
       <section class="modal-section">
-        <button
-          type="button"
-          class="link"
+        <LinkButton
           id="replayIntro"
           onclick={() => {
             close();
             intro.show();
-          }}>Show the intro again</button
+          }}>Show the intro again</LinkButton
         >
       </section>
     </div>

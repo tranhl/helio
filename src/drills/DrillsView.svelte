@@ -46,6 +46,7 @@
   import Stat from '../ui/Stat.svelte';
   import Badge from '../ui/Badge.svelte';
   import Card from '../ui/Card.svelte';
+  import ProgressBar from '../ui/ProgressBar.svelte';
   import type { FingerOrder } from '../today/today.types.ts';
 
   const runner = drills.runner;
@@ -156,9 +157,7 @@
           <Icon name={previewing ? 'stop' : 'play'} />{previewing ? 'Stop' : 'Preview'}
         </Button>
       </div>
-      <div class="progress" aria-hidden="true">
-        <div class="progress-fill" style:transform="scaleX({runner.progress.toFixed(4)})"></div>
-      </div>
+      <ProgressBar value={runner.progress} />
     </Card>
 
     <!-- What both exercises are played in, each remembering its own: these act on the one on the stage. -->
