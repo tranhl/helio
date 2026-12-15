@@ -121,14 +121,16 @@ Each folder keeps together what its feature needs:
 | `.svelte.ts` | Its state: Svelte classes whose fields the components react to |
 | `.ts` | Its logic, with no DOM or Svelte, so the unit tests run it directly |
 | `.types.ts` | The types they share, beside the module that owns them |
-| `.css` | Its stylesheet. `src/main.ts` loads them all, in the order they cascade. |
+| `.css` | Its stylesheet. `src/styles.ts` loads them all, in the order they cascade. |
 | `.test.ts` | Its unit tests |
 
-`src/common/` holds what every feature uses, the audio engine and the chord library among them. Features may use each other's parts: the tuner borrows Settings' device picker, and every feature reads the settings.
+`src/ui/` is the component library: the buttons, controls, cards and figures every view is drawn with, and their stylesheets. A view uses them rather than building its own. `ui.html` shows each of them in every state, in both themes (`npm run dev`, then `/ui.html`). `src/common/` holds the rest of what every feature uses, the audio engine and the chord library among them. Features may use each other's parts: the tuner borrows Settings' device picker, and every feature reads the settings.
 
 ```
 index.html                  app shell
-src/main.ts                 mounts the app, loads the stylesheets
+ui.html                     the component gallery, built with the site and linked from nowhere in it
+src/main.ts                 mounts the app
+src/styles.ts               every stylesheet, in the order they cascade, for the app and the gallery
 src/app/                    the shell around the views
   App.svelte                the views, keyboard shortcuts, the player leaving and coming back
   TopBar.svelte             the view menu, and the Tuner and Settings buttons
@@ -136,18 +138,21 @@ src/app/                    the shell around the views
   frames.ts                 where each frame the microphone hears goes
   dialogs.svelte.ts         which dialogs are open
   export.svelte.ts          Export: everything the browser keeps, as one JSON file
-src/common/                 what every feature uses
-  base.css                  colours, resets and type; .ends, .facts and .note, for the parts of a line
-  cards.css, controls.css   cards; buttons, switches, steppers and dropdowns
-  Segmented.svelte          a row of options, one picked
-  Dropdown.svelte           a button naming the value picked, and the list it opens: the app's one dropdown
-  Icon.svelte, icons.ts      the icons drawn in or beside text (check, cross, gear, arrows…), by name
-  IconText.svelte           a line of text with the icons it names in braces drawn in place
-  Check.svelte, Logo.svelte the check mark and the logo
-  Countdown.svelte          counting down, the same way in every tool
-  Legend.svelte, legend.ts  the Legend button, and its popover kept on screen
-  key.css                   the Legend button, its popover, and the swatches in it
+src/ui/                     the component library, each component with its stylesheet
+  base.css, contrast.ts     colours in both themes, resets; .ends, .facts and .note, for the parts of a line
+  type.css                  key caps, the kicker, the sub-head, words only a screen reader hears
+  Button, StartButton, LinkButton   a button in its variants; a tool's Start and Stop; a quiet text link
+  Field, Row                a control under its label, or beside it
+  Segmented, Dropdown       a row of options, one picked; a button naming the value picked, and the list it opens
+  Stepper, Switch, Toggle, Chip   less and more; on or off; a toggle in a row; a chord or shape in or out of a run
+  Card, SidePanel           a card, its head, the hero; a card beside the stage that folds to its head
+  Stat, Badge, ProgressBar  a figure and what it counts; a word in a box; the bar along a tool's card
+  Countdown, StartIcon      counting down, the same way in every tool
+  Legend, TapTip            the Legend button and its popover kept on screen; a title's tip on a touch screen
+  Icon, IconText, Check, Logo   the icons by name, in a line of text; the check mark; the logo
   confetti.ts               a burst of confetti for something finished
+  gallery/                  the gallery's page (ui.html): a section per kind of component
+src/common/                 what every feature uses
   format.ts                 times, dates and percentages for display
   storage.ts                localStorage keys, and moving data saved under the old app names
   wake.ts                   keeps the screen awake while the page is visible, if Settings says to

@@ -1,0 +1,192 @@
+/* The component gallery (Gallery.svelte): its bar, its sections and the frame round each example. */
+
+.gallery {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.gallery:is([data-view='both'], [data-view='phone']) {
+  height: 100dvh;
+}
+
+.gallery-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 12px 24px;
+  background: var(--bg);
+  border-bottom: 2px solid var(--text);
+}
+
+.gallery-title {
+  margin: 0 auto 0 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+/* Both themes, or a phone's width: the gallery again in frames, each scrolling by itself. */
+.gallery-frames {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px;
+}
+
+/* As tall as the room under the bar: stretched, so no height of their own. */
+.gallery-frames iframe {
+  flex: 1;
+  border: 2px solid var(--border);
+  background: var(--bg);
+}
+
+.gallery-frames iframe[style] {
+  flex: none;
+}
+
+.gallery-page {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+}
+
+.gallery-nav a {
+  color: var(--muted);
+}
+
+.gallery-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-margin-top: 80px;
+}
+
+.gallery-section > h2 {
+  font-size: 14px;
+}
+
+.gallery-section > .hint {
+  max-width: 70ch;
+}
+
+.specimens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.specimen {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 2px dashed var(--border);
+}
+
+.specimen.wide {
+  grid-column: 1 / -1;
+}
+
+.specimen-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.specimen figcaption {
+  font-size: 12px;
+}
+
+/* An example kept narrow, to show how it wraps. */
+.narrow {
+  width: 220px;
+  max-width: 100%;
+}
+
+.swatch {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.swatch-chip {
+  grid-row: 1 / span 2;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--border);
+}
+
+.lift-sample {
+  width: 80px;
+  height: 40px;
+  border: 2px solid var(--text);
+  background: var(--surface);
+}
+
+.pair-sample {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 36px;
+  font-weight: 700;
+  border: 2px solid var(--border);
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 16px;
+  width: 100%;
+}
+
+.icon-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.icon-cell .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.logo-sample {
+  width: 48px;
+  height: 48px;
+}
+
+@media (max-width: 600px) {
+  .gallery-bar,
+  .gallery-page {
+    padding-inline: 14px;
+  }
+
+  .stat-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

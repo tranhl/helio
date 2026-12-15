@@ -25,3 +25,4 @@
 - [Side cards on a phone](side-cards-on-a-phone.md) — on one column they come under the run's options, not after History; Chords and Drills through .parted, Rhythm not asked about
 - [Prefer shared components](prefer-shared-components.md) — UI about to repeat becomes a shared component, or uses the library's; the user's rule from 2026-12-16
 - [File size](file-size.md) — about 300 to 500 lines a file at most, longer only when it does one thing; split by responsibility; the user's rule from 2026-12-16
+- [UI component library](ui-component-library.md) — components in src/ui, every one shown in ui.html (a test holds it); src/styles.ts the one stylesheet list, in cascade order; text classes stay classes

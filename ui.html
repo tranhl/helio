@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Helio components</title>
+    <meta name="description" content="Helio's components, colours and type, in every state they're drawn in." />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0b0b0a" />
+    <script>
+      // As index.html does, so the theme is on before the first paint: ?theme= first (the side-by-side
+      // frames each ask for one), else the app's saved one.
+      try {
+        const asked = new URLSearchParams(location.search).get('theme');
+        const saved = JSON.parse(localStorage.getItem('helio:settings:v1') ?? '{}').theme;
+        if ((asked ?? saved) === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#f2efe6';
+        }
+      } catch {}
+    </script>
+    <script type="module" src="/src/ui/gallery/main.ts"></script>
+  </head>
+  <body></body>
+</html>

@@ -444,6 +444,12 @@ On a phone, a tap shows a title's text, which has no hover to show it, and the n
 - On a touch screen 320 px wide, in Chords and in a lesson, the theme button is at least 44 px each way. The page doesn't scroll sideways, the view menu and the three buttons are whole, and the name beside the logo is all there or not shown.
 - Keyboard focus on the theme button shows the 3 px focus ring.
 
+### The component gallery (`ui.spec.ts`)
+
+- `ui.html` shows an example of every component in `src/ui/`, each drawn, and a swatch for the colours; nothing is logged as an error. A component added to the library without an example fails it.
+- The gallery's theme buttons switch the page between dark and light, without changing the theme the app keeps.
+- **Both themes** shows the gallery twice side by side, dark and light, each as tall as the room under the bar; **Phone** shows it in one frame 390 px wide.
+
 ### The timing offset (`calibration.spec.ts`)
 
 - **Calibrate** plays the click, and the line waits for four picks. With a pick on each of fourteen clicks and then fourteen picks 40 ms behind theirs, the line follows by 40 ms, give or take a block of the browser's audio. The offset is saved as it moves, and Settings then says it was set by you.
