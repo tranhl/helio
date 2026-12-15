@@ -10,6 +10,70 @@ declare global {
   }
 }
 
+/**
+ * The note in the box on the stage's tab, as the player sees it: its title, the note whose middle is the box's, on the tab's line; none while the
+ * tab slides between notes, or with no box, once a run is over.
+ */
+const boxed = (page: Page) =>
+  page.evaluate(() => {
+    const middle = (el: Element) => {
+      const box = el.getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    };
+    const box = document.querySelector('#drillsTab .tab-box');
+    if (!box?.checkVisibility()) return '';
+    const [at, line] = [middle(box), middle(document.querySelector('#drillsTab .tab-line')!)];
+    if (Math.abs(at.x - line.x) >= 1) return 'the box off the line';
+    const note = [...document.querySelectorAll('#drillsTab .tab-note')].find((each) => Math.abs(middle(each).x - at.x) < 1 && Math.abs(middle(each).y - at.y) < 1);
+    return note?.getAttribute('title') ?? '';
+  });
+
+/**
+ * The stage's tab watched for `count` frames: in how many the strip stood still and a note sat in the box; the most the box was off the line,
+ * and the box's copy of the notes off the notes it stands for, px; in how many the line showed where the box is (the box gone, see-through or
+ * off it); the longest slide, s; and whether any note's look changed.
+ */
+const watchTab = (page: Page, count: number) =>
+  page.evaluate(
+    (count) =>
+      new Promise<{ frames: number; still: number; boxed: number; off: number; copy: number; bare: number; slide: number; relit: boolean }>((resolve) => {
+        const middle = (el: Element) => {
+          const box = el.getBoundingClientRect();
+          return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+        };
+        const line = document.querySelector('#drillsTab .tab-line')!.getBoundingClientRect();
+        const track = document.querySelector('#drillsTab .tab-track')!;
+        const box = document.querySelector('#drillsTab .tab-box')!;
+        const notes = [...document.querySelectorAll('#drillsTab .tab-note')];
+        const copies = [...box.querySelectorAll('span')];
+        const looks = () => notes.map((note) => note.className).join(' ');
+        const before = looks();
+        const seen = { frames: 0, still: 0, boxed: 0, off: 0, copy: 0, bare: 0, slide: 0, relit: false };
+        let last = NaN;
+        const frame = () => {
+          const x = track.getBoundingClientRect().left;
+          if (x === last) seen.still++;
+          last = x;
+          const rect = box.getBoundingClientRect();
+          const at = middle(box);
+          seen.off = Math.max(seen.off, Math.abs(at.x - (line.left + line.width / 2)));
+          const opaque = getComputedStyle(box).backgroundColor.match(/[\d.]+/g)!.length === 3;
+          if (!box.checkVisibility({ opacityProperty: true }) || !opaque || rect.left > line.left || rect.right < line.right) seen.bare++;
+          for (const [i, note] of notes.entries()) {
+            const [real, copy] = [note.getBoundingClientRect(), copies[i].getBoundingClientRect()];
+            if (real.right > rect.left && real.left < rect.right) seen.copy = Math.max(seen.copy, Math.abs(real.left - copy.left), Math.abs(real.top - copy.top));
+          }
+          if (notes.some((note) => Math.abs(middle(note).x - at.x) < 1 && Math.abs(middle(note).y - at.y) < 1)) seen.boxed++;
+          seen.relit ||= looks() !== before;
+          seen.slide = Math.max(seen.slide, parseFloat(getComputedStyle(track).transitionDuration));
+          if (++seen.frames < count) requestAnimationFrame(frame);
+          else resolve(seen);
+        };
+        requestAnimationFrame(frame);
+      }),
+    count,
+  );
+
 test('drills: the spider walk in the order and from the fret picked climbs its own rung; from fret 5, the one Today climbs', async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('helio:ladder:v1'))
@@ -829,13 +893,21 @@ test('drills: Preview steps the neck and the strip through the pattern, one note
   const preview = page.locator('#drillsPreview');
   const where = page.locator('#drillsWhere');
   const now = page.locator('#drillsNeck .walk-dot.now');
-  /** The note the preview is on, as the stage's heading counts it, the square outlined on the neck, and the strip's note on its line, read together. */
+  /** The note the preview is on, as the stage's heading counts it, the square outlined on the neck, and the strip's note in its box (see boxed), read together. */
   const shown = () =>
-    page.evaluate(() => ({
-      note: Number(/note\s(\d+)\sof/.exec(document.getElementById('drillsWhere')?.textContent ?? '')?.[1] ?? 0),
-      title: document.querySelector('#drillsNeck .walk-dot.now')?.getAttribute('title') ?? '',
-      line: document.querySelector('#drillsTab .tab-note.now')?.getAttribute('title') ?? '',
-    }));
+    page.evaluate(() => {
+      const middle = (el: Element) => {
+        const box = el.getBoundingClientRect();
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      };
+      const box = middle(document.querySelector('#drillsTab .tab-box')!);
+      const boxed = [...document.querySelectorAll('#drillsTab .tab-note')].find((note) => Math.abs(middle(note).x - box.x) < 1 && Math.abs(middle(note).y - box.y) < 1);
+      return {
+        note: Number(/note\s(\d+)\sof/.exec(document.getElementById('drillsWhere')?.textContent ?? '')?.[1] ?? 0),
+        title: document.querySelector('#drillsNeck .walk-dot.now')?.getAttribute('title') ?? '',
+        line: boxed?.getAttribute('title') ?? '',
+      };
+    });
   /** The square outlined on the neck and the strip's note on its line name the same place. */
   const together = ({ title, line }: { title: string; line: string }) => expect(title.startsWith(`${line},`), `the neck's ${title}, the strip's ${line}`).toBe(true);
   // It's the stage's, at the right end of its foot and in line with Start, which stays in the middle. Neither panel has one.
@@ -857,8 +929,9 @@ test('drills: Preview steps the neck and the strip through the pattern, one note
   await expect(preview).toHaveAttribute('aria-pressed', 'true');
   await expect(where).toHaveText(/^Preview\snote\s\d+\sof\s44$/);
   await expect(now).toHaveCount(1);
-  await expect.poll(async () => (await shown()).note, 'it moves on from the low E string').toBeGreaterThan(4);
-  const at = await shown();
+  // The strip slides to each note before it comes up: read once one is in the box.
+  let at = await shown();
+  await expect.poll(async () => (at = await shown()).note > 4 && at.line !== '', { message: 'it moves on from the low E string', intervals: [40] }).toBe(true);
   const strings = ['low E', 'A', 'D', 'G', 'B', 'high e'];
   const finger = ((at.note - 1) % 4) + 1;
   expect(at.note, 'still on the way down').toBeLessThanOrEqual(24);
@@ -926,19 +999,21 @@ test('drills: the walk is written as tab under the neck, moving by its transform
   await expect(page.locator('#micBadge')).toHaveText('Listening');
   const pos = page.locator('#drillsPos');
   const map = page.locator('#drillsMap');
-  const line = page.locator('#drillsTab .tab-note.now');
+  const line = () => boxed(page);
   const neck = page.locator('#drillsNeck .walk-dot.now');
-  /** How far the note on the strip's line is from the line, px. */
+  /** How far the note the tab says is on its line is from the line, px. */
   const offLine = () =>
     page.evaluate(() => {
       const middle = (el: Element) => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2;
-      return Math.abs(middle(document.querySelector('#drillsTab .tab-note.now')!) - middle(document.querySelector('#drillsTab .tab-line')!));
+      const n = Number(/note (\d+) of/.exec(document.querySelector('#drillsTab .tab-view')!.getAttribute('aria-label')!)![1]);
+      return Math.abs(middle(document.querySelectorAll('#drillsTab .tab-note')[n - 1]) - middle(document.querySelector('#drillsTab .tab-line')!));
     });
 
-  // Before a run: the walk as tab, a note a fret number; the first on the line, its time across named over the neck with the fret the walk turns to.
+  // Before a run: the walk as tab, a note a fret number; the first on the line, in the box, its time across named over the neck with the fret the
+  // walk turns to.
   await expect(page.locator('#drillsTab .tab-note')).toHaveCount(120);
   await expect(page.locator('#drillsTab .tab-note').first()).toHaveText('5');
-  await expect(line).toHaveAttribute('title', 'low E string, fret 5');
+  expect(await line()).toBe('low E string, fret 5');
   expect(await offLine(), 'on the line').toBeLessThan(1);
   await expect(pos).toHaveText('Down, frets 5 to 8 Next turn: fret 6');
   // The map: a mark a group, six to a time across, the one on the line standing out.
@@ -948,7 +1023,7 @@ test('drills: the walk is written as tab under the neck, moving by its transform
 
   // A mark pressed brings its group to the line: the third time across's first, down from fret 7. The neck goes with it.
   await map.locator('.map-pass').nth(2).locator('.map-mark').first().click();
-  await expect(line).toHaveAttribute('title', 'low E string, fret 7');
+  await expect.poll(line).toBe('low E string, fret 7');
   await expect(pos).toHaveText('Down, frets 7 to 10 Next turn: fret 8');
   await expect(neck).toHaveAttribute('title', /^low E string, fret 7, finger 1,/);
   // The whole walk stays on the neck, the group at the line and the next standing out: the low E and the A, frets 7 to 10 (the neck lists the A first, the high e on top).
@@ -960,51 +1035,73 @@ test('drills: the walk is written as tab under the neck, moving by its transform
   // From the keys: an arrow a group, Page Up and Page Down a time across, Home and End the ends.
   await expect(map).toBeFocused();
   await page.keyboard.press('ArrowRight');
-  await expect(line).toHaveAttribute('title', 'A string, fret 7');
+  await expect.poll(line).toBe('A string, fret 7');
   await page.keyboard.press('PageUp');
   await expect(pos).toHaveText('Back, frets 8 to 11 Next turn: fret 9');
-  await expect(line, 'back from the high e').toHaveAttribute('title', 'high e string, fret 11');
+  await expect.poll(line, { message: 'back from the high e' }).toBe('high e string, fret 11');
   await page.keyboard.press('End');
   await expect(pos, 'the last time across: no turn to come').toHaveText('Down, frets 9 to 12');
-  await expect(line).toHaveAttribute('title', 'high e string, fret 9');
+  await expect.poll(line).toBe('high e string, fret 9');
   await page.keyboard.press('Home');
-  await expect(line).toHaveAttribute('title', 'low E string, fret 5');
-  // On its way back, the strip passes the notes between, and says nothing of them: the line stays on the first.
+  // On its way back, the strip passes the notes between, and says nothing of them: the first note's said to be on the line all the way, the box
+  // stays at its string, and no note changes its look as it passes.
   const passed = await page.evaluate(
     () =>
-      new Promise<string[]>((resolve) => {
-        const seen = new Set<string>();
+      new Promise<{ said: string[]; relit: boolean }>((resolve) => {
         const view = document.querySelector('#drillsTab .tab-view')!;
+        const box = document.querySelector('#drillsTab .tab-box')!;
+        const looks = () => Array.from(document.querySelectorAll('#drillsTab .tab-note'), (note) => note.className).join(' ');
+        const before = looks();
+        const said = new Set<string>();
+        let relit = false;
         const frame = () => {
-          seen.add(document.querySelector('#drillsTab .tab-note.now')?.getAttribute('title') ?? '');
+          said.add(`${/note \d+/.exec(view.getAttribute('aria-label')!)![0]}, the box at ${Math.round(box.getBoundingClientRect().top)}`);
+          relit ||= looks() !== before;
           requestAnimationFrame(frame);
         };
         frame();
-        view.addEventListener('scrollend', () => resolve([...seen]), { once: true });
-        setTimeout(() => resolve([...seen]), 2000); // the scroll already over
+        view.addEventListener('scrollend', () => resolve({ said: [...said], relit }), { once: true });
+        setTimeout(() => resolve({ said: [...said], relit }), 2000); // the scroll already over
       }),
   );
-  expect(passed, 'the line on the first note all the way back').toEqual(['low E string, fret 5']);
-  await expect.poll(offLine, 'back on the line').toBeLessThan(1);
+  expect(passed.said, 'the first note on the line all the way back, the box still').toHaveLength(1);
+  expect(passed.said[0]).toMatch(/^note 1,/);
+  expect(passed.relit, 'no note relit as it passes').toBe(false);
+  await expect.poll(line, { message: 'back on the line, in the box' }).toBe('low E string, fret 5');
 
-  // By hand: scrolled three notes and a bit along, it settles with the fourth note on the line, and the neck shows it.
+  // By hand: scrolled three notes and a bit along, it settles with the fourth note on the line, and the neck shows it. The box stays on the line,
+  // the line never showing through it, and its copy of the notes is where the notes are, as the view scrolls.
   await page.locator('#drillsTab .tab-view').evaluate((view) => view.scrollBy({ left: 3.3 * parseFloat(getComputedStyle(view).getPropertyValue('--step')), behavior: 'instant' }));
-  await expect(line).toHaveAttribute('title', 'low E string, fret 8');
-  await expect.poll(offLine, 'settled on the line').toBeLessThan(1);
+  const settling = await watchTab(page, 30);
+  expect([settling.bare, settling.relit], 'the line covered, no note relit').toEqual([0, false]);
+  expect(settling.off, 'the box on the line').toBeLessThan(1);
+  expect(settling.copy, "the box's copy on the notes").toBeLessThan(1);
+  await expect.poll(line, { message: 'settled on the line, in the box' }).toBe('low E string, fret 8');
   await expect(neck).toHaveAttribute('title', /^low E string, fret 8, finger 4,/);
 
-  // A preview moves the strip by its transform, the view not scrolled, the note it's on on the line; a step at a time with reduced motion asked for.
+  // A preview moves the strip by its transform, the view not scrolled. It steps: it rests on each note, in the box on the line, then slides to the
+  // next, half a note at most, the box going to the next note's string. The line never shows through the box, the box's copy of the notes stays
+  // on the notes, and no note changes its look as it comes to the line or leaves it. With reduced motion asked for, it steps at once.
   const track = page.locator('#drillsTab .tab-track');
-  expect(await track.evaluate((el) => getComputedStyle(el).transitionDuration), 'sliding').toBe('0s');
+  expect(await track.evaluate((el) => getComputedStyle(el).transitionDuration), 'scrolled between runs, never slid').toBe('0s');
   await page.locator('#drillsPreview').click();
   await expect(page.locator('#drillsWhere')).toHaveText(/note ([1-9]\d) of 120/);
-  expect(await track.evaluate((el) => getComputedStyle(el).transitionDuration), 'sliding a note along').toBe('0.24s');
+  const watched = await watchTab(page, 60);
+  expect(watched.slide, 'slides').toBeGreaterThan(0);
+  expect(watched.slide, "of half a preview's note at most").toBeLessThanOrEqual(0.06);
+  expect(watched.off, 'the box on the line every frame').toBeLessThan(1);
+  expect(watched.bare, 'the line never showing in the box').toBe(0);
+  expect(watched.copy, "the box's copy on the notes every frame").toBeLessThan(1);
+  expect(watched.still, 'resting on its notes').toBeGreaterThan(watched.frames / 4);
+  expect(watched.boxed, 'a note in the box as it rests').toBeGreaterThan(watched.frames / 4);
+  expect(watched.relit, 'no note changes its look').toBe(false);
   const moving = await page.locator('#drillsTab .tab-view').evaluate((view) => ({ scrolled: view.scrollLeft, transform: getComputedStyle(view.firstElementChild!).transform }));
   expect(moving.scrolled, 'the view not scrolled').toBe(0);
   expect(moving.transform, 'the track moved left').toMatch(/^matrix\(1, 0, 0, 1, -\d/);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await track.evaluate((el) => getComputedStyle(el).transitionDuration), 'stepping').toBe('0s');
   await expect.poll(offLine, 'the note on the line').toBeLessThan(1);
+  await expect.poll(line, { message: 'in the box' }).not.toBe('');
 });
 
 test('drills: once a walk is over, its tab stops on the first note that went wrong, the neck counts each place, and the map is the way round it', async ({ page }) => {
@@ -1040,8 +1137,9 @@ test('drills: once a walk is over, its tab stops on the first note that went wro
   const picked = page.locator('#drillsTab .tab-note.sel');
   await expect(picked).toHaveAttribute('title', 'A string, fret 7');
   await expect(picked).toHaveClass(/missed/);
-  await expect(page.locator('#drillsTab .tab-note.now'), 'nothing to play now').toHaveCount(0);
+  expect(await boxed(page), 'nothing to play now').toBe('');
   await expect(page.locator('#drillsTab .tab-line')).toBeHidden();
+  await expect(page.locator('#drillsTab .tab-box'), 'nor its box').toBeHidden();
   const offMiddle = () =>
     page.evaluate(() => {
       const [view, note] = ['#drillsTab .tab-view', '#drillsTab .tab-note.sel'].map((selector) => document.querySelector(selector)!.getBoundingClientRect());
@@ -1095,8 +1193,9 @@ test('drills: once a walk is over, its tab stops on the first note that went wro
   await page.locator('#drillsPattern').getByRole('button', { name: '1 3 2 4' }).click();
   await expect(page.locator('#drillsRunTab')).toHaveCount(0);
   await expect(picked).toHaveCount(0);
-  await expect(page.locator('#drillsTab .tab-note.now')).toHaveAttribute('title', 'low E string, fret 5');
+  await expect.poll(() => boxed(page)).toBe('low E string, fret 5');
   await expect(page.locator('#drillsTab .tab-line')).toBeVisible();
+  await expect(page.locator('#drillsTab .tab-box')).toBeVisible();
   await expect(page.locator('#drillsNeck .walk-dot'), 'the whole walk').toHaveCount(44);
   await expect(page.locator('#drillsNeck .walk-dot:not(.far)'), 'the first two groups standing out').toHaveCount(8);
 });
@@ -1265,7 +1364,19 @@ test('drills: the Legend on the neck’s card opens what its notes and colours m
     "2Or how many weren't, coloured as the worst",
   ]);
   await expect(key.locator('.key-swatch.ok .icon'), 'the tick drawn as on the neck').toHaveCount(1);
-  await expect(key.getByRole('list', { name: 'Tab' }).locator('li')).toHaveText(['5Fret, on its string', 'The note to play is on the line']);
+  await expect(key.getByRole('list', { name: 'Tab' }).locator('li')).toHaveText(['5Fret, on its string', '5The note to play, in the box on the line']);
+  // The tab's swatches are drawn as its marks are, but laid out in the list, each before its words, not placed as the stage's own.
+  const inLine = await key
+    .getByRole('list', { name: 'Tab' })
+    .locator('li')
+    .evaluateAll((items) =>
+      items.map((li) => {
+        const words = document.createRange();
+        words.selectNodeContents(li.lastChild!);
+        return li.querySelector('.key-swatch')!.getBoundingClientRect().right < words.getBoundingClientRect().left;
+      }),
+    );
+  expect(inLine, 'each swatch before its words').toEqual([true, true]);
   await expect(key.getByRole('list', { name: 'Map' }).locator('li')).toHaveText(['A group of four, coloured once played', 'The group on the line']);
   await expect(key.getByRole('list', { name: 'Timing' }).locator('li')).toHaveText(['Within 30 ms', 'Within 60 ms', 'Early or late', 'Wrong note', 'Not heard']);
   await expect(key).toContainText('A run is clean with 90% of its notes right');
@@ -1376,9 +1487,14 @@ test('drills: a walk played to the end is kept in History, as the stage had it, 
 /**
  * Plays a scale box into the microphone, as a run of it on the stage: each note synthesized
  * first, picked on its own string and damped as the next is picked; then Space starts the run,
- * and each note is played on its beat.
+ * and each note is played on its beat, but note `late`, 90 ms after it, and note `skipped`, not at all.
  */
-async function playScale(page: Page, scale: { box: BoxNumber; pattern: ScalePattern; key: string; bpm: number }, seed: number) {
+async function playScale(
+  page: Page,
+  scale: { box: BoxNumber; pattern: ScalePattern; key: string; bpm: number },
+  seed: number,
+  { late = -1, skipped = -1 }: { late?: number; skipped?: number } = {},
+) {
   await page.evaluate(
     async ({ box, pattern, key, bpm, seed }) => {
       const { planRun } = await import('/src/today/timing.ts');
@@ -1397,12 +1513,15 @@ async function playScale(page: Page, scale: { box: BoxNumber; pattern: ScalePatt
   );
   await page.keyboard.press('Space');
   await expect(page.locator('#drillsNeck')).toHaveAttribute('data-downbeat', /\d/);
-  await page.evaluate(() => {
-    const { plan, ids } = window.preparedWalk;
-    const downbeat = Number(document.getElementById('drillsNeck')?.dataset.downbeat);
-    const now = performance.now();
-    plan.notes.forEach((note, i) => window.fakeMic.play(ids[i], (downbeat - now) / 1000 + note.at));
-  });
+  await page.evaluate(
+    ({ late, skipped }) => {
+      const { plan, ids } = window.preparedWalk;
+      const downbeat = Number(document.getElementById('drillsNeck')?.dataset.downbeat);
+      const now = performance.now();
+      plan.notes.forEach((note, i) => i !== skipped && window.fakeMic.play(ids[i], (downbeat - now) / 1000 + note.at + (i === late ? 0.09 : 0)));
+    },
+    { late, skipped },
+  );
 }
 
 /** How a button is drawn: filled, as the pick of the exercise on the stage is, or outlined, as an idle panel's is. */
@@ -1447,15 +1566,116 @@ test('drills: picking a box puts the scale on the stage, drawn on the neck as th
   expect(await square('#drillsSpiderHeading'), "the idle panel's square hollow").toBe('rgba(0, 0, 0, 0)');
   expect(await square('#drillsScaleHeading'), "the one on the stage's filled").not.toBe('rgba(0, 0, 0, 0)');
 
-  // The Legend speaks of the scale.
+  // The Legend reads the stage as the walk's does, in the scale's words.
   await page.locator('#drillsLegend').click();
-  // Each item a swatch, a 1 on those drawn with a number, then what it means.
-  await expect(page.locator('#drillsLegendPopover').getByRole('list', { name: 'Notes' }).locator('li')).toHaveText([
+  const key = page.locator('#drillsLegendPopover');
+  await expect(key.locator('.legend-label')).toHaveText(['Neck', 'Tab', 'Map', 'Timing']);
+  // Each item a swatch, a digit on those drawn with one, then what it means.
+  await expect(key.getByRole('list', { name: 'Neck' }).locator('li')).toHaveText([
     '1Its number in the scale',
     '1Play now',
     'Being played',
     '1The rest of the box',
+    'Once a run is over: every note there right and in time',
+    "2Or how many weren't, coloured as the worst",
   ]);
+  await expect(key.getByRole('list', { name: 'Tab' }).locator('li')).toHaveText(['5Fret, on its string', '5The note to play, in the box on the line']);
+  await expect(key.getByRole('list', { name: 'Map' }).locator('li')).toHaveText(['A group, as the pattern plays them, coloured once played', 'The group on the line']);
+});
+
+test("drills: a scale's stage is the walk's, in the scale's words: its way up, then its way down, on the box's frets, on the line over the neck, the tab and the map; once over, the tab stops where it went wrong, the neck counts each place, and This run writes it as tab, a half over as many lines as it takes", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('helio:drills:v1'))
+      localStorage.setItem('helio:drills:v1', JSON.stringify({ playing: 'scale', scale: { box: 1, pattern: 'straight', key: 'G', notes: 'eighths', bpm: 120 }, ladder: false }));
+  });
+  await page.goto('/#drills');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  await expect(page.locator('#drillsWhere')).toHaveText('Scale G major box 1 up and back down');
+  const pos = page.locator('#drillsPos');
+  const line = () => boxed(page);
+  const map = page.locator('#drillsMap');
+
+  // Before a run: the way up, on box 1's frets, and no turn to come; the neck the box, a square a note, numbered by the scale; the tab its frets, the
+  // first on the line in its box; the map a mark a string, up then down.
+  await expect(pos).toHaveText('Up, frets 2 to 5');
+  await expect(page.locator('#drillsNeck .walk-dot')).toHaveCount(33);
+  await expect(page.locator('#drillsNeck .walk-dot.now'), "the first, the low E's F sharp, the scale's 7").toHaveText('7');
+  await expect(page.locator('#drillsTab .tab-note')).toHaveCount(33);
+  await expect(page.locator('#drillsTab .tab-note').first(), 'its fret').toHaveText('2');
+  await expect.poll(line).toBe('low E string, fret 2');
+  await expect(page.locator('#drillsTab .tab-box')).toBeVisible();
+  await expect(page.locator('#drillsTab .tab-view')).toHaveAccessibleName('The scale as tab: note 1 of 33 on the line, the low E string, fret 2');
+  await expect(page.locator('#drillsTab .tab-notes .tab-pass'), 'each half named over the tab').toHaveText(['Up, frets 2 to 5', 'Down, frets 2 to 5']);
+  await expect(map).toHaveAccessibleName("The scale's groups");
+  await expect(map.locator('.map-fret'), 'each half by its way').toHaveText(['up', 'down']);
+  await expect(map.locator('.map-pass').first().locator('.map-mark'), 'a mark a string on the way up').toHaveCount(6);
+  // The map's Page Up brings the way down to the line: its first note the high e's fret 3, the top note played once, at the end of the way up.
+  await map.focus();
+  await page.keyboard.press('PageUp');
+  await expect.poll(line).toBe('high e string, fret 3');
+  await expect(pos).toHaveText('Down, frets 2 to 5');
+  await expect(map).toHaveAttribute('aria-valuetext', 'group 7 of 12, down, frets 2 to 5');
+  await page.keyboard.press('Home');
+  await expect.poll(line).toBe('low E string, fret 2');
+
+  // A preview steps the neck and the tab together.
+  await page.locator('#drillsPreview').click();
+  const together = () =>
+    page.evaluate(() => {
+      const neck = document.querySelector('#drillsNeck .walk-dot.now')?.getAttribute('title') ?? '';
+      const tab = /, the (.+)$/.exec(document.querySelector('#drillsTab .tab-view')!.getAttribute('aria-label')!)![1];
+      return neck.startsWith(`${tab},`) && tab !== 'low E string, fret 2';
+    });
+  await expect.poll(together, { message: 'the same note on the neck and on the line', intervals: [40] }).toBe(true);
+  await expect.poll(line, { message: 'and resting in the box', intervals: [20] }).not.toBe('');
+  await page.locator('#drillsPreview').click();
+
+  // Played with the third note late and the seventh not played.
+  await playScale(page, { box: 1, pattern: 'straight', key: 'G', bpm: 120 }, 600, { late: 2, skipped: 6 });
+  await expect(page.locator('#drillsRuns')).toHaveText('1', { timeout: 25_000 });
+
+  // The tab stops on the note not played, ringed, its line and box gone; the line over the neck goes; the neck counts each of the box's places.
+  const picked = page.locator('#drillsTab .tab-note.sel');
+  await expect(picked).toHaveAttribute('title', 'D string, fret 2');
+  await expect(picked).toHaveClass(/missed/);
+  await expect(page.locator('#drillsTab .tab-line')).toBeHidden();
+  await expect(page.locator('#drillsTab .tab-box')).toBeHidden();
+  await expect(pos).toHaveCount(0);
+  await expect(page.locator('#drillsNeck .walk-dot'), 'each place once').toHaveCount(17);
+  await expect(page.locator('#drillsNeck .walk-dot.ok')).toHaveCount(15);
+  await expect(page.locator('#drillsNeck .walk-dot.missed')).toHaveAttribute('title', 'D string, fret 2, played twice, 1 not right and in time');
+  await expect(page.locator('#drillsNeck .walk-dot.late')).toHaveAttribute('title', 'low E string, fret 5, played twice, 1 not right and in time');
+  await expect(page.locator('#drillsNeck [title="high e string, fret 5, played once, right and in time"]'), 'the top note once').toHaveCount(1);
+  await expect(map.locator('.map-mark').first()).toHaveClass(/late/);
+  await expect(map.locator('.map-mark').nth(2)).toHaveClass(/missed/);
+
+  // This run: a line a half, each with how many of its notes were right and in time; on a phone, two a half.
+  const heads = page.locator('#drillsRunTab .run-tab-head');
+  await expect(heads).toHaveText(['Up, frets 2 to 5 15 of 17', 'Down, frets 2 to 5 16 of 16']);
+  await expect(page.locator('#drillsRunTab .run-note')).toHaveCount(33);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(heads).toHaveText(['Up, frets 2 to 5 7 of 9', 'Frets 2 to 5, on 8 of 8', 'Down, frets 2 to 5 7 of 7', 'Frets 2 to 5, on 9 of 9']);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // In threes, run with nothing heard: each half has more notes than the walk has on a line, so it goes on over two lines, and four on a phone, the
+  // lines' notes a column apart, and nothing sideways.
+  await page.evaluate(() =>
+    localStorage.setItem('helio:drills:v1', JSON.stringify({ playing: 'scale', scale: { box: 1, pattern: 'threes', key: 'G', notes: 'sixteenths', bpm: 160 }, ladder: false })),
+  );
+  await page.reload();
+  await expect(page.locator('#drillsWhere')).toHaveText('Scale G major box 1 in threes');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#drillsRuns')).toHaveText('1', { timeout: 25_000 });
+  await expect(heads).toHaveText(['Up, frets 2 to 5 0 of 24', 'Frets 2 to 5, on 0 of 21', 'Down, frets 2 to 5 0 of 23', 'Frets 2 to 5, on 0 of 21']);
+  const columns = (k: number) =>
+    page.locator('#drillsRunTab .run-tab-line').nth(k).locator('.run-note').evaluateAll((notes) => notes.map((note) => Math.round(note.getBoundingClientRect().x)));
+  expect((await columns(1)).slice(0, 20), "the lines' notes a column apart, one over another").toEqual((await columns(0)).slice(0, 20));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(heads).toHaveCount(8);
+  await expect(heads.first()).toHaveText('Up, frets 2 to 5 0 of 12');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'nothing sideways').toBe(0);
 });
 
 test('drills: there is no switch between the exercises; pressing the pick a panel already has puts its exercise on the stage, as do Basic or Advanced, its key and a ladder of its own; Preview steps through the one on the stage', async ({
@@ -1654,7 +1874,7 @@ test('drills: a scale run is kept in History, read as the stage says it: its box
   await page.keyboard.press('Space');
   await expect(page.locator('#drillsRuns'), 'played to the end').toHaveText('1', { timeout: 15_000 });
   await expect(page.locator('#drillsGood'), 'This run counts it').toHaveText('0/33');
-  await expect(page.locator('#drillsRunTab'), 'and writes no tab: that is the walk\'s').toHaveCount(0);
+  await expect(page.locator('#drillsRunTab .run-tab-head'), 'and writes it as tab, a line a half, on the box\'s frets three up').toHaveText(['Up, frets 5 to 8 0 of 17', 'Down, frets 5 to 8 0 of 16']);
 
   const table = page.locator('#drillsHistoryList');
   await expect(table.getByRole('columnheader').nth(1), 'the column named for both exercises').toHaveText('Exercise');

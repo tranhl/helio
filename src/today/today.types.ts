@@ -40,52 +40,63 @@ export interface SpiderPattern {
   upTheNeck: boolean;
 }
 
-/** Which way a time across the strings goes: down from the low E to the high e, or back up to the low E. */
-export type Way = 'down' | 'back';
-
 /**
- * A note of a spider walk (see spiderRun): where it's played, the finger that plays it and when
- * in its group of four, and where it falls in the run.
+ * Which way a pass of a run goes (see RunPass): a spider walk's time across the strings, down from
+ * the low E to the high e or back up to it; a scale's half, up the scale or down it.
  */
-export interface WalkNote extends Place {
+export type Way = 'down' | 'back' | 'up';
+
+/** A note of a run as its stage reads it (see StageRun): where it's played, and where it falls in the run. */
+export interface RunNote extends Place {
   /** Its place in the run, from 0: its planned note's and its result's. */
   i: number;
-  finger: Finger;
-  /** When it's played in its group of four, 1 to 4: what its square on the neck says. */
-  order: number;
-  /** Its group's place in the run, from 0 (see SpiderRun.groups). */
+  /** Its group's place in the run, from 0 (see StageRun.groups). */
   group: number;
-  /** Its time across's place in the run, from 0 (see SpiderRun.passes). */
+  /** Its pass's place in the run, from 0 (see StageRun.passes). */
   pass: number;
 }
 
-/** A group of four notes, the hand's notes from one place: its place in the run, from 0, and its notes in the order played. */
-export interface WalkGroup {
-  i: number;
-  notes: WalkNote[];
+/** A note of a spider walk (see spiderRun): also the finger that plays it, and when in its group of four. */
+export interface WalkNote extends RunNote {
+  finger: Finger;
+  /** When it's played in its group of four, 1 to 4: what its square on the neck says. */
+  order: number;
 }
 
 /**
- * A time across the strings: its place in the run, from 0; its way; the index finger's fret, the
- * hand on it to 3 above; and its groups, in the order played. In place every time across is on
- * the same frets; up the neck, each is a fret higher than the one before.
+ * A group of a run's notes, the hand's notes from one place (a spider walk's four, a scale's as
+ * its pattern groups them, see scaleGroups): its place in the run, from 0, and its notes in the
+ * order played.
  */
-export interface WalkPass {
+export interface RunGroup<N extends RunNote = RunNote> {
+  i: number;
+  notes: N[];
+}
+
+/**
+ * A stretch of a run its stage names: a spider walk's time across the strings, or a scale's way
+ * up or way down (see Way). Its place in the run, from 0; its way; the frets the hand covers,
+ * lowest to highest (a walk's index finger's to its pinky's, 3 above; a scale's box's); and its
+ * groups, in the order played. In place every time across of a walk is on the same frets; up the
+ * neck, each is a fret higher than the one before. A scale's two are on its box's frets.
+ */
+export interface RunPass<N extends RunNote = RunNote> {
   i: number;
   way: Way;
-  fret: number;
-  groups: WalkGroup[];
+  from: number;
+  to: number;
+  groups: RunGroup<N>[];
 }
 
 /**
- * A spider walk as its stage reads it (see spiderRun): each time across the strings, each group
- * of four and each note, in the order played. A group and a note are in it once each, in its pass
- * and in the run's lists alike.
+ * A run as the Drills stage reads it, the spider walk's (see spiderRun) or a scale's (see
+ * scaleHalves): each pass, each group and each note, in the order played. A group and a note are
+ * in it once each, in its pass and in the run's lists alike.
  */
-export interface SpiderRun {
-  passes: WalkPass[];
-  groups: WalkGroup[];
-  notes: WalkNote[];
+export interface StageRun<N extends RunNote = RunNote> {
+  passes: RunPass<N>[];
+  groups: RunGroup<N>[];
+  notes: N[];
 }
 
 /**

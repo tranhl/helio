@@ -24,7 +24,7 @@ Mine, so open to change:
 - Up the neck, Reverse and Mirror work as they do in place. The user's example (9-8-7-6 on the way back) is the walk up the neck with Reverse on; with it off the way back is 6-7-8-9.
 - The Walk control and its words, "In place" and "Up the neck".
 - Where the neck is wider than its room it scrolls sideways inside the stage and follows the hand.
-- How a long walk is drawn changed later the same day: the neck holds two groups and the run is written as tab under it (see [[drills-tab-strip]]). Before that the whole run sat on the neck, piled two deep, and from fret 1 filled it with dim squares.
+- The whole run is drawn on the neck at once, piled two deep. From fret 1 that fills the neck with dim squares; the group being played and the next stay bright. Later the same day the run was also written as tab under the neck (see [[drills-tab-strip]]). For a few hours the neck held two groups only, and the user asked for the rest back.
 
 **Why:** the other player expected the standard exercises: back from string 1 when reversed, and the walk that moves up a fret at each turn.
 

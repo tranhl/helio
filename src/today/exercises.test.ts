@@ -11,19 +11,21 @@ import {
   readPattern,
   SCALE_PATTERNS,
   scaleGroups,
+  scaleHalves,
   scaleRun,
   SHAPES,
   simplePattern,
   spiderRun,
   spiderWalk,
   stackDepths,
+  stageRun,
   tallyPlaces,
   withFingerOn,
 } from './exercises.ts';
 import { G_MAJOR, KEYS, STRING_NAMES, degreeOf, midiAt } from '../learn/scale/scale.ts';
 import { BOX_NUMBERS } from '../learn/scale/scale.ts';
 import type { BoxNumber, Key, Place } from '../learn/scale/scale.types.ts';
-import type { FingerOrder, NoteValue, ScalePattern, SpiderPattern, SpiderShape, StringUp, TimedExercise, WalkPass } from './today.types.ts';
+import type { FingerOrder, NoteValue, RunPass, ScalePattern, SpiderPattern, SpiderShape, StringUp, TimedExercise, WalkNote } from './today.types.ts';
 
 const frets = (places: { string: number; fret: number }[]) => places.map((p) => `${p.string}:${p.fret}`).join(' ');
 
@@ -358,9 +360,9 @@ test('up the neck, a place is played by up to four times across: the note due th
 });
 
 /** A time across as its notes, each its string's name and its fret, a group's four together: "down 5: E5 E6 E7 E8 | A5 …". */
-const passPlaces = ({ way, fret, groups }: WalkPass) => `${way} ${fret}: ${groups.map((group) => group.notes.map((n) => `${STRING_NAMES[n.string]}${n.fret}`).join(' ')).join(' | ')}`;
+const passPlaces = ({ way, from, groups }: RunPass) => `${way} ${from}: ${groups.map((group) => group.notes.map((n) => `${STRING_NAMES[n.string]}${n.fret}`).join(' ')).join(' | ')}`;
 /** A time across as its notes' fingers, then when each is played in its group: "4321 1234 | …". */
-const passFingers = ({ groups }: WalkPass) => groups.map((group) => `${group.notes.map((n) => n.finger).join('')} ${group.notes.map((n) => n.order).join('')}`).join(' | ');
+const passFingers = ({ groups }: RunPass<WalkNote>) => groups.map((group) => `${group.notes.map((n) => n.finger).join('')} ${group.notes.map((n) => n.order).join('')}`).join(' | ');
 
 test('the walk as its stage reads it, note by note: up the neck from fret 5 reversed, five times across, each its way, the index finger on a fret higher each time, six groups of four', () => {
   const run = spiderRun(5, pattern('1234', ONE_STRING, { reverse: true, upTheNeck: true }));
@@ -384,7 +386,7 @@ test('the walk as its stage reads it, note by note: up the neck from fret 5 reve
     { string: 0, fret: 6, finger: 1, order: 4, i: 47, group: 11, pass: 1 },
     { string: 0, fret: 7, finger: 1, order: 1, i: 48, group: 12, pass: 2 },
   ]);
-  expect(spiderRun(1, pattern('1234', ONE_STRING, { upTheNeck: true })).passes.map((pass) => pass.fret), 'from fret 1, nine times across, to the index on 9').toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  expect(spiderRun(1, pattern('1234', ONE_STRING, { upTheNeck: true })).passes.map((pass) => pass.from), 'from fret 1, nine times across, to the index on 9').toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
 });
 
 test('in place, every time across is on the frets the walk starts on; a group the way back plays as the way down did is in the time across that gets there first', () => {
@@ -399,7 +401,7 @@ test('in place, every time across is on the frets the walk starts on; a group th
   expect(passPlaces(reversed.passes[1]).slice(0, 19)).toBe('back 5: e8 e6 e7 e5');
   // The diagonal goes down and back three times: the group at each end once, where the way back plays it as the way down does.
   const diagonal = spiderRun(5, pattern('1234', [0, 1, 2, 3]));
-  expect(diagonal.passes.map((pass) => `${pass.way} ${pass.fret} ${pass.groups.length}`)).toEqual(['down 5 3', 'back 5 2', 'down 5 2', 'back 5 2', 'down 5 2', 'back 5 2']);
+  expect(diagonal.passes.map((pass) => `${pass.way} ${pass.from} ${pass.groups.length}`)).toEqual(['down 5 3', 'back 5 2', 'down 5 2', 'back 5 2', 'down 5 2', 'back 5 2']);
   expect(passPlaces(diagonal.passes[1]), 'back from the group under the top').toBe('back 5: A5 D6 G7 B8 | E5 A6 D7 G8');
   expect(passPlaces(diagonal.passes[2]), 'down from the group over the low E').toBe('down 5: A5 D6 G7 B8 | D5 G6 B7 e8');
 });
@@ -417,8 +419,8 @@ test('every walk, in place and up the neck: its times across hold its groups and
     for (const pass of run.passes)
       for (const group of pass.groups)
         for (const [k, note] of group.notes.entries())
-          if (note.group !== group.i || note.pass !== pass.i || note.order !== k + 1 || note.fret !== pass.fret + note.finger - 1) faults.push(`${code}: note ${note.i}`);
-    if (run.passes.some((pass, p) => pass.i !== p || pass.way !== (p % 2 ? 'back' : 'down') || pass.fret !== (each.upTheNeck ? fret + p : fret))) faults.push(`${code}: passes`);
+          if (note.group !== group.i || note.pass !== pass.i || note.order !== k + 1 || note.fret !== pass.from + note.finger - 1) faults.push(`${code}: note ${note.i}`);
+    if (run.passes.some((pass, p) => pass.i !== p || pass.way !== (p % 2 ? 'back' : 'down') || pass.from !== (each.upTheNeck ? fret + p : fret) || pass.to !== pass.from + 3)) faults.push(`${code}: passes`);
     if (frets(run.notes) !== frets(spiderWalk(fret, each))) faults.push(`${code}: places`);
   }
   expect(faults).toEqual([]);
@@ -596,6 +598,48 @@ test('a scale is played in groups: each run of three or four notes, each note an
     }
   // Box 1's strings have 3 3 3 3 2 3 notes: the high e's way down a note shorter.
   expect(scaleGroups(1, 'straight').map((group) => group.length)).toEqual([3, 3, 3, 3, 2, 3, 2, 2, 3, 3, 3, 3]);
+});
+
+test('a scale as its stage reads it: its way up, then its way down, each named for its way and the box’s frets, in the groups it is played in; the top note the way up’s last', () => {
+  for (const key of [G_MAJOR, B_FLAT])
+    for (const box of BOX_NUMBERS)
+      for (const pattern of SCALE_PATTERNS) {
+        const run = scaleHalves(box, pattern, key);
+        const name = `box ${box} in ${key.name} ${pattern}`;
+        const frets = scaleRun(box, pattern, key).map((place) => place.fret);
+        const [from, to] = [Math.min(...frets), Math.max(...frets)];
+        expect(
+          run.passes.map(({ i, way, from, to }) => ({ i, way, from, to })),
+          `${name}: up, then down, each on the box's frets`,
+        ).toEqual([
+          { i: 0, way: 'up', from, to },
+          { i: 1, way: 'down', from, to },
+        ]);
+        expect(
+          run.groups.map((group) => group.notes.map(({ string, fret }) => ({ string, fret }))),
+          `${name}: the groups it's played in`,
+        ).toEqual(scaleGroups(box, pattern, key));
+        expect(
+          run.passes.flatMap((pass) => pass.groups),
+          `${name}: each group once, in its half and in the run alike`,
+        ).toEqual(run.groups);
+        const placed = run.notes.every(
+          (note, i) => note.i === i && run.groups[note.group].notes.includes(note) && run.passes[note.pass].groups.includes(run.groups[note.group]),
+        );
+        expect(placed, `${name}: each note once, in order, in its group and its half`).toBe(true);
+        const [up, down] = run.passes.map((pass) => pass.groups.flatMap((group) => group.notes.map(midiAt)));
+        const top = Math.max(...up, ...down);
+        expect(up.at(-1), `${name}: the way up ends on the top note`).toBe(top);
+        expect(Math.max(...down), `${name}: which the way down doesn't play again`).toBeLessThan(top);
+      }
+  // Box 1 of G, straight: up its strings' 3 3 3 3 2 3 notes, then down from the high e's other two.
+  const straight = scaleHalves(1, 'straight');
+  expect(straight.passes.map(({ way, from, to, groups }) => `${way} ${from} to ${to}: ${groups.map((group) => group.notes.length).join(' ')}`)).toEqual([
+    'up 2 to 5: 3 3 3 3 2 3',
+    'down 2 to 5: 2 2 3 3 3 3',
+  ]);
+  expect(stageRun(scale(1, 'threes')), "a scale on the stage, as scaleHalves builds it").toEqual(scaleHalves(1, 'threes'));
+  expect(stageRun(walk(5, simplePattern('1234'))), 'the walk, as spiderRun does').toEqual(spiderRun(5, simplePattern('1234')));
 });
 
 test('a scale’s squares say each note’s number in the scale, the same in every key, in the groups it is played in', () => {

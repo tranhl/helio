@@ -1,10 +1,10 @@
 <!--
   The Drills view, laid out as the Chords view is: the exercise on the stage, the spider walk or
-  a scale box, with Start, and the legend for the neck at its top right. The spider walk's stage
-  reads the walk as it's played (see spiderRun): a line naming the time across the strings at the
-  hand, the neck holding the whole walk with the group being played and the next standing out, the
-  walk as tab moving under a line that stands still (TabStrip), and the map of its groups
-  (WalkMap). A scale's has its neck alone, every note of the box on it. Under the stage, what both
+  a scale box, with Start, and the legend for the stage at its top right. The stage reads the
+  exercise as it's played (see stageRun): a line naming the pass at the hand (the walk's time
+  across the strings, a scale's way up or down), the neck holding the whole run with the group
+  being played and the next standing out, the run as tab moving under a line that stands still
+  (TabStrip), and the map of its groups (WalkMap). Under the stage, what both
   are played in (the note value and the tempo, each exercise remembering its own), the tempo ladder,
   how the run is going, and the runs played before (see history/DrillHistory.svelte); beside
   them, a panel for each exercise (SpiderPanel, ScalePanel), pressing anything in which puts it
@@ -16,11 +16,11 @@
   import { untrack } from 'svelte';
   import { BPM_STEP, CLEAN_TO_CLIMB, goodNotes, ladderKey, MAX_BPM, MESSY_TO_DROP, MIN_BPM, NOTE_VALUES } from '../today/plan.ts';
   import { ladderRows, SCALE_PATTERN_WORDS, stopAt, waysBack } from './drills.ts';
-  import { drills } from './drills.svelte.ts';
+  import { drills, PREVIEW_STEP_MS } from './drills.svelte.ts';
   import { ladder } from '../today/ladder.svelte.ts';
   import { today } from '../today/today.svelte.ts';
   import { navigation } from '../app/navigation.svelte.ts';
-  import { neckNotes, onOneString, readPattern, SCALE_PATTERN_NAMES, shapeName, spiderRun } from '../today/exercises.ts';
+  import { neckNotes, onOneString, SCALE_PATTERN_NAMES, shapeName, stageRun } from '../today/exercises.ts';
   import { runGrades } from './history/history.ts';
   import { gradeNote } from '../today/timing.ts';
   import DrillHistory from './history/DrillHistory.svelte';
@@ -65,15 +65,16 @@
     return { head: exercise.kind === 'spider' ? 'Spider walk' : 'Scale', between: true };
   });
   const good = $derived(runner.results.length ? goodNotes(runner.results) : null);
-  /** The spider walk last played to the end, as saved, for This run to write as tab: its walk and how each note went; null for a scale, or with none. */
-  const played = $derived.by(() => {
-    const record = drills.last;
-    const pattern = record?.kind === 'spider' ? readPattern(record.pattern) : null;
-    return record?.kind === 'spider' && pattern ? { run: spiderRun(record.fret, pattern), grades: runGrades(record) } : null;
-  });
-
-  /** The spider walk as its stage reads it: each time across, its groups and its notes. */
-  const walk = $derived(exercise.kind === 'spider' ? spiderRun(exercise.fret, exercise.pattern) : null);
+  /** The exercise as its stage reads it: each pass, its groups and its notes. */
+  const staged = $derived(stageRun(exercise));
+  /** The run last played to the end, for This run to write as tab, with how each note went as saved; null with none. New picks forget it, so it's the stage's exercise. */
+  const played = $derived(drills.last ? { run: staged, grades: runGrades(drills.last) } : null);
+  /** The stage's names for what's on it, for a screen reader: the neck's, what its squares' numbers say, the tab's and the map's. */
+  const named = $derived(
+    exercise.kind === 'spider'
+      ? { neck: 'The spider walk', numbered: "by when it's played in its group of four", tab: 'The walk', map: "The walk's groups of four" }
+      : { neck: `Box ${exercise.box} of ${exercise.key.name} major`, numbered: 'by its place in the scale', tab: 'The scale', map: "The scale's groups" },
+  );
   /** With no run or preview under way, the player moves the strip and its map, and the neck shows the group at the line. */
   const free = $derived(!running && !previewing);
   /** A run played, or stopped, and nothing since: the neck counts each place, and the strip stops on the first note that went wrong. */
@@ -83,7 +84,10 @@
   const at = $derived(Math.min(run.notes.length - 1, drills.preview ?? (running ? Math.max(0, runner.now) : (drills.looking ?? (over ? stopAt(graded) : 0)))));
   /** How each note went, as the stage colours it: graded once heard, or once the clock is well past it or the run is over; nothing in a preview. */
   const grades = $derived(previewing ? [] : graded.map((grade, i) => (runner.results[i].heard || !running || i < runner.now - 1 ? grade : '')));
-  /** The note the walk's neck shows as the one to play: the preview's, or with nothing played, the one at the line; null for a run's, played or under way. */
+  /** The pass at the line, and the one after it. */
+  const pass = $derived(staged.passes[staged.notes[at].pass]);
+  const next = $derived(staged.passes[pass.i + 1]);
+  /** The note the stage's neck shows as the one to play: the preview's, or with nothing played, the one at the line; null for a run's, played or under way. */
   const neckAt = $derived(previewing ? drills.preview : free && !runner.results.length ? at : null);
 
   // A run or a preview is watched on the stage's neck, so the stage is brought into view for it.
@@ -115,32 +119,28 @@
         </div>
         <RunKey id="drillsLegend" neck={exercise.kind === 'scale' ? 'scale' : 'walk'} />
       </div>
-      {#if walk}
-        {@const pass = walk.passes[walk.notes[at].pass]}
-        {@const next = walk.passes[pass.i + 1]}
-        <!-- The neck, the tab and the map, one under the other; on a phone on its side the tab and the map alone, and held upright once the run is over. -->
-        <div class="drills-walk" class:over>
-          <!-- Where the hand is, in words, and up the neck the fret the index finger goes to when the walk next turns; none once the run is over. -->
-          {#if !over}
-            <p class="ends drills-pos" id="drillsPos">
-              <span><PassName {pass} /></span>{#if next && next.fret !== pass.fret}{' '}<span>Next turn: fret <b>{next.fret}</b></span>{/if}
-            </p>
-          {/if}
-          <WalkNeck {runner} plan={run} neckNotes={neck} name="The spider walk" numbered="by when it's played in its group of four" preview={neckAt} tally id="drillsNeck" />
-          <TabStrip run={walk} {grades} {at} {over} onlook={free ? (note) => drills.look(note) : null} id="drillsTab" />
-          <WalkMap run={walk} {grades} {at} onpick={free ? (group) => drills.look(walk.groups[group].notes[0].i) : null} id="drillsMap" />
-        </div>
-      {:else if exercise.kind === 'scale'}
-        <WalkNeck
-          {runner}
-          plan={run}
-          neckNotes={neck}
-          name="Box {exercise.box} of {exercise.key.name} major"
-          numbered="by its place in the scale"
-          preview={drills.preview}
-          id="drillsNeck"
+      <!-- The neck, the tab and the map, one under the other; on a phone on its side the tab and the map alone, and held upright once the run is over. -->
+      <div class="drills-run" class:over>
+        <!-- Where the hand is, in words, and up the neck the fret the index finger goes to when the walk next turns; none once the run is over. -->
+        {#if !over}
+          <p class="ends drills-pos" id="drillsPos">
+            <span><PassName {pass} /></span>{#if next && next.from !== pass.from}{' '}<span>Next turn: fret <b>{next.from}</b></span>{/if}
+          </p>
+        {/if}
+        <WalkNeck {runner} plan={run} neckNotes={neck} name={named.neck} numbered={named.numbered} preview={neckAt} tally id="drillsNeck" />
+        <TabStrip
+          run={staged}
+          name={named.tab}
+          {grades}
+          {at}
+          place={previewing ? drills.previewPlace : running ? runner.place : at}
+          slot={previewing ? PREVIEW_STEP_MS : run.slot * 1000}
+          {over}
+          onlook={free ? (note) => drills.look(note) : null}
+          id="drillsTab"
         />
-      {/if}
+        <WalkMap run={staged} name={named.map} {grades} {at} onpick={free ? (group) => drills.look(staged.groups[group].notes[0].i) : null} id="drillsMap" />
+      </div>
       <RunSay {runner} verdict={drills.verdict} neck id="drillsSay" />
       <!-- The stage's foot: Start, and at its right end Preview, which steps the neck through the notes of what's on the stage. -->
       <div class="drills-foot">

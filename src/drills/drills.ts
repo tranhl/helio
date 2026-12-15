@@ -5,7 +5,7 @@ import { BOX_NUMBERS, G_MAJOR, KEYS } from '../learn/scale/scale.ts';
 import { rightInTime } from '../today/timing.ts';
 import type { DrillExercise, DrillPicks, LadderRow, SpiderPicks, TabLine } from './drills.types.ts';
 import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
-import type { Ladder, NoteValue, Rung, ScalePattern, SpiderPattern, SpiderRun, TimedExercise } from '../today/today.types.ts';
+import type { Ladder, NoteValue, Rung, RunGroup, ScalePattern, SpiderPattern, StageRun, TimedExercise } from '../today/today.types.ts';
 import type { NoteGrade } from '../today/timing.types.ts';
 
 /** The frets the index finger can start on: the 9th keeps the walk's highest note at the 12th. */
@@ -102,19 +102,30 @@ export function stopAt(grades: readonly NoteGrade[]): number {
   return wrong >= 0 ? wrong : Math.max(0, grades.findIndex((grade) => !rightInTime(grade)));
 }
 
+/** The most notes This run writes on a line: the most a time across of the spider walk has, on one string, so no line's columns are narrower than the walk's. Half that on a phone. */
+const LINE_NOTES = 24;
+
+/** Items shared out in order over `parts` lists, the first lists one more where they don't share evenly. */
+const shareOut = <T>(items: T[], parts: number): T[][] => {
+  const [each, more] = [Math.floor(items.length / parts), items.length % parts];
+  return Array.from({ length: parts }, (_, k) => items.slice(k * each + Math.min(k, more), (k + 1) * each + Math.min(k + 1, more)));
+};
+
 /**
- * A spider walk's lines as This run writes it: a line a time across; `halved` (on a phone), two,
- * the first with the time across's first half of its groups, one more where they don't share
- * evenly, and the second, `on`, with the rest. A time across of one group has one line.
+ * A run's lines as This run writes it: a line a pass (the spider walk's time across the strings,
+ * a scale's way up or down). A pass with more notes than a line holds (LINE_NOTES, half on a
+ * phone) goes on over as many lines as it takes, its groups shared out evenly, the first lines one
+ * more where they don't share evenly; on a phone, a pass of more than one group has two lines at
+ * least. Each line after a pass's first is `on`.
  */
-export function tabLines(run: SpiderRun, halved: boolean): TabLine[] {
+export function tabLines(run: StageRun, phone: boolean): TabLine[] {
+  const most = phone ? LINE_NOTES / 2 : LINE_NOTES;
+  const notes = (groups: RunGroup[]) => groups.reduce((sum, group) => sum + group.notes.length, 0);
   return run.passes.flatMap((pass) => {
-    const half = Math.ceil(pass.groups.length / 2);
-    if (!halved || half === pass.groups.length) return [{ pass, on: false, groups: pass.groups }];
-    return [
-      { pass, on: false, groups: pass.groups.slice(0, half) },
-      { pass, on: true, groups: pass.groups.slice(half) },
-    ];
+    for (let lines = Math.min(pass.groups.length, phone ? 2 : 1); ; lines++) {
+      const shared = shareOut(pass.groups, lines);
+      if (lines >= pass.groups.length || shared.every((groups) => notes(groups) <= most)) return shared.map((groups, k) => ({ pass, on: k > 0, groups }));
+    }
   });
 }
 

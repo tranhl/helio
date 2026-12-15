@@ -315,6 +315,20 @@ for (const screen of SHORT) {
         Stop: stop,
       });
 
+      // A scale's stage, the walk's: the same.
+      await stop.tap();
+      await page.evaluate(() => localStorage.setItem('helio:drills:v1', JSON.stringify({ playing: 'scale', scale: { box: 1, pattern: 'threes', key: 'B♭', notes: 'eighths', bpm: 60 } })));
+      await page.reload();
+      await expect(page.locator('#micBadge')).toHaveText('Listening');
+      await expect(page.locator('#drillsWhere')).toHaveText('Scale B♭ major box 1 in threes');
+      await page.locator('#drillsStart').tap();
+      await expectAllOnScreen({
+        ...walk(),
+        'where the scale is': page.locator('#drillsWhere'),
+        'the bar along the foot': page.locator('#drillsStage .progress'),
+        Stop: stop,
+      });
+
       if (screen.all) {
         await page.goto('/#tuner');
         await page.locator('#tuner').evaluate((tuner) => tuner.scrollIntoView());

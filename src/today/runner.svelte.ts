@@ -43,6 +43,12 @@ export class NoteRunner {
   results = $state.raw<NoteResult[]>([]);
   /** The note due: from its click, as heard, to the next note's (the last till the run ends); -1 before the first. */
   now = $state(-1);
+  /**
+   * Where the run is, in notes, as the player hears the click: a note's place at its click, moving
+   * on evenly to the next's (1.5 halfway from the second note's click to the third's); the first's
+   * through the count-in, the last's once past it.
+   */
+  place = $state(0);
   /** The count-in under way: its clicks still to come, the one sounding now among them (see countdownAt), or null. */
   countdown = $state.raw<Countdown | null>(null);
   /** The bar along the foot of the card: draining through the count-in, then filling as the notes come due. */
@@ -115,6 +121,7 @@ export class NoteRunner {
     if (!run || heard === null) return;
     const at = heard - run.t0;
     this.now = at < 0 ? -1 : Math.min(Math.floor(at / run.plan.slot), run.plan.notes.length - 1);
+    this.place = Math.max(0, Math.min(at / run.plan.slot, run.plan.notes.length - 1));
     this.countdown = countdownAt(at, run.plan.beat, COUNT_IN);
     this.progress = at < 0 ? (this.countdown?.left ?? 1) : (this.now + 1) / run.plan.notes.length;
   };
@@ -135,6 +142,7 @@ export class NoteRunner {
     this.#run = null;
     this.running = false;
     this.now = -1;
+    this.place = 0;
     this.countdown = null;
     this.progress = 0;
     this.downbeat = null;

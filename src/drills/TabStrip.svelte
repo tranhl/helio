@@ -1,38 +1,56 @@
 <!--
-  The spider walk as guitar tab, the Drills stage's strip under the neck: six lines, the high e on
-  top, a fret number a note, in the order played; a rule between groups of four, and a stronger one
-  where a time across the strings ends and the next begins, its name over it. A yellow line stands
-  still left of the middle, so more of what's coming shows than of what's gone, and the strip moves
-  under it, the note `at` on the line. The group being played and the next are in the text's
-  colour, the rest quieter; a note heard takes its grade's colour.
+  A run as guitar tab (see StageRun: the spider walk or a scale), the Drills stage's strip under
+  the neck: six lines, the high e on top, a fret number a note, in the order played; a rule
+  between groups, and a stronger one where a pass ends and the next begins (a time across the
+  strings, a scale's way up or down), its name over it. A yellow line stands still left of the
+  middle, so more of what's coming shows than of what's gone, and the strip moves under it, the
+  note `at` on the line, in a box that stands on the line at its string: filled in the text's
+  colour, ringed in yellow, over the notes and the line. The box is the mark of the note to play,
+  not the note: it holds a copy of the notes in the dark ink, moving with the strip, so whatever
+  part of a number is in the box reads dark on light, and the rest in the number's own colours
+  (the text's till it's heard, its grade's after). A number wipes into the box as the strip
+  steps and out as it leaves, and no number's look is ever switched; the line never shows
+  through the box.
 
-  Through a run or a preview the strip is moved by its transform, a note at a time (a step, with
-  reduced motion asked for), so nothing is laid out again as the run goes on. With neither under
-  way (`onlook` given) it scrolls by hand: a finger, a trackpad, or a mouse dragging it; the keys
-  move it through its map (WalkMap), which is a slider. It says which note is on the line as it
-  goes, and settles with one there. A note brought to the line from outside, by the map, is
-  scrolled to.
+  Through a run or a preview the strip is moved by its transform, so nothing is laid out again as
+  the run goes on, and it steps: it rests on each note, then slides to the next, starting and
+  stopping gently, and the slide ends as that note comes up (as the player hears its click, see
+  NoteRunner.place). The box moves to the next note's string with it, as long, in one piece. A
+  slide is SLIDE_MS long at most, and SLIDE_SHARE of a note at most, so the strip rests on every
+  note, a preview's too. With reduced motion asked for it steps at once as each note comes up.
+  With neither under way (`onlook` given) it scrolls by hand: a finger, a trackpad, or a mouse
+  dragging it; the keys move it through its map (WalkMap), which is a slider. The box's copy
+  follows the scroll (on the view's scroll timeline, else from each scroll event). It says which
+  note is on the line as it goes, the box going to its string, and settles with one there. A
+  note brought to the line from outside, by the map, is scrolled to.
 
-  Once a run is over (`over`), the line goes: the note picked, where the strip stopped (see
-  stopAt) or where the player has brought it since, is in the middle, ringed in the text's colour
-  and keeping its grade's.
+  Once a run is over (`over`), the line and the box go: the note picked, where the strip stopped
+  (see stopAt) or where the player has brought it since, is in the middle, ringed in the text's
+  colour and keeping its grade's.
 
-  The time across at the line keeps its name at the strip's left once its own has scrolled off,
-  as long as the next one's is clear of it.
+  The pass at the line keeps its name at the strip's left once its own has scrolled off, as long
+  as the next one's is clear of it.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import { STRING_LABELS, STRING_NAMES } from '../learn/scale/scale.ts';
   import PassName from './PassName.svelte';
   import type { NoteGrade } from '../today/timing.types.ts';
-  import type { SpiderRun, WalkPass } from '../today/today.types.ts';
+  import type { RunPass, StageRun } from '../today/today.types.ts';
 
   interface Props {
-    run: SpiderRun;
+    run: StageRun;
+    /** What's on the stage, for a screen reader: "The walk". */
+    name: string;
     /** Each note's grade, by its place in the run; none for a note not graded yet. */
     grades: readonly (NoteGrade | '')[];
     /** The note on the line. */
     at: number;
+    /** Where a run or a preview is, in notes (see NoteRunner.place); `at` with neither under way. */
+    place: number;
+    /** ms from a note to the next, in the run or the preview under way. */
+    slot: number;
     /** The run is over: no line, the note `at` in the middle. */
     over: boolean;
     /** Told of each note the player brings to the line, with no run or preview under way; null while one moves the strip. */
@@ -40,18 +58,31 @@
     id: string;
   }
 
-  let { run, grades, at, over, onlook, id }: Props = $props();
+  let { run, name, grades, at, place, slot, over, onlook, id }: Props = $props();
 
   const STRINGS = [5, 4, 3, 2, 1, 0];
+  const SLIDE_MS = 240; // a slide from a note to the next takes this long at most
+  const SLIDE_SHARE = 0.5; // and this share of a note at most, so the strip rests on every note
   const free = $derived(onlook !== null);
   const note = $derived(run.notes[at]);
   const pass = $derived(run.passes[note.pass]);
-  const first = (p: WalkPass) => p.groups[0].notes[0].i;
-  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const first = (p: RunPass) => p.groups[0].notes[0].i;
+  const still = new MediaQuery('prefers-reduced-motion: reduce');
+  /** How long the slide to the next note takes, ending as that note comes up; none between runs or with reduced motion asked for. */
+  const slide = $derived(!free && !still.current && slot > 0 ? Math.min(SLIDE_MS, SLIDE_SHARE * slot) : 0);
+  /** The note the strip is on, or the next once the slide to it has begun. */
+  const to = $derived(slide && place >= at + 1 - slide / slot ? Math.min(at + 1, run.notes.length - 1) : at);
+  /** The slide's length, ms, the strip's and the box's: what's left of the note as it begins; none with no slides, a step at once. */
+  const duration = $derived.by(() => {
+    const target = to;
+    return slide ? untrack(() => Math.max(0, Math.round((target - place) * slot))) : 0;
+  });
 
   let view: HTMLDivElement;
   let width = $state(0);
   let heldWidth = $state(0);
+  /** px the view is scrolled, between runs: where the box's copy is, in a browser with no scroll timelines. */
+  let scrolled = $state(0);
 
   /** px: from a note to the next, and from the view's left to the line (the middle, once the run is over); read from the strip's CSS (--step, --line) whenever its width changes. */
   const measure = $derived.by(() => {
@@ -60,11 +91,11 @@
     return { step: parseFloat(style.getPropertyValue('--step')), line: width * (over ? 0.5 : parseFloat(style.getPropertyValue('--line'))) };
   });
 
-  /** Whether the time across at the line keeps its name at the left: its own name gone off the strip, the next's clear of where it's kept. */
+  /** Whether the pass at the line keeps its name at the left: its own name gone off the strip, the next's clear of where it's kept. */
   const held = $derived.by(() => {
     const { step, line } = measure;
     const next = run.passes[pass.i + 1];
-    const start = (p: WalkPass) => line + (first(p) - 0.5 - at) * step; // where its rule is, in the view
+    const start = (p: RunPass) => line + (first(p) - 0.5 - to) * step; // where its rule is, in the view
     return step > 0 && start(pass) < 0 && (!next || start(next) > heldWidth + 16);
   });
 
@@ -82,7 +113,7 @@
         reported = -1;
         seeking = false;
       } else if (step && target !== reported && Math.round(view.scrollLeft / step) !== target) {
-        seeking = wasFree && !reduced();
+        seeking = wasFree && !still.current;
         view.scrollTo({ left: target * step, behavior: seeking ? 'smooth' : 'instant' });
       }
       wasFree = isFree;
@@ -97,6 +128,7 @@
   }
 
   function onscroll() {
+    scrolled = view.scrollLeft;
     if (!seeking) report();
   }
 
@@ -111,7 +143,7 @@
     const { step } = measure;
     if (!free || drag || !step) return;
     const left = Math.round(view.scrollLeft / step) * step;
-    if (Math.abs(left - view.scrollLeft) > 0.5) view.scrollTo({ left, behavior: reduced() ? 'instant' : 'smooth' });
+    if (Math.abs(left - view.scrollLeft) > 0.5) view.scrollTo({ left, behavior: still.current ? 'instant' : 'smooth' });
   }
 
   // A mouse drags it; a finger and a trackpad scroll it as any view.
@@ -140,7 +172,7 @@
   <div
     class="tab-view"
     role="img"
-    aria-label="The walk as tab: note {at + 1} of {run.notes.length} on the line, the {STRING_LABELS[note.string]} string, fret {note.fret}"
+    aria-label="{name} as tab: note {at + 1} of {run.notes.length} on the line, the {STRING_LABELS[note.string]} string, fret {note.fret}"
     bind:this={view}
     bind:clientWidth={width}
     {onscroll}
@@ -150,23 +182,40 @@
     {onpointerup}
     onpointercancel={onpointerup}
   >
-    <div class="tab-track" class:moving={!free} style:transform={free ? null : `translateX(calc(${-at} * var(--step)))`}>
+    <div
+      class="tab-track"
+      class:moving={!free}
+      style:transform={free ? null : `translateX(calc(${-to} * var(--step)))`}
+      style:transition-duration={free ? null : `${duration}ms`}
+    >
       <div class="tab-notes">
         {#each run.passes as each (each.i)}
           {#if each.i}<i class="tab-turn" style:--x={first(each)}></i>{/if}
           <span class="tab-pass" class:gone={held && each === pass} style:--x={first(each)}><PassName pass={each} /></span>
           {#each each.groups.slice(1) as group (group.i)}<i class="tab-rule" style:--x={group.notes[0].i}></i>{/each}
         {/each}
-        {#each run.notes as { i, string, fret, group } (i)}
+        {#each run.notes as { i, string, fret } (i)}
           <span
-            class={['tab-note', grades[i], (group < note.group || group > note.group + 1) && 'far']}
-            class:now={i === at && !over}
+            class={['tab-note', grades[i]]}
             class:sel={i === at && over}
             style:--x={i}
             style:--y={5 - string}
             title="{STRING_LABELS[string]} string, fret {fret}">{fret}</span
           >
         {/each}
+      </div>
+    </div>
+  </div>
+  <!-- The box: its rows held still as it moves from a string to another, and the copy of the notes moving as the strip does. -->
+  <div class="tab-box" aria-hidden="true" style:--y={5 - run.notes[to].string} style:transition-duration="{duration}ms">
+    <div class="tab-box-rows" style:transition-duration="{duration}ms">
+      <div
+        class="tab-box-notes"
+        class:free
+        style:transform={free ? `translateX(${-scrolled}px)` : `translateX(calc(${-to} * var(--step)))`}
+        style:transition-duration="{free ? 0 : duration}ms"
+      >
+        {#each run.notes as { i, string, fret } (i)}<span style:--x={i} style:--y={5 - string}>{fret}</span>{/each}
       </div>
     </div>
   </div>

@@ -1,9 +1,10 @@
 <!--
-  A spider walk played to the end, as tab in This run: a line a time across the strings, its name
-  and how many of its notes were right and in time over it; on a phone, two lines a time across
-  (see tabLines). Six strings, the high e on top, each note's fret on its string in its grade's
-  colour, a rule between groups of four. Every line's notes are a column apart, so the lines'
-  groups line up under one another.
+  A run played to the end, the spider walk or a scale, as tab in This run: a line a pass (a time
+  across the strings, a scale's way up or down), its name and how many of its notes were right and
+  in time over it; a pass with more notes than a line holds, and on a phone any of more than one
+  group, goes on over the lines after (see tabLines). Six strings, the high e on top, each note's
+  fret on its string in its grade's colour, a rule between groups. Every line's notes are a column
+  apart, so the lines' groups line up under one another.
 -->
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
@@ -12,10 +13,10 @@
   import { tabLines } from './drills.ts';
   import PassName from './PassName.svelte';
   import type { NoteGrade } from '../today/timing.types.ts';
-  import type { SpiderRun } from '../today/today.types.ts';
+  import type { StageRun } from '../today/today.types.ts';
 
   interface Props {
-    run: SpiderRun;
+    run: StageRun;
     /** Each note's grade, by its place in the run. */
     grades: readonly NoteGrade[];
     id: string;
@@ -32,7 +33,7 @@
 </script>
 
 <div class="run-tab" {id} style:--notes={columns}>
-  {#each lines as line (`${line.pass.i}${line.on}`)}
+  {#each lines as line (line.groups[0].i)}
     {@const good = line.notes.filter((note) => rightInTime(grades[note.i])).length}
     <div class="run-tab-line">
       <p class="ends run-tab-head">

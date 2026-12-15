@@ -15,7 +15,7 @@
   Given `preview`, a note's place in the plan, the neck shows the run as it stands when that note
   is the one to play, whatever the runner holds, and grades nothing: a preview steps through it.
 
-  Given `tally` (the spider walk in Drills, whose run its tab strip holds), once the run is over
+  Given `tally` (the Drills stage, whose run its tab strip holds), once the run is over
   the neck counts each place the run played in place of its notes (see tallyPlaces): a tick where
   every note there was right and in time, else how many weren't, tinted as the worst of them.
 

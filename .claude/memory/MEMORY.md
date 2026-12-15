@@ -2,7 +2,7 @@
 - [Commit rules](commit-rules.md) — only when asked, one commit per change, explicit paths, message from a file
 - [Never commit local files](never-commit-local-files.md) — devbox files, captures/ and .m4a stay out of git
 - [No prettier](no-prettier.md) — never run it; match the style by hand
-- [Servers and ports](servers-and-ports.md) — 8765 is the user's preview, 8766 the tests'; no source edits during an e2e run
+- [Servers and ports](servers-and-ports.md) — 8765 is the user's preview, 8766 the tests'; no source edits during an e2e run; the preview shows work in progress as it is saved
 - [Shell quirks](shell-quirks.md) — full paths for grep/sed/cat; no `git checkout --`; npm through devbox
 - [Types in .types.ts](types-in-types-files.md) — shapes live beside the code in a .types.ts file
 - [No uppercase chord names](no-uppercase-chord-names.md) — Em must never render as EM; check text-transform
@@ -19,5 +19,5 @@
 - [Tempo ladder rule](tempo-ladder-rule.md) — two runs in a row move it, up or down; the user's rule, "in a row" for the way down is my reading
 - [Scales in Drills](scales-in-drills.md) — built to the approved design; which calls were the user's and which mine, and the rules old saved ladders, picks and runs depend on
 - [Reverse and Mirror](reverse-mirror-names.md) — Reverse plays each group backwards, Mirror flips the shape; swapped on 2026-12-14, saved patterns kept their names
-- [Drills tab strip](drills-tab-strip.md) — the spider walk's stage: two groups on the neck, the run as tab under a still line, a map, This run as tab; the user approved Round 6, the scope calls are mine
+- [Drills tab strip](drills-tab-strip.md) — the Drills stage for the walk and scales: tab stepping under a white box fixed on a still line, a map, the whole run on the neck; what the user asked for, the motions they turned down, my calls
 - [Spider walk options](spider-walk-options.md) — end string both ways, Reverse and Mirror outside Advanced, the walk up the neck; whose calls, what saved data depends on, repeats and the wrong-note report left open

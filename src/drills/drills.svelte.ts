@@ -16,6 +16,7 @@ import { today } from '../today/today.svelte.ts';
 import { drillHistory } from './history/history.svelte.ts';
 import { runRecord } from './history/history.ts';
 import { readJson, storageKey, writeJson } from '../common/storage.ts';
+import { eachFrame } from '../common/audio/sync.ts';
 import { COMMON_ORDERS, placesOf } from '../today/exercises.ts';
 import type { DrillExercise, DrillPicks, ScalePicks, SpiderPicks } from './drills.types.ts';
 import type { DrillRecord } from './history/history.types.ts';
@@ -25,7 +26,7 @@ import type { FingerOrder, NoteValue, Rung, RunVerdict } from '../today/today.ty
 
 const PICKS_KEY = storageKey('drills:v1');
 /** How long a preview stays on each note: the whole run in a few seconds, whatever the tempo. */
-const PREVIEW_STEP_MS = 120;
+export const PREVIEW_STEP_MS = 120;
 
 /** The picks with the playing exercise's note value or tempo changed. */
 const withPlaying = (picks: DrillPicks, changes: { notes?: NoteValue; bpm?: number }): DrillPicks =>
@@ -42,11 +43,13 @@ class Drills {
   runner = new NoteRunner((run) => this.#ran(run));
   /** The note a preview is on (see togglePreview), or null with none under way. */
   preview = $state<number | null>(null);
-  #previewTimer = 0;
+  /** Where a preview is, in notes, as a run's place is (see NoteRunner.place): a note's place as it comes up, moving on evenly to the next's; 0 with none under way. */
+  previewPlace = $state(0);
+  #stopPreview: (() => void) | null = null;
   /**
-   * The note at the line of the spider walk's tab strip with no run or preview under way: where
-   * the player brought it, moving the strip by hand or by its map (see look), or where a preview
-   * left it; null till then, and again once a run starts or the picks change.
+   * The note at the line of the stage's tab strip with no run or preview under way: where the
+   * player brought it, moving the strip by hand or by its map (see look), or where a preview left
+   * it; null till then, and again once a run starts or the picks change.
    */
   looking = $state<number | null>(null);
 
@@ -155,33 +158,41 @@ class Drills {
     this.runner.stop(message);
   }
 
-  /** Brings a note of the walk to the tab strip's line, with no run or preview under way. */
+  /** Brings a note of the run to the tab strip's line, with no run or preview under way. */
   look(note: number) {
     if (!this.runner.running && this.preview === null) this.looking = note;
   }
 
   /**
-   * Starts a preview of the exercise on the stage, or stops the one under way: the stage's neck
-   * steps through the run's notes, one after the other, to show how it's played. Nothing sounds,
-   * nothing is listened for and nothing is kept. A run, or another pick, ends it. Stopped, or at
-   * its last note, it leaves the spider walk's tab strip where it was (see looking).
+   * Starts a preview of the exercise on the stage, or stops the one under way: the stage steps
+   * through the run's notes, one after the other, a note every PREVIEW_STEP_MS, to show how it's
+   * played, its neck a note at a time and its tab sliding as a run's does (previewPlace, see
+   * TabStrip). Nothing sounds, nothing is listened for and nothing is kept. A run, or another
+   * pick, ends it. Stopped, or at its last note, it leaves the tab strip where it was (see
+   * looking).
    */
   togglePreview() {
     if (this.runner.running) return;
     if (this.preview !== null) return this.#endPreview();
     const last = this.run.notes.length - 1;
+    const start = performance.now();
     this.looking = null;
     this.preview = 0;
-    this.#previewTimer = window.setInterval(() => {
-      if (this.preview === null || this.preview >= last) this.#endPreview();
-      else this.preview += 1;
-    }, PREVIEW_STEP_MS);
+    this.previewPlace = 0;
+    this.#stopPreview = eachFrame(() => {
+      const place = (performance.now() - start) / PREVIEW_STEP_MS;
+      if (place >= last + 1) return this.#endPreview();
+      this.previewPlace = Math.min(place, last);
+      this.preview = Math.floor(this.previewPlace);
+    });
   }
 
   #endPreview() {
-    clearInterval(this.#previewTimer);
+    this.#stopPreview?.();
+    this.#stopPreview = null;
     if (this.preview !== null) this.looking = this.preview;
     this.preview = null;
+    this.previewPlace = 0;
   }
 
   frame(frame: Frame) {
