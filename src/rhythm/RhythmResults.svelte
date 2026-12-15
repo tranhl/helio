@@ -3,6 +3,7 @@
   import { chordOf } from '../common/chords/chords.ts';
   import { gradeStrum } from './rhythm.ts';
   import { barText, leanText, ms, strumTitle } from './text.ts';
+  import Stat from '../ui/Stat.svelte';
   import type { RunResult } from './rhythm.types.ts';
 
   interface Props {
@@ -25,17 +26,14 @@
   <span class="facts"><span>{progression.label}</span> <span>{pattern.label}</span> <span><b>{bpm}</b> bpm</span></span>
 </p>
 <div class="results-hero">
-  <div class="hero-stat">
-    <span class="hero-value">{summary.onBeat === null ? '–' : `${Math.round(summary.onBeat * 100)}%`}</span><span class="hero-label"
-      >strums on the beat</span
-    ><span class="hero-delta">{summary.heard} of {summary.planned} heard</span>
-  </div>
-  <div class="hero-stat"><span class="hero-value">{clean}/{verdicts.length}</span><span class="hero-label">clean bars</span></div>
-  <div class="hero-stat">
-    <span class="hero-value">{lean.value}</span><span class="hero-label">{lean.label}</span>{#if summary.spread !== null}<span class="hero-delta"
-        >steady to ±{ms(summary.spread)}</span
-      >{/if}
-  </div>
+  <Stat
+    hero
+    value={summary.onBeat === null ? '–' : `${Math.round(summary.onBeat * 100)}%`}
+    label="strums on the beat"
+    delta={{ text: `${summary.heard} of ${summary.planned} heard` }}
+  />
+  <Stat hero value="{clean}/{verdicts.length}" label="clean bars" />
+  <Stat hero value={lean.value} label={lean.label} delta={summary.spread === null ? null : { text: `steady to ±${ms(summary.spread)}` }} />
 </div>
 {#if notes}<p class="hint">{notes}.</p>{/if}
 <ol class="bar-results">

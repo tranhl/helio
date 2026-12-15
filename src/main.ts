@@ -22,6 +22,7 @@ import './ui/confetti.css';
 import './ui/key.css';
 import './trainer/setup/chord-pool.css';
 import './settings/microphone/microphone.css';
+import './ui/stat.css';
 import './trainer/score/score.css';
 import './trainer/history/history.css';
 import './tone/tone.css';

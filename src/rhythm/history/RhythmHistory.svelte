@@ -13,6 +13,7 @@
   import RhythmKey from '../RhythmKey.svelte';
   import TrendChart from '../../trainer/history/TrendChart.svelte';
   import Button from '../../ui/Button.svelte';
+  import Stat from '../../ui/Stat.svelte';
 
   const RECENT_RUNS = 8;
   const TREND_RUNS = 30;
@@ -67,14 +68,10 @@
   <p class="hint" id="rhythmHistoryEmpty" hidden={hasRuns}>No runs yet.</p>
   <div class="runs-body" id="rhythmHistoryBody" hidden={!hasRuns}>
     <div class="score-stats">
-      <div class="stat"><span class="stat-value" id="rhythmHistoryRuns">{totals.runs}</span><span class="stat-label">Runs</span></div>
-      <div class="stat"><span class="stat-value" id="rhythmHistoryTime">{formatTotal(totals.seconds)}</span><span class="stat-label">Time practised</span></div>
-      <div class="stat">
-        <span class="stat-value" id="rhythmHistoryOnBeat">{percent(totals.onBeat)}</span><span class="stat-label">On the beat, last {RECENT} runs</span>
-      </div>
-      <div class="stat">
-        <span class="stat-value" id="rhythmHistoryClean">{percent(totals.clean)}</span><span class="stat-label">Clean bars, last {RECENT} runs</span>
-      </div>
+      <Stat id="rhythmHistoryRuns" value={totals.runs} label="Runs" />
+      <Stat id="rhythmHistoryTime" value={formatTotal(totals.seconds)} label="Time practised" />
+      <Stat id="rhythmHistoryOnBeat" value={percent(totals.onBeat)} label="On the beat, last {RECENT} runs" />
+      <Stat id="rhythmHistoryClean" value={percent(totals.clean)} label="Clean bars, last {RECENT} runs" />
     </div>
 
     <TrendChart id="rhythmHistoryTrend" caption="Strums on the beat per run" axis={['100%', '50%', '0%']} columns={trend} />

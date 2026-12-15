@@ -4,6 +4,7 @@
   import { formatSeconds } from '../../common/format.ts';
   import { trainer } from '../trainer.svelte.ts';
   import { verdictText } from '../stage/verdict.ts';
+  import Stat from '../../ui/Stat.svelte';
 
   const score = trainer.score;
   const name = (id: string) => chordLabel(chordOf(id));
@@ -14,19 +15,11 @@
     <h2 id="scoreHeading">This run</h2>
   </div>
   <div class="score-stats">
-    <div class="stat">
-      <span class="stat-value" id="scoreAccuracy">{score.total ? `${Math.round((100 * score.correct) / score.total)}%` : '–'}</span><span
-        class="stat-label">Accuracy</span
-      >
-    </div>
-    <div class="stat"><span class="stat-value" id="scoreCorrect">{score.correct}/{score.total}</span><span class="stat-label">Correct</span></div>
-    <div class="stat"><span class="stat-value" id="scoreStreak">{score.streak}</span><span class="stat-label">Streak</span></div>
-    <div class="stat"><span class="stat-value" id="scoreBest">{score.best}</span><span class="stat-label">Best streak</span></div>
-    <div class="stat">
-      <span class="stat-value" id="scoreTime">{score.averageTime === null ? '–' : formatSeconds(score.averageTime)}</span><span
-        class="stat-label">Avg change</span
-      >
-    </div>
+    <Stat id="scoreAccuracy" value={score.total ? `${Math.round((100 * score.correct) / score.total)}%` : '–'} label="Accuracy" />
+    <Stat id="scoreCorrect" value="{score.correct}/{score.total}" label="Correct" />
+    <Stat id="scoreStreak" value={score.streak} label="Streak" />
+    <Stat id="scoreBest" value={score.best} label="Best streak" />
+    <Stat id="scoreTime" value={score.averageTime === null ? '–' : formatSeconds(score.averageTime)} label="Avg change" />
   </div>
   <ol class="history" id="history" aria-label="Recent chords">
     {#each score.latest as verdict, i (i)}

@@ -3,6 +3,7 @@
   import { chordLabel, chordOf } from '../../common/chords/chords.ts';
   import { formatSeconds, percent, runSetup } from '../../common/format.ts';
   import Icon from '../../ui/Icon.svelte';
+  import Stat from '../../ui/Stat.svelte';
   import type { ChordBreakdown, RunReport } from '../run-report.types.ts';
 
   let { report }: { report: RunReport } = $props();
@@ -40,15 +41,15 @@
     </span>
   </p>
   <div class="results-hero">
-    <div class="hero-stat">
-      <span class="hero-value">{percent(summary.accuracy)}</span><span class="hero-label">{summary.correct} of {summary.scored} right</span>
-    </div>
-    <div class="hero-stat">
-      <span class="hero-value">{summary.averageTime === null ? '–' : formatSeconds(summary.averageTime)}</span><span class="hero-label"
-        >average change{#if summary.timedOut && challenge}{' '}<span class="note">misses count as {formatSeconds(challenge)}</span>{/if}</span
-      >{#if delta}<span class="hero-delta" class:good={delta.good}>{delta.text}</span>{/if}
-    </div>
-    <div class="hero-stat"><span class="hero-value">{best}</span><span class="hero-label">best streak</span></div>
+    <Stat hero value={percent(summary.accuracy)} label="{summary.correct} of {summary.scored} right" />
+    <Stat
+      hero
+      value={summary.averageTime === null ? '–' : formatSeconds(summary.averageTime)}
+      label="average change"
+      note={summary.timedOut && challenge ? `misses count as ${formatSeconds(challenge)}` : undefined}
+      {delta}
+    />
+    <Stat hero value={best} label="best streak" />
   </div>
   <div class="results-chords">
     <h3 class="sub-head ends">

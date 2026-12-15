@@ -43,6 +43,7 @@
   import Stepper from '../ui/Stepper.svelte';
   import Switch from '../ui/Switch.svelte';
   import Field from '../ui/Field.svelte';
+  import Stat from '../ui/Stat.svelte';
   import type { FingerOrder } from '../today/today.types.ts';
 
   const runner = drills.runner;
@@ -264,12 +265,8 @@
         <h2 id="drillsScoreHeading">This run</h2>
       </div>
       <div class="score-stats">
-        <div class="stat">
-          <span class="stat-value" id="drillsGood">{good === null ? '–' : `${good}/${runner.results.length}`}</span><span class="stat-label"
-            >Right &amp; in time</span
-          >
-        </div>
-        <div class="stat"><span class="stat-value" id="drillsRuns">{drills.runs}</span><span class="stat-label">Runs</span></div>
+        <Stat id="drillsGood" value={good === null ? '–' : `${good}/${runner.results.length}`} label="Right & in time" />
+        <Stat id="drillsRuns" value={drills.runs} label="Runs" />
       </div>
       {#if played}<RunTab {...played} id="drillsRunTab" />{/if}
     </section>

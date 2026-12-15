@@ -13,6 +13,7 @@
   import Legend from '../../ui/Legend.svelte';
   import TrendChart from './TrendChart.svelte';
   import Button from '../../ui/Button.svelte';
+  import Stat from '../../ui/Stat.svelte';
   import type { LegendGroup } from '../../ui/legend.types.ts';
   import type { Result } from '../attempt.types.ts';
   import type { RunRecord } from './history.types.ts';
@@ -124,12 +125,10 @@
   <p class="hint" id="historyEmpty" hidden={hasRuns}>No runs yet.</p>
   <div class="runs-body" id="historyBody" hidden={!hasRuns}>
       <div class="score-stats">
-        <div class="stat"><span class="stat-value" id="totalRuns">{totals.runs}</span><span class="stat-label">Runs</span></div>
-        <div class="stat"><span class="stat-value" id="totalTime">{formatTotal(totals.seconds)}</span><span class="stat-label">Time practised</span></div>
-        <div class="stat"><span class="stat-value" id="totalChords">{totals.chords}</span><span class="stat-label">Chords played</span></div>
-        <div class="stat">
-          <span class="stat-value" id="recentAccuracy">{percent(totals.recentAccuracy)}</span><span class="stat-label">Accuracy, last 10 runs</span>
-        </div>
+        <Stat id="totalRuns" value={totals.runs} label="Runs" />
+        <Stat id="totalTime" value={formatTotal(totals.seconds)} label="Time practised" />
+        <Stat id="totalChords" value={totals.chords} label="Chords played" />
+        <Stat id="recentAccuracy" value={percent(totals.recentAccuracy)} label="Accuracy, last 10 runs" />
       </div>
 
       <TrendChart id="trend" caption="Average change time per run" axis={[`${top} s`, `${top / 2} s`, '0 s']} columns={trend} />

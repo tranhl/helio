@@ -18,6 +18,7 @@
   import ShapeMark from '../ShapeMark.svelte';
   import TrendChart from '../../trainer/history/TrendChart.svelte';
   import Button from '../../ui/Button.svelte';
+  import Stat from '../../ui/Stat.svelte';
   import type { NoteGrade } from '../../today/timing.types.ts';
 
   const RECENT_RUNS = 8;
@@ -81,14 +82,10 @@
   <p class="hint" id="drillsHistoryEmpty" hidden={hasRuns}>No runs yet.</p>
   <div class="runs-body" id="drillsHistoryBody" hidden={!hasRuns}>
     <div class="score-stats">
-      <div class="stat"><span class="stat-value" id="drillsHistoryRuns">{totals.runs}</span><span class="stat-label">Runs</span></div>
-      <div class="stat"><span class="stat-value" id="drillsHistoryTime">{formatTotal(totals.seconds)}</span><span class="stat-label">Time practised</span></div>
-      <div class="stat">
-        <span class="stat-value" id="drillsHistoryGood">{percent(totals.good)}</span><span class="stat-label">Right &amp; in time, last {RECENT} runs</span>
-      </div>
-      <div class="stat">
-        <span class="stat-value" id="drillsHistoryClean">{percent(totals.clean)}</span><span class="stat-label">Clean runs, last {RECENT} runs</span>
-      </div>
+      <Stat id="drillsHistoryRuns" value={totals.runs} label="Runs" />
+      <Stat id="drillsHistoryTime" value={formatTotal(totals.seconds)} label="Time practised" />
+      <Stat id="drillsHistoryGood" value={percent(totals.good)} label="Right & in time, last {RECENT} runs" />
+      <Stat id="drillsHistoryClean" value={percent(totals.clean)} label="Clean runs, last {RECENT} runs" />
     </div>
 
     <TrendChart id="drillsHistoryTrend" caption="Notes right and in time per run" axis={['100%', '50%', '0%']} columns={trend} />
