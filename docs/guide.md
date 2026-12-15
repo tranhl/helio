@@ -410,7 +410,10 @@ The line over the neck names the exercise. A walk's has its finger order, then i
 | --- | --- |
 | Pattern | **Basic** or **Advanced**. Basic plays the walk on one string in the finger order picked. Advanced opens the [pattern editor](#advanced-a-pattern-of-your-own). |
 | Finger order, on Basic | 1 2 3 4, 1 3 2 4 or 1 4 2 3. Any other pattern is set under **Advanced**. |
+| On the way back up | **Reverse**: each group of four is played backwards once the walk turns at the high e, the same notes with the last first. Under **Advanced**, **Mirror** too. On Basic, **Reverse** is alone, since on one string mirroring plays what reversing does. |
 | Index finger on | The fret the index finger starts on: any from 1 to 9, with − and +. It starts on 5. |
+
+Picking a finger order on Basic keeps **Reverse** as it was. Reversed, each order climbs a ladder of its own: only the plain walk's are Today's.
 
 ### The scale
 
@@ -424,7 +427,7 @@ Under the boxes is the lesson that teaches the box picked. A box you've learned 
 
 ### Advanced: a pattern of your own
 
-**Pattern**, at the top of the **Spider walk** panel, is on **Basic** or **Advanced**. **Advanced** opens the pattern editor in the panel, and it stays open until you pick **Basic**. While it's open, the order is picked in the editor, so the three order buttons are hidden. Every change shows on the stage's neck at once.
+**Pattern**, at the top of the **Spider walk** panel, is on **Basic** or **Advanced**. **Advanced** opens the pattern editor in the panel, and it stays open until you pick **Basic**. While it's open, the order is picked in the editor, so the three order buttons are hidden. **On the way back up** stays under it, with **Mirror** beside **Reverse**. Every change shows on the stage's neck at once.
 
 A pattern has three parts:
 
@@ -432,7 +435,7 @@ A pattern has three parts:
 | --- | --- | --- |
 | Shape | The string each finger plays in a group of four notes. Each finger keeps its own fret: the index on the fret picked, the pinky three up. | Pick **One string**, **Two strings**, **Skip a string** or **Diagonal**. Or tap an empty square on the small neck to move that finger to that string. |
 | Order | The order the fingers play in. | Pick it from the **Order** list: seven common orders, then your own, then **Custom…**. |
-| On the way back up | What changes once the walk turns at the high e. | **Reverse**: each group of four is played backwards, the same notes with the last first. **Mirror**: the shape is flipped, each note keeping its string while the fingers run backwards. Each switch has an icon, which marks its ladders under **Your ladders**. |
+| On the way back up | What changes once the walk turns at the high e. | The switches under the editor. **Reverse**: each group of four is played backwards, the same notes with the last first. **Mirror**: the shape is flipped, each note keeping its string while the fingers run backwards. Each switch has an icon, which marks its ladders under **Your ladders**. |
 
 The small neck has a column for each finger, with its fret over it, and a row for each string of the group, the lowest at the bottom. Each finger's dot is numbered by when it's played. An empty square a finger can move to shows a faint box. A tap on a dot does nothing. The walk starts each group a string higher than the last, from the low E, until the group reaches the high e. Then it comes back a string at a time. A shape that spans three strings, such as **Skip a string**, goes down and back twice, and one that spans four, such as **Diagonal**, three times. So a run is about as long on any shape as on one string. Where the way back plays the same notes as the way down, the walk plays the group at each end once: the top group at the turn, and the low E's each time it comes back to it, as on the way back, before it starts down again from the next string.
 
@@ -442,7 +445,7 @@ To enter an order of your own, pick **Custom…** from the list. The dots empty 
 
 On one string, mirroring would make the same walk as reversing, so **Mirror** is off there and can't be turned on. The same goes for any pattern whose strings read the same both ways in the order played. Pick such a pattern while **Mirror** is on, and the editor keeps the walk it plays: **Mirror** goes off, and **Reverse** flips.
 
-**Basic** keeps the pattern set under **Advanced**. If the three order buttons don't play it, none is pressed and *custom pattern* shows beside **Finger order**. Press one to play it plain: on one string, in that order, with nothing changed on the way back.
+**Basic** keeps the pattern set under **Advanced**. If the three order buttons and **Reverse** don't play it, none is pressed and *custom pattern* shows beside **Finger order**. Press one to play it on one string, in that order, with **Reverse** as it was and **Mirror** off.
 
 Today's Drills block always opens Drills on the plain walk in the day's order, whatever you played here last. Only a spider walk finishes it: a scale played here while it's under way doesn't.
 

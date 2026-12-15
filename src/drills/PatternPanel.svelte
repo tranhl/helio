@@ -2,14 +2,13 @@
   The pattern editor, under Advanced in Drills' Spider walk panel (see SpiderPanel): the shapes
   to start from; a small neck, a column for each finger and a row for each string of a group of
   four (its lowest at the bottom, as on the stage's neck), each finger's dot numbered by when
-  it's played; the order, from a list or entered on the dots; and what changes on the way back
-  up, Reverse and Mirror. Where the two would play the same (on one string, say), Mirror is off.
-  Each change puts the walk on the stage, which shows it at once.
+  it's played; and the order, from a list or entered on the dots. What changes on the way back
+  up is the Spider walk panel's, under the editor (see SpiderPanel). Each change puts the walk on
+  the stage, which shows it at once.
 -->
 <script lang="ts">
   import { drills } from './drills.svelte.ts';
-  import Icon from '../common/Icon.svelte';
-  import { FINGERS, fingersOf, plainest, SHAPES, withFingerOn } from '../today/exercises.ts';
+  import { FINGERS, fingersOf, SHAPES, withFingerOn } from '../today/exercises.ts';
   import { FINGERS as FINGER_NAMES } from '../learn/scale/scale.ts';
   import OrderMenu from './OrderMenu.svelte';
   import Segmented from '../common/Segmented.svelte';
@@ -25,12 +24,6 @@
   const shape = $derived(SHAPES.findIndex(({ strings }) => strings.join('') === pattern.strings.join('')));
   /** The fingers tapped so far while an order is entered on the dots (after Custom…), or null. */
   let entry = $state<Finger[] | null>(null);
-
-  /**
-   * Whether mirroring the shape would play what reversing the group does, as on one string. The
-   * pattern is then kept with Mirror off (see drills.pickSpider), and Mirror can't be turned on.
-   */
-  const twin = $derived(!plainest({ ...pattern, mirror: true }).mirror);
 
   const change = (to: Partial<SpiderPattern>) => drills.pickSpider({ pattern: { ...pattern, ...to } });
 
@@ -124,26 +117,5 @@
       }}
       onremove={(order) => drills.forgetOrder(order)}
     />
-  </div>
-
-  <div class="control">
-    <span class="field-label" id="drillsBackLabel">On the way back up</span>
-    <div class="pattern-back" role="group" aria-labelledby="drillsBackLabel">
-      <label class="switch" title="Each group of four is played backwards">
-        <input type="checkbox" role="switch" id="drillsReverse" checked={pattern.reverse} {disabled} onchange={(e) => change({ reverse: e.currentTarget.checked })} /><span
-          class="track"
-        ></span><span>Reverse</span><Icon name="reverse" />
-      </label>
-      <label class="switch" class:off={twin} title={twin ? 'Here mirroring plays what Reverse does' : 'The shape is mirrored: the fingers run backwards, each note on its string'}>
-        <input
-          type="checkbox"
-          role="switch"
-          id="drillsMirror"
-          checked={pattern.mirror}
-          disabled={disabled || twin}
-          onchange={(e) => change({ mirror: e.currentTarget.checked })}
-        /><span class="track"></span><span>Mirror</span><Icon name="mirror" />
-      </label>
-    </div>
   </div>
 </div>

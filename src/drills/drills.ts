@@ -1,6 +1,6 @@
 /** The Drills view's picks, reading them back, the ladders listed under the stage, how a walk's way back is marked, and a scale's keys and patterns as Drills names them. */
 import { ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES, readLadderKey, rungOf, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
-import { COMMON_ORDERS, isFingerOrder, isSimple, patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern } from '../today/exercises.ts';
+import { COMMON_ORDERS, isFingerOrder, isTodays, patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern } from '../today/exercises.ts';
 import { BOX_NUMBERS, G_MAJOR, KEYS } from '../learn/scale/scale.ts';
 import type { DrillExercise, DrillPicks, LadderRow } from './drills.types.ts';
 import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
@@ -103,7 +103,7 @@ const listedAt = (exercise: DrillExercise) =>
 /** Whether Today climbs an exercise's ladder too, with these boxes learned (see Today.learned). */
 const todays = (exercise: DrillExercise, learned: BoxNumber[]) =>
   exercise.notes === TODAY_NOTES &&
-  (exercise.kind === 'spider' ? exercise.fret === SPIDER_FRET && isSimple(exercise.pattern) : exercise.key.name === G_MAJOR.name && learned.includes(exercise.box));
+  (exercise.kind === 'spider' ? exercise.fret === SPIDER_FRET && isTodays(exercise.pattern) : exercise.key.name === G_MAJOR.name && learned.includes(exercise.box));
 
 /**
  * The ladders listed beside the stage: each one climbed, read back from its key, and the one

@@ -136,6 +136,8 @@ for (const screen of SCREENS) {
       await fingertip(page.locator('#drillsShape button'), 'a shape');
       await fingertip(page.locator('#drillsShapeNeck button'), "a square on the editor's neck");
       await fingertip(page.locator('#drillsOrder'), 'the order');
+      await expect(page.locator('#drillsBack label.switch')).toHaveCount(2);
+      await fingertip(page.locator('#drillsBack label.switch'), 'Reverse or Mirror');
       await fingertip(page.locator('#drillsFretDown, #drillsFretUp'), 'a fret lower or higher');
       await fingertip(page.locator('#drillsBox button'), 'a box');
       await fingertip(page.locator('#drillsBoxLesson a'), "the link to the box's lesson");

@@ -718,7 +718,7 @@
   outline-offset: -3px;
 }
 
-/* Reverse and Mirror side by side, one under the other where there's no room. */
+/* The way back up, in the Spider walk panel under the pattern: Reverse and Mirror side by side, one under the other where there's no room. */
 .pattern-back {
   display: flex;
   flex-wrap: wrap;

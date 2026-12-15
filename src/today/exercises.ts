@@ -8,7 +8,7 @@ import { boxIn, degreeOf, G_MAJOR, midiAt, notesOf } from '../learn/scale/scale.
 import type { BoxNumber, Key, Place } from '../learn/scale/scale.types.ts';
 import type { Finger, FingerOrder, NeckNote, ScalePattern, SpiderPattern, SpiderShape, StringUp, TimedExercise } from './today.types.ts';
 
-/** The finger orders Today's plan turns through, and Drills offers as buttons: each on one string, the same both ways. */
+/** The finger orders Today's plan turns through, each on one string, the same both ways; and Drills offers as buttons, on Basic. */
 export const SIMPLE_ORDERS: FingerOrder[] = ['1234', '1324', '1423'];
 /** The orders the pattern editor lists, before the player's own. */
 export const COMMON_ORDERS: FingerOrder[] = ['1234', '1243', '1324', '1342', '1423', '1432', '4321'];
@@ -43,8 +43,14 @@ export const simplePattern = (order: FingerOrder): SpiderPattern => ({ order, st
 
 export const onOneString = (strings: SpiderShape) => strings.every((s) => s === 0);
 
-/** Whether a Finger order button plays the pattern: one of theirs, on one string, the same both ways. */
-export const isSimple = (pattern: SpiderPattern) => SIMPLE_ORDERS.includes(pattern.order) && onOneString(pattern.strings) && !pattern.reverse && !pattern.mirror;
+/**
+ * Whether Basic shows the pattern, kept plainest (see plainest): a Finger order button's order, on
+ * one string, where Mirror plays what Reverse does, so it's off and Reverse is as set.
+ */
+export const isSimple = (pattern: SpiderPattern) => SIMPLE_ORDERS.includes(pattern.order) && onOneString(pattern.strings);
+
+/** Whether a pattern plays the walk Today plays (see simplePattern): Basic's, the same both ways. */
+export const isTodays = (pattern: SpiderPattern) => isSimple(pattern) && !plainest(pattern).reverse;
 
 /** A shape's name, or null for one of the player's own. */
 export const shapeName = (strings: SpiderShape) => SHAPES.find((shape) => shape.strings.join('') === strings.join(''))?.name ?? null;

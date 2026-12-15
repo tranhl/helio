@@ -117,7 +117,7 @@ test('drills: the tempo is set by hand; with the ladder off, runs are played at 
   await expect(onLadder).toHaveText('on the ladder');
 
   // Off the ladder, the tempo stays where the rung had it, and is set by hand; it's kept.
-  await page.locator('#drillsView label.switch').click();
+  await page.locator('#drillsView .drills-ladder label.switch').click();
   await expect(ladderOn).not.toBeChecked();
   await expect(tempo).toHaveText('100 bpm');
   await expect(onLadder, 'off it, nothing says so').toBeHidden();
@@ -160,7 +160,7 @@ test('drills: the tempo is set by hand; with the ladder off, runs are played at 
   await expect(rung).toContainText('100 bpm');
 
   // Back on, the rung is as it was, one clean run in; a tempo set there starts its clean runs over.
-  await page.locator('#drillsView label.switch').click();
+  await page.locator('#drillsView .drills-ladder label.switch').click();
   await expect(tempo).toHaveText('100 bpm');
   await expect(page.locator('#drillsClean')).toHaveText('1 of 2 clean runs, then 104 bpm');
   await page.locator('#drillsSlower').click();
@@ -326,7 +326,7 @@ test('drills: under the stage, the ladders climbed and the one picked, marked; p
   await expect(ladders).toHaveText(['1 2 3 4 fret 5 quarters 64 bpm', '1 4 2 3 fret 4 sixteenths 68 bpm']);
 });
 
-test("drills: the pattern is the Spider walk panel's, beside the stage, Basic or Advanced; Advanced opens the pattern editor in it, and stays open; its shapes and squares change the walk on the stage, and back on Basic, a finger order button makes it plain again", async ({
+test("drills: the pattern is the Spider walk panel's, beside the stage, Basic or Advanced; Advanced opens the pattern editor in it, and stays open; its shapes and squares change the walk on the stage, and back on Basic, a finger order button puts it back on one string", async ({
   page,
 }) => {
   await page.goto('/#drills');
@@ -354,7 +354,7 @@ test("drills: the pattern is the Spider walk panel's, beside the stage, Basic or
   await expect(panel).toBeVisible();
   await expect(orders).toHaveCount(0);
   await expect(shapes.locator('[aria-pressed="true"]')).toHaveText('One string');
-  await expect(panel.locator('.pattern-back label'), 'the way back, in a word each').toHaveText(['Reverse', 'Mirror']);
+  await expect(page.locator('#drillsBack label'), 'the way back, in a word each').toHaveText(['Reverse', 'Mirror']);
   await expect(page.locator('#drillsMirror'), 'on one string, mirroring would only do what reversing does').toBeDisabled();
   await expect(panel.locator('.hint'), 'no sentences in the editor').toHaveCount(0);
 
@@ -389,7 +389,7 @@ test("drills: the pattern is the Spider walk panel's, beside the stage, Basic or
   await expect(advanced, 'kept open').toHaveAttribute('aria-pressed', 'true');
   await expect(where).toHaveText('Spider walk 1 2 3 4 custom shape from fret 5');
 
-  // Back on Basic, the pattern stays, said quietly by the finger order, none of whose buttons is pressed; one picked plays it plain.
+  // Back on Basic, the pattern stays, said quietly by the finger order, none of whose buttons is pressed; one picked plays it on one string, nothing changed on the way back.
   await basic.click();
   await expect(panel).toHaveCount(0);
   await expect(where).toHaveText('Spider walk 1 2 3 4 custom shape from fret 5');
@@ -590,6 +590,72 @@ test('drills: reversed or mirrored, the way back up changes; a walk across strin
   await expect(page.locator('#drillsReverse')).toBeChecked();
   await expect(page.locator('#drillsMirror')).not.toBeChecked();
   await expect(tempo).toHaveText('124 bpm');
+});
+
+test("drills: the way back up is the Spider walk panel's, after the pattern and before the fret, on Basic and Advanced; on Basic, Reverse alone, an order picked keeping it; reversed, a finger order climbs a ladder of its own, not Today's", async ({
+  page,
+}) => {
+  await page.goto('/#drills');
+  await expect(page.locator('#micBadge')).toHaveText('Listening');
+  await choose(page.locator('#drillsNotes'), 'Eighths');
+  const mode = page.locator('#drillsMode');
+  const orders = page.locator('#drillsPattern');
+  const back = page.locator('#drillsBack');
+  const reverse = page.locator('label.switch', { has: page.locator('#drillsReverse') });
+  const where = page.locator('#drillsWhere');
+  const ladders = page.locator('#drillsLadders button');
+  /** Where the panel's rows start, top to bottom: the pattern (the finger order, or the editor), the way back, the fret. */
+  const tops = () =>
+    page.evaluate(() =>
+      ['#drillsPattern, #drillsPatternPanel', '#drillsBackLabel', '#drillsFretLabel'].map((selector) => document.querySelector(selector)!.getBoundingClientRect().top),
+    );
+  const inOrder = (at: number[]) => at.every((top, i) => i === 0 || top > at[i - 1]);
+
+  // Basic: Reverse alone, since on one string Mirror plays what Reverse does; between the finger order and the fret.
+  await expect(back.locator('label')).toHaveText(['Reverse']);
+  await expect(page.locator('#drillsMirror')).toHaveCount(0);
+  expect(inOrder(await tops()), 'the finger order, the way back, the fret').toBe(true);
+
+  // Reversed, the order Basic plays: its button pressed, no custom pattern, the high e both ways.
+  await reverse.click();
+  await expect(where).toHaveText('Spider walk 1 2 3 4 reversed from fret 5');
+  await expect(orders.locator('[aria-pressed="true"]')).toHaveText('1 2 3 4');
+  await expect(page.locator('#drillsPatternNote')).toHaveCount(0);
+  await expect(page.locator('#drillsMeter')).toHaveText('60 bpm eighths 48 notes');
+  // A ladder of its own, from fret 5 in eighths as Today's are, but not Today's.
+  await page.locator('#drillsFaster').click();
+  await expect(ladders.filter({ has: page.locator('.icon-reverse') })).toHaveText('1 2 3 4 Reversed fret 5 eighths 64 bpm');
+  expect(Object.keys(await page.evaluate(() => JSON.parse(localStorage.getItem('helio:ladder:v1') ?? '{}'))), 'its key').toEqual(['spider:1234r']);
+
+  // Another order keeps Reverse.
+  await orders.getByRole('button', { name: '1 3 2 4' }).click();
+  await expect(page.locator('#drillsReverse')).toBeChecked();
+  await expect(where).toHaveText('Spider walk 1 3 2 4 reversed from fret 5');
+
+  // Advanced: the same row in the same place, after the editor, with Mirror, off where it plays what Reverse does.
+  await mode.getByRole('button', { name: 'Advanced' }).click();
+  await expect(back.locator('label')).toHaveText(['Reverse', 'Mirror']);
+  await expect(page.locator('#drillsReverse')).toBeChecked();
+  await expect(page.locator('#drillsMirror')).toBeDisabled();
+  expect(inOrder(await tops()), 'the editor, the way back, the fret').toBe(true);
+  await page.locator('#drillsShape').getByRole('button', { name: 'Two strings' }).click();
+  await page.locator('label.switch', { has: page.locator('#drillsMirror') }).click();
+  await expect(where).toHaveText('Spider walk 1 3 2 4 two strings reversed mirrored from fret 5');
+
+  // Back on Basic, the pattern stays, a custom one; an order picked puts it on one string, Reverse as it was, Mirror gone with the shape.
+  await mode.getByRole('button', { name: 'Basic' }).click();
+  await expect(where).toHaveText('Spider walk 1 3 2 4 two strings reversed mirrored from fret 5');
+  await expect(page.locator('#drillsPatternNote')).toHaveText('custom pattern');
+  await expect(back.locator('label')).toHaveText(['Reverse']);
+  await orders.getByRole('button', { name: '1 2 3 4' }).click();
+  await expect(where).toHaveText('Spider walk 1 2 3 4 reversed from fret 5');
+  await expect(page.locator('#drillsPatternNote')).toHaveCount(0);
+  await expect(page.locator('#drillsTempo'), "its ladder's tempo").toHaveText('64 bpm');
+
+  // Reverse off: the plain walk, Today's.
+  await reverse.click();
+  await expect(where).toHaveText('Spider walk 1 2 3 4 from fret 5');
+  await expect(page.locator('#drillsLadders button[aria-pressed="true"]')).toHaveText('1 2 3 4 Today fret 5 eighths 60 bpm');
 });
 
 test('drills: Preview steps the neck through the pattern, one note after the other, with no run; Stop, another pick or a run ends it', async ({ page }) => {
@@ -801,6 +867,8 @@ test("drills: the stage's line sets a walk's facts apart, the shape and each way
 
   // The plain walk fits: one line, the tempo and notes level with it, at the right with the legend.
   await page.locator('#drillsPattern').getByRole('button', { name: '1 2 3 4' }).click();
+  await expect(where, 'an order picked keeps Reverse').toHaveText('Spider walk 1 2 3 4 reversed from fret 5');
+  await page.locator('label.switch', { has: page.locator('#drillsReverse') }).click();
   await expect(where).toHaveText('Spider walk 1 2 3 4 from fret 5');
   top = await laidOut();
   expect(Math.abs(top.meter.middle - top.whereMiddle), 'the tempo level with the walk').toBeLessThan(8);
