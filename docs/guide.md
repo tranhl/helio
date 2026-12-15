@@ -508,6 +508,10 @@ The switch at the right of the **Tempo ladder** card's head turns the ladder on 
 
 Each run played to the end adds to the grid.
 
+### This run
+
+**This run** counts the notes of the run under way, or the last one, right and in time, and the runs played since the page opened. Once a spider walk is played to the end, it writes the run under them as tab, a line a time across the strings: its way and frets over it, *Down, frets 5 to 8*, and at the right how many of its notes were right and in time, *22 of 24*. Each note's fret is on its string, the high e on top, in the colour of how it went, with a rule between groups of four. Hover a note, or tap it, for its string, fret and how it went. On a phone each time across takes two lines, the second *Frets 5 to 8, on*. A run you stop isn't written, nor a scale. Starting another run, or changing anything, takes the tab away.
+
 ### Drills history
 
 Every walk or scale played to the end is saved in this browser, in Drills or as Today's Drills block. A run you stop isn't. The History card, under **This run**, shows:

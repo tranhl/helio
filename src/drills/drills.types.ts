@@ -1,6 +1,6 @@
 /** The Drills view's types (see drills.svelte.ts). */
 import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
-import type { FingerOrder, NoteValue, Rung, ScalePattern, SpiderPattern, TimedExercise } from '../today/today.types.ts';
+import type { FingerOrder, NoteValue, Rung, ScalePattern, SpiderPattern, TimedExercise, WalkGroup, WalkPass } from '../today/today.types.ts';
 
 /** An exercise Drills plays: the spider walk, or a scale box. */
 export type DrillExercise = TimedExercise;
@@ -54,4 +54,11 @@ export interface DrillPicks {
   advanced: boolean;
   /** The orders the player entered in the editor, kept in its list: none of them a common one. */
   orders: FingerOrder[];
+}
+
+/** A line of This run's tab (see tabLines): a time across, or on a phone half of one, its groups, and whether it's the rest of one begun on the line before. */
+export interface TabLine {
+  pass: WalkPass;
+  on: boolean;
+  groups: WalkGroup[];
 }

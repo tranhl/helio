@@ -736,6 +736,15 @@ test('drills: a walk up the neck is played to the end and kept in History, named
   const row = page.locator('#drillsHistoryList').getByRole('row').nth(1);
   await expect(row.getByRole('cell').nth(1)).toHaveText('1 3 2 4 up the neck from fret 8');
   await expect(page.locator('#drillsHistoryList .drill-strip').first().locator('li'), 'a tick for each note').toHaveCount(48);
+  await expect(page.locator('#drillsRunTab .run-tab-head'), 'nothing heard, This run a line a time across').toHaveText(['Down, frets 8 to 11 0 of 24', 'Back, frets 9 to 12 0 of 24']);
+  await expect(page.locator('#drillsRunTab .run-note.missed')).toHaveCount(48);
+
+  // A run stopped isn't kept, nor written: This run's tab goes as it starts.
+  await page.keyboard.press('Space');
+  await expect(page.locator('#drillsRunTab')).toHaveCount(0);
+  await page.keyboard.press('Space');
+  await expect(page.locator('#drillsTab .tab-note.sel'), 'the stage shows how it went').toHaveCount(1);
+  await expect(page.locator('#drillsRunTab')).toHaveCount(0);
 });
 
 /**
@@ -1057,8 +1066,29 @@ test('drills: once a walk is over, its tab stops on the first note that went wro
   await expect.poll(offMiddle, 'brought to the middle').toBeLessThan(1);
   await expect(neck, 'the neck keeps its count').toHaveCount(24);
 
-  // Another pick starts the stage over: the line back, the first note on it, the neck the hand's.
+  // This run writes the run as tab, a line a time across, each with how many of its notes were right and in time.
+  const lines = page.locator('#drillsRunTab .run-tab-line');
+  await expect(lines.locator('.run-tab-head')).toHaveText(['Down, frets 5 to 8 22 of 24', 'Back, frets 5 to 8 20 of 20']);
+  await expect(page.locator('#drillsRunTab .run-note')).toHaveCount(44);
+  await expect(lines.first().locator('.run-note').nth(6)).toHaveAttribute('title', 'A string, fret 7, not heard');
+  await expect(lines.first().locator('.run-note').nth(6)).toHaveClass(/missed/);
+  await expect(lines.first().locator('.run-note').nth(2)).toHaveClass(/late/);
+  await expect(lines.first().locator('.run-tab-rule'), 'a rule between groups').toHaveCount(5);
+  const columns = (line: number) => lines.nth(line).locator('.run-note').evaluateAll((notes) => notes.map((note) => Math.round(note.getBoundingClientRect().x + note.getBoundingClientRect().width / 2)));
+  expect((await columns(1)).slice(0, 20), "the lines' notes a column apart, one over another").toEqual((await columns(0)).slice(0, 20));
+
+  // On a phone, two lines a time across, the second on; the neck goes, the tab and the map saying how the run went.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(lines.locator('.run-tab-head')).toHaveText(['Down, frets 5 to 8 10 of 12', 'Frets 5 to 8, on 12 of 12', 'Back, frets 5 to 8 12 of 12', 'Frets 5 to 8, on 8 of 8']);
+  await expect(page.locator('#drillsNeck')).toBeHidden();
+  await expect(page.locator('#drillsTab')).toBeVisible();
+  await expect(page.locator('#drillsMap')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'nothing sideways').toBe(0);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // Another pick starts the stage over: the line back, the first note on it, the neck the hand's; This run's tab goes.
   await page.locator('#drillsPattern').getByRole('button', { name: '1 3 2 4' }).click();
+  await expect(page.locator('#drillsRunTab')).toHaveCount(0);
   await expect(picked).toHaveCount(0);
   await expect(page.locator('#drillsTab .tab-note.now')).toHaveAttribute('title', 'low E string, fret 5');
   await expect(page.locator('#drillsTab .tab-line')).toBeVisible();
@@ -1613,6 +1643,8 @@ test('drills: a scale run is kept in History, read as the stage says it: its box
   await expect(page.locator('#drillsWhere')).toHaveText('Scale B♭ major box 1 up and back down');
   await page.keyboard.press('Space');
   await expect(page.locator('#drillsRuns'), 'played to the end').toHaveText('1', { timeout: 15_000 });
+  await expect(page.locator('#drillsGood'), 'This run counts it').toHaveText('0/33');
+  await expect(page.locator('#drillsRunTab'), 'and writes no tab: that is the walk\'s').toHaveCount(0);
 
   const table = page.locator('#drillsHistoryList');
   await expect(table.getByRole('columnheader').nth(1), 'the column named for both exercises').toHaveText('Exercise');

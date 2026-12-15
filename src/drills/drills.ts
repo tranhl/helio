@@ -1,11 +1,11 @@
-/** The Drills view's picks, reading them back, the ladders listed under the stage, how a walk's way back is marked, where the walk's tab stops once a run is over, and a scale's keys and patterns as Drills names them. */
+/** The Drills view's picks, reading them back, the ladders listed under the stage, how a walk's way back is marked, where the walk's tab stops once a run is over, its lines in This run, and a scale's keys and patterns as Drills names them. */
 import { ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES, readLadderKey, rungOf, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
 import { COMMON_ORDERS, isFingerOrder, isTodays, patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern } from '../today/exercises.ts';
 import { BOX_NUMBERS, G_MAJOR, KEYS } from '../learn/scale/scale.ts';
 import { rightInTime } from '../today/timing.ts';
-import type { DrillExercise, DrillPicks, LadderRow, SpiderPicks } from './drills.types.ts';
+import type { DrillExercise, DrillPicks, LadderRow, SpiderPicks, TabLine } from './drills.types.ts';
 import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
-import type { Ladder, NoteValue, Rung, ScalePattern, SpiderPattern, TimedExercise } from '../today/today.types.ts';
+import type { Ladder, NoteValue, Rung, ScalePattern, SpiderPattern, SpiderRun, TimedExercise } from '../today/today.types.ts';
 import type { NoteGrade } from '../today/timing.types.ts';
 
 /** The frets the index finger can start on: the 9th keeps the walk's highest note at the 12th. */
@@ -100,6 +100,22 @@ export const waysBack = ({ reverse, mirror }: SpiderPattern) => [
 export function stopAt(grades: readonly NoteGrade[]): number {
   const wrong = grades.findIndex((grade) => grade === 'wrong' || grade === 'missed');
   return wrong >= 0 ? wrong : Math.max(0, grades.findIndex((grade) => !rightInTime(grade)));
+}
+
+/**
+ * A spider walk's lines as This run writes it: a line a time across; `halved` (on a phone), two,
+ * the first with the time across's first half of its groups, one more where they don't share
+ * evenly, and the second, `on`, with the rest. A time across of one group has one line.
+ */
+export function tabLines(run: SpiderRun, halved: boolean): TabLine[] {
+  return run.passes.flatMap((pass) => {
+    const half = Math.ceil(pass.groups.length / 2);
+    if (!halved || half === pass.groups.length) return [{ pass, on: false, groups: pass.groups }];
+    return [
+      { pass, on: false, groups: pass.groups.slice(0, half) },
+      { pass, on: true, groups: pass.groups.slice(half) },
+    ];
+  });
 }
 
 /** Whether a ladder has been climbed: its rung moved off the start, or a run played there that counts towards a step. */

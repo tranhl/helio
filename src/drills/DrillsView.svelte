@@ -20,7 +20,8 @@
   import { ladder } from '../today/ladder.svelte.ts';
   import { today } from '../today/today.svelte.ts';
   import { navigation } from '../app/navigation.svelte.ts';
-  import { neckNotes, onOneString, SCALE_PATTERN_NAMES, shapeName, spiderRun } from '../today/exercises.ts';
+  import { neckNotes, onOneString, readPattern, SCALE_PATTERN_NAMES, shapeName, spiderRun } from '../today/exercises.ts';
+  import { runGrades } from './history/history.ts';
   import { gradeNote } from '../today/timing.ts';
   import DrillHistory from './history/DrillHistory.svelte';
   import Dropdown from '../common/Dropdown.svelte';
@@ -28,6 +29,7 @@
   import Legend from '../common/Legend.svelte';
   import PassName from './PassName.svelte';
   import RunKey from '../today/RunKey.svelte';
+  import RunTab from './RunTab.svelte';
   import RunSay from '../today/RunSay.svelte';
   import ScalePanel from './ScalePanel.svelte';
   import ShapeMark from './ShapeMark.svelte';
@@ -63,6 +65,12 @@
     return { head: exercise.kind === 'spider' ? 'Spider walk' : 'Scale', between: true };
   });
   const good = $derived(runner.results.length ? goodNotes(runner.results) : null);
+  /** The spider walk last played to the end, as saved, for This run to write as tab: its walk and how each note went; null for a scale, or with none. */
+  const played = $derived.by(() => {
+    const record = drills.last;
+    const pattern = record?.kind === 'spider' ? readPattern(record.pattern) : null;
+    return record?.kind === 'spider' && pattern ? { run: spiderRun(record.fret, pattern), grades: runGrades(record) } : null;
+  });
 
   /** The spider walk as its stage reads it: each time across, its groups and its notes. */
   const walk = $derived(exercise.kind === 'spider' ? spiderRun(exercise.fret, exercise.pattern) : null);
@@ -285,6 +293,7 @@
         </div>
         <div class="stat"><span class="stat-value" id="drillsRuns">{drills.runs}</span><span class="stat-label">Runs</span></div>
       </div>
+      {#if played}<RunTab {...played} id="drillsRunTab" />{/if}
     </section>
 
     <DrillHistory />

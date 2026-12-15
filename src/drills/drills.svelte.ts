@@ -18,6 +18,7 @@ import { runRecord } from './history/history.ts';
 import { readJson, storageKey, writeJson } from '../common/storage.ts';
 import { COMMON_ORDERS, placesOf } from '../today/exercises.ts';
 import type { DrillExercise, DrillPicks, ScalePicks, SpiderPicks } from './drills.types.ts';
+import type { DrillRecord } from './history/history.types.ts';
 import type { FinishedRun, TimingPlan } from '../today/timing.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
 import type { FingerOrder, NoteValue, Rung, RunVerdict } from '../today/today.types.ts';
@@ -34,6 +35,8 @@ class Drills {
   picks = $state<DrillPicks>(sanitizePicks(readJson(PICKS_KEY)));
   /** How the last run went. */
   verdict = $state.raw<RunVerdict | null>(null);
+  /** The last run played to the end, as saved, which This run draws; null once the picks change or another run starts. */
+  last = $state.raw<DrillRecord | null>(null);
   /** Runs played to the end on this visit. */
   runs = $state(0);
   runner = new NoteRunner((run) => this.#ran(run));
@@ -140,7 +143,10 @@ class Drills {
     this.#endPreview();
     this.looking = null;
     if (this.runner.running) this.runner.stop('Stopped.');
-    else this.runner.start(this.run);
+    else {
+      this.last = null;
+      this.runner.start(this.run);
+    }
   }
 
   stop(message = '') {
@@ -182,13 +188,14 @@ class Drills {
     this.runner.frame(frame);
   }
 
-  /** New picks, between runs: any preview ends, and the last run's notes and verdict go. */
+  /** New picks, between runs: any preview ends, and the last run's notes, verdict and record go. */
   #set(picks: DrillPicks) {
     if (this.runner.running) return;
     this.#endPreview();
     this.picks = picks;
     this.runner.clear();
     this.verdict = null;
+    this.last = null;
     this.looking = null;
     this.#save();
   }
@@ -204,7 +211,8 @@ class Drills {
     this.verdict = this.picks.ladder ? ladder.step(exercise, results) : judgeRun(results);
     this.looking = null;
     this.runs += 1;
-    drillHistory.record(runRecord(run, { ...exercise, ladder: this.picks.ladder, today: exercise.kind === 'spider' && today.active === 'spider' }));
+    this.last = runRecord(run, { ...exercise, ladder: this.picks.ladder, today: exercise.kind === 'spider' && today.active === 'spider' });
+    drillHistory.record(this.last);
     practice.record('exercise', plan.length + COUNT_IN * plan.beat);
     if (exercise.kind === 'spider') today.walked();
   }

@@ -14,7 +14,7 @@ The user's calls, on 2026-12-13 unless dated:
 - The layout follows the Chords page: a panel for the spider walk and one for the scale in the right column, and the tempo ladder under the stage in a panel of its own.
 - What both exercises share sits in a card of its own, outside the ladder's panel.
 - There is no exercise switch. Selecting a spider walk pattern or a scale switches by itself; the user called a separate toggle less elegant.
-- The scale's stage looks the same as the spider walk's and shares its parts (`WalkNeck`): no note strip, no finger names.
+- The scale's stage looks the same as the spider walk's and shares its parts (`WalkNeck`): no note strip, no finger names. From 2026-12-15 the spider walk's stage has a tab and a map as well ([[drills-tab-strip]]); leaving the scale's as it was is my call, not the user's.
 - Preview is one button in the stage, at its bottom right in line with Start, for whatever is on the stage. The user asked for that on 2026-12-14, after G2 was built with a Preview at the foot of each panel, and left the desktop placement to me: Start stays in the middle there. On a phone held upright Start takes the rest of the line, and with the phone on its side Preview sits at the foot of the column under Start. Those two are mine.
 
 Mine, approved only as part of G2 as a whole, so open to change:

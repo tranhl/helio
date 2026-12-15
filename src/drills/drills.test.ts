@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { DEFAULT_PICKS, DRILL_KEYS, keptPicks, ladderRows, maxFret, playable, sanitizePicks, stopAt } from './drills.ts';
+import { DEFAULT_PICKS, DRILL_KEYS, keptPicks, ladderRows, maxFret, playable, sanitizePicks, stopAt, tabLines } from './drills.ts';
 import { SPIDER_FRET } from '../today/plan.ts';
-import { simplePattern } from '../today/exercises.ts';
+import { readPattern, simplePattern, spiderRun } from '../today/exercises.ts';
 import { G_MAJOR, KEYS } from '../learn/scale/scale.ts';
 import type { DrillExercise, DrillPicks } from './drills.types.ts';
 import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
@@ -229,4 +229,19 @@ test('once a run is over, the tab stops on the first note that went wrong, a wro
   expect(stopAt(['tight', 'close', 'late', 'early'])).toBe(2);
   expect(stopAt(['tight', 'close', 'tight'])).toBe(0);
   expect(stopAt([])).toBe(0);
+});
+
+test("This run writes the walk a line a time across, and on a phone two, the second the rest of the time across, on", () => {
+  const up = spiderRun(5, readPattern('1234ru')!);
+  const lines = (run: typeof up, halved: boolean) => tabLines(run, halved).map(({ pass, on, groups }) => `${pass.i}${on ? ' on' : ''}: ${groups.map((group) => group.i).join(' ')}`);
+  expect(lines(up, false)).toEqual(['0: 0 1 2 3 4 5', '1: 6 7 8 9 10 11', '2: 12 13 14 15 16 17', '3: 18 19 20 21 22 23', '4: 24 25 26 27 28 29']);
+  expect(lines(up, true).slice(0, 4)).toEqual(['0: 0 1 2', '0 on: 3 4 5', '1: 6 7 8', '1 on: 9 10 11']);
+  expect(lines(up, true)).toHaveLength(10);
+  // In place, the way back leaves out the high e it bounced off: five groups, three then two.
+  expect(lines(spiderRun(5), true)).toEqual(['0: 0 1 2', '0 on: 3 4 5', '1: 6 7 8', '1 on: 9 10']);
+  // Every note once, in the order played, on a phone or not, for every shape.
+  for (const code of ['1234', '1234r', '1234.0101', '1234.0123rmu', '1234.0202u', '2413u']) {
+    const run = spiderRun(3, readPattern(code)!);
+    for (const halved of [false, true]) expect(tabLines(run, halved).flatMap(({ groups }) => groups.flatMap((group) => group.notes.map((note) => note.i)))).toEqual(run.notes.map((note) => note.i));
+  }
 });
