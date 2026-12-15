@@ -14,6 +14,7 @@
   import Segmented from "../../ui/Segmented.svelte";
   import Stepper from '../../ui/Stepper.svelte';
   import Field from '../../ui/Field.svelte';
+  import Card from '../../ui/Card.svelte';
   import type { Mode, Order } from "../../settings/settings.types.ts";
 
   const MODES: { value: Mode; label: string }[] = [
@@ -32,7 +33,7 @@
   }));
 </script>
 
-<section class="controls card run-options" aria-label="Run settings">
+<Card class="controls run-options" aria-label="Run settings">
   <Field label="Mode" labelId="modeLabel" id="modeControl">
     <Segmented
       class="mode-seg"
@@ -91,4 +92,4 @@
       </label>
     </div>
   </Field>
-</section>
+</Card>

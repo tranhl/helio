@@ -14,6 +14,7 @@
   import TrendChart from '../../trainer/history/TrendChart.svelte';
   import Button from '../../ui/Button.svelte';
   import Stat from '../../ui/Stat.svelte';
+  import Card from '../../ui/Card.svelte';
 
   const RECENT_RUNS = 8;
   const TREND_RUNS = 30;
@@ -56,15 +57,15 @@
   }
 </script>
 
-<section class="card runs-card rhythm-history" aria-labelledby="rhythmHistoryHeading">
-  <div class="card-head">
+<Card class="runs-card rhythm-history" aria-labelledby="rhythmHistoryHeading">
+  {#snippet head()}
     <h2 id="rhythmHistoryHeading">History</h2>
     <div class="card-actions" id="rhythmHistoryActions" hidden={!hasRuns}>
       <RhythmKey id="rhythmHistoryLegend" />
       <Button variant="ghost" small id="rhythmHistoryExport" onclick={downloadEverything}>Export</Button>
       <Button variant="ghost" small id="rhythmHistoryClear" onclick={clearRuns}>Clear</Button>
     </div>
-  </div>
+  {/snippet}
   <p class="hint" id="rhythmHistoryEmpty" hidden={hasRuns}>No runs yet.</p>
   <div class="runs-body" id="rhythmHistoryBody" hidden={!hasRuns}>
     <div class="score-stats">
@@ -97,4 +98,4 @@
       </ol>
     </div>
   </div>
-</section>
+</Card>

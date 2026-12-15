@@ -19,6 +19,7 @@
   import { barText, counts, slotIcon, slotLabel } from './text.ts';
   import { showWhole } from '../common/in-view.ts';
   import Button from '../ui/Button.svelte';
+  import Card from '../ui/Card.svelte';
 
   const position = $derived(rhythm.running ? rhythm.position : null);
   const done = $derived(!rhythm.running && rhythm.result !== null);
@@ -51,21 +52,19 @@
     return ['slot', labels[i].beat ? 'on' : 'off', strum ? 'strum' : '', slot?.now ? 'now' : '', slot?.grade ?? ''].join(' ').trim();
   };
 
-  let stage: HTMLElement;
+  let stage = $state<HTMLElement>(); // bound by Card
   $effect(() => {
-    if (rhythm.running) untrack(() => showWhole(stage));
+    if (rhythm.running) untrack(() => stage && showWhole(stage));
   });
 </script>
 
-<section
-  class="card rhythm-stage"
-  class:running={rhythm.running}
-  class:counting={position?.counting}
-  class:done
+<Card
+  hero
+  class={['rhythm-stage', { running: rhythm.running, counting: position?.counting, done }]}
   id="rhythmStage"
   aria-label="Rhythm"
   data-downbeat={rhythm.downbeat ?? undefined}
-  bind:this={stage}
+  bind:element={stage}
 >
   <div class="rhythm-top">
     <span class="rhythm-where" id="rhythmWhere">{where}</span>
@@ -102,4 +101,4 @@
   <div class="progress" aria-hidden="true">
     <div class="progress-fill" id="rhythmProgress" style:transform="scaleX({rhythm.progress})"></div>
   </div>
-</section>
+</Card>

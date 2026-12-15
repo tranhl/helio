@@ -8,13 +8,14 @@
   import Segmented from '../ui/Segmented.svelte';
   import Stepper from '../ui/Stepper.svelte';
   import Field from '../ui/Field.svelte';
+  import Card from '../ui/Card.svelte';
 
   // A dropdown's rows: the presets, then Custom.
   const options = (presets: { id: string; label: string }[]) => [...presets, { id: CUSTOM, label: 'Custom' }].map(({ id, label }) => ({ value: id, label }));
   const REPEATS = REPEAT_OPTIONS.map((n) => ({ value: n, label: `${n}×` }));
 </script>
 
-<section class="controls card" aria-label="Rhythm settings">
+<Card class="controls" aria-label="Rhythm settings">
   <Field label="Progression" labelId="rhythmProgressionLabel">
     <Dropdown
       id="rhythmProgression"
@@ -53,4 +54,4 @@
       onpick={(n) => rhythm.set('repeats', n)}
     />
   </Field>
-</section>
+</Card>

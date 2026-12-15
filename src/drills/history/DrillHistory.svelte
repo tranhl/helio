@@ -19,6 +19,7 @@
   import TrendChart from '../../trainer/history/TrendChart.svelte';
   import Button from '../../ui/Button.svelte';
   import Stat from '../../ui/Stat.svelte';
+  import Card from '../../ui/Card.svelte';
   import type { NoteGrade } from '../../today/timing.types.ts';
 
   const RECENT_RUNS = 8;
@@ -69,16 +70,16 @@
   }
 </script>
 
-<section class="card runs-card drills-history" aria-labelledby="drillsHistoryHeading">
+<Card class="runs-card drills-history" aria-labelledby="drillsHistoryHeading">
   <!-- The Legend on the heading's line, at its right, at any width: Export and Clear after it, or under it on a phone. -->
-  <div class="card-head">
+  {#snippet head()}
     <h2 id="drillsHistoryHeading">History</h2>
     {#if hasRuns}<Legend id="drillsHistoryLegend" groups={[TIMING]}>{CLEAN_RULE}</Legend>{/if}
     <div class="card-actions" id="drillsHistoryActions" hidden={!hasRuns}>
       <Button variant="ghost" small id="drillsHistoryExport" onclick={downloadEverything}>Export</Button>
       <Button variant="ghost" small id="drillsHistoryClear" onclick={clearRuns}>Clear</Button>
     </div>
-  </div>
+  {/snippet}
   <p class="hint" id="drillsHistoryEmpty" hidden={hasRuns}>No runs yet.</p>
   <div class="runs-body" id="drillsHistoryBody" hidden={!hasRuns}>
     <div class="score-stats">
@@ -143,4 +144,4 @@
       </table>
     </div>
   </div>
-</section>
+</Card>

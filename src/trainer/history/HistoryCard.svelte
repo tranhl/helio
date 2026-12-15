@@ -14,6 +14,7 @@
   import TrendChart from './TrendChart.svelte';
   import Button from '../../ui/Button.svelte';
   import Stat from '../../ui/Stat.svelte';
+  import Card from '../../ui/Card.svelte';
   import type { LegendGroup } from '../../ui/legend.types.ts';
   import type { Result } from '../attempt.types.ts';
   import type { RunRecord } from './history.types.ts';
@@ -113,15 +114,15 @@
   }
 </script>
 
-<section class="card runs-card" aria-labelledby="runsHeading">
-  <div class="card-head">
+<Card class="runs-card" aria-labelledby="runsHeading">
+  {#snippet head()}
     <h2 id="runsHeading">History</h2>
     <div class="card-actions" id="historyActions" hidden={!hasRuns && !hasCards}>
       <Legend id="historyLegend" groups={LEGEND} />
       <Button variant="ghost" small id="exportHistory" onclick={downloadEverything}>Export</Button>
       <Button variant="ghost" small id="clearHistory" onclick={clearHistory}>Clear</Button>
     </div>
-  </div>
+  {/snippet}
   <p class="hint" id="historyEmpty" hidden={hasRuns}>No runs yet.</p>
   <div class="runs-body" id="historyBody" hidden={!hasRuns}>
       <div class="score-stats">
@@ -191,4 +192,4 @@
         </ul>
       </div>
   </div>
-</section>
+</Card>

@@ -17,26 +17,23 @@
   import { VERDICT_MARK, verdictLine } from './verdict.ts';
   import { showWhole } from '../../common/in-view.ts';
   import Button from '../../ui/Button.svelte';
+  import Card from '../../ui/Card.svelte';
 
   const idle = $derived(!trainer.running);
   const progress = $derived(trainer.progress.value);
 
-  let stage: HTMLElement;
+  let stage = $state<HTMLElement>(); // bound by Card
   $effect(() => {
-    if (trainer.running) untrack(() => showWhole(stage));
+    if (trainer.running) untrack(() => stage && showWhole(stage));
   });
 </script>
 
-<section
-  class="stage card"
-  class:idle
-  class:results={idle && trainer.lastResult}
-  class:counting={trainer.phase === 'countin'}
-  class:practice={settings.mode === 'practice'}
-  class:no-chart={!settings.showChart}
+<Card
+  hero
+  class={['stage', { idle, results: idle && trainer.lastResult, counting: trainer.phase === 'countin', practice: settings.mode === 'practice', 'no-chart': !settings.showChart }]}
   id="stage"
   aria-label="Practice"
-  bind:this={stage}
+  bind:element={stage}
 >
   <div class="stage-top">
     <div class="stage-left">
@@ -93,4 +90,4 @@
       style:transform={progress == null ? undefined : `scaleX(${progress.toFixed(4)})`}
     ></div>
   </div>
-</section>
+</Card>

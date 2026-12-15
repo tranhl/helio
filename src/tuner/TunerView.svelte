@@ -14,6 +14,7 @@
   import Stepper from '../ui/Stepper.svelte';
   import Row from '../ui/Row.svelte';
   import Badge from '../ui/Badge.svelte';
+  import Card from '../ui/Card.svelte';
   import type { Heard, Reading } from './tuner.types.ts';
 
   const noteLabel = (midi: number) => {
@@ -55,7 +56,7 @@
 </script>
 
 <main class="tuner-view" id="tunerView" aria-label="Tuner" hidden={navigation.view !== 'tuner'}>
-  <section class="card tuner" class:idle={!reading.heard} class:in-tune={reading.heard && reading.inTune} id="tuner" aria-label="Tuner">
+  <Card hero class={['tuner', { idle: !reading.heard, 'in-tune': reading.heard && reading.inTune }]} id="tuner" aria-label="Tuner">
     <div class="tuner-top">
       <span class="tuner-tuning">Standard tuning</span>
       <Badge on={mic.state === 'on' && audio.running} id="tunerBadge">{badge}</Badge>
@@ -107,9 +108,9 @@
       {/each}
     </div>
     <p class="sr-only" id="tunerAnnounce" aria-live="polite">{tuner.announce}</p>
-  </section>
+  </Card>
 
-  <section class="card tuner-settings" aria-label="Tuner settings">
+  <Card class="tuner-settings" aria-label="Tuner settings">
     <Row label="Reference" labelId="a4Label">
       <Stepper
         role="group"
@@ -131,5 +132,5 @@
         </div>
       </Row>
     </div>
-  </section>
+  </Card>
 </main>

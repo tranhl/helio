@@ -8,6 +8,7 @@
   import Segmented from '../ui/Segmented.svelte';
   import Icon from '../ui/Icon.svelte';
   import { counts, slotIcon, slotLabel } from './text.ts';
+  import Card from '../ui/Card.svelte';
 
   // Each chord under its kind, as a select's optgroups.
   const CHORD_OPTIONS = CATEGORIES.flatMap(({ id, label }) => CHORDS.filter((c) => c.category === id).map((chord) => ({ value: chord.id, label: chord.name, group: label })));
@@ -39,10 +40,10 @@
   }
 </script>
 
-<section class="card rhythm-build" aria-labelledby="buildHeading">
-  <div class="card-head">
+<Card class="rhythm-build" aria-labelledby="buildHeading">
+  {#snippet head()}
     <h2 id="buildHeading">Make it your own</h2>
-  </div>
+  {/snippet}
   <div class="build-part">
     <div class="group-head">
       <span class="group-title" id="barEditLabel">Chords, one a bar</span>
@@ -99,4 +100,4 @@
       {/each}
     </div>
   </div>
-</section>
+</Card>

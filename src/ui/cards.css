@@ -1,4 +1,4 @@
-/* Cards, the hero frame of each view's main card, and the hint and error text in them. */
+/* Cards (Card.svelte), the hero frame of each view's main card, and the hint and error text in them. */
 
 .card {
   background: var(--surface);
@@ -7,10 +7,7 @@
 }
 
 /* Each view's main card is the hero: a bone frame with a hard yellow shadow. */
-.stage.card,
-.rhythm-stage.card,
-.drills-stage.card,
-.tuner.card {
+.card.hero {
   border-color: var(--text);
   box-shadow: var(--lift-accent);
 }

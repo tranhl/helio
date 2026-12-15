@@ -5,15 +5,16 @@
   import { trainer } from '../trainer.svelte.ts';
   import { verdictText } from '../stage/verdict.ts';
   import Stat from '../../ui/Stat.svelte';
+  import Card from '../../ui/Card.svelte';
 
   const score = trainer.score;
   const name = (id: string) => chordLabel(chordOf(id));
 </script>
 
-<section class="score card" id="score" aria-labelledby="scoreHeading">
-  <div class="card-head">
+<Card class="score" id="score" aria-labelledby="scoreHeading">
+  {#snippet head()}
     <h2 id="scoreHeading">This run</h2>
-  </div>
+  {/snippet}
   <div class="score-stats">
     <Stat id="scoreAccuracy" value={score.total ? `${Math.round((100 * score.correct) / score.total)}%` : '–'} label="Accuracy" />
     <Stat id="scoreCorrect" value="{score.correct}/{score.total}" label="Correct" />
@@ -31,4 +32,4 @@
       <span>Needs work</span>{#each score.trouble as [id, entry] (id)}<span class="trouble-item"><strong>{name(id)}</strong>{entry.correct}/{entry.attempts}</span>{/each}
     {/if}
   </div>
-</section>
+</Card>

@@ -45,6 +45,7 @@
   import Field from '../ui/Field.svelte';
   import Stat from '../ui/Stat.svelte';
   import Badge from '../ui/Badge.svelte';
+  import Card from '../ui/Card.svelte';
   import type { FingerOrder } from '../today/today.types.ts';
 
   const runner = drills.runner;
@@ -97,15 +98,15 @@
   const neckAt = $derived(previewing ? drills.preview : free && !runner.results.length ? at : null);
 
   // A run or a preview is watched on the stage's neck, so the stage is brought into view for it.
-  let stage: HTMLElement;
+  let stage = $state<HTMLElement>(); // bound by Card
   $effect(() => {
-    if (running || previewing) untrack(() => showWhole(stage));
+    if (running || previewing) untrack(() => stage && showWhole(stage));
   });
 </script>
 
 <main class="layout parted" id="drillsView" aria-label="Drills" hidden={navigation.view !== 'drills'}>
   <div class="main-col main-head">
-    <section class="card drills-stage" class:running id="drillsStage" aria-label={exercise.kind === 'spider' ? 'Spider walk' : 'Scale'} bind:this={stage}>
+    <Card hero class={['drills-stage', { running }]} id="drillsStage" aria-label={exercise.kind === 'spider' ? 'Spider walk' : 'Scale'} bind:element={stage}>
       <div class="drills-top">
         <div class="drills-line">
           <!-- The facts each start at something that marks them: the walk's order and the fret's number in the text's colour, its shape and each way back at the mark they have in a ladder's tile, up the neck in words, a fact of its own, so the line breaks before the fret where it must; the scale's key and box number. -->
@@ -162,10 +163,10 @@
       <div class="progress" aria-hidden="true">
         <div class="progress-fill" style:transform="scaleX({runner.progress.toFixed(4)})"></div>
       </div>
-    </section>
+    </Card>
 
     <!-- What both exercises are played in, each remembering its own: these act on the one on the stage. -->
-    <section class="controls card run-options" aria-label="Run settings">
+    <Card class="controls run-options" aria-label="Run settings">
       <Field label="Notes to a click" labelId="drillsNotesLabel">
         <Dropdown
           id="drillsNotes"
@@ -185,7 +186,7 @@
           <output class="time-value" id="drillsTempo" aria-labelledby="drillsTempoLabel">{bpm} bpm</output>
         </Stepper>
       </Field>
-    </section>
+    </Card>
   </div>
 
   <aside class="side-col">
@@ -194,15 +195,15 @@
   </aside>
 
   <div class="main-col main-rest">
-    <section class="card drills-ladder" aria-labelledby="drillsLadderHeading">
-      <div class="card-head">
+    <Card class="drills-ladder" aria-labelledby="drillsLadderHeading">
+      {#snippet head()}
         <h2 id="drillsLadderHeading">Tempo ladder</h2>
         <Legend id="drillsLadderInfo" info="About the tempo ladder">
           Two clean runs in a row raise the tempo by {BPM_STEP} bpm. Two in a row that aren't clean lower it by {BPM_STEP}. Each spider walk keeps a tempo of its own for its pattern, fret and note
           value, and each scale for its box, pattern, key and note value.
         </Legend>
         <Switch id="drillsLadderOn" labelledby="drillsLadderHeading" checked={climbing} disabled={running} onchange={(on) => drills.useLadder(on)} />
-      </div>
+      {/snippet}
       <!--
         The ladder drawn, in place of words (those are in the i's popover): the rung you're on, the one above with a square to fill for each clean run it takes, and
         the one below with a crossed square to fill for each run that isn't clean. Lying on their side in a wide card, the one below at the left; stacked on a phone.
@@ -259,18 +260,18 @@
           {/each}
         </ul>
       </div>
-    </section>
+    </Card>
 
-    <section class="card drills-score" aria-labelledby="drillsScoreHeading">
-      <div class="card-head">
+    <Card class="drills-score" aria-labelledby="drillsScoreHeading">
+      {#snippet head()}
         <h2 id="drillsScoreHeading">This run</h2>
-      </div>
+      {/snippet}
       <div class="score-stats">
         <Stat id="drillsGood" value={good === null ? '–' : `${good}/${runner.results.length}`} label="Right & in time" />
         <Stat id="drillsRuns" value={drills.runs} label="Runs" />
       </div>
       {#if played}<RunTab {...played} id="drillsRunTab" />{/if}
-    </section>
+    </Card>
 
     <DrillHistory />
   </div>

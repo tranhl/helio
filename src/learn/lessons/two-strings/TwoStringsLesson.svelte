@@ -15,6 +15,7 @@
   import Button from '../../../ui/Button.svelte';
   import Stepper from '../../../ui/Stepper.svelte';
   import Field from '../../../ui/Field.svelte';
+  import Card from '../../../ui/Card.svelte';
   import type { NotesOption, StringsOption } from './two-strings.types.ts';
 
   const STRING_OPTIONS: { value: StringsOption; label: string }[] = [
@@ -86,7 +87,7 @@
   <div class="drill-progress" aria-hidden="true"><span style:width="{(drill.index / RUN_LENGTH) * 100}%"></span></div>
 </section>
 
-<section class="controls card drill-options" aria-label="Drill options">
+<Card class="controls drill-options" aria-label="Drill options">
   <Field label="String" labelId="drillStringsLabel">
     <Segmented
       id="drillStrings"
@@ -122,7 +123,7 @@
     <span>{drill.running ? 'Stop' : 'Start'}</span>
     <kbd aria-hidden="true">Space</kbd>
   </Button>
-</section>
+</Card>
 
 <div class="drill-foot">
   <span class="drill-solid" id="drillSolid"><strong>{drill.solid}</strong> of {TARGETS.length} notes solid</span>

@@ -20,6 +20,7 @@
   import Button from '../../../ui/Button.svelte';
   import Field from '../../../ui/Field.svelte';
   import Chip from '../../../ui/Chip.svelte';
+  import Card from '../../../ui/Card.svelte';
   import type { Mark } from '../two-strings/two-strings.types.ts';
   import type { RootsOption } from './find-it.types.ts';
 
@@ -104,7 +105,7 @@
   <div class="drill-progress" aria-hidden="true"><span style:width="{(drill.elapsed / LIMIT) * 100}%"></span></div>
 </section>
 
-<section class="controls card drill-options" aria-label="Run options">
+<Card class="controls drill-options" aria-label="Run options">
   <Field label="Chords" labelId="findQualitiesLabel">
     <div class="chips" id="findQualities" role="group" aria-labelledby="findQualitiesLabel">
       {#each SHAPE_QUALITIES as quality (quality)}
@@ -134,7 +135,7 @@
     <span>{drill.running ? 'Stop' : 'Start'}</span>
     <kbd aria-hidden="true">Space</kbd>
   </Button>
-</section>
+</Card>
 
 <div class="drill-foot">
   {#if drill.best}
