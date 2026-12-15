@@ -1,4 +1,4 @@
-/* The Learn view: its head, title and type. */
+/* The Learn view: its head and title. */
 
 .learn-view {
   display: flex;
@@ -13,24 +13,6 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.kicker,
-.field-label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.field-label {
-  font-size: 11px;
-}
-
-/* A kicker with its facts at the far end: held to the lede's measure, so the facts end where the text below does. */
-.kicker.ends {
-  max-width: 700px;
 }
 
 .learn-title {
@@ -79,8 +61,7 @@
     padding: 24px 16px 48px;
   }
 
-  /* The short lines over a title, as the titles (see base.css): even lines, no word alone. */
-  .kicker,
+  /* The short lines over a title, as the titles (see base.css): even lines, no word alone. A kicker's, see ui/type.css. */
   .interactive-tag {
     text-wrap: balance;
   }

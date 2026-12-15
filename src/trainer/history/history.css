@@ -27,22 +27,6 @@
   display: none;
 }
 
-.sub-head {
-  margin: 0 0 10px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* A heading's note, in its own case. */
-.sub-head .note {
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 .trend {
   position: relative;
   margin: 0;

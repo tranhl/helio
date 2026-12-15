@@ -39,24 +39,8 @@
   width: 8px;
 }
 
-kbd {
-  font: 700 11px/1 var(--font-ui);
-  color: var(--muted);
-  background: var(--surface-2);
-  border: 2px solid var(--border);
-  padding: 2px 5px;
-}
-
-/* An arrow key: its arrow, as tall as a letter key's line. */
-kbd .icon {
-  display: block;
-  width: 11px;
-  height: 11px;
-}
-
-/* A touch screen with nothing that hovers has no keyboard: no key caps, nor the words about keys (.key-hint). */
+/* A touch screen with nothing that hovers has no keyboard: no words about keys (.key-hint), as no key caps (see ui/type.css). */
 @media (hover: none) and (pointer: coarse) {
-  kbd,
   .key-hint {
     display: none;
   }

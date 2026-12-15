@@ -125,6 +125,15 @@ summary {
   display: block;
 }
 
+/* The Space key's cap beside the words, drawn in the button's colours. */
+.start kbd {
+  margin-left: 2px;
+  font-size: 11px;
+  color: inherit;
+  background: transparent;
+  border-color: currentColor;
+}
+
 /* While playing, Stop steps back so the chord stays the focus. */
 .start.running {
   background: var(--surface-2);

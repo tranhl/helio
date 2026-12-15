@@ -328,15 +328,6 @@
   opacity: 0;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .chord-name {
   font-family: var(--font-display);
   font-size: clamp(80px, 11vw, 136px);
@@ -411,16 +402,9 @@
   height: 46px;
 }
 
-.start kbd,
 .skip kbd {
   margin-left: 2px;
   font-size: 11px;
-}
-
-.start kbd {
-  color: inherit;
-  background: transparent;
-  border-color: currentColor;
 }
 
 .live {

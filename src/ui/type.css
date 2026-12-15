@@ -1,0 +1,72 @@
+/* Type every view shares: key caps, a kicker over a title, a sub-head, and words only a screen reader hears. */
+
+/* A key cap: the key that does the same as a button, or the keys the top bar lists. */
+kbd {
+  font: 700 11px/1 var(--font-ui);
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  padding: 2px 5px;
+}
+
+/* An arrow key: its arrow, as tall as a letter key's line. */
+kbd .icon {
+  display: block;
+  width: 11px;
+  height: 11px;
+}
+
+/* The short line over a title, in capitals: mind them, a chord's name would read as another chord. */
+.kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* A kicker with its facts at the far end: held to the lede's measure, so the facts end where the text below does. */
+.kicker.ends {
+  max-width: 700px;
+}
+
+/* A heading inside a card, under its title. */
+.sub-head {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* A heading's note, in its own case. */
+.sub-head .note {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Read out, not shown: a name or a change a screen reader hears that the page shows another way. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A phone: a kicker that wraps breaks into even lines, no word left alone on the last, as a title does (see base.css). */
+@media (max-width: 600px) {
+  .kicker {
+    text-wrap: balance;
+  }
+}
+
+/* A touch screen with nothing that hovers has no keyboard: no key caps. */
+@media (hover: none) and (pointer: coarse) {
+  kbd {
+    display: none;
+  }
+}

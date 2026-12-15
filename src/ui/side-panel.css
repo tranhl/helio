@@ -1,0 +1,53 @@
+/* A card beside the stage that folds away to its head (SidePanel.svelte). */
+
+.side-panel > summary {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.side-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.side-panel > summary h2 {
+  margin-right: auto;
+}
+
+.side-panel .chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.4;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  transform: rotate(-90deg);
+  transition: transform 120ms;
+}
+
+@media (hover: hover) {
+  .side-panel > summary:hover .chevron {
+    stroke: var(--text);
+  }
+}
+
+.side-panel[open] .chevron {
+  transform: none;
+}
+
+.side-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+/* A touch screen: a card's head is a fingertip tall to fold it, its padding taken back by its margin. */
+@media (pointer: coarse) {
+  .side-panel > summary {
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+}
