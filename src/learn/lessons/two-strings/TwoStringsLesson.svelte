@@ -16,6 +16,7 @@
   import Stepper from '../../../ui/Stepper.svelte';
   import Field from '../../../ui/Field.svelte';
   import Card from '../../../ui/Card.svelte';
+  import StartButton from '../../../ui/StartButton.svelte';
   import type { NotesOption, StringsOption } from './two-strings.types.ts';
 
   const STRING_OPTIONS: { value: StringsOption; label: string }[] = [
@@ -117,12 +118,7 @@
     </Stepper>
   </Field>
   <span class="spacer"></span>
-  <Button variant="primary" class={['start', { running: drill.running }]} id="drillStart" onclick={() => drill.toggle()}>
-    <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
-    <svg class="icon-stop" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" /></svg>
-    <span>{drill.running ? 'Stop' : 'Start'}</span>
-    <kbd aria-hidden="true">Space</kbd>
-  </Button>
+  <StartButton running={drill.running} id="drillStart" onclick={() => drill.toggle()} />
 </Card>
 
 <div class="drill-foot">

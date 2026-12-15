@@ -9,8 +9,7 @@
   import NoteStrip from './NoteStrip.svelte';
   import RunKey from './RunKey.svelte';
   import RunSay from './RunSay.svelte';
-  import StartIcon from '../ui/StartIcon.svelte';
-  import Button from '../ui/Button.svelte';
+  import StartButton from '../ui/StartButton.svelte';
   import type { Block } from './today.types.ts';
   import type { TimingPlan } from './timing.types.ts';
 
@@ -31,10 +30,7 @@
     <RunKey id="todayLegend">
       The block is done once its {block.minutes} minutes are up and the run under way ends, or when you say.
     </RunKey>
-    <Button variant="primary" class={['start', { running: runner.running }]} id="todayStart" onclick={() => today.toggle()}>
-      <StartIcon countdown={runner.countdown} />
-      <span>{runner.running ? 'Stop' : 'Start'}</span>
-    </Button>
+    <StartButton running={runner.running} countdown={runner.countdown} spaceKey={false} id="todayStart" onclick={() => today.toggle()} />
   </div>
   <NoteStrip {runner} plan={run} id="todayStrip" />
   <RunSay {runner} verdict={today.verdict} id="todaySay" />

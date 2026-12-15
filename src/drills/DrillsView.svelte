@@ -34,7 +34,7 @@
   import ScalePanel from './ScalePanel.svelte';
   import ShapeMark from './ShapeMark.svelte';
   import SpiderPanel from './SpiderPanel.svelte';
-  import StartIcon from '../ui/StartIcon.svelte';
+  import StartButton from '../ui/StartButton.svelte';
   import TabStrip from './TabStrip.svelte';
   import WalkMap from './WalkMap.svelte';
   import WalkNeck from '../today/WalkNeck.svelte';
@@ -151,11 +151,7 @@
       <RunSay {runner} verdict={drills.verdict} neck id="drillsSay" />
       <!-- The stage's foot: Start, and at its right end Preview, which steps the neck through the notes of what's on the stage. -->
       <div class="drills-foot">
-        <Button variant="primary" class={['start', { running }]} id="drillsStart" onclick={() => drills.toggle()}>
-          <StartIcon countdown={runner.countdown} />
-          <span>{running ? 'Stop' : 'Start'}</span>
-          <kbd aria-hidden="true">Space</kbd>
-        </Button>
+        <StartButton {running} countdown={runner.countdown} id="drillsStart" onclick={() => drills.toggle()} />
         <Button variant="ghost" class="drills-preview" id="drillsPreview" aria-pressed={previewing} disabled={running} onclick={() => drills.togglePreview()}>
           <Icon name={previewing ? 'stop' : 'play'} />{previewing ? 'Stop' : 'Preview'}
         </Button>

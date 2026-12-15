@@ -8,7 +8,7 @@
   import { runChordIds, settings } from '../../settings/settings.svelte.ts';
   import { trainer } from '../trainer.svelte.ts';
   import Carousel from './Carousel.svelte';
-  import StartIcon from '../../ui/StartIcon.svelte';
+  import StartButton from '../../ui/StartButton.svelte';
   import LiveReadout from './LiveReadout.svelte';
   import ReadyPanel from './ReadyPanel.svelte';
   import ResultsPanel from './ResultsPanel.svelte';
@@ -63,17 +63,14 @@
   <div class="stage-bottom">
     <LiveReadout />
     <div class="stage-actions">
-      <Button
-        variant="primary"
-        class={['start', { running: trainer.running }]}
+      <StartButton
+        running={trainer.running}
+        countdown={trainer.countdown}
+        labelId="startLabel"
         id="startBtn"
         disabled={runChordIds().length === 0 && trainer.phase === 'idle'}
         onclick={() => trainer.toggle()}
-      >
-        <StartIcon countdown={trainer.countdown} />
-        <span id="startLabel">{trainer.running ? 'Stop' : 'Start'}</span>
-        <kbd aria-hidden="true">Space</kbd>
-      </Button>
+      />
       <Button
         class="skip"
         id="skipBtn"

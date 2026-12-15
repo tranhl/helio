@@ -13,12 +13,11 @@
   import Check from '../ui/Check.svelte';
   import Icon from '../ui/Icon.svelte';
   import IconText from '../ui/IconText.svelte';
-  import StartIcon from '../ui/StartIcon.svelte';
+  import StartButton from '../ui/StartButton.svelte';
   import RhythmKey from './RhythmKey.svelte';
   import RhythmResults from './RhythmResults.svelte';
   import { barText, counts, slotIcon, slotLabel } from './text.ts';
   import { showWhole } from '../common/in-view.ts';
-  import Button from '../ui/Button.svelte';
   import Card from '../ui/Card.svelte';
 
   const position = $derived(rhythm.running ? rhythm.position : null);
@@ -93,11 +92,14 @@
     {#if done && rhythm.result}<RhythmResults result={rhythm.result} />{/if}
   </div>
   <p class="status" id="rhythmStatus" aria-live="polite"><IconText text={rhythm.status} /></p>
-  <Button variant="primary" class={['start', { running: rhythm.running }]} id="rhythmStart" onclick={() => rhythm.toggle()}>
-    <StartIcon countdown={rhythm.countdown} />
-    <span id="rhythmStartLabel">{rhythm.running ? 'Stop' : done ? 'Again' : 'Start'}</span>
-    <kbd aria-hidden="true">Space</kbd>
-  </Button>
+  <StartButton
+    running={rhythm.running}
+    countdown={rhythm.countdown}
+    label={rhythm.running ? 'Stop' : done ? 'Again' : 'Start'}
+    labelId="rhythmStartLabel"
+    id="rhythmStart"
+    onclick={() => rhythm.toggle()}
+  />
   <div class="progress" aria-hidden="true">
     <div class="progress-fill" id="rhythmProgress" style:transform="scaleX({rhythm.progress})"></div>
   </div>
