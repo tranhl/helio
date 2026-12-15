@@ -22,3 +22,4 @@
 - [Drills tab strip](drills-tab-strip.md) — the Drills stage for the walk and scales: tab stepping under a white box fixed on a still line, a map, the whole run on the neck; what the user asked for, the motions they turned down, my calls
 - [Spider walk options](spider-walk-options.md) — end string both ways, Reverse and Mirror outside Advanced, the walk up the neck; whose calls, what saved data depends on, repeats and the wrong-note report left open
 - [Pages deploy flake](pages-deploy-flake.md) — a red run with green tests is usually GitHub losing the Pages artifact; the workflow retries the deploy, unproven till a run shows it
+- [Side cards on a phone](side-cards-on-a-phone.md) — on one column they come under the run's options, not after History; Chords and Drills through .parted, Rhythm not asked about

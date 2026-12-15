@@ -409,7 +409,7 @@ test("drills: the pattern is the Spider walk panel's, beside the stage, Basic or
 
   // Basic, as Drills always was: the finger order's three buttons. Advanced, the editor, the order picked in it.
   // The pattern is the first thing in the Spider walk panel, beside the stage; under the stage, the run's settings.
-  const cards = page.locator('#drillsView .drills-head > section[aria-label]');
+  const cards = page.locator('#drillsView .main-head > section[aria-label]');
   expect(await cards.evaluateAll((all) => all.map((card) => card.getAttribute('aria-label'))), 'the stage, then the run settings').toEqual(['Spider walk', 'Run settings']);
   await expect(page.locator('#drillsView .side-col > details').first().locator('.side-panel-body > .control').first(), "the Spider walk panel's first control").toContainText('Pattern');
   await expect(mode.getByRole('button')).toHaveText(['Basic', 'Advanced']);

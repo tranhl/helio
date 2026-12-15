@@ -69,6 +69,8 @@ Every tool counts in the same way. The seconds or clicks left show as a number o
 
 On a phone or a tablet, in Chords, Rhythm and Drills, **Start** scrolls the stage into view when part of it is off screen. On a phone on its side, or a small phone, each stage is one screen tall, and the chord or the neck takes the room there is. How a run went scrolls inside the stage, so **Start** stays on screen.
 
+On a phone or a tablet the cards come one under the other. In Chords the chords to pick from come right under the run's options: the stage, the options, the **Chords** and **Barre chords** cards, **This run**, then History. Drills does the same with its panels.
+
 When a run ends, the stage shows how it went at a glance:
 
 - accuracy

@@ -91,6 +91,39 @@
     }
 }
 
+/*
+ * A view with its main column in two parts (Chords, Drills): the stage and what a run is set up
+ * with over the rest, the cards beside both. On one column, the cards come between the two: under
+ * the options they act with, over how the run went. The gap between the parts is the main
+ * column's own.
+ */
+.layout.parted {
+  grid-template-areas:
+    'head side'
+    'rest side';
+  grid-template-rows: auto 1fr;
+  row-gap: 16px;
+}
+
+.main-head {
+  grid-area: head;
+}
+
+.parted > .side-col {
+  grid-area: side;
+}
+
+.main-rest {
+  grid-area: rest;
+}
+
+@media (max-width: 980px) {
+  .layout.parted {
+    grid-template-areas: 'head' 'side' 'rest';
+    grid-template-rows: none;
+  }
+}
+
 /* A touch screen: a card's head is a fingertip tall to fold it, its padding taken back by its margin. */
 @media (pointer: coarse) {
   .side-panel > summary {

@@ -1,4 +1,8 @@
-<!-- The Chords view: play each chord as it comes up, against the clock or at your own pace. -->
+<!--
+  The Chords view: play each chord as it comes up, against the clock or at your own pace. The
+  stage and the run's options, with the chords to pick from beside them, over the score and the
+  runs before; on one column the chords come under the options (see .parted in trainer.css).
+-->
 <script lang="ts">
   import { navigation } from '../app/navigation.svelte.ts';
   import BarrePool from './setup/BarrePool.svelte';
@@ -9,16 +13,19 @@
   import Stage from './stage/Stage.svelte';
 </script>
 
-<main class="layout" id="trainerView" aria-label="Chords" hidden={navigation.view !== 'trainer'}>
-  <div class="main-col">
+<main class="layout parted" id="trainerView" aria-label="Chords" hidden={navigation.view !== 'trainer'}>
+  <div class="main-col main-head">
     <Stage />
     <RunOptions />
-    <ScoreCard />
-    <HistoryCard />
   </div>
 
   <aside class="side-col">
     <ChordPool />
     <BarrePool />
   </aside>
+
+  <div class="main-col main-rest">
+    <ScoreCard />
+    <HistoryCard />
+  </div>
 </main>

@@ -171,6 +171,24 @@ for (const screen of SCREENS) {
       await expect(preview).toHaveText('Preview');
     });
 
+    test("Chords' cards come one under the other, the chords to pick from between the run's options and the score", async ({ page }) => {
+      await page.goto('/');
+      const cards = {
+        'the stage': '#stage',
+        "the run's options": '#trainerView [aria-label="Run settings"]',
+        'the Chords card': '#trainerView details[data-panel="chords"]',
+        'the Barre chords card': '#trainerView details[data-panel="barre"]',
+        'the score': '#score',
+        'History': '#trainerView .runs-card',
+      };
+      const names = Object.keys(cards);
+      const boxes = await page.evaluate((selectors) => selectors.map((selector) => document.querySelector(selector)!.getBoundingClientRect().toJSON() as DOMRect), Object.values(cards));
+      for (let i = 1; i < boxes.length; i++) {
+        expect(boxes[i].top, `${names[i]} under ${names[i - 1]}`).toBeGreaterThan(boxes[i - 1].bottom);
+        expect(Math.abs(boxes[i].left - boxes[0].left), `${names[i]} in the one column`).toBeLessThan(1);
+      }
+    });
+
     test("Drills' cards come one under the other, its panels between the run's settings and the ladder; the Legend stays at the stage's top right, and a panel folded stays folded", async ({ page }) => {
       await page.goto('/#drills');
       const cards = {

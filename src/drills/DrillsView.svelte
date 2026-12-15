@@ -97,8 +97,8 @@
   });
 </script>
 
-<main class="layout drills-view" id="drillsView" aria-label="Drills" hidden={navigation.view !== 'drills'}>
-  <div class="main-col drills-head">
+<main class="layout parted" id="drillsView" aria-label="Drills" hidden={navigation.view !== 'drills'}>
+  <div class="main-col main-head">
     <section class="card drills-stage" class:running id="drillsStage" aria-label={exercise.kind === 'spider' ? 'Spider walk' : 'Scale'} bind:this={stage}>
       <div class="drills-top">
         <div class="drills-line">
@@ -203,7 +203,7 @@
     <ScalePanel />
   </aside>
 
-  <div class="main-col drills-rest">
+  <div class="main-col main-rest">
     <section class="card drills-ladder" aria-labelledby="drillsLadderHeading">
       <div class="card-head">
         <h2 id="drillsLadderHeading">Tempo ladder</h2>
