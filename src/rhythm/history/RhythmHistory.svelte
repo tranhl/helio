@@ -11,10 +11,9 @@
   import { rhythmHistory } from './history.svelte.ts';
   import { downloadEverything } from '../../app/export.svelte.ts';
   import RhythmKey from '../key/RhythmKey.svelte';
+  import RunsCard from '../../ui/runs-card/RunsCard.svelte';
   import TrendChart from '../../ui/trend-chart/TrendChart.svelte';
-  import Button from '../../ui/button/Button.svelte';
   import Stat from '../../ui/stat/Stat.svelte';
-  import Card from '../../ui/card/Card.svelte';
 
   const RECENT_RUNS = 8;
   const TREND_RUNS = 30;
@@ -57,45 +56,41 @@
   }
 </script>
 
-<Card class="runs-card rhythm-history" aria-labelledby="rhythmHistoryHeading">
-  {#snippet head()}
-    <h2 id="rhythmHistoryHeading">History</h2>
-    <div class="card-actions" id="rhythmHistoryActions" hidden={!hasRuns}>
-      <RhythmKey id="rhythmHistoryLegend" />
-      <Button variant="ghost" small id="rhythmHistoryExport" onclick={downloadEverything}>Export</Button>
-      <Button variant="ghost" small id="rhythmHistoryClear" onclick={clearRuns}>Clear</Button>
-    </div>
-  {/snippet}
-  <p class="hint" id="rhythmHistoryEmpty" hidden={hasRuns}>No runs yet.</p>
-  <div class="runs-body" id="rhythmHistoryBody" hidden={!hasRuns}>
-    <div class="score-stats">
-      <Stat id="rhythmHistoryRuns" value={totals.runs} label="Runs" />
-      <Stat id="rhythmHistoryTime" value={formatTotal(totals.seconds)} label="Time practised" />
-      <Stat id="rhythmHistoryOnBeat" value={percent(totals.onBeat)} label="On the beat, last {RECENT} runs" />
-      <Stat id="rhythmHistoryClean" value={percent(totals.clean)} label="Clean bars, last {RECENT} runs" />
-    </div>
-
-    <TrendChart id="rhythmHistoryTrend" caption="Strums on the beat per run" axis={['100%', '50%', '0%']} columns={trend} />
-
-    <div>
-      <h3 class="sub-head">Recent runs</h3>
-      <ol class="run-list" id="rhythmHistoryList">
-        {#each recent as { record, summary, meta } (record)}
-          <li class="run-item">
-            <div class="run-main"><span class="run-when">{formatWhen(record.started)}</span><span class="run-meta">{meta}</span></div>
-            <ol class="rhythm-strip" aria-hidden="true">
-              {#each record.bars as bar, b (b)}
-                <li>
-                  {#each bar.offsets as offset, j (j)}<span class="dot {gradeStrum(offset)}" title={dotTitle(b, bar.chordId, offset)}></span>{/each}
-                </li>
-              {/each}
-            </ol>
-            <span class="run-score" title="{summary.tight + summary.close} of {summary.planned} strums on the beat, {summary.clean}/{summary.bars} bars clean"
-              >{percent(summary.onBeat)}</span
-            >
-          </li>
-        {/each}
-      </ol>
-    </div>
+<RunsCard
+  class="rhythm-history"
+  ids={{ heading: 'rhythmHistoryHeading', actions: 'rhythmHistoryActions', export: 'rhythmHistoryExport', clear: 'rhythmHistoryClear', empty: 'rhythmHistoryEmpty', body: 'rhythmHistoryBody' }}
+  runs={hasRuns}
+  onexport={downloadEverything}
+  onclear={clearRuns}
+>
+  {#snippet legend()}<RhythmKey id="rhythmHistoryLegend" />{/snippet}
+  <div class="score-stats">
+    <Stat id="rhythmHistoryRuns" value={totals.runs} label="Runs" />
+    <Stat id="rhythmHistoryTime" value={formatTotal(totals.seconds)} label="Time practised" />
+    <Stat id="rhythmHistoryOnBeat" value={percent(totals.onBeat)} label="On the beat, last {RECENT} runs" />
+    <Stat id="rhythmHistoryClean" value={percent(totals.clean)} label="Clean bars, last {RECENT} runs" />
   </div>
-</Card>
+
+  <TrendChart id="rhythmHistoryTrend" caption="Strums on the beat per run" axis={['100%', '50%', '0%']} columns={trend} />
+
+  <div>
+    <h3 class="sub-head">Recent runs</h3>
+    <ol class="run-list" id="rhythmHistoryList">
+      {#each recent as { record, summary, meta } (record)}
+        <li class="run-item">
+          <div class="run-main"><span class="run-when">{formatWhen(record.started)}</span><span class="run-meta">{meta}</span></div>
+          <ol class="rhythm-strip" aria-hidden="true">
+            {#each record.bars as bar, b (b)}
+              <li>
+                {#each bar.offsets as offset, j (j)}<span class="dot {gradeStrum(offset)}" title={dotTitle(b, bar.chordId, offset)}></span>{/each}
+              </li>
+            {/each}
+          </ol>
+          <span class="run-score" title="{summary.tight + summary.close} of {summary.planned} strums on the beat, {summary.clean}/{summary.bars} bars clean"
+            >{percent(summary.onBeat)}</span
+          >
+        </li>
+      {/each}
+    </ol>
+  </div>
+</RunsCard>

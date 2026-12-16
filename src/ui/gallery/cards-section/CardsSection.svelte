@@ -1,6 +1,6 @@
 <!--
   The gallery's cards and figures: Card plain, with a head, and the hero; SidePanel; Stat and the
-  hero stat; Badge; ProgressBar; Countdown; Legend, as a key and as an explainer; and TrendChart.
+  hero stat; Badge; ProgressBar; Countdown; Legend, as a key and as an explainer; TrendChart; and RunsCard, a History card's frame.
 -->
 <script lang="ts">
   import Badge from '../../badge/Badge.svelte';
@@ -10,6 +10,7 @@
   import Legend from '../../legend/Legend.svelte';
   import LinkButton from '../../link-button/LinkButton.svelte';
   import ProgressBar from '../../progress-bar/ProgressBar.svelte';
+  import RunsCard from '../../runs-card/RunsCard.svelte';
   import SidePanel from '../../side-panel/SidePanel.svelte';
   import Specimen from '../specimen/Specimen.svelte';
   import Stat from '../../stat/Stat.svelte';
@@ -102,6 +103,23 @@
     <Specimen label="TrendChart: a figure over recent runs, a column a run; hover or focus one for its tip" component="TrendChart" wide>
       <div style:width="100%">
         <TrendChart id="galleryTrend" caption="Average change time per run" axis={['3 s', '1.5 s', '0 s']} columns={TREND} />
+      </div>
+    </Specimen>
+    <Specimen label="RunsCard: a History card's frame, its legend, Export and Clear at the head's right, then the totals, trend and runs given it" component="RunsCard" wide>
+      <div style:width="100%">
+        <RunsCard
+          ids={{ heading: 'galleryRunsHeading', actions: 'galleryRunsActions', export: 'galleryRunsExport', clear: 'galleryRunsClear', empty: 'galleryRunsEmpty', body: 'galleryRunsBody' }}
+          runs
+          onexport={() => {}}
+          onclear={() => {}}
+        >
+          {#snippet legend()}<Legend id="galleryRunsLegend" groups={[TIMING]} />{/snippet}
+          <div class="score-stats">
+            <Stat id="galleryRunsCount" value={6} label="Runs" />
+            <Stat id="galleryRunsTime" value="14m" label="Time practised" />
+          </div>
+          <TrendChart id="galleryRunsTrend" caption="Average change time per run" axis={['3 s', '1.5 s', '0 s']} columns={TREND} />
+        </RunsCard>
       </div>
     </Specimen>
   </div>

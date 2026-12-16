@@ -40,6 +40,7 @@ import './settings/microphone/microphone.css';
 import './ui/stat/stat.css';
 import './trainer/score/score.css';
 import './ui/trend-chart/trend-chart.css';
+import './ui/runs-card/runs-card.css';
 import './trainer/history/history.css';
 import './trainer/history/chord-progress/chord-progress.css';
 import './tone/tone.css';

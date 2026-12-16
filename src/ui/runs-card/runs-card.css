@@ -1,0 +1,27 @@
+/* A History card's frame (RunsCard.svelte): its head, Export and Clear at the head's right, on a line of their own if the title leaves no room; and its body. */
+
+.runs-card .card-head {
+  flex-wrap: wrap;
+}
+
+.card-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.runs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.runs-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.runs-body[hidden] {
+  display: none;
+}

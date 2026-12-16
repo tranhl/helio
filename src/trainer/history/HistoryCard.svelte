@@ -11,10 +11,9 @@
   import ChordProgress from './chord-progress/ChordProgress.svelte';
   import RecentRuns from './recent-runs/RecentRuns.svelte';
   import Legend from '../../ui/legend/Legend.svelte';
+  import RunsCard from '../../ui/runs-card/RunsCard.svelte';
   import TrendChart from '../../ui/trend-chart/TrendChart.svelte';
-  import Button from '../../ui/button/Button.svelte';
   import Stat from '../../ui/stat/Stat.svelte';
-  import Card from '../../ui/card/Card.svelte';
   import type { LegendGroup } from '../../ui/legend/legend.types.ts';
 
   const TREND_RUNS = 30;
@@ -65,28 +64,24 @@
   }
 </script>
 
-<Card class="runs-card" aria-labelledby="runsHeading">
-  {#snippet head()}
-    <h2 id="runsHeading">History</h2>
-    <div class="card-actions" id="historyActions" hidden={!hasRuns && !hasCards}>
-      <Legend id="historyLegend" groups={LEGEND} />
-      <Button variant="ghost" small id="exportHistory" onclick={downloadEverything}>Export</Button>
-      <Button variant="ghost" small id="clearHistory" onclick={clearHistory}>Clear</Button>
-    </div>
-  {/snippet}
-  <p class="hint" id="historyEmpty" hidden={hasRuns}>No runs yet.</p>
-  <div class="runs-body" id="historyBody" hidden={!hasRuns}>
-      <div class="score-stats">
-        <Stat id="totalRuns" value={totals.runs} label="Runs" />
-        <Stat id="totalTime" value={formatTotal(totals.seconds)} label="Time practised" />
-        <Stat id="totalChords" value={totals.chords} label="Chords played" />
-        <Stat id="recentAccuracy" value={percent(totals.recentAccuracy)} label="Accuracy, last 10 runs" />
-      </div>
-
-      <TrendChart id="trend" caption="Average change time per run" axis={[`${top} s`, `${top / 2} s`, '0 s']} columns={trend} />
-
-      <RecentRuns />
-
-      <ChordProgress />
+<RunsCard
+  ids={{ heading: 'runsHeading', actions: 'historyActions', export: 'exportHistory', clear: 'clearHistory', empty: 'historyEmpty', body: 'historyBody' }}
+  runs={hasRuns}
+  actions={hasRuns || hasCards}
+  onexport={downloadEverything}
+  onclear={clearHistory}
+>
+  {#snippet legend()}<Legend id="historyLegend" groups={LEGEND} />{/snippet}
+  <div class="score-stats">
+    <Stat id="totalRuns" value={totals.runs} label="Runs" />
+    <Stat id="totalTime" value={formatTotal(totals.seconds)} label="Time practised" />
+    <Stat id="totalChords" value={totals.chords} label="Chords played" />
+    <Stat id="recentAccuracy" value={percent(totals.recentAccuracy)} label="Accuracy, last 10 runs" />
   </div>
-</Card>
+
+  <TrendChart id="trend" caption="Average change time per run" axis={[`${top} s`, `${top / 2} s`, '0 s']} columns={trend} />
+
+  <RecentRuns />
+
+  <ChordProgress />
+</RunsCard>

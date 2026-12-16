@@ -1,31 +1,4 @@
-/* The History cards, the Chords view's and the ones Rhythm and Drills draw as it does: the card, its head, recent runs as a list or a table, and a run's strip. */
-
-/* At the head's right, on a line of their own if the title leaves no room. */
-.runs-card .card-head {
-  flex-wrap: wrap;
-}
-
-.card-actions {
-  display: flex;
-  gap: 6px;
-  margin-left: auto;
-}
-
-.runs-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.runs-body {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.runs-body[hidden] {
-  display: none;
-}
+/* The History cards' recent runs, the Chords view's and the ones Rhythm and Drills draw as it does: as a list or a table, and a run's strip. */
 
 .run-list {
   list-style: none;
