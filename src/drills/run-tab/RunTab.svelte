@@ -8,12 +8,12 @@
 -->
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
-  import { STRING_LABELS, STRING_NAMES } from '../learn/scale/scale.ts';
-  import { rightInTime } from '../today/timing.ts';
-  import { tabLines } from './drills.ts';
-  import PassName from './PassName.svelte';
-  import type { NoteGrade } from '../today/timing.types.ts';
-  import type { StageRun } from '../today/today.types.ts';
+  import { STRING_LABELS, STRING_NAMES } from '../../learn/scale/scale.ts';
+  import { rightInTime } from '../../today/timing.ts';
+  import { tabLines } from '../drills.ts';
+  import PassName from '../pass-name/PassName.svelte';
+  import type { NoteGrade } from '../../today/timing.types.ts';
+  import type { StageRun } from '../../today/today.types.ts';
 
   interface Props {
     run: StageRun;

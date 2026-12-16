@@ -8,20 +8,20 @@
   stage, its head says what it would play and its box is outlined.
 -->
 <script lang="ts">
-  import { drills } from './drills.svelte.ts';
-  import { DRILL_KEYS, SCALE_PATTERN_WORDS } from './drills.ts';
-  import { today } from '../today/today.svelte.ts';
-  import { BOX_LESSONS } from '../learn/scale/box/box-drill.svelte.ts';
-  import { LESSONS } from '../learn/lessons.ts';
-  import { boxesIn, spanOf } from '../learn/scale/scale.ts';
-  import { SCALE_PATTERN_NAMES, SCALE_PATTERNS } from '../today/exercises.ts';
-  import Check from '../ui/check/Check.svelte';
-  import Dropdown from '../ui/dropdown/Dropdown.svelte';
-  import Segmented from '../ui/segmented/Segmented.svelte';
-  import SavedPanel from '../settings/SavedPanel.svelte';
-  import Field from '../ui/field/Field.svelte';
-  import Badge from '../ui/badge/Badge.svelte';
-  import type { BoxLessonId } from '../learn/scale/box/box-drill.types.ts';
+  import { drills } from '../drills.svelte.ts';
+  import { DRILL_KEYS, SCALE_PATTERN_WORDS } from '../drills.ts';
+  import { today } from '../../today/today.svelte.ts';
+  import { BOX_LESSONS } from '../../learn/scale/box/box-drill.svelte.ts';
+  import { LESSONS } from '../../learn/lessons.ts';
+  import { boxesIn, spanOf } from '../../learn/scale/scale.ts';
+  import { SCALE_PATTERN_NAMES, SCALE_PATTERNS } from '../../today/exercises.ts';
+  import Check from '../../ui/check/Check.svelte';
+  import Dropdown from '../../ui/dropdown/Dropdown.svelte';
+  import Segmented from '../../ui/segmented/Segmented.svelte';
+  import SavedPanel from '../../settings/SavedPanel.svelte';
+  import Field from '../../ui/field/Field.svelte';
+  import Badge from '../../ui/badge/Badge.svelte';
+  import type { BoxLessonId } from '../../learn/scale/box/box-drill.types.ts';
 
   const scale = $derived(drills.picks.scale);
   const onStage = $derived(drills.picks.playing === 'scale');

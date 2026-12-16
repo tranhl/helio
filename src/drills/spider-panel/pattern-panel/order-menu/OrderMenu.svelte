@@ -4,10 +4,10 @@
   starts an order entered on the dots (see PatternPanel).
 -->
 <script lang="ts">
-  import { COMMON_ORDERS } from '../today/exercises.ts';
-  import Dropdown from '../ui/dropdown/Dropdown.svelte';
-  import type { DropdownOption } from '../ui/dropdown/dropdown.types.ts';
-  import type { FingerOrder } from '../today/today.types.ts';
+  import { COMMON_ORDERS } from '../../../../today/exercises.ts';
+  import Dropdown from '../../../../ui/dropdown/Dropdown.svelte';
+  import type { DropdownOption } from '../../../../ui/dropdown/dropdown.types.ts';
+  import type { FingerOrder } from '../../../../today/today.types.ts';
 
   interface Props {
     /** The button's; the list's is this with List after it. */

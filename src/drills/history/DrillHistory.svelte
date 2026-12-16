@@ -15,7 +15,7 @@
   import Check from '../../ui/check/Check.svelte';
   import Icon from '../../ui/icon/Icon.svelte';
   import Legend from '../../ui/legend/Legend.svelte';
-  import ShapeMark from '../ShapeMark.svelte';
+  import ShapeMark from '../shape-mark/ShapeMark.svelte';
   import TrendChart from '../../ui/trend-chart/TrendChart.svelte';
   import Button from '../../ui/button/Button.svelte';
   import Stat from '../../ui/stat/Stat.svelte';

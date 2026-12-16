@@ -7,13 +7,13 @@
   the stage, which shows it at once.
 -->
 <script lang="ts">
-  import { drills } from './drills.svelte.ts';
-  import { FINGERS, fingersOf, SHAPES, withFingerOn } from '../today/exercises.ts';
-  import { FINGERS as FINGER_NAMES } from '../learn/scale/scale.ts';
-  import OrderMenu from './OrderMenu.svelte';
-  import Segmented from '../ui/segmented/Segmented.svelte';
-  import Field from '../ui/field/Field.svelte';
-  import type { Finger, FingerOrder, SpiderPattern, StringUp } from '../today/today.types.ts';
+  import { drills } from '../../drills.svelte.ts';
+  import { FINGERS, fingersOf, SHAPES, withFingerOn } from '../../../today/exercises.ts';
+  import { FINGERS as FINGER_NAMES } from '../../../learn/scale/scale.ts';
+  import OrderMenu from './order-menu/OrderMenu.svelte';
+  import Segmented from '../../../ui/segmented/Segmented.svelte';
+  import Field from '../../../ui/field/Field.svelte';
+  import type { Finger, FingerOrder, SpiderPattern, StringUp } from '../../../today/today.types.ts';
 
   const ROWS: StringUp[] = [3, 2, 1, 0];
   const ROW_NAMES = ['Lowest string', 'Next string', 'Two up', 'Three up'];

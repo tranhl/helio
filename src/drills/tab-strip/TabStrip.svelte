@@ -34,10 +34,10 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
-  import { STRING_LABELS, STRING_NAMES } from '../learn/scale/scale.ts';
-  import PassName from './PassName.svelte';
-  import type { NoteGrade } from '../today/timing.types.ts';
-  import type { RunPass, StageRun } from '../today/today.types.ts';
+  import { STRING_LABELS, STRING_NAMES } from '../../learn/scale/scale.ts';
+  import PassName from '../pass-name/PassName.svelte';
+  import type { NoteGrade } from '../../today/timing.types.ts';
+  import type { RunPass, StageRun } from '../../today/today.types.ts';
 
   interface Props {
     run: StageRun;

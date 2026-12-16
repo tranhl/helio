@@ -5,7 +5,7 @@
   to 8, on".
 -->
 <script lang="ts">
-  import type { RunPass, Way } from '../today/today.types.ts';
+  import type { RunPass, Way } from '../../today/today.types.ts';
 
   interface Props {
     pass: RunPass;
