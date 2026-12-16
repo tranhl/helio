@@ -448,7 +448,7 @@ On a phone, a tap shows a title's text, which has no hover to show it, and the n
 
 ### The component gallery (`ui.spec.ts`)
 
-- `ui.html` shows an example of every component in `src/ui/`, each drawn, and a swatch for the colours; nothing is logged as an error. A component added to the library without an example fails it.
+- `ui.html` shows an example of every component in `src/ui/`'s folders (the gallery's own left out), each drawn, and a swatch for the colours; nothing is logged as an error. A component added to the library without an example fails it.
 - The gallery's theme buttons switch the page between dark and light, without changing the theme the app keeps.
 - **Both themes** shows the gallery twice side by side, dark and light, each as tall as the room under the bar; **Phone** shows it in one frame 390 px wide.
 

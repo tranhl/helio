@@ -113,6 +113,8 @@ Three things to know:
 
 The code is grouped by feature. A folder inside another is a part of that feature: `src/trainer/stage/` is the Chords view's stage, and `src/learn/lessons/basics/` is lesson 0 of the barre chords path.
 
+Every component has a folder of its own, named for it in kebab case, holding what belongs to it: `src/ui/stepper/` has `Stepper.svelte`, `stepper.css` and `stepper.types.ts`. A part only one component draws sits in a folder inside that component's, as the Chords History card's recent runs do (`src/trainer/history/recent-runs/`); a part several draw sits in the nearest folder they share, and a part every feature could use, knowing nothing of the app, in `src/ui/`. A view's folder is its feature's.
+
 Each folder keeps together what its feature needs:
 
 | File | What it holds |
@@ -133,12 +135,12 @@ src/main.ts                 mounts the app
 src/styles.ts               every stylesheet, in the order they cascade, for the app and the gallery
 src/app/                    the shell around the views
   App.svelte                the views, keyboard shortcuts, the player leaving and coming back
-  TopBar.svelte             the view menu, and the Tuner and Settings buttons
+  top-bar/                  the top bar: the view menu (view-menu/), and the theme, Tuner and Settings buttons
   navigation.svelte.ts      which view is showing, and the address
   frames.ts                 where each frame the microphone hears goes
   dialogs.svelte.ts         which dialogs are open
   export.svelte.ts          Export: everything the browser keeps, as one JSON file
-src/ui/                     the component library, each component with its stylesheet
+src/ui/                     the component library, each component in a folder of its own (button/, start-button/, ...) with its stylesheet and types
   base.css, contrast.ts     colours in both themes, resets; .ends, .facts and .note, for the parts of a line
   type.css                  key caps, the kicker, the sub-head, words only a screen reader hears
   Button, StartButton, LinkButton   a button in its variants; a tool's Start and Stop; a quiet text link
@@ -147,10 +149,11 @@ src/ui/                     the component library, each component with its style
   Stepper, Switch, Toggle, Chip   less and more; on or off; a toggle in a row; a chord or shape in or out of a run
   Card, SidePanel           a card, its head, the hero; a card beside the stage that folds to its head
   Stat, Badge, ProgressBar  a figure and what it counts; a word in a box; the bar along a tool's card
+  TrendChart, RunsCard      a figure over recent runs, a column a run; a History card's frame, its Export and Clear
   Countdown, StartIcon      counting down, the same way in every tool
   Legend, TapTip            the Legend button and its popover kept on screen; a title's tip on a touch screen
   Icon, IconText, Check, Logo   the icons by name, in a line of text; the check mark; the logo
-  confetti.ts               a burst of confetti for something finished
+  confetti/                 a burst of confetti for something finished
   gallery/                  the gallery's page (ui.html): a section per kind of component
 src/common/                 what every feature uses
   format.ts                 times, dates and percentages for display
@@ -187,11 +190,11 @@ src/trainer/                Chords
   buzz.ts                   the buzz threshold, learned from chords played right
   picker.ts                 shuffle / in-order / spaced-repetition chord selection
   run-report.ts             how a run went, against the runs before it
-  stage/                    the chord carousel, timer, live readout, and the ready and results panels
-  setup/                    the chords to practise (open, with their presets, and barre), their order, and the run options
+  stage/                    the chord carousel, timer, live readout, and the ready and results panels, each in its folder
+  setup/                    the chords to practise (chord-pool/, with their presets, and barre-pool/), their order, and the run options
   score/                    the score of the run in progress
-  history/                  saved runs and chord cards (localStorage), spaced repetition, the trend chart
-src/rhythm/                 Rhythm: the stage, results, progression and pattern editing
+  history/                  saved runs and chord cards (localStorage), spaced repetition, the History card: its recent runs and how each chord is coming along
+src/rhythm/                 Rhythm: the stage and its results (stage/), progression and pattern editing (build/), the run's controls and the key
   rhythm.ts                 patterns, progressions (presets and your own), strum timing and grading, bar-by-bar chord judging
   metronome.ts              the metronome and its click, a short woody tick, as samples
   rhythm.svelte.ts          a run in the Rhythm view
@@ -202,26 +205,33 @@ src/tuner/                  Tuner
 src/learn/                  Learn
   learn.ts                  which lessons are done (localStorage)
   lessons.ts                every path and lesson, by id
-  path/                     the two paths: a card per lesson
-  lessons/                  the barre chords path, and what every lesson has: the way back to the path, and the listening bar
-    basics/                 lesson 0: the E shape at every fret, which fret it's heard at, its chart
+  path/                     the two paths: a card per lesson, and the card of each lesson to start with
+  lesson-back/, lesson-bar/ what every lesson has: the way back to the path, and the listening bar
+  scale-neck/               the neck the major scale's lessons and path draw, and the Drills stage
+  lessons/                  the barre chords path, and the fretboard lessons 1 and 3 draw
+    basics/                 lesson 0: its three parts, the E shape at every fret, which fret it's heard at, its chart
     two-strings/            lesson 1: the drill, judging a note heard, when a note is solid, the fretboard
     two-shapes/             lesson 2: the eight shapes, which the sound fits, each string's part, the board
     find-it/                lesson 3: the run of chord names, the hints, when a chord is found, the best run
   scale/                    the major scale path: the keys, the five boxes, the neck
     basics/                 lesson 0: what a scale is, on one string
-    hand/                   lesson 1: the scale under one hand
-    box/                    lessons 2 to 4: the boxes, played up and back down
+    hand/                   lesson 1: the scale under one hand, in three parts
+    box/                    lessons 2 to 4: the boxes, played up and back down; the map of all five
     climb/                  lesson 5: one run up the neck through all five boxes
     any-key/                lesson 6: a key and a box, against the clock
 src/settings/               Settings, and the settings every feature reads (defaults, loading, saving)
-  microphone/               the device, its level, what it hears, buzz
+  microphone/               Settings' microphone, chord detection and buzz sections; the device, its level, what it hears
+  saved-panel/              a side panel whose fold Settings keeps
   timing/                   the timing offset: a line on a bar, set by hand or by picking a note on every click
 src/tone/                   how distorted the guitar sounds; the offer to switch tone, and the heavy-distortion warning
-src/intro/                  the first-visit intro
+src/intro/                  the first-visit intro, its microphone and guitar steps in their folders
 src/today/                  Today: the day's plan, the tempo ladder (shared with Drills), the exercises' notes, timing single notes against a click, the runner
-  log/                      the practice log every feature adds to, and the activity grid
+  log/                      the practice log every feature adds to
+  activity-grid/            the activity grid
 src/drills/                 Drills: the spider walk and the scale boxes on their own, on Today's tempo ladders or at a tempo set
+  stage/                    the stage: the run as tab (tab-strip/), its map (walk-map/), the neck (walk-neck/)
+  tempo-ladder/             the tempo ladder under the stage
+  spider-panel/, scale-panel/   a panel for each exercise
 e2e/                        end-to-end tests (Playwright), fake microphone
 scripts/replay-echo.ts      npm run replay: replays a capture from helioDiagnose() through the echo canceller
 docs/                       the guide, and how the listening, timing and tests work
