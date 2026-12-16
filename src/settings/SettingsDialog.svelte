@@ -19,10 +19,10 @@
   import { screenWake } from '../common/wake.ts';
   import Icon from '../ui/icon/Icon.svelte';
   import Segmented from '../ui/segmented/Segmented.svelte';
-  import BuzzSection from './microphone/BuzzSection.svelte';
-  import ChromaBars from './microphone/ChromaBars.svelte';
-  import MicControls from './microphone/MicControls.svelte';
-  import MicStatus from './microphone/MicStatus.svelte';
+  import BuzzSection from './microphone/buzz-section/BuzzSection.svelte';
+  import ChromaBars from './microphone/chroma-bars/ChromaBars.svelte';
+  import MicControls from './microphone/mic-controls/MicControls.svelte';
+  import MicStatus from './microphone/mic-status/MicStatus.svelte';
   import TimingSection from './timing/TimingSection.svelte';
   import { calibrator } from './timing/calibrator.svelte.ts';
   import Button from '../ui/button/Button.svelte';

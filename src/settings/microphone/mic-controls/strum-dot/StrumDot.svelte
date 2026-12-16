@@ -1,7 +1,7 @@
 <!-- A dot that flashes each time a strum is heard. -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { mic } from '../../common/audio/mic.svelte.ts';
+  import { mic } from '../../../../common/audio/mic.svelte.ts';
 
   let dot: HTMLSpanElement;
   $effect(() => {

@@ -5,7 +5,7 @@
   import { describeStrings } from '../../../common/audio/chroma.ts';
   import { setBarre } from '../run-setup.ts';
   import { settings } from '../../../settings/settings.svelte.ts';
-  import SavedPanel from '../../../settings/SavedPanel.svelte';
+  import SavedPanel from '../../../settings/saved-panel/SavedPanel.svelte';
   import Stepper from '../../../ui/stepper/Stepper.svelte';
   import Field from '../../../ui/field/Field.svelte';
   import Chip from '../../../ui/chip/Chip.svelte';

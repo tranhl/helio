@@ -13,7 +13,7 @@
   import { isSimple, ONE_STRING, plainest, SIMPLE_ORDERS } from '../../today/exercises.ts';
   import PatternPanel from './pattern-panel/PatternPanel.svelte';
   import Segmented from '../../ui/segmented/Segmented.svelte';
-  import SavedPanel from '../../settings/SavedPanel.svelte';
+  import SavedPanel from '../../settings/saved-panel/SavedPanel.svelte';
   import Stepper from '../../ui/stepper/Stepper.svelte';
   import Switch from '../../ui/switch/Switch.svelte';
   import Field from '../../ui/field/Field.svelte';

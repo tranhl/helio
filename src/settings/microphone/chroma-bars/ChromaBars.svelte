@@ -1,8 +1,8 @@
 <!-- A bar per note, showing how much of each the microphone hears; the notes of the chord on screen are highlighted. -->
 <script lang="ts">
-  import { chordOf, PITCH_NAMES } from '../../common/chords/chords.ts';
-  import { live } from '../../trainer/live.svelte.ts';
-  import { trainer } from '../../trainer/trainer.svelte.ts';
+  import { chordOf, PITCH_NAMES } from '../../../common/chords/chords.ts';
+  import { live } from '../../../trainer/live.svelte.ts';
+  import { trainer } from '../../../trainer/trainer.svelte.ts';
 
   const tones = $derived(new Set(trainer.chordId ? chordOf(trainer.chordId).notes.map((midi) => midi % 12) : []));
   const heights = $derived.by(() => {

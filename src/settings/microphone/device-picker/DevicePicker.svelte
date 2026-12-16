@@ -1,7 +1,7 @@
 <!-- Which input to listen to, once the microphone is on. -->
 <script lang="ts">
-  import { mic } from '../../common/audio/mic.svelte.ts';
-  import Dropdown from '../../ui/dropdown/Dropdown.svelte';
+  import { mic } from '../../../common/audio/mic.svelte.ts';
+  import Dropdown from '../../../ui/dropdown/Dropdown.svelte';
 
   interface Props {
     id: string;

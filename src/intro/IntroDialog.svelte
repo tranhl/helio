@@ -12,7 +12,7 @@
   import Check from '../ui/check/Check.svelte';
   import Icon from '../ui/icon/Icon.svelte';
   import Logo from '../ui/logo/Logo.svelte';
-  import MicControls from '../settings/microphone/MicControls.svelte';
+  import MicControls from '../settings/microphone/mic-controls/MicControls.svelte';
   import Button from '../ui/button/Button.svelte';
   import LinkButton from '../ui/link-button/LinkButton.svelte';
   import type { IntroStep } from './intro.types.ts';

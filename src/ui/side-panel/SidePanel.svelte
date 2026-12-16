@@ -1,7 +1,7 @@
 <!--
   A card beside the stage that folds away to its head (the title, and a count or what it plays).
   `open` binds the fold. The app's panels keep theirs in Settings, so each stays as it was left
-  (see settings/SavedPanel.svelte); the gallery's keeps its own.
+  (see settings/saved-panel/SavedPanel.svelte); the gallery's keeps its own.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';

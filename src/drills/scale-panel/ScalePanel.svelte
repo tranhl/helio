@@ -18,7 +18,7 @@
   import Check from '../../ui/check/Check.svelte';
   import Dropdown from '../../ui/dropdown/Dropdown.svelte';
   import Segmented from '../../ui/segmented/Segmented.svelte';
-  import SavedPanel from '../../settings/SavedPanel.svelte';
+  import SavedPanel from '../../settings/saved-panel/SavedPanel.svelte';
   import Field from '../../ui/field/Field.svelte';
   import Badge from '../../ui/badge/Badge.svelte';
   import type { BoxLessonId } from '../../learn/scale/box/box-drill.types.ts';

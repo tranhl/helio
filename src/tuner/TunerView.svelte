@@ -8,8 +8,8 @@
   import { navigation } from '../app/navigation.svelte.ts';
   import { settings } from '../settings/settings.svelte.ts';
   import { STRING_LABELS, tuner } from './tuner.svelte.ts';
-  import DevicePicker from '../settings/microphone/DevicePicker.svelte';
-  import MicStatus from '../settings/microphone/MicStatus.svelte';
+  import DevicePicker from '../settings/microphone/device-picker/DevicePicker.svelte';
+  import MicStatus from '../settings/microphone/mic-status/MicStatus.svelte';
   import Check from '../ui/check/Check.svelte';
   import Stepper from '../ui/stepper/Stepper.svelte';
   import Row from '../ui/row/Row.svelte';

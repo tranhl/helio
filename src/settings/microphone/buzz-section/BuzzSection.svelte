@@ -3,15 +3,15 @@
   counting (learned from the player's own correctly played chords), and how sensitive it is.
 -->
 <script lang="ts">
-  import { BASELINE_MIN_SAMPLES, BUZZ_FLOOR_DB, BUZZ_SENSITIVITY } from '../../common/audio/buzz.ts';
-  import { currentBuzzThreshold, relearnBuzz } from '../../trainer/buzz.ts';
-  import { live } from '../../trainer/live.svelte.ts';
-  import { mic } from '../../common/audio/mic.svelte.ts';
-  import { buzzDetectionOn, settings, updateSettings } from '../settings.svelte.ts';
-  import Segmented from '../../ui/segmented/Segmented.svelte';
-  import Button from '../../ui/button/Button.svelte';
-  import Row from '../../ui/row/Row.svelte';
-  import type { BuzzSensitivity } from '../../common/audio/buzz.types.ts';
+  import { BASELINE_MIN_SAMPLES, BUZZ_FLOOR_DB, BUZZ_SENSITIVITY } from '../../../common/audio/buzz.ts';
+  import { currentBuzzThreshold, relearnBuzz } from '../../../trainer/buzz.ts';
+  import { live } from '../../../trainer/live.svelte.ts';
+  import { mic } from '../../../common/audio/mic.svelte.ts';
+  import { buzzDetectionOn, settings, updateSettings } from '../../settings.svelte.ts';
+  import Segmented from '../../../ui/segmented/Segmented.svelte';
+  import Button from '../../../ui/button/Button.svelte';
+  import Row from '../../../ui/row/Row.svelte';
+  import type { BuzzSensitivity } from '../../../common/audio/buzz.types.ts';
 
   const SENSITIVITY = Object.keys(BUZZ_SENSITIVITY)
     .filter((value): value is BuzzSensitivity => value in BUZZ_SENSITIVITY)
