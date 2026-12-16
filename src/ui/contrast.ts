@@ -13,7 +13,7 @@ const on = (ink: Token, grounds: (Token | Tint)[], floor: Pair['floor'], why: st
 /*
  * Left out on purpose: --border hairlines (a control is known by its label), the yellow
  * --accent-fill block against the light page (known by its gold edge and its ink), and the far dots
- * in today.css, mixed with color-mix to recede.
+ * in today/run-notes.css, mixed with color-mix to recede.
  */
 export const PAIRS: Pair[] = [
   // Text.

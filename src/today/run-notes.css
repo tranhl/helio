@@ -1,0 +1,215 @@
+/*
+ * A timed exercise's notes, as Today and Drills draw them: a strip of boxes (NoteStrip.svelte)
+ * and squares on the neck (WalkNeck.svelte), graded alike, and their swatches in its legend
+ * (RunKey.svelte).
+ */
+
+/* A run's notes, as the Rhythm view's lane grades its strums. */
+.timing-strip {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.timing-strip li {
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* A note on the strip, in the legend. */
+.key-swatch.strip {
+  background: none;
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.timing-strip .now {
+  border-color: var(--text);
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/*
+ * The spider walk on the neck (WalkNeck.svelte): each note a square at its place, numbered by
+ * its finger. Where the walk comes back to a place its notes pile up, each a step up and to the
+ * right of the one in front, and slide along as the one due there changes.
+ */
+/* Narrower frets than the scale necks', so a walk's six fit a phone without scrolling. */
+.walk-neck {
+  --cell: 40px; /* a string's height */
+  --step: clamp(3px, var(--cell) / 8, 5px); /* from a note in a pile to the next: less where the strings are closer */
+  min-width: calc(28px + var(--frets) * 36px);
+  /*
+   * Room under the low E's row for its pile: a note played there sits up to two steps down from
+   * its place, and the margin round a square (26 px) in its cell takes in part of that. Without
+   * the rest the pile is cut off at the neck's foot, and the neck scrolls up and down.
+   */
+  padding-bottom: max(0px, 2 * var(--step) - (var(--cell) - 26px) / 2);
+}
+
+.walk-neck .neck-cell {
+  height: var(--cell);
+  transition: background-color 80ms ease;
+}
+
+/*
+ * A neck too wide for its room scrolls sideways under the strings' names, which stay at its left,
+ * over any square (see WalkNeck). Each reaches down over the gap to the next row, the low E's to
+ * the neck's foot, so no pile scrolled under them shows between them.
+ */
+.walk-neck .neck-name,
+.walk-neck .neck-corner {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  background: var(--surface);
+  box-shadow: 0 12px 0 var(--surface);
+}
+
+.walk-dot {
+  grid-area: 1 / 1;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 2px solid var(--text);
+  box-shadow: 0 0 0 2px var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+  transform: translate(calc(var(--depth) * var(--step, 5px)), calc(var(--depth) * -1 * var(--step, 5px)));
+  transition:
+    transform 240ms cubic-bezier(0.22, 0.8, 0.24, 1),
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.walk-dot.now {
+  background: var(--text);
+  color: var(--bg);
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 6px var(--accent);
+}
+
+/* As the Rhythm view's lane grades its strums. */
+.timing-strip .tight {
+  background: var(--good);
+  border-color: var(--good);
+  color: var(--signal-ink);
+}
+
+.timing-strip .close {
+  background: var(--info);
+  border-color: var(--info);
+  color: var(--signal-ink);
+}
+
+.timing-strip .early,
+.timing-strip .late {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--signal-ink);
+}
+
+.timing-strip .wrong {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: var(--signal-ink);
+}
+
+.timing-strip .missed {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+/* Graded as the strip is (and the legend's swatches, in ui/key.css). */
+.walk-dot.tight {
+  --grade: var(--good);
+}
+
+.walk-dot.close {
+  --grade: var(--info);
+}
+
+.walk-dot:is(.early, .late) {
+  --grade: var(--accent);
+}
+
+.walk-dot:is(.wrong, .missed) {
+  --grade: var(--bad);
+}
+
+.walk-dot:is(.tight, .close, .early, .late, .wrong) {
+  background: var(--grade);
+  border-color: var(--grade);
+  color: var(--signal-ink);
+}
+
+.walk-dot.missed {
+  border-color: var(--grade);
+  color: var(--grade);
+}
+
+/* On a neck that counts each place once the run is over (the spider walk's in Drills), a place where every note was right and in time: a tick (and in its legend). Elsewhere a count, tinted as a note far off is. */
+:is(.walk-dot, .key-swatch).ok {
+  background: none;
+  border-color: var(--border);
+  color: var(--good);
+}
+
+.walk-dot.ok .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.key-swatch.ok .icon {
+  width: 10px;
+  height: 10px;
+}
+
+/* Off the two groups in view: as solid, but quieter, a grade only a tint. */
+:is(.walk-dot, .key-swatch).far {
+  border-color: var(--border);
+  color: var(--faint);
+}
+
+:is(.walk-dot, .key-swatch).far:is(.tight, .close, .early, .late, .wrong) {
+  background: color-mix(in oklab, var(--grade) 28%, var(--surface));
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.walk-dot.far.missed {
+  border-color: color-mix(in oklab, var(--grade) 45%, var(--surface));
+  color: color-mix(in oklab, var(--grade) 60%, var(--surface));
+}
+
+/* A timed exercise's legend (RunKey.svelte): each swatch drawn as the note is (see ui/key.css). */
+.key-swatch.now {
+  margin-inline: 4px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow:
+    0 0 0 2px var(--surface-2),
+    0 0 0 4px var(--accent);
+}
+
+/* A place under your fingers, shaded as on the neck, its string running through. */
+.key-swatch.hand {
+  width: 28px;
+  border: 0;
+  background:
+    linear-gradient(var(--faint), var(--faint)) center / 100% 2px no-repeat,
+    var(--accent-soft);
+}
