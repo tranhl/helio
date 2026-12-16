@@ -1,0 +1,153 @@
+/* The spider walk's pattern: its editor (PatternPanel.svelte), the way back up under it, and the marks that name a pattern elsewhere, its shape (ShapeMark.svelte) and its way back's icons. */
+
+/* The pattern editor (PatternPanel.svelte), under Advanced in the Spider walk panel: its parts one under the other, as the panel's are. */
+.pattern-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* The steps of an order being entered wrap to the small neck's width, and don't set it: the neck stays put as the words change. */
+.pattern-panel .hint {
+  width: 0;
+  min-width: 100%;
+  margin: 0;
+}
+
+/*
+ * A string of the group across each finger's fret, the fret wire at its right, the four frets
+ * sharing the panel's width: the frets' numbers over it, as on the stage's neck, and the
+ * fingers' names under it.
+ */
+.shape-neck {
+  display: grid;
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  grid-template-rows: auto repeat(4, 40px) auto;
+  align-items: center;
+  row-gap: 2px;
+}
+
+.shape-string,
+.shape-fret,
+.shape-finger {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.shape-string {
+  padding-right: 10px;
+  text-align: right;
+}
+
+.shape-fret,
+.shape-finger {
+  padding: 2px 0;
+  text-align: center;
+}
+
+.shape-fret {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.shape-cell {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-right: 2px solid var(--surface-3);
+  background: linear-gradient(var(--faint), var(--faint)) center / 100% 2px no-repeat;
+  cursor: pointer;
+}
+
+.shape-cell:disabled {
+  cursor: default;
+}
+
+.shape-cell .walk-dot {
+  --depth: 0;
+}
+
+/* An empty square that can be tapped: the ghost of the dot it would take. */
+.shape-cell:not(:disabled):not(:has(.walk-dot))::before {
+  content: '';
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* While an order is entered, the dots empty to dashed rings, each filled in as it's tapped. */
+.walk-dot.pending {
+  border-style: dashed;
+}
+
+.shape-neck.entering .shape-cell:not(:has(.walk-dot)) {
+  opacity: 0.4;
+}
+
+.pattern-panel.running .shape-neck {
+  opacity: 0.5;
+}
+
+@media (hover: hover) {
+  .shape-cell:not(:disabled):hover {
+    background-color: var(--accent-soft);
+  }
+
+  .shape-cell:not(:disabled):hover .walk-dot,
+  .shape-cell:not(:disabled):hover::before {
+    border-color: var(--accent);
+  }
+}
+
+.shape-cell:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* The way back up, in the Spider walk panel under the pattern: Reverse and Mirror side by side, one under the other where there's no room. */
+.pattern-back {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+/* Mirror where it would only play what Reverse does: off, and not to be turned on. */
+.pattern-back .switch.off {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* A ladder's shape in its row: a dot for each finger on its string, in a grid of faint ones. */
+.shape-mark {
+  display: inline-grid;
+  grid-template-columns: repeat(4, 4px);
+  grid-template-rows: repeat(4, 4px);
+  gap: 1px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.shape-mark span {
+  background: color-mix(in oklab, currentColor 22%, transparent);
+}
+
+.shape-mark span.on {
+  background: currentColor;
+}
+
+/* What changes on its way back, after the shape: the icons the Reverse and Mirror switches carry. */
+.way-mark .icon,
+.pattern-back .switch .icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+.pattern-back .switch .icon {
+  color: var(--muted);
+}

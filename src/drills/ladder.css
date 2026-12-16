@@ -1,0 +1,233 @@
+/* The tempo ladder: the tempo it sets, beside its label; its card, with the ladder drawn in it; and the ladders climbed, listed in the card. */
+
+/* With the ladder on, the tempo moves between runs: said quietly beside its label. Off, it keeps its room, so the stepper under it stays as wide. */
+.drills-tempo-note {
+  color: var(--faint);
+}
+
+.drills-tempo-note.off {
+  visibility: hidden;
+}
+
+/* The tempo ladder: on or off, the clean runs to its next step, and the ladders climbed. */
+.drills-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.drills-ladder p {
+  margin: 0;
+}
+
+/* In the card's head: its name, the i that explains the ladder, and at the right the switch, with no words of its own. */
+.drills-ladder .card-head {
+  justify-content: flex-start;
+}
+
+.drills-ladder .card-head .switch {
+  flex: none;
+  margin-left: auto;
+}
+
+/*
+ * The ladder, drawn: the rung you're on, lit, between the one above (an arrow up, and a square
+ * to fill for each clean run it takes) and the one below (an arrow down, and a crossed square
+ * for each run that isn't clean it takes to drop to it). Off, it's dimmed and its squares are
+ * empty. Stacked, the one above on top; in a card wide enough, on their side, the one below at
+ * the left, each in its place whether or not the others are there.
+ */
+.rungs {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 2px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.rung {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.rung + .rung {
+  border-top: 2px solid var(--border);
+}
+
+.rung > .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.rung.now {
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+@container (min-width: 520px) {
+  .rungs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+
+  .rung {
+    grid-row: 1;
+  }
+
+  .rung + .rung {
+    border-top: 0;
+  }
+
+  .rung.below {
+    grid-column: 1;
+  }
+
+  .rung.now {
+    grid-column: 2;
+    border-inline: 2px solid var(--border);
+  }
+
+  .rung.above {
+    grid-column: 3;
+  }
+}
+
+.rung-mark {
+  width: 8px;
+  height: 8px;
+  justify-self: center;
+  background: var(--accent);
+}
+
+.rungs.off {
+  opacity: 0.45;
+}
+
+/* A square for each run the next step takes, filled for each played: clean runs on the rung above, runs that weren't on the one below. */
+.pips {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+
+.pip {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+}
+
+.pip.on {
+  background: var(--good);
+  border-color: var(--good);
+}
+
+/* A run that isn't clean: crossed, and red once it's played. */
+.pip.miss {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.pip.miss.on {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: var(--signal-ink);
+}
+
+.pip.miss .icon {
+  width: 8px;
+  height: 8px;
+}
+
+/* Both exercises' ladders, as many tiles across as fit. */
+.ladder-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A ladder, a fact at each corner: a walk's finger order over its fret, or a scale's box and pattern over its key, at the left; its tempo over its note value at the right. */
+.ladder-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ladder-order,
+.ladder-bpm {
+  grid-row: 1;
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ladder-fret,
+.ladder-notes {
+  grid-row: 2;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* A walk up the neck says so before its fret: where there's no room for both, the line breaks between the two, never inside either. */
+.ladder-fret > span {
+  white-space: nowrap;
+}
+
+.ladder-bpm,
+.ladder-notes {
+  grid-column: 2;
+  text-align: right;
+}
+
+/* Today's, small enough to stay beside a short name in a tile. */
+.ladder-row .badge {
+  margin-left: 4px;
+  padding: 0 5px;
+  color: var(--accent);
+  font-size: 10px;
+  line-height: 14px;
+  vertical-align: 2px;
+}
+
+@media (hover: hover) {
+  .ladder-row:not(:disabled):hover {
+    border-color: var(--text);
+  }
+}
+
+.ladder-row[aria-pressed='true'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.ladder-row[aria-pressed='true'] .ladder-fret,
+.ladder-row[aria-pressed='true'] .ladder-notes,
+.ladder-row[aria-pressed='true'] .badge {
+  color: var(--surface-3);
+}
+
+.ladder-row:disabled {
+  cursor: default;
+}

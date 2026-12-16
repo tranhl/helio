@@ -1,0 +1,116 @@
+/*
+ * The exercises' panels beside the stage (SpiderPanel.svelte, ScalePanel.svelte), folding as the
+ * Chords view's do. The one on the stage is framed as the stage is, and says so in its head; the
+ * other is quieter, its title's square hollow, and says what it would play.
+ */
+.drills-panel.on-stage {
+  border-color: var(--text);
+}
+
+.drills-panel .badge {
+  flex: none;
+  color: var(--accent);
+}
+
+/* What the idle panel would play, at the right: on a small phone, on two lines. */
+.drills-panel > summary .hint {
+  min-width: 0;
+  text-align: right;
+  text-wrap: balance;
+}
+
+.drills-panel.idle h2 {
+  color: var(--muted);
+}
+
+.drills-panel.idle h2::before {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--faint);
+}
+
+/* A row of choices across the panel, each as wide; or two by two, each its own box. */
+.drills-panel .segmented {
+  display: flex;
+  align-self: stretch;
+}
+
+.drills-panel .segmented button {
+  flex: 1 1 0;
+  padding-inline: 4px;
+}
+
+.drills-panel .control .segmented.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  height: auto;
+  background: none;
+  border: 0;
+}
+
+.drills-panel .segmented.grid button {
+  min-height: 36px;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+}
+
+.drills-panel .segmented.grid button[aria-pressed='true'] {
+  background: var(--text);
+  border-color: var(--text);
+}
+
+/* Off the stage, a pick is outlined, not filled: pressing the one it has puts its exercise on the stage. */
+.drills-panel.idle .segmented button[aria-pressed='true'] {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+
+.drills-panel.idle .segmented.grid button[aria-pressed='true'] {
+  box-shadow: none;
+}
+
+/* A panel's list or stepper under its label, across the panel as its rows of choices are. */
+.drills-panel .control > .dropdown-btn,
+.drills-panel .control > .stepper {
+  align-self: stretch;
+}
+
+.drills-panel .control > .dropdown-btn {
+  min-width: 0;
+}
+
+/* Two lists side by side, each under its label; one under the other where a pick would be cut short. */
+.drills-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+  gap: 14px 12px;
+}
+
+.drills-panel .stepper output {
+  min-width: 84px;
+}
+
+/* Under the boxes, the lesson that teaches the one picked: learned, a check before it; and a link to it. */
+.drills-lesson {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
+}
+
+.drills-lesson .check {
+  width: 14px;
+  height: 14px;
+  color: var(--good);
+}
+
+.drills-lesson a {
+  color: var(--accent);
+}
+
+/* A pattern the buttons don't play, picked under Advanced: said quietly beside the label, none of the buttons pressed. */
+.drills-pattern-note {
+  color: var(--faint);
+}

@@ -1,0 +1,304 @@
+/*
+ * A run as tab (TabStrip.svelte): the strings' names at the left, and beside them the view the
+ * tab moves in, six lines under a band for the names of the passes. A note's number sits on its
+ * string, masking the line; a rule between groups, a stronger one between passes. The line the
+ * note to play is on stands still (--line: how far along the view, a share of it), under the
+ * notes, the names and the box the note to play is in (.tab-box).
+ */
+.tab {
+  --step: 30px; /* from a note to the next */
+  --row: 20px; /* from a string to the next */
+  --band: 22px; /* the names' band, over the strings */
+  --line: 0.28;
+  --note-w: 22px;
+  --note-h: 18px;
+  --string: color-mix(in oklab, var(--faint) 55%, var(--surface));
+  position: relative;
+  padding-left: 28px;
+  border-block: 2px solid var(--surface-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tab-names {
+  position: absolute;
+  top: var(--band);
+  left: 0;
+  width: 28px;
+  display: grid;
+  grid-template-rows: repeat(6, var(--row));
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.tab-names span {
+  display: grid;
+  place-items: center;
+}
+
+.tab-string {
+  position: absolute;
+  top: calc(var(--band) + (var(--y) + 0.5) * var(--row));
+  left: 28px;
+  right: 0;
+  height: 1px;
+  background: var(--string);
+}
+
+.tab-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(28px + (100% - 28px) * var(--line));
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+}
+
+/* A pointer at its top, drawn as a border's corner. */
+.tab-line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -4px;
+  border: 5px solid transparent;
+  border-top-color: var(--accent);
+}
+
+/* The view: moved by its track's transform through a run or a preview; between them it scrolls, with no bar. */
+.tab-view {
+  position: relative;
+  height: calc(var(--band) + 6 * var(--row) + 4px);
+  overflow: hidden;
+  scrollbar-width: none;
+  outline-offset: -3px;
+}
+
+.tab.free .tab-view {
+  overflow-x: auto;
+  cursor: grab;
+}
+
+.tab-view::-webkit-scrollbar {
+  display: none;
+}
+
+/* The notes, a step apart, with room either side for the first and the last to come to the line. */
+.tab-track {
+  box-sizing: content-box;
+  width: calc(var(--notes) * var(--step));
+  height: 100%;
+  padding: 0 calc((1 - var(--line)) * 100%) 0 calc(var(--line) * 100%);
+}
+
+/* Through a run or a preview: a slide from a note to the next, starting and stopping gently, as long as TabStrip sets. */
+.tab-track.moving {
+  transition: transform 0ms ease-in-out;
+  will-change: transform;
+}
+
+/*
+ * The box the note to play is in, on the line at its string, 4 px bigger than a note all round:
+ * filled in the text's colour and ringed in the accent inside its edge, over the notes and the
+ * line, which never shows through it. It moves from a string to the next with the strip, in one
+ * piece, its rows moved back as far, so the copy of the notes in it stays where the notes are. The
+ * copy moves as the strip does: by the same transform through a run or a preview, and on the
+ * view's scroll timeline between them (from TabStrip's scroll events where there are none). So a
+ * number reads dark on light where it's in the box and in its own colours where it's out, whatever
+ * its grade, and the copy is over the ring too, so no part of a number is hidden as it crosses the
+ * box's edge.
+ */
+.tab {
+  timeline-scope: --tab-scroll;
+}
+
+.tab-view {
+  scroll-timeline: --tab-scroll x;
+}
+
+/* The tab's own: the legend's swatch (.key-swatch.tab-box) is drawn as one, not placed as one. */
+.tab > .tab-box {
+  position: absolute;
+  top: calc(var(--band) + (var(--row) - var(--note-h)) / 2 - 4px);
+  left: calc(28px + (100% - 28px) * var(--line) - var(--note-w) / 2 - 4px);
+  width: calc(var(--note-w) + 8px);
+  height: calc(var(--note-h) + 8px);
+  overflow: hidden;
+  background: var(--text);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  transform: translateY(calc(var(--y) * var(--row)));
+  transition: transform 0ms ease-in-out;
+  pointer-events: none;
+}
+
+.tab-box-rows {
+  transform: translateY(calc(var(--y) * var(--row) * -1));
+  transition: transform 0ms ease-in-out;
+}
+
+.tab-box-notes {
+  position: relative;
+  top: 4px;
+  left: 4px;
+  transition: transform 0ms ease-in-out;
+}
+
+/*
+ * Scrolled by hand: the view's scroll, from none to all of it (a note a step, so its notes' width).
+ * Only where scroll timelines are: elsewhere the animation would run at once and hold its end.
+ */
+@supports (animation-timeline: scroll()) {
+  .tab-box-notes.free {
+    animation: tab-scrolled linear both;
+    animation-timeline: --tab-scroll;
+  }
+}
+
+@keyframes tab-scrolled {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(var(--notes) * var(--step) * -1));
+  }
+}
+
+.tab-box-notes span {
+  position: absolute;
+  top: calc(var(--y) * var(--row));
+  left: calc(var(--x) * var(--step));
+  width: var(--note-w);
+  height: var(--note-h);
+  display: grid;
+  place-items: center;
+  color: var(--bg);
+}
+
+.tab.over .tab-box {
+  display: none;
+}
+
+.tab-notes {
+  position: relative;
+  height: 100%;
+}
+
+.tab-note {
+  position: absolute;
+  top: calc(var(--band) + (var(--y) + 0.5) * var(--row));
+  left: calc(var(--x) * var(--step));
+  width: var(--note-w);
+  height: var(--note-h);
+  margin: calc(var(--note-h) / -2) 0 0 calc(var(--note-w) / -2);
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--text);
+}
+
+:is(.tab-note, .tab-box-notes span) {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Graded as the neck's squares are (see today/run-notes.css), and so are This run's (RunTab.svelte). */
+:is(.tab-note, .run-note).tight {
+  background: var(--good);
+  color: var(--signal-ink);
+}
+
+:is(.tab-note, .run-note).close {
+  background: var(--info);
+  color: var(--signal-ink);
+}
+
+:is(.tab-note, .run-note):is(.early, .late) {
+  background: var(--accent);
+  color: var(--signal-ink);
+}
+
+:is(.tab-note, .run-note).wrong {
+  background: var(--bad);
+  color: var(--signal-ink);
+}
+
+:is(.tab-note, .run-note).missed {
+  box-shadow: inset 0 0 0 2px var(--bad);
+  color: var(--bad);
+}
+
+/* The run over: the note picked in the middle, with no line, ringed in the text's colour round its grade's. */
+.tab.over {
+  --line: 0.5;
+}
+
+.tab.over .tab-line {
+  display: none;
+}
+
+.tab-note.sel {
+  z-index: 2;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--text);
+}
+
+.tab-note.missed.sel {
+  box-shadow:
+    inset 0 0 0 2px var(--bad),
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--text);
+}
+
+.tab-rule,
+.tab-turn {
+  position: absolute;
+  top: var(--band);
+  bottom: 4px;
+  left: calc((var(--x) - 0.5) * var(--step));
+  width: 1px;
+  background: var(--surface-3);
+}
+
+.tab-turn {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--muted);
+}
+
+/* A time across's name, after the rule it starts at; the one at the line kept at the strip's left once its own has gone. */
+.tab-pass {
+  position: absolute;
+  top: 2px;
+  left: calc((var(--x) - 0.5) * var(--step) + 8px);
+  padding-right: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: calc(var(--band) - 4px);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tab-pass b {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.tab-pass.gone {
+  visibility: hidden;
+}
+
+.tab-held {
+  left: 36px;
+  visibility: hidden;
+}
+
+.tab-held.shown {
+  visibility: visible;
+}

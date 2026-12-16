@@ -1,0 +1,84 @@
+/*
+ * A run's map (WalkMap.svelte): a mark a group, each pass's marks as wide as its groups are many,
+ * a gap between, its fret or its way under it; a mark coloured as its group's worst note.
+ */
+.walk-map {
+  display: flex;
+  gap: 10px;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.walk-map.free {
+  cursor: pointer;
+}
+
+/* On a touch screen, a fingertip's height to press or slide along, taken from the room either side. */
+@media (pointer: coarse) {
+  .walk-map.free {
+    position: relative;
+  }
+
+  .walk-map.free::before {
+    content: '';
+    position: absolute;
+    inset: -11px 0;
+  }
+}
+
+.map-pass {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.map-marks {
+  display: flex;
+  gap: 2px;
+}
+
+.map-mark {
+  flex: 1 1 0;
+  min-width: 1px;
+  height: 10px;
+  background: var(--surface-3);
+}
+
+.map-mark.tight {
+  background: var(--good);
+}
+
+.map-mark.close {
+  background: var(--info);
+}
+
+.map-mark:is(.early, .late) {
+  background: var(--accent);
+}
+
+.map-mark:is(.wrong, .missed) {
+  background: var(--bad);
+}
+
+.map-mark.now {
+  position: relative;
+  z-index: 1;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.map-fret {
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 10px;
+  line-height: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.map-pass.on .map-fret {
+  color: var(--text);
+  font-weight: 800;
+}

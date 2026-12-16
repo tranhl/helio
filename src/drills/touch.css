@@ -1,0 +1,28 @@
+/* A touch screen: the panels' rows of choices, the link to a box's lesson, the ladder's switch and the pattern editor's squares, a fingertip each way. */
+
+@media (pointer: coarse) {
+  .drills-panel .segmented.grid button {
+    min-height: 44px;
+  }
+
+  /* The link to the box's lesson: a fingertip each way, the line no taller. */
+  .drills-lesson a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-block: -12px;
+  }
+
+  /* The ladder's switch, alone in the card's head: a fingertip wide too. */
+  .drills-ladder .card-head .switch {
+    min-width: 44px;
+    justify-content: flex-end;
+  }
+
+  /* Each square a fingertip wide: on a small phone, the strings' names take two lines to make room. */
+  .shape-neck {
+    grid-template-columns: auto repeat(4, minmax(44px, 1fr));
+    grid-template-rows: auto repeat(4, 46px) auto;
+  }
+}

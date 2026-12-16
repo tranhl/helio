@@ -1,0 +1,81 @@
+/* This run, under the stage: how the walk or the scale went, written as tab (RunTab.svelte). */
+
+.drills-score {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/*
+ * A walk played to the end, as tab (RunTab.svelte): a line a time across, its name and count over
+ * it. The strings' names in a column of their own, and as many columns as the longest line has
+ * notes, so the groups line up from line to line; a note's number masks its string.
+ */
+.run-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.run-tab-line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.run-tab-head {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.run-tab-head b {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.run-tab-grid {
+  display: grid;
+  grid-template-columns: 18px repeat(var(--notes), minmax(0, 1fr));
+  grid-template-rows: repeat(6, 17px);
+  align-items: center;
+}
+
+.run-tab-name {
+  grid-column: 1;
+  color: var(--faint);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.run-tab-string {
+  grid-column: 2 / -1;
+  height: 1px;
+  background: var(--border);
+}
+
+.run-tab-rule {
+  grid-row: 1 / 7;
+  justify-self: start;
+  width: 1px;
+  height: 100%;
+  background: var(--surface-3);
+}
+
+.run-note {
+  justify-self: center;
+  min-width: 16px;
+  max-width: 100%;
+  height: 14px;
+  padding: 0 1px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,28 @@
+/* The stage's legend: a fret on its string, the box on the line, and the map's marks, drawn as they are. */
+.key-swatch.tab-fret {
+  width: 24px;
+  border: 0;
+  background: linear-gradient(to right, var(--faint) 0 5px, transparent 5px 19px, var(--faint) 19px) center / 100% 1px no-repeat;
+  color: var(--text);
+  font-size: 10px;
+}
+
+.key-swatch.tab-box {
+  margin-inline: 2px;
+  border: 0;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 10px;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.key-swatch.map-mark {
+  height: 8px;
+  border: 0;
+  background: var(--faint);
+}
+
+.key-swatch.map-mark.now {
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--accent);
+}
