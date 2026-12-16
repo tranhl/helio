@@ -1,0 +1,115 @@
+/* The trend chart (TrendChart.svelte): a figure over recent runs, a column a run, its axis and grid, and the tip a column shows when hovered or focused. */
+
+.trend {
+  position: relative;
+  margin: 0;
+}
+
+.trend-chart {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  height: 132px;
+  padding-top: 18px; /* room for the latest value above its column */
+}
+
+.trend-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  line-height: 1;
+  margin: -5px 0;
+}
+
+.trend-area {
+  position: relative;
+}
+
+.trend-grid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.trend-grid span {
+  height: 1px;
+  background: var(--border);
+}
+
+.trend-cols {
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+
+.trend-col {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 1px;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+
+.trend-bar {
+  width: 100%;
+  max-width: 24px;
+  height: calc(var(--v) * 100%);
+  background: var(--accent);
+}
+
+.trend-col:focus-visible .trend-bar {
+  background: var(--text);
+}
+
+@media (hover: hover) {
+  .trend-col:hover .trend-bar {
+    background: var(--text);
+  }
+}
+
+.trend-col:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.trend-label {
+  position: absolute;
+  bottom: calc(var(--v) * 100% + 3px);
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* As wide as its facts, on one line while the chart has room for it. */
+.trend-tip {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  width: max-content;
+  max-width: 100%;
+  padding: 6px 10px;
+  background: var(--bg);
+  border: 2px solid var(--border-strong);
+  box-shadow: 4px 4px 0 var(--accent-fill);
+  font-size: 12px;
+  color: var(--muted);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.trend-tip strong {
+  color: var(--text);
+  font-size: 13px;
+}

@@ -1,0 +1,51 @@
+/* The History card's chords (ChordProgress.svelte): a chip each, its square coloured by how the chord is coming along, and that square in the legend. */
+
+.chord-progress {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.progress-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 2px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-chip strong {
+  color: var(--text);
+}
+
+.key {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--faint);
+}
+
+.key.missed {
+  background: var(--bad);
+}
+
+.key.learning {
+  background: var(--accent);
+}
+
+.key.solid {
+  background: var(--good);
+}
+
+/* A chip's square, in the legend. */
+.key-swatch.key {
+  width: 14px;
+  height: 14px;
+  border: 0;
+}
