@@ -1,0 +1,131 @@
+/* A progression and a strumming pattern of your own (RhythmBuild.svelte): the bars with their chords, and the pattern's slots. */
+
+.rhythm-build {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rhythm-build .card-head {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.rhythm-build .group-head {
+  gap: 12px;
+}
+
+.bar-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: bar;
+}
+
+.bar-edit > li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 3px 3px 8px;
+  border: 2px solid var(--border);
+  counter-increment: bar;
+}
+
+.bar-edit > li::before {
+  content: counter(bar);
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--faint);
+  min-width: 1.2em;
+}
+
+/* As wide as the longest chord name, five letters, so a bar keeps its width whatever its chord. */
+.bar-edit .dropdown-btn {
+  gap: 6px;
+  height: 32px;
+  min-width: calc(5ch + 28px);
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  font-weight: 650;
+}
+
+.bar-remove {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .bar-remove:hover:not(:disabled) {
+    color: var(--accent);
+  }
+}
+
+.strum-edit {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 52px));
+  gap: 6px;
+}
+
+/* Sixteenths: in the column beside the stage, two rows of eight (half a bar each). */
+.strum-edit.sixteenths {
+  grid-template-columns: repeat(8, minmax(0, 52px));
+  gap: 6px;
+}
+
+.strum-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0 5px;
+  border: 2px solid var(--border);
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .strum-slot:hover:not(:disabled) {
+    border-color: var(--border-strong);
+  }
+}
+
+.strum-slot.strum {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.strum-slot .arrow {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.strum-slot .count {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--faint);
+}
+
+.strum-slot.on .count {
+  color: var(--muted);
+}
+
+.strum-slot.strum .count {
+  color: var(--surface-3);
+}
+
+.rhythm-build :disabled {
+  cursor: default;
+  opacity: 0.55;
+}

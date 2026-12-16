@@ -1,0 +1,107 @@
+/* How a run went: under the stage, bar by bar, a dot a strum (RhythmResults.svelte); and in History, as a strip of the same dots. */
+
+.rhythm-results {
+  gap: 16px;
+}
+
+.bar-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-results li {
+  display: grid;
+  grid-template-columns: 1.6em 3.2em 1fr;
+  grid-template-areas: 'num chord strums' 'num verdict verdict';
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
+  padding: 8px 10px;
+  border: 2px solid var(--border);
+  border-left: 8px solid var(--good);
+}
+
+.bar-results li.issue {
+  border-left-color: var(--bad);
+}
+
+.bar-num {
+  grid-area: num;
+  color: var(--faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-chord {
+  grid-area: chord;
+  font-weight: 800;
+}
+
+/* At most eight to a row: a busy bar of sixteenths takes two. */
+.bar-strums {
+  grid-area: strums;
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: calc(8 * 9px + 7 * 4px);
+}
+
+.bar-verdict {
+  grid-area: verdict;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.bar-results li.issue .bar-verdict {
+  color: var(--bad);
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: var(--faint);
+}
+
+.dot.tight {
+  background: var(--good);
+}
+
+.dot.close {
+  background: var(--info);
+}
+
+.dot.early,
+.dot.late {
+  background: var(--accent);
+}
+
+.dot.missed {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--bad);
+}
+
+/* A run in History: a dot a strum, coloured as in the results, and a gap between bars. */
+.rhythm-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rhythm-strip li {
+  display: flex;
+  gap: 2px;
+}
+
+.rhythm-strip .dot {
+  width: 7px;
+  height: 7px;
+}
