@@ -17,6 +17,7 @@
   import IconText from '../../../ui/icon-text/IconText.svelte';
   import Fretboard from '../fretboard/Fretboard.svelte';
   import LessonBar from '../../lesson-bar/LessonBar.svelte';
+  import LessonBack from '../../lesson-back/LessonBack.svelte';
   import Button from '../../../ui/button/Button.svelte';
   import Field from '../../../ui/field/Field.svelte';
   import Chip from '../../../ui/chip/Chip.svelte';
@@ -45,9 +46,7 @@
 </script>
 
 <div class="learn-head">
-  <Button variant="ghost" small class="lesson-back" href="#learn" id="lessonBack">
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </Button>
+  <LessonBack href="#learn" />
   <div class="kicker ends"><span>Lesson 3</span> <span class="facts"><span>{RUN_LENGTH} chords</span> <span>timed</span></span></div>
   <h1 class="learn-title small">Find it</h1>
   <p class="learn-lede">A chord comes up. Play it as a barre chord, in either shape, anywhere on the neck.</p>

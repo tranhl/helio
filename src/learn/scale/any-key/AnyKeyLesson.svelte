@@ -13,6 +13,7 @@
   import LessonBar from '../../lesson-bar/LessonBar.svelte';
   import ScaleNeck from '../../scale-neck/ScaleNeck.svelte';
   import Segmented from '../../../ui/segmented/Segmented.svelte';
+  import LessonBack from '../../lesson-back/LessonBack.svelte';
   import Button from '../../../ui/button/Button.svelte';
   import type { AnyKeyOptions } from './any-key.types.ts';
   import type { NeckDot } from '../../scale-neck/scale-neck.types.ts';
@@ -52,9 +53,7 @@
 </script>
 
 <div class="learn-head">
-  <Button variant="ghost" small class="lesson-back" href="#learn/major-scale" id="lessonBack">
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </Button>
+  <LessonBack href="#learn/major-scale" />
   <div class="kicker ends"><span>Lesson 6</span> <span class="facts"><span>{ROUND} boxes a round</span> <span>timed</span></span></div>
   <h1 class="learn-title small">Any key</h1>
   <p class="learn-lede">A key and a box number come up. Find the root, put your hand around it, and play the box from its lowest note to its highest.</p>

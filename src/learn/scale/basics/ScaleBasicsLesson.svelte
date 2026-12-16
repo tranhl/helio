@@ -13,6 +13,7 @@
   import Icon from '../../../ui/icon/Icon.svelte';
   import LessonBar from '../../lesson-bar/LessonBar.svelte';
   import Segmented from '../../../ui/segmented/Segmented.svelte';
+  import LessonBack from '../../lesson-back/LessonBack.svelte';
   import Button from '../../../ui/button/Button.svelte';
 
   onMount(() => scrollTo(0, 0));
@@ -27,9 +28,7 @@
 </script>
 
 <div class="learn-head">
-  <Button variant="ghost" small class="lesson-back" href="#learn/major-scale" id="lessonBack">
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </Button>
+  <LessonBack href="#learn/major-scale" />
   <div class="kicker ends"><span>Start here</span> <span class="facts"><span><Icon name="clock" /> 5 min</span></span></div>
   <span class="interactive-tag"><span aria-hidden="true"></span>Interactive lesson: have your guitar ready</span>
   <h1 class="learn-title small">What a scale is</h1>

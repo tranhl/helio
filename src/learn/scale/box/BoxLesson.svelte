@@ -14,6 +14,7 @@
   import NeckMap from './neck-map/NeckMap.svelte';
   import ScaleNeck from '../../scale-neck/ScaleNeck.svelte';
   import Segmented from '../../../ui/segmented/Segmented.svelte';
+  import LessonBack from '../../lesson-back/LessonBack.svelte';
   import Button from '../../../ui/button/Button.svelte';
   import type { BoxLessonId } from './box-drill.types.ts';
   import type { NeckDot } from '../../scale-neck/scale-neck.types.ts';
@@ -65,9 +66,7 @@
 </script>
 
 <div class="learn-head">
-  <Button variant="ghost" small class="lesson-back" href="#learn/major-scale" id="lessonBack">
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </Button>
+  <LessonBack href="#learn/major-scale" />
   <div class="kicker ends"><span>Lesson {lesson.no}</span> <span class="facts"><span>G major</span> <span>up and back down</span></span></div>
   <h1 class="learn-title small">{lesson.title}</h1>
   <p class="learn-lede">{lesson.lede}</p>

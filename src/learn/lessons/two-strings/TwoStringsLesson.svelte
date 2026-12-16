@@ -12,7 +12,7 @@
   import IconText from '../../../ui/icon-text/IconText.svelte';
   import Fretboard from '../fretboard/Fretboard.svelte';
   import LessonBar from '../../lesson-bar/LessonBar.svelte';
-  import Button from '../../../ui/button/Button.svelte';
+  import LessonBack from '../../lesson-back/LessonBack.svelte';
   import Stepper from '../../../ui/stepper/Stepper.svelte';
   import Field from '../../../ui/field/Field.svelte';
   import Card from '../../../ui/card/Card.svelte';
@@ -36,9 +36,7 @@
 </script>
 
 <div class="learn-head">
-  <Button variant="ghost" small class="lesson-back" href="#learn" id="lessonBack">
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </Button>
+  <LessonBack href="#learn" />
   <div class="kicker ends"><span>Lesson 1</span> <span class="facts"><span>{TARGETS.length} notes</span> <span>timed</span></span></div>
   <h1 class="learn-title small">Notes on two strings</h1>
   <p class="learn-lede">

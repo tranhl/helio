@@ -1,4 +1,4 @@
-/* What every lesson draws for itself: the way back to the path, above the lesson's title. Its listening bar is in lesson-bar/. */
+/* The way back from a lesson to its path (LessonBack.svelte), above the lesson's title. A lesson's listening bar is in learn/lesson-bar/. */
 
 .lesson-back {
   align-self: flex-start;

@@ -13,6 +13,7 @@
   import Icon from '../../../ui/icon/Icon.svelte';
   import LessonBar from '../../lesson-bar/LessonBar.svelte';
   import ShapeChart from './shape-chart/ShapeChart.svelte';
+  import LessonBack from '../../lesson-back/LessonBack.svelte';
   import Button from '../../../ui/button/Button.svelte';
   import type { Heard } from './basics.types.ts';
   import type { HeardLine } from '../../lesson-bar/lesson-bar.types.ts';
@@ -68,9 +69,7 @@
 <svelte:window onscroll={findPart} onresize={findPart} />
 
 <div class="learn-head">
-  <Button variant="ghost" small class="lesson-back" href="#learn" id="lessonBack">
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </Button>
+  <LessonBack href="#learn" />
   <div class="kicker ends"><span>Start here</span> <span class="facts"><span>3 ideas</span> <span><Icon name="clock" /> 5 min</span></span></div>
   <span class="interactive-tag"><span aria-hidden="true"></span>Interactive lesson: have your guitar ready</span>
   <h1 class="learn-title small">How barre chords work</h1>

@@ -53,7 +53,7 @@ import './rhythm/rhythm-sizes.css';
 import './tuner/tuner.css';
 import './learn/learn.css';
 import './learn/path/path.css';
-import './learn/lessons.css';
+import './learn/lesson-back/lesson-back.css';
 import './learn/lesson-bar/lesson-bar.css';
 import './learn/lessons/basics/basics.css';
 import './learn/lessons/basics/shape-chart/shape-chart.css';

@@ -13,6 +13,7 @@
   import { twoShapes as lesson } from './two-shapes.svelte.ts';
   import Check from '../../../ui/check/Check.svelte';
   import LessonBar from '../../lesson-bar/LessonBar.svelte';
+  import LessonBack from '../../lesson-back/LessonBack.svelte';
   import Button from '../../../ui/button/Button.svelte';
   import Stepper from '../../../ui/stepper/Stepper.svelte';
   import type { BarreShape } from '../../../common/chords/chords.types.ts';
@@ -34,9 +35,7 @@
 </script>
 
 <div class="learn-head">
-  <Button variant="ghost" small class="lesson-back" href="#learn" id="lessonBack">
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </Button>
+  <LessonBack href="#learn" />
   <div class="kicker ends"><span>Lesson 2</span> <span>{LESSON_SHAPES.length} shapes</span></div>
   <h1 class="learn-title small">The two shapes</h1>
   <p class="learn-lede">

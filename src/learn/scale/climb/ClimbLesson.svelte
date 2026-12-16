@@ -9,6 +9,7 @@
   import Check from '../../../ui/check/Check.svelte';
   import LessonBar from '../../lesson-bar/LessonBar.svelte';
   import ScaleNeck from '../../scale-neck/ScaleNeck.svelte';
+  import LessonBack from '../../lesson-back/LessonBack.svelte';
   import Button from '../../../ui/button/Button.svelte';
   import type { NeckBand, NeckDot } from '../../scale-neck/scale-neck.types.ts';
 
@@ -46,9 +47,7 @@
 </script>
 
 <div class="learn-head">
-  <Button variant="ghost" small class="lesson-back" href="#learn/major-scale" id="lessonBack">
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>All lessons
-  </Button>
+  <LessonBack href="#learn/major-scale" />
   <div class="kicker ends"><span>Lesson 5</span> <span class="facts"><span>G major</span> <span>{CLIMB.length} notes</span></span></div>
   <h1 class="learn-title small">Climb the neck</h1>
   <p class="learn-lede">
