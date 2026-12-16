@@ -50,6 +50,8 @@ import './learn/learn.css';
 import './learn/path/path.css';
 import './learn/lessons/lessons.css';
 import './learn/lessons/basics/basics.css';
+import './learn/lessons/basics/shape-chart.css';
+import './learn/lessons/basics/basics-sizes.css';
 import './learn/lessons/two-strings/two-strings.css';
 import './learn/lessons/two-shapes/two-shapes.css';
 import './learn/lessons/find-it/find-it.css';
