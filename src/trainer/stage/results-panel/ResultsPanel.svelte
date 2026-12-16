@@ -1,10 +1,10 @@
 <!-- How a Chords run went (see reportRun): accuracy, pace, best streak, and each chord's average change. -->
 <script lang="ts">
-  import { chordLabel, chordOf } from '../../common/chords/chords.ts';
-  import { formatSeconds, percent, runSetup } from '../../common/format.ts';
-  import Icon from '../../ui/icon/Icon.svelte';
-  import Stat from '../../ui/stat/Stat.svelte';
-  import type { ChordBreakdown, RunReport } from '../run-report.types.ts';
+  import { chordLabel, chordOf } from '../../../common/chords/chords.ts';
+  import { formatSeconds, percent, runSetup } from '../../../common/format.ts';
+  import Icon from '../../../ui/icon/Icon.svelte';
+  import Stat from '../../../ui/stat/Stat.svelte';
+  import type { ChordBreakdown, RunReport } from '../../run-report.types.ts';
 
   let { report }: { report: RunReport } = $props();
   const { record, complete, summary, best, previousTime, chords: rows } = $derived(report);

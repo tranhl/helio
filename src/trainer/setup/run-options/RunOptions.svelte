@@ -1,7 +1,7 @@
 <!-- The run options under the stage: Challenge or Practice, time per chord, shuffled or in order, chords per run, and what the stage shows. -->
 <script lang="ts">
-  import { RUN_OPTIONS, TIME_STEP } from "../../settings/settings.ts";
-  import { formatSeconds } from "../../common/format.ts";
+  import { RUN_OPTIONS, TIME_STEP } from "../../../settings/settings.ts";
+  import { formatSeconds } from "../../../common/format.ts";
   import {
     setMode,
     setOrder,
@@ -9,14 +9,14 @@
     setShowChart,
     setShowNext,
     setTimeLimit,
-  } from "./run-setup.ts";
-  import { settings } from "../../settings/settings.svelte.ts";
-  import Segmented from "../../ui/segmented/Segmented.svelte";
-  import Stepper from '../../ui/stepper/Stepper.svelte';
-  import Field from '../../ui/field/Field.svelte';
-  import Card from '../../ui/card/Card.svelte';
-  import Toggle from '../../ui/toggle/Toggle.svelte';
-  import type { Mode, Order } from "../../settings/settings.types.ts";
+  } from "../run-setup.ts";
+  import { settings } from "../../../settings/settings.svelte.ts";
+  import Segmented from "../../../ui/segmented/Segmented.svelte";
+  import Stepper from '../../../ui/stepper/Stepper.svelte';
+  import Field from '../../../ui/field/Field.svelte';
+  import Card from '../../../ui/card/Card.svelte';
+  import Toggle from '../../../ui/toggle/Toggle.svelte';
+  import type { Mode, Order } from "../../../settings/settings.types.ts";
 
   const MODES: { value: Mode; label: string }[] = [
     { value: "challenge", label: "Challenge" },

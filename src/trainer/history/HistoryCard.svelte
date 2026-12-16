@@ -11,7 +11,7 @@
   import { downloadEverything } from '../../app/export.svelte.ts';
   import { runChordIds } from '../../settings/settings.svelte.ts';
   import Legend from '../../ui/legend/Legend.svelte';
-  import TrendChart from './TrendChart.svelte';
+  import TrendChart from '../../ui/trend-chart/TrendChart.svelte';
   import Button from '../../ui/button/Button.svelte';
   import Stat from '../../ui/stat/Stat.svelte';
   import Card from '../../ui/card/Card.svelte';

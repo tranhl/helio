@@ -11,7 +11,7 @@
   import { rhythmHistory } from './history.svelte.ts';
   import { downloadEverything } from '../../app/export.svelte.ts';
   import RhythmKey from '../RhythmKey.svelte';
-  import TrendChart from '../../trainer/history/TrendChart.svelte';
+  import TrendChart from '../../ui/trend-chart/TrendChart.svelte';
   import Button from '../../ui/button/Button.svelte';
   import Stat from '../../ui/stat/Stat.svelte';
   import Card from '../../ui/card/Card.svelte';

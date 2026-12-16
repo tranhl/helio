@@ -5,10 +5,10 @@
 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { CHORD_MAP, positionText } from '../../common/chords/chords.ts';
-  import { chordDiagramSVG } from '../../common/chords/diagram.ts';
-  import { settings } from '../../settings/settings.svelte.ts';
-  import { trainer } from '../trainer.svelte.ts';
+  import { CHORD_MAP, positionText } from '../../../common/chords/chords.ts';
+  import { chordDiagramSVG } from '../../../common/chords/diagram.ts';
+  import { settings } from '../../../settings/settings.svelte.ts';
+  import { trainer } from '../../trainer.svelte.ts';
 
   const SLIDE_MS = 320; // carousel move
 

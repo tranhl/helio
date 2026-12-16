@@ -5,10 +5,10 @@
 -->
 <script lang="ts">
   import { navigation } from '../app/navigation.svelte.ts';
-  import BarrePool from './setup/BarrePool.svelte';
-  import ChordPool from './setup/ChordPool.svelte';
+  import BarrePool from './setup/barre-pool/BarrePool.svelte';
+  import ChordPool from './setup/chord-pool/ChordPool.svelte';
   import HistoryCard from './history/HistoryCard.svelte';
-  import RunOptions from './setup/RunOptions.svelte';
+  import RunOptions from './setup/run-options/RunOptions.svelte';
   import ScoreCard from './score/ScoreCard.svelte';
   import Stage from './stage/Stage.svelte';
 </script>

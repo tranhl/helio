@@ -1,6 +1,6 @@
 <!--
   The gallery's cards and figures: Card plain, with a head, and the hero; SidePanel; Stat and the
-  hero stat; Badge; ProgressBar; Countdown; and Legend, as a key and as an explainer.
+  hero stat; Badge; ProgressBar; Countdown; Legend, as a key and as an explainer; and TrendChart.
 -->
 <script lang="ts">
   import Badge from '../../badge/Badge.svelte';
@@ -13,7 +13,9 @@
   import SidePanel from '../../side-panel/SidePanel.svelte';
   import Specimen from '../specimen/Specimen.svelte';
   import Stat from '../../stat/Stat.svelte';
+  import TrendChart from '../../trend-chart/TrendChart.svelte';
   import type { LegendGroup } from '../../legend/legend.types.ts';
+  import type { TrendColumn } from '../../trend-chart/trend-chart.types.ts';
 
   const TIMING: LegendGroup = {
     label: 'Timing',
@@ -25,6 +27,13 @@
       { swatch: 'missed', text: 'Not heard' },
     ],
   };
+
+  const TREND: TrendColumn[] = [2.4, 2.1, 2.2, 1.8, 1.6, 1.4].map((seconds, i) => ({
+    value: `${seconds} s`,
+    label: 'per change',
+    height: seconds / 3,
+    facts: [`run ${i + 1}`],
+  }));
 </script>
 
 <section class="gallery-section" id="cards" aria-labelledby="cardsTitle">
@@ -89,6 +98,11 @@
     <Specimen label="Legend as an explainer: an i button and words" component="Legend">
       <span>Tempo ladder</span>
       <Legend id="galleryInfo" info="About the tempo ladder">Two clean runs in a row move you up a rung.</Legend>
+    </Specimen>
+    <Specimen label="TrendChart: a figure over recent runs, a column a run; hover or focus one for its tip" component="TrendChart" wide>
+      <div style:width="100%">
+        <TrendChart id="galleryTrend" caption="Average change time per run" axis={['3 s', '1.5 s', '0 s']} columns={TREND} />
+      </div>
     </Specimen>
   </div>
 </section>

@@ -1,15 +1,15 @@
 <!-- The Barre chords card: which barre chords to practise, by shape, quality and the frets the barre lies across. -->
 <script lang="ts">
-  import { BARRE_FRET_MAX, BARRE_FRET_MIN, BARRE_QUALITIES, BARRE_SHAPE_IDS, BARRE_SHAPES } from '../../common/chords/barre.ts';
-  import { barreChords, CATEGORIES, STRING_MIDI } from '../../common/chords/chords.ts';
-  import { describeStrings } from '../../common/audio/chroma.ts';
-  import { setBarre } from './run-setup.ts';
-  import { settings } from '../../settings/settings.svelte.ts';
-  import SavedPanel from '../../settings/SavedPanel.svelte';
-  import Stepper from '../../ui/stepper/Stepper.svelte';
-  import Field from '../../ui/field/Field.svelte';
-  import Chip from '../../ui/chip/Chip.svelte';
-  import LinkButton from '../../ui/link-button/LinkButton.svelte';
+  import { BARRE_FRET_MAX, BARRE_FRET_MIN, BARRE_QUALITIES, BARRE_SHAPE_IDS, BARRE_SHAPES } from '../../../common/chords/barre.ts';
+  import { barreChords, CATEGORIES, STRING_MIDI } from '../../../common/chords/chords.ts';
+  import { describeStrings } from '../../../common/audio/chroma.ts';
+  import { setBarre } from '../run-setup.ts';
+  import { settings } from '../../../settings/settings.svelte.ts';
+  import SavedPanel from '../../../settings/SavedPanel.svelte';
+  import Stepper from '../../../ui/stepper/Stepper.svelte';
+  import Field from '../../../ui/field/Field.svelte';
+  import Chip from '../../../ui/chip/Chip.svelte';
+  import LinkButton from '../../../ui/link-button/LinkButton.svelte';
 
   const QUALITY_IDS = CATEGORIES.map((c) => c.id);
   const ROOTS = BARRE_QUALITIES.major.roots;

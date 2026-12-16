@@ -7,11 +7,11 @@
   import { mic } from '../../common/audio/mic.svelte.ts';
   import { runChordIds, settings } from '../../settings/settings.svelte.ts';
   import { trainer } from '../trainer.svelte.ts';
-  import Carousel from './Carousel.svelte';
+  import Carousel from './carousel/Carousel.svelte';
   import StartButton from '../../ui/start-button/StartButton.svelte';
-  import LiveReadout from './LiveReadout.svelte';
-  import ReadyPanel from './ReadyPanel.svelte';
-  import ResultsPanel from './ResultsPanel.svelte';
+  import LiveReadout from './live-readout/LiveReadout.svelte';
+  import ReadyPanel from './ready-panel/ReadyPanel.svelte';
+  import ResultsPanel from './results-panel/ResultsPanel.svelte';
   import Icon from '../../ui/icon/Icon.svelte';
   import IconText from '../../ui/icon-text/IconText.svelte';
   import { VERDICT_MARK, verdictLine } from './verdict.ts';

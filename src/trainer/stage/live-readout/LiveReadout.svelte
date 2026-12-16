@@ -1,13 +1,13 @@
 <!-- What the microphone hears right now, in words under the chord ("Sounds right", "Almost: mute the low E string"), after a mark for right or buzzing. -->
 <script lang="ts">
-  import { describeNotes, describeStrings } from '../../common/audio/chroma.ts';
-  import { chordLabel, chordOf } from '../../common/chords/chords.ts';
-  import { live } from '../live.svelte.ts';
-  import { mic } from '../../common/audio/mic.svelte.ts';
-  import Icon from '../../ui/icon/Icon.svelte';
-  import type { Ranked } from '../../common/audio/chroma.types.ts';
-  import type { IconName } from '../../ui/icon/icons.types.ts';
-  import type { Reading, ReadingVerdict } from '../live.types.ts';
+  import { describeNotes, describeStrings } from '../../../common/audio/chroma.ts';
+  import { chordLabel, chordOf } from '../../../common/chords/chords.ts';
+  import { live } from '../../live.svelte.ts';
+  import { mic } from '../../../common/audio/mic.svelte.ts';
+  import Icon from '../../../ui/icon/Icon.svelte';
+  import type { Ranked } from '../../../common/audio/chroma.types.ts';
+  import type { IconName } from '../../../ui/icon/icons.types.ts';
+  import type { Reading, ReadingVerdict } from '../../live.types.ts';
 
   const MARK: Partial<Record<ReadingVerdict, IconName>> = { right: 'check', buzz: 'zigzag' };
   const mark = $derived(MARK[live.reading.verdict]);

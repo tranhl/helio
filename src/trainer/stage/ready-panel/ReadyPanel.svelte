@@ -1,12 +1,12 @@
 <!-- Between runs, before the first: what Start will do, and anything stopping it (no chords, no microphone). -->
 <script lang="ts">
-  import { GRACE } from '../attempt.ts';
-  import { BARRE_QUALITIES } from '../../common/chords/barre.ts';
-  import { barreChords, chordOf, CHORDS } from '../../common/chords/chords.ts';
-  import { formatClock, formatSeconds } from '../../common/format.ts';
-  import { mic } from '../../common/audio/mic.svelte.ts';
-  import { buzzDetectionOn, runChordIds, settings } from '../../settings/settings.svelte.ts';
-  import Button from '../../ui/button/Button.svelte';
+  import { GRACE } from '../../attempt.ts';
+  import { BARRE_QUALITIES } from '../../../common/chords/barre.ts';
+  import { barreChords, chordOf, CHORDS } from '../../../common/chords/chords.ts';
+  import { formatClock, formatSeconds } from '../../../common/format.ts';
+  import { mic } from '../../../common/audio/mic.svelte.ts';
+  import { buzzDetectionOn, runChordIds, settings } from '../../../settings/settings.svelte.ts';
+  import Button from '../../../ui/button/Button.svelte';
 
   const count = $derived(runChordIds().length);
   const inOrder = $derived(settings.mode === 'challenge' && settings.order === 'sequential');

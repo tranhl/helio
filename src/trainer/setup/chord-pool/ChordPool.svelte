@@ -1,13 +1,13 @@
 <!-- The Chords card: which chords to practise, picked one by one, by group or from a preset. -->
 <script lang="ts">
-  import { CATEGORIES, CHORDS } from '../../common/chords/chords.ts';
-  import { PRESETS } from './presets.ts';
-  import { setPool } from './run-setup.ts';
-  import { settings } from '../../settings/settings.svelte.ts';
-  import SavedPanel from '../../settings/SavedPanel.svelte';
-  import Chip from '../../ui/chip/Chip.svelte';
-  import LinkButton from '../../ui/link-button/LinkButton.svelte';
-  import type { Chord } from '../../common/chords/chords.types.ts';
+  import { CATEGORIES, CHORDS } from '../../../common/chords/chords.ts';
+  import { PRESETS } from '../presets.ts';
+  import { setPool } from '../run-setup.ts';
+  import { settings } from '../../../settings/settings.svelte.ts';
+  import SavedPanel from '../../../settings/SavedPanel.svelte';
+  import Chip from '../../../ui/chip/Chip.svelte';
+  import LinkButton from '../../../ui/link-button/LinkButton.svelte';
+  import type { Chord } from '../../../common/chords/chords.types.ts';
 
   const GROUPS = CATEGORIES.map((category) => ({ ...category, chords: CHORDS.filter((c) => c.category === category.id) }));
   const picked = (id: string) => settings.pool.includes(id);

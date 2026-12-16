@@ -16,7 +16,7 @@
   import Icon from '../../ui/icon/Icon.svelte';
   import Legend from '../../ui/legend/Legend.svelte';
   import ShapeMark from '../ShapeMark.svelte';
-  import TrendChart from '../../trainer/history/TrendChart.svelte';
+  import TrendChart from '../../ui/trend-chart/TrendChart.svelte';
   import Button from '../../ui/button/Button.svelte';
   import Stat from '../../ui/stat/Stat.svelte';
   import Card from '../../ui/card/Card.svelte';
