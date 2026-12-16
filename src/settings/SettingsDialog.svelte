@@ -1,42 +1,27 @@
 <!--
-  The Settings dialog (the gear, top right): the microphone (its input, level and noise gate); the sound
-  cues' volume; timing (the offset notes are timed by, set by hand or by playing); keeping the screen awake;
-  chord detection (what it hears, then how strictly it judges, how quickly readings follow the sound,
-  and the guitar's tone); buzz detection; and the intro again. On a wide screen the sections are in two
+  The Settings dialog (the gear, top right): the microphone (its input, level and noise gate,
+  MicSection); the sound cues' volume; timing (the offset notes are timed by, set by hand or by
+  playing, TimingSection); keeping the screen awake; chord detection (what it hears, then how
+  strictly it judges, how quickly readings follow the sound, and the guitar's tone, DetectSection);
+  buzz detection (BuzzSection); and the intro again. On a wide screen the sections are in two
   columns, the second from chord detection on, so that all of them show at once.
 -->
 <script lang="ts">
-  import { STRICTNESS, TONES } from '../common/audio/chroma.ts';
-  import { RESPONSE } from '../common/audio/response.ts';
-  import { chordLabel, chordOf } from '../common/chords/chords.ts';
-  import { audio, cue, ensureAudio } from '../common/audio/audio.svelte.ts';
+  import { cue, ensureAudio } from '../common/audio/audio.svelte.ts';
   import { dialogs } from '../app/dialogs.svelte.ts';
   import { intro } from '../intro/intro.svelte.ts';
-  import { CONFIDENT_MATCH, live } from '../trainer/live.svelte.ts';
-  import { mic } from '../common/audio/mic.svelte.ts';
   import { settings, updateSettings } from './settings.svelte.ts';
-  import { tone } from '../tone/tone.svelte.ts';
   import { screenWake } from '../common/wake.ts';
   import Icon from '../ui/icon/Icon.svelte';
-  import Segmented from '../ui/segmented/Segmented.svelte';
   import BuzzSection from './microphone/buzz-section/BuzzSection.svelte';
-  import ChromaBars from './microphone/chroma-bars/ChromaBars.svelte';
-  import MicControls from './microphone/mic-controls/MicControls.svelte';
-  import MicStatus from './microphone/mic-status/MicStatus.svelte';
+  import DetectSection from './microphone/detect-section/DetectSection.svelte';
+  import MicSection from './microphone/mic-section/MicSection.svelte';
   import TimingSection from './timing/TimingSection.svelte';
   import { calibrator } from './timing/calibrator.svelte.ts';
   import Button from '../ui/button/Button.svelte';
   import Switch from '../ui/switch/Switch.svelte';
   import Row from '../ui/row/Row.svelte';
-  import Badge from '../ui/badge/Badge.svelte';
   import LinkButton from '../ui/link-button/LinkButton.svelte';
-  import type { StrictnessName } from '../common/audio/chroma.types.ts';
-  import type { ResponseName } from '../common/audio/response.types.ts';
-
-  const options = <K extends string>(levels: Record<K, { label: string }>) =>
-    Object.keys(levels)
-      .filter((value): value is K => value in levels)
-      .map((value) => ({ value, label: levels[value].label }));
 
   let dialog: HTMLDialogElement;
 
@@ -51,13 +36,6 @@
     dialogs.settings = false;
   }
 
-  function setStrictness(strictness: StrictnessName) {
-    updateSettings({ strictness });
-    live.refresh();
-  }
-
-  const setResponse = (response: ResponseName) => updateSettings({ response });
-
   // A click on the backdrop (outside the dialog's box) closes it.
   function onclick(event: MouseEvent) {
     if (event.target !== dialog) return;
@@ -69,17 +47,6 @@
   // Where the browser can't keep the screen awake, the switch is off and can't be turned on; the hint says why.
   const canKeepAwake = screenWake.supported;
   const awake = $derived(canKeepAwake && settings.keepAwake);
-
-  const on = $derived(mic.state === 'on');
-  const badge = $derived(on ? (audio.running ? 'Listening' : 'Paused') : mic.state === 'pending' ? 'Asking…' : 'Off');
-  /** The chord heard, and how well it matched, said quietly beside it. */
-  const hearing = $derived(
-    !live.heard
-      ? { name: '—' }
-      : live.heard.score >= CONFIDENT_MATCH
-        ? { name: chordLabel(chordOf(live.heard.id)), match: `${Math.round(live.heard.score * 100)}% match` }
-        : { name: 'not sure' },
-  );
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
@@ -90,20 +57,7 @@
   </div>
   <div class="modal-body">
     <div class="modal-col">
-      <section class="modal-section" aria-labelledby="micHeading">
-        <div class="card-head">
-          <h3 class="sub-head" id="micHeading">Microphone</h3>
-          <Badge on={on && audio.running} id="micBadge">{badge}</Badge>
-        </div>
-
-        <MicStatus prefix="mic" class="mic-off">
-          <p class="hint">Audio never leaves this device.</p>
-        </MicStatus>
-
-        <div id="micOn" hidden={!on}>
-          <MicControls prefix="mic" />
-        </div>
-      </section>
+      <MicSection />
       <section class="modal-section" aria-labelledby="soundHeading">
         <h3 class="sub-head" id="soundHeading">Sound cues</h3>
         <Row label="Volume" labelId="volumeLabel">
@@ -143,26 +97,7 @@
       </section>
     </div>
     <div class="modal-col">
-      <section class="modal-section" id="detectSection" aria-labelledby="detectHeading">
-        <h3 class="sub-head" id="detectHeading">Chord detection</h3>
-        {#if on}
-          <div class="detect-view">
-            <ChromaBars />
-            <p class="hearing">
-              Hearing <strong id="hearing">{hearing.name}</strong>{#if hearing.match}{' '}<span class="note">{hearing.match}</span>{/if}
-            </p>
-          </div>
-        {/if}
-        <Row label="Strictness" labelId="strictLabel">
-          <Segmented id="strictSeg" aria-labelledby="strictLabel" options={options(STRICTNESS)} value={settings.strictness} onpick={setStrictness} />
-        </Row>
-        <Row label="Responsiveness" labelId="responseLabel">
-          <Segmented id="responseSeg" aria-labelledby="responseLabel" options={options(RESPONSE)} value={settings.response} onpick={setResponse} />
-        </Row>
-        <Row label="Guitar tone" labelId="toneLabel">
-          <Segmented id="toneSeg" aria-labelledby="toneLabel" options={options(TONES)} value={settings.tone} onpick={(t) => tone.set(t)} />
-        </Row>
-      </section>
+      <DetectSection />
       <BuzzSection />
       <section class="modal-section">
         <LinkButton
