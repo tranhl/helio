@@ -11,9 +11,9 @@
   arrow keys, Page Up and Page Down a pass at a time, Home and End.
 -->
 <script lang="ts">
-  import { worstGrade } from '../../today/timing.ts';
-  import type { NoteGrade } from '../../today/timing.types.ts';
-  import type { RunNote, StageRun } from '../../today/today.types.ts';
+  import { worstGrade } from '../../../today/timing.ts';
+  import type { NoteGrade } from '../../../today/timing.types.ts';
+  import type { RunNote, StageRun } from '../../../today/today.types.ts';
 
   interface Props {
     run: StageRun;

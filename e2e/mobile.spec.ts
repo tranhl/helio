@@ -213,7 +213,7 @@ for (const screen of SCREENS) {
       else expect(rungs[2].right, 'on their side, the one below at the left').toBeLessThanOrEqual(rungs[0].left + 1);
 
       // The Legend at the top right of the stage's line. On a phone on its side the stage is laid
-      // out round the neck, the Legend over its right end, beside Start (see drills/stage-sizes.css).
+      // out round the neck, the Legend over its right end, beside Start (see drills/stage/stage-sizes.css).
       if (!(screen.width > screen.height && screen.height <= 500)) {
         const legend = await page.evaluate(() => {
           const [button, top] = [document.getElementById('drillsLegend')!.getBoundingClientRect(), document.querySelector('#drillsView .drills-top')!.getBoundingClientRect()];

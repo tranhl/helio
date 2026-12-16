@@ -26,14 +26,14 @@
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { followTo } from '../../common/in-view.ts';
-  import { gradeNote } from '../../today/timing.ts';
-  import { INLAYS, STRING_LABELS, STRING_NAMES } from '../../learn/scale/scale.ts';
-  import { inView, stackDepths, tallyPlaces } from '../../today/exercises.ts';
-  import Icon from '../../ui/icon/Icon.svelte';
-  import type { NeckNote, PlaceTally } from '../../today/today.types.ts';
-  import type { NoteRunner } from '../../today/runner.svelte.ts';
-  import type { TimingPlan } from '../../today/timing.types.ts';
+  import { followTo } from '../../../common/in-view.ts';
+  import { gradeNote } from '../../../today/timing.ts';
+  import { INLAYS, STRING_LABELS, STRING_NAMES } from '../../../learn/scale/scale.ts';
+  import { inView, stackDepths, tallyPlaces } from '../../../today/exercises.ts';
+  import Icon from '../../../ui/icon/Icon.svelte';
+  import type { NeckNote, PlaceTally } from '../../../today/today.types.ts';
+  import type { NoteRunner } from '../../../today/runner.svelte.ts';
+  import type { TimingPlan } from '../../../today/timing.types.ts';
 
   interface Props {
     runner: NoteRunner;
