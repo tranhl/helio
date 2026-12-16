@@ -15,12 +15,12 @@
   import { LESSONS } from '../learn/lessons.ts';
   import { boxesIn, spanOf } from '../learn/scale/scale.ts';
   import { SCALE_PATTERN_NAMES, SCALE_PATTERNS } from '../today/exercises.ts';
-  import Check from '../ui/Check.svelte';
-  import Dropdown from '../ui/Dropdown.svelte';
-  import Segmented from '../ui/Segmented.svelte';
+  import Check from '../ui/check/Check.svelte';
+  import Dropdown from '../ui/dropdown/Dropdown.svelte';
+  import Segmented from '../ui/segmented/Segmented.svelte';
   import SavedPanel from '../settings/SavedPanel.svelte';
-  import Field from '../ui/Field.svelte';
-  import Badge from '../ui/Badge.svelte';
+  import Field from '../ui/field/Field.svelte';
+  import Badge from '../ui/badge/Badge.svelte';
   import type { BoxLessonId } from '../learn/scale/box/box-drill.types.ts';
 
   const scale = $derived(drills.picks.scale);

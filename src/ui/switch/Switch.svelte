@@ -4,9 +4,9 @@
   `onchange` hears it turned on or off.
 -->
 <script lang="ts">
-  import Icon from './Icon.svelte';
+  import Icon from '../icon/Icon.svelte';
   import type { ClassValue } from 'svelte/elements';
-  import type { IconName } from './icons.types.ts';
+  import type { IconName } from '../icon/icons.types.ts';
 
   interface Props {
     id: string;

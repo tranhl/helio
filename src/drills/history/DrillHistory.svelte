@@ -12,14 +12,14 @@
   import { RECENT, historyTotals, runGrades, runSummary } from './history.ts';
   import { drillHistory } from './history.svelte.ts';
   import { downloadEverything } from '../../app/export.svelte.ts';
-  import Check from '../../ui/Check.svelte';
-  import Icon from '../../ui/Icon.svelte';
-  import Legend from '../../ui/Legend.svelte';
+  import Check from '../../ui/check/Check.svelte';
+  import Icon from '../../ui/icon/Icon.svelte';
+  import Legend from '../../ui/legend/Legend.svelte';
   import ShapeMark from '../ShapeMark.svelte';
   import TrendChart from '../../trainer/history/TrendChart.svelte';
-  import Button from '../../ui/Button.svelte';
-  import Stat from '../../ui/Stat.svelte';
-  import Card from '../../ui/Card.svelte';
+  import Button from '../../ui/button/Button.svelte';
+  import Stat from '../../ui/stat/Stat.svelte';
+  import Card from '../../ui/card/Card.svelte';
   import type { NoteGrade } from '../../today/timing.types.ts';
 
   const RECENT_RUNS = 8;

@@ -1,6 +1,6 @@
-<!-- A side panel (see ui/SidePanel.svelte) whose fold is kept in Settings, so it stays as it was left across a reload. -->
+<!-- A side panel (see ui/side-panel/SidePanel.svelte) whose fold is kept in Settings, so it stays as it was left across a reload. -->
 <script lang="ts">
-  import SidePanel from '../ui/SidePanel.svelte';
+  import SidePanel from '../ui/side-panel/SidePanel.svelte';
   import { settings, updateSettings } from './settings.svelte.ts';
   import type { Snippet } from 'svelte';
   import type { SidePanel as Panel } from './settings.types.ts';

@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { mic } from '../../common/audio/mic.svelte.ts';
-  import Button from '../../ui/Button.svelte';
+  import Button from '../../ui/button/Button.svelte';
   import type { Snippet } from 'svelte';
 
   interface Props {

@@ -2,8 +2,8 @@
 <script lang="ts">
   import { chordLabel, chordOf } from '../../common/chords/chords.ts';
   import { formatSeconds, percent, runSetup } from '../../common/format.ts';
-  import Icon from '../../ui/Icon.svelte';
-  import Stat from '../../ui/Stat.svelte';
+  import Icon from '../../ui/icon/Icon.svelte';
+  import Stat from '../../ui/stat/Stat.svelte';
   import type { ChordBreakdown, RunReport } from '../run-report.types.ts';
 
   let { report }: { report: RunReport } = $props();

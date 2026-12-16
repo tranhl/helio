@@ -8,9 +8,9 @@
   import { live } from '../../trainer/live.svelte.ts';
   import { mic } from '../../common/audio/mic.svelte.ts';
   import { buzzDetectionOn, settings, updateSettings } from '../settings.svelte.ts';
-  import Segmented from '../../ui/Segmented.svelte';
-  import Button from '../../ui/Button.svelte';
-  import Row from '../../ui/Row.svelte';
+  import Segmented from '../../ui/segmented/Segmented.svelte';
+  import Button from '../../ui/button/Button.svelte';
+  import Row from '../../ui/row/Row.svelte';
   import type { BuzzSensitivity } from '../../common/audio/buzz.types.ts';
 
   const SENSITIVITY = Object.keys(BUZZ_SENSITIVITY)

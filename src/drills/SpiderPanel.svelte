@@ -12,12 +12,12 @@
   import { maxFret, MIN_DRILL_FRET } from './drills.ts';
   import { isSimple, ONE_STRING, plainest, SIMPLE_ORDERS } from '../today/exercises.ts';
   import PatternPanel from './PatternPanel.svelte';
-  import Segmented from '../ui/Segmented.svelte';
+  import Segmented from '../ui/segmented/Segmented.svelte';
   import SavedPanel from '../settings/SavedPanel.svelte';
-  import Stepper from '../ui/Stepper.svelte';
-  import Switch from '../ui/Switch.svelte';
-  import Field from '../ui/Field.svelte';
-  import Badge from '../ui/Badge.svelte';
+  import Stepper from '../ui/stepper/Stepper.svelte';
+  import Switch from '../ui/switch/Switch.svelte';
+  import Field from '../ui/field/Field.svelte';
+  import Badge from '../ui/badge/Badge.svelte';
   import type { FingerOrder, SpiderPattern } from '../today/today.types.ts';
 
   const spider = $derived(drills.picks.spider);

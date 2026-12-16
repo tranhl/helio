@@ -186,7 +186,7 @@ The frame tests check that frames are counted on by the audio they share, whatev
 
 ### The legend
 
-`src/ui/legend.test.ts` places a legend's popover on a 375 px phone screen:
+`src/ui/legend/legend.test.ts` places a legend's popover on a 375 px phone screen:
 
 - It opens under its button, right edges lined up.
 - With no room left of its button, it slides right. At the screen's edge, it slides left. Either way it stays 8 px clear of the edge.
@@ -217,7 +217,7 @@ The frame tests check that frames are counted on by the audio they share, whatev
 
 ### Icons in a line of text
 
-`src/ui/icons.test.ts` reads a line that names an icon in braces, as the status lines do (*Try again from {gear} Settings.*):
+`src/ui/icon/icons.test.ts` reads a line that names an icon in braces, as the status lines do (*Try again from {gear} Settings.*):
 
 - The icon is drawn where it is named, held to the word after it so a line never breaks between them.
 - A line with no icons is its words. A name in braces that is no icon stays as written.

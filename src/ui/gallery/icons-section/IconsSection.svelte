@@ -3,15 +3,15 @@
   Logo, TapTip's tip for a title on a touch screen, and a burst of confetti.
 -->
 <script lang="ts">
-  import Button from '../Button.svelte';
-  import Check from '../Check.svelte';
-  import Icon from '../Icon.svelte';
-  import IconText from '../IconText.svelte';
-  import Logo from '../Logo.svelte';
-  import Specimen from './Specimen.svelte';
-  import { confetti } from '../confetti.ts';
-  import { ICONS } from '../icons.ts';
-  import type { IconName } from '../icons.types.ts';
+  import Button from '../../button/Button.svelte';
+  import Check from '../../check/Check.svelte';
+  import Icon from '../../icon/Icon.svelte';
+  import IconText from '../../icon-text/IconText.svelte';
+  import Logo from '../../logo/Logo.svelte';
+  import Specimen from '../specimen/Specimen.svelte';
+  import { confetti } from '../../confetti/confetti.ts';
+  import { ICONS } from '../../icon/icons.ts';
+  import type { IconName } from '../../icon/icons.types.ts';
 
   const names = Object.keys(ICONS) as IconName[];
 </script>

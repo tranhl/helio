@@ -9,12 +9,12 @@
   import { mic } from '../common/audio/mic.svelte.ts';
   import { settings } from '../settings/settings.svelte.ts';
   import { tone } from '../tone/tone.svelte.ts';
-  import Check from '../ui/Check.svelte';
-  import Icon from '../ui/Icon.svelte';
-  import Logo from '../ui/Logo.svelte';
+  import Check from '../ui/check/Check.svelte';
+  import Icon from '../ui/icon/Icon.svelte';
+  import Logo from '../ui/logo/Logo.svelte';
   import MicControls from '../settings/microphone/MicControls.svelte';
-  import Button from '../ui/Button.svelte';
-  import LinkButton from '../ui/LinkButton.svelte';
+  import Button from '../ui/button/Button.svelte';
+  import LinkButton from '../ui/link-button/LinkButton.svelte';
   import type { IntroStep } from './intro.types.ts';
 
   let dialog: HTMLDialogElement;

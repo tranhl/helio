@@ -6,10 +6,10 @@
   import { setBarre } from './run-setup.ts';
   import { settings } from '../../settings/settings.svelte.ts';
   import SavedPanel from '../../settings/SavedPanel.svelte';
-  import Stepper from '../../ui/Stepper.svelte';
-  import Field from '../../ui/Field.svelte';
-  import Chip from '../../ui/Chip.svelte';
-  import LinkButton from '../../ui/LinkButton.svelte';
+  import Stepper from '../../ui/stepper/Stepper.svelte';
+  import Field from '../../ui/field/Field.svelte';
+  import Chip from '../../ui/chip/Chip.svelte';
+  import LinkButton from '../../ui/link-button/LinkButton.svelte';
 
   const QUALITY_IDS = CATEGORIES.map((c) => c.id);
   const ROOTS = BARRE_QUALITIES.major.roots;

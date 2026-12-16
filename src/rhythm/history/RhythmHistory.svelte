@@ -12,9 +12,9 @@
   import { downloadEverything } from '../../app/export.svelte.ts';
   import RhythmKey from '../RhythmKey.svelte';
   import TrendChart from '../../trainer/history/TrendChart.svelte';
-  import Button from '../../ui/Button.svelte';
-  import Stat from '../../ui/Stat.svelte';
-  import Card from '../../ui/Card.svelte';
+  import Button from '../../ui/button/Button.svelte';
+  import Stat from '../../ui/stat/Stat.svelte';
+  import Card from '../../ui/card/Card.svelte';
 
   const RECENT_RUNS = 8;
   const TREND_RUNS = 30;

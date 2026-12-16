@@ -4,9 +4,9 @@
   one with a title says it on hover; one with a note has it under its label, smaller.
 -->
 <script lang="ts" generics="T">
-  import Icon from './Icon.svelte';
+  import Icon from '../icon/Icon.svelte';
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { IconName } from './icons.types.ts';
+  import type { IconName } from '../icon/icons.types.ts';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     options: { value: T; label: string; ariaLabel?: string; icon?: IconName; title?: string; note?: string }[];

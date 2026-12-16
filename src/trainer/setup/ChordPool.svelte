@@ -5,8 +5,8 @@
   import { setPool } from './run-setup.ts';
   import { settings } from '../../settings/settings.svelte.ts';
   import SavedPanel from '../../settings/SavedPanel.svelte';
-  import Chip from '../../ui/Chip.svelte';
-  import LinkButton from '../../ui/LinkButton.svelte';
+  import Chip from '../../ui/chip/Chip.svelte';
+  import LinkButton from '../../ui/link-button/LinkButton.svelte';
   import type { Chord } from '../../common/chords/chords.types.ts';
 
   const GROUPS = CATEGORIES.map((category) => ({ ...category, chords: CHORDS.filter((c) => c.category === category.id) }));

@@ -6,7 +6,7 @@
   import { formatClock, formatSeconds } from '../../common/format.ts';
   import { mic } from '../../common/audio/mic.svelte.ts';
   import { buzzDetectionOn, runChordIds, settings } from '../../settings/settings.svelte.ts';
-  import Button from '../../ui/Button.svelte';
+  import Button from '../../ui/button/Button.svelte';
 
   const count = $derived(runChordIds().length);
   const inOrder = $derived(settings.mode === 'challenge' && settings.order === 'sequential');

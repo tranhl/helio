@@ -6,10 +6,10 @@
   import { onMount } from 'svelte';
   import { boxIn, degreeOf, G_MAJOR, noteName, spanOf, STRING_LABELS } from '../scale.ts';
   import { CLIMB, climb, PARTS } from './climb.svelte.ts';
-  import Check from '../../../ui/Check.svelte';
+  import Check from '../../../ui/check/Check.svelte';
   import LessonBar from '../../lessons/LessonBar.svelte';
   import ScaleNeck from '../ScaleNeck.svelte';
-  import Button from '../../../ui/Button.svelte';
+  import Button from '../../../ui/button/Button.svelte';
   import type { NeckBand, NeckDot } from '../scale-neck.types.ts';
 
   onMount(() => scrollTo(0, 0));

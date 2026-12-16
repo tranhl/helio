@@ -9,11 +9,11 @@
   import { LOW_E_NOTES } from './barre.ts';
   import { describeStrings } from '../../../common/audio/chroma.ts';
   import { basics } from './basics.svelte.ts';
-  import Check from '../../../ui/Check.svelte';
-  import Icon from '../../../ui/Icon.svelte';
+  import Check from '../../../ui/check/Check.svelte';
+  import Icon from '../../../ui/icon/Icon.svelte';
   import LessonBar from '../LessonBar.svelte';
   import ShapeChart from './ShapeChart.svelte';
-  import Button from '../../../ui/Button.svelte';
+  import Button from '../../../ui/button/Button.svelte';
   import type { Heard } from './basics.types.ts';
   import type { HeardLine } from '../lesson-bar.types.ts';
 

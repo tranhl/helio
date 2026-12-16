@@ -11,11 +11,11 @@
     setTimeLimit,
   } from "./run-setup.ts";
   import { settings } from "../../settings/settings.svelte.ts";
-  import Segmented from "../../ui/Segmented.svelte";
-  import Stepper from '../../ui/Stepper.svelte';
-  import Field from '../../ui/Field.svelte';
-  import Card from '../../ui/Card.svelte';
-  import Toggle from '../../ui/Toggle.svelte';
+  import Segmented from "../../ui/segmented/Segmented.svelte";
+  import Stepper from '../../ui/stepper/Stepper.svelte';
+  import Field from '../../ui/field/Field.svelte';
+  import Card from '../../ui/card/Card.svelte';
+  import Toggle from '../../ui/toggle/Toggle.svelte';
   import type { Mode, Order } from "../../settings/settings.types.ts";
 
   const MODES: { value: Mode; label: string }[] = [

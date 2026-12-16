@@ -7,16 +7,16 @@
   import { formatSeconds } from '../../../common/format.ts';
   import { RUN_LENGTH, SOLID_RUN, SOLID_SECONDS, STRINGS, TARGETS, TIME_PER_NOTE } from './two-strings.ts';
   import { twoStrings as drill } from './two-strings.svelte.ts';
-  import Segmented from '../../../ui/Segmented.svelte';
-  import Check from '../../../ui/Check.svelte';
-  import IconText from '../../../ui/IconText.svelte';
+  import Segmented from '../../../ui/segmented/Segmented.svelte';
+  import Check from '../../../ui/check/Check.svelte';
+  import IconText from '../../../ui/icon-text/IconText.svelte';
   import Fretboard from './Fretboard.svelte';
   import LessonBar from '../LessonBar.svelte';
-  import Button from '../../../ui/Button.svelte';
-  import Stepper from '../../../ui/Stepper.svelte';
-  import Field from '../../../ui/Field.svelte';
-  import Card from '../../../ui/Card.svelte';
-  import StartButton from '../../../ui/StartButton.svelte';
+  import Button from '../../../ui/button/Button.svelte';
+  import Stepper from '../../../ui/stepper/Stepper.svelte';
+  import Field from '../../../ui/field/Field.svelte';
+  import Card from '../../../ui/card/Card.svelte';
+  import StartButton from '../../../ui/start-button/StartButton.svelte';
   import type { NotesOption, StringsOption } from './two-strings.types.ts';
 
   const STRING_OPTIONS: { value: StringsOption; label: string }[] = [

@@ -11,10 +11,10 @@
   import { settings, updateSettings } from '../settings.svelte.ts';
   import { barPosition, clampOffset } from './calibration.ts';
   import { calibrator } from './calibrator.svelte.ts';
-  import Button from '../../ui/Button.svelte';
-  import Stepper from '../../ui/Stepper.svelte';
-  import Row from '../../ui/Row.svelte';
-  import LinkButton from '../../ui/LinkButton.svelte';
+  import Button from '../../ui/button/Button.svelte';
+  import Stepper from '../../ui/stepper/Stepper.svelte';
+  import Row from '../../ui/row/Row.svelte';
+  import LinkButton from '../../ui/link-button/LinkButton.svelte';
 
   const MIN = OFFSET_MIN * 1000;
   const MAX = OFFSET_MAX * 1000;

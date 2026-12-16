@@ -8,8 +8,8 @@
 -->
 <script lang="ts" generics="T">
   import { flushSync } from 'svelte';
-  import { placePopover } from './legend.ts';
-  import Icon from './Icon.svelte';
+  import { placePopover } from '../legend/legend.ts';
+  import Icon from '../icon/Icon.svelte';
   import type { DropdownOption } from './dropdown.types.ts';
 
   interface Props {

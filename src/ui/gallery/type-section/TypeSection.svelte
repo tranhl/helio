@@ -4,8 +4,8 @@
   needs, a p, a span, an h3, and does nothing else.
 -->
 <script lang="ts">
-  import Icon from '../Icon.svelte';
-  import Specimen from './Specimen.svelte';
+  import Icon from '../../icon/Icon.svelte';
+  import Specimen from '../specimen/Specimen.svelte';
 </script>
 
 <section class="gallery-section" id="type" aria-labelledby="typeTitle">

@@ -10,11 +10,11 @@
   import { STRING_LABELS, tuner } from './tuner.svelte.ts';
   import DevicePicker from '../settings/microphone/DevicePicker.svelte';
   import MicStatus from '../settings/microphone/MicStatus.svelte';
-  import Check from '../ui/Check.svelte';
-  import Stepper from '../ui/Stepper.svelte';
-  import Row from '../ui/Row.svelte';
-  import Badge from '../ui/Badge.svelte';
-  import Card from '../ui/Card.svelte';
+  import Check from '../ui/check/Check.svelte';
+  import Stepper from '../ui/stepper/Stepper.svelte';
+  import Row from '../ui/row/Row.svelte';
+  import Badge from '../ui/badge/Badge.svelte';
+  import Card from '../ui/card/Card.svelte';
   import type { Heard, Reading } from './tuner.types.ts';
 
   const noteLabel = (midi: number) => {

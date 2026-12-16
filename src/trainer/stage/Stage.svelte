@@ -8,17 +8,17 @@
   import { runChordIds, settings } from '../../settings/settings.svelte.ts';
   import { trainer } from '../trainer.svelte.ts';
   import Carousel from './Carousel.svelte';
-  import StartButton from '../../ui/StartButton.svelte';
+  import StartButton from '../../ui/start-button/StartButton.svelte';
   import LiveReadout from './LiveReadout.svelte';
   import ReadyPanel from './ReadyPanel.svelte';
   import ResultsPanel from './ResultsPanel.svelte';
-  import Icon from '../../ui/Icon.svelte';
-  import IconText from '../../ui/IconText.svelte';
+  import Icon from '../../ui/icon/Icon.svelte';
+  import IconText from '../../ui/icon-text/IconText.svelte';
   import { VERDICT_MARK, verdictLine } from './verdict.ts';
   import { showWhole } from '../../common/in-view.ts';
-  import Button from '../../ui/Button.svelte';
-  import Card from '../../ui/Card.svelte';
-  import ProgressBar from '../../ui/ProgressBar.svelte';
+  import Button from '../../ui/button/Button.svelte';
+  import Card from '../../ui/card/Card.svelte';
+  import ProgressBar from '../../ui/progress-bar/ProgressBar.svelte';
 
   const idle = $derived(!trainer.running);
   const progress = $derived(trainer.progress.value);

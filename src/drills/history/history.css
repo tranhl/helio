@@ -24,7 +24,7 @@
 /*
  * A run's walk as a ladder's row marks it; under it a tick for each note, a walk's forty-odd
  * packed close, coloured as the stage colours its notes (see today/run-notes.css, and the legend's
- * swatches in ui/key.css); then its remarks, which wrap as one.
+ * swatches in ui/legend/key.css); then its remarks, which wrap as one.
  */
 .run-walk .way-mark .icon {
   width: 16px;

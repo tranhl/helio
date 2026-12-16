@@ -35,7 +35,7 @@
   import TodayBanner from '../today/TodayBanner.svelte';
   import TodayView from '../today/TodayView.svelte';
   import SettingsDialog from '../settings/SettingsDialog.svelte';
-  import TapTip from '../ui/TapTip.svelte';
+  import TapTip from '../ui/tap-tip/TapTip.svelte';
   import TrainerView from '../trainer/TrainerView.svelte';
   import TunerView from '../tuner/TunerView.svelte';
 

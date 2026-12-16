@@ -10,12 +10,12 @@
   import { playedHere, today } from './today.svelte.ts';
   import { navigation } from '../app/navigation.svelte.ts';
   import { openBlock } from './open.ts';
-  import Check from '../ui/Check.svelte';
+  import Check from '../ui/check/Check.svelte';
   import ActivityGrid from './log/ActivityGrid.svelte';
   import ExerciseRun from './ExerciseRun.svelte';
   import MoveOn from './MoveOn.svelte';
-  import Segmented from '../ui/Segmented.svelte';
-  import Button from '../ui/Button.svelte';
+  import Segmented from '../ui/segmented/Segmented.svelte';
+  import Button from '../ui/button/Button.svelte';
 
   const plan = $derived(today.plan);
   const run = $derived(today.run);

@@ -10,16 +10,16 @@
   import { SIXTEENTHS } from './rhythm.ts';
   import { rhythm } from './rhythm.svelte.ts';
   import { settings } from '../settings/settings.svelte.ts';
-  import Check from '../ui/Check.svelte';
-  import Icon from '../ui/Icon.svelte';
-  import IconText from '../ui/IconText.svelte';
-  import StartButton from '../ui/StartButton.svelte';
+  import Check from '../ui/check/Check.svelte';
+  import Icon from '../ui/icon/Icon.svelte';
+  import IconText from '../ui/icon-text/IconText.svelte';
+  import StartButton from '../ui/start-button/StartButton.svelte';
   import RhythmKey from './RhythmKey.svelte';
   import RhythmResults from './RhythmResults.svelte';
   import { barText, counts, slotIcon, slotLabel } from './text.ts';
   import { showWhole } from '../common/in-view.ts';
-  import Card from '../ui/Card.svelte';
-  import ProgressBar from '../ui/ProgressBar.svelte';
+  import Card from '../ui/card/Card.svelte';
+  import ProgressBar from '../ui/progress-bar/ProgressBar.svelte';
 
   const position = $derived(rhythm.running ? rhythm.position : null);
   const done = $derived(!rhythm.running && rhythm.result !== null);

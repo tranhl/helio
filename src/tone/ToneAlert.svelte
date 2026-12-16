@@ -2,8 +2,8 @@
 <script lang="ts">
   import { navigation } from '../app/navigation.svelte.ts';
   import { tone } from './tone.svelte.ts';
-  import Icon from '../ui/Icon.svelte';
-  import Button from '../ui/Button.svelte';
+  import Icon from '../ui/icon/Icon.svelte';
+  import Button from '../ui/button/Button.svelte';
   import type { ToneAlertKey } from './tone.types.ts';
 
   const ALERTS: Record<ToneAlertKey, { text: string; action: string | null }> = {

@@ -8,7 +8,7 @@
   import { BPM_STEP, MAX_BPM, MIN_BPM } from './plan.ts';
   import { COUNT_IN } from './timing.ts';
   import { STRING_LABELS } from '../learn/scale/scale.ts';
-  import IconText from '../ui/IconText.svelte';
+  import IconText from '../ui/icon-text/IconText.svelte';
   import type { NoteRunner } from './runner.svelte.ts';
   import type { RunVerdict } from './today.types.ts';
 

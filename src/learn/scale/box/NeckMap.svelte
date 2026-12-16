@@ -5,7 +5,7 @@
 <script lang="ts">
   import { BOX_NUMBERS, boxIn, degreeOf, KEYS, midiAt, OPEN, spanOf } from '../scale.ts';
   import ScaleNeck from '../ScaleNeck.svelte';
-  import Segmented from '../../../ui/Segmented.svelte';
+  import Segmented from '../../../ui/segmented/Segmented.svelte';
   import type { BoxNumber } from '../scale.types.ts';
   import type { NeckBand, NeckDot } from '../scale-neck.types.ts';
 

@@ -5,10 +5,10 @@
   same, where it does.
 -->
 <script lang="ts">
-  import Button from './Button.svelte';
-  import StartIcon from './StartIcon.svelte';
+  import Button from '../button/Button.svelte';
+  import StartIcon from './start-icon/StartIcon.svelte';
   import type { HTMLButtonAttributes } from 'svelte/elements';
-  import type { Countdown } from '../common/countdown.types.ts';
+  import type { Countdown } from '../../common/countdown.types.ts';
 
   interface Props extends Omit<HTMLButtonAttributes, 'children'> {
     running: boolean;

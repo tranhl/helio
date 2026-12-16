@@ -4,11 +4,11 @@
   each with its ratio in the theme showing (the same as contrast.test.ts checks).
 -->
 <script lang="ts">
-  import Specimen from './Specimen.svelte';
-  import baseCss from '../base.css?raw';
-  import { PAIRS, groundName, ratio, themes } from '../contrast.ts';
-  import type { Pair } from '../contrast.types.ts';
-  import type { Theme } from '../../settings/settings.types.ts';
+  import Specimen from '../specimen/Specimen.svelte';
+  import baseCss from '../../base.css?raw';
+  import { PAIRS, groundName, ratio, themes } from '../../contrast.ts';
+  import type { Pair } from '../../contrast.types.ts';
+  import type { Theme } from '../../../settings/settings.types.ts';
 
   let { theme }: { theme: Theme } = $props();
 

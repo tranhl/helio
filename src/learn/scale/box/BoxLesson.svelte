@@ -9,12 +9,12 @@
   import { settings } from '../../../settings/settings.svelte.ts';
   import { BOX_LESSONS, boxDrill as drill, CLEAN_RUNS } from './box-drill.svelte.ts';
   import { boxIn, degreeOf, fingerFor, G_MAJOR, noteName, ORDINALS, spanOf, STRING_LABELS } from '../scale.ts';
-  import Check from '../../../ui/Check.svelte';
+  import Check from '../../../ui/check/Check.svelte';
   import LessonBar from '../../lessons/LessonBar.svelte';
   import NeckMap from './NeckMap.svelte';
   import ScaleNeck from '../ScaleNeck.svelte';
-  import Segmented from '../../../ui/Segmented.svelte';
-  import Button from '../../../ui/Button.svelte';
+  import Segmented from '../../../ui/segmented/Segmented.svelte';
+  import Button from '../../../ui/button/Button.svelte';
   import type { BoxLessonId } from './box-drill.types.ts';
   import type { NeckDot } from '../scale-neck.types.ts';
 

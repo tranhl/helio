@@ -5,14 +5,14 @@
   frame a page of its own (?frame) in its own theme. Nothing here is saved.
 -->
 <script lang="ts">
-  import Segmented from '../Segmented.svelte';
-  import TapTip from '../TapTip.svelte';
-  import ButtonsSection from './ButtonsSection.svelte';
-  import CardsSection from './CardsSection.svelte';
-  import ControlsSection from './ControlsSection.svelte';
-  import IconsSection from './IconsSection.svelte';
-  import TokensSection from './TokensSection.svelte';
-  import TypeSection from './TypeSection.svelte';
+  import Segmented from '../segmented/Segmented.svelte';
+  import TapTip from '../tap-tip/TapTip.svelte';
+  import ButtonsSection from './buttons-section/ButtonsSection.svelte';
+  import CardsSection from './cards-section/CardsSection.svelte';
+  import ControlsSection from './controls-section/ControlsSection.svelte';
+  import IconsSection from './icons-section/IconsSection.svelte';
+  import TokensSection from './tokens-section/TokensSection.svelte';
+  import TypeSection from './type-section/TypeSection.svelte';
   import { applyTheme } from '../../common/theme.ts';
   import type { GalleryView } from './gallery.types.ts';
   import type { Theme } from '../../settings/settings.types.ts';

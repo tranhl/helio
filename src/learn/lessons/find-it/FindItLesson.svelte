@@ -12,16 +12,16 @@
   import { HINTS, LIMIT, placesOf, RUN_LENGTH } from './find-it.ts';
   import { findIt as drill } from './find-it.svelte.ts';
   import { SHAPE_QUALITIES } from '../two-shapes/two-shapes.ts';
-  import Segmented from '../../../ui/Segmented.svelte';
-  import Check from '../../../ui/Check.svelte';
-  import IconText from '../../../ui/IconText.svelte';
+  import Segmented from '../../../ui/segmented/Segmented.svelte';
+  import Check from '../../../ui/check/Check.svelte';
+  import IconText from '../../../ui/icon-text/IconText.svelte';
   import Fretboard from '../two-strings/Fretboard.svelte';
   import LessonBar from '../LessonBar.svelte';
-  import Button from '../../../ui/Button.svelte';
-  import Field from '../../../ui/Field.svelte';
-  import Chip from '../../../ui/Chip.svelte';
-  import Card from '../../../ui/Card.svelte';
-  import StartButton from '../../../ui/StartButton.svelte';
+  import Button from '../../../ui/button/Button.svelte';
+  import Field from '../../../ui/field/Field.svelte';
+  import Chip from '../../../ui/chip/Chip.svelte';
+  import Card from '../../../ui/card/Card.svelte';
+  import StartButton from '../../../ui/start-button/StartButton.svelte';
   import type { Mark } from '../two-strings/two-strings.types.ts';
   import type { RootsOption } from './find-it.types.ts';
 

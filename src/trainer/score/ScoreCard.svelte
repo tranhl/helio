@@ -4,8 +4,8 @@
   import { formatSeconds } from '../../common/format.ts';
   import { trainer } from '../trainer.svelte.ts';
   import { verdictText } from '../stage/verdict.ts';
-  import Stat from '../../ui/Stat.svelte';
-  import Card from '../../ui/Card.svelte';
+  import Stat from '../../ui/stat/Stat.svelte';
+  import Card from '../../ui/card/Card.svelte';
 
   const score = trainer.score;
   const name = (id: string) => chordLabel(chordOf(id));

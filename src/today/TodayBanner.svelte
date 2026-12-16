@@ -10,9 +10,9 @@
   import { navigation } from '../app/navigation.svelte.ts';
   import { today } from './today.svelte.ts';
   import { tuner } from '../tuner/tuner.svelte.ts';
-  import Check from '../ui/Check.svelte';
+  import Check from '../ui/check/Check.svelte';
   import MoveOn from './MoveOn.svelte';
-  import Button from '../ui/Button.svelte';
+  import Button from '../ui/button/Button.svelte';
 
   const block = $derived(today.away && navigation.view !== 'today' ? today.plan.blocks.find((b) => b.kind === today.away) : null);
 

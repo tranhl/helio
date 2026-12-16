@@ -17,19 +17,19 @@
   import { settings, updateSettings } from './settings.svelte.ts';
   import { tone } from '../tone/tone.svelte.ts';
   import { screenWake } from '../common/wake.ts';
-  import Icon from '../ui/Icon.svelte';
-  import Segmented from '../ui/Segmented.svelte';
+  import Icon from '../ui/icon/Icon.svelte';
+  import Segmented from '../ui/segmented/Segmented.svelte';
   import BuzzSection from './microphone/BuzzSection.svelte';
   import ChromaBars from './microphone/ChromaBars.svelte';
   import MicControls from './microphone/MicControls.svelte';
   import MicStatus from './microphone/MicStatus.svelte';
   import TimingSection from './timing/TimingSection.svelte';
   import { calibrator } from './timing/calibrator.svelte.ts';
-  import Button from '../ui/Button.svelte';
-  import Switch from '../ui/Switch.svelte';
-  import Row from '../ui/Row.svelte';
-  import Badge from '../ui/Badge.svelte';
-  import LinkButton from '../ui/LinkButton.svelte';
+  import Button from '../ui/button/Button.svelte';
+  import Switch from '../ui/switch/Switch.svelte';
+  import Row from '../ui/row/Row.svelte';
+  import Badge from '../ui/badge/Badge.svelte';
+  import LinkButton from '../ui/link-button/LinkButton.svelte';
   import type { StrictnessName } from '../common/audio/chroma.types.ts';
   import type { ResponseName } from '../common/audio/response.types.ts';
 

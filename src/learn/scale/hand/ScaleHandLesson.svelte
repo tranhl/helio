@@ -10,13 +10,13 @@
   import { BOXES, degreeOf, FINGERS, G_MAJOR, noteName, STRING_LABELS } from '../scale.ts';
   import { BUILD, BUILD_HAND, buildStep, handAt, placesOf, placesText, TOP, TWINS } from './hand.ts';
   import { scaleHand as lesson } from './scale-hand.svelte.ts';
-  import Check from '../../../ui/Check.svelte';
-  import Icon from '../../../ui/Icon.svelte';
+  import Check from '../../../ui/check/Check.svelte';
+  import Icon from '../../../ui/icon/Icon.svelte';
   import LessonBar from '../../lessons/LessonBar.svelte';
   import ScaleNeck from '../ScaleNeck.svelte';
-  import Segmented from '../../../ui/Segmented.svelte';
-  import Button from '../../../ui/Button.svelte';
-  import Stepper from '../../../ui/Stepper.svelte';
+  import Segmented from '../../../ui/segmented/Segmented.svelte';
+  import Button from '../../../ui/button/Button.svelte';
+  import Stepper from '../../../ui/stepper/Stepper.svelte';
   import type { NeckDot } from '../scale-neck.types.ts';
 
   onMount(() => scrollTo(0, 0));

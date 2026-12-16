@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import { flushSync } from 'svelte';
-  import { placePopover } from './legend.ts';
+  import { placePopover } from '../legend/legend.ts';
 
   const CONTROLS = 'a, button, input, label, select, summary, textarea, [role=button]';
 

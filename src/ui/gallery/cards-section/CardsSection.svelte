@@ -3,17 +3,17 @@
   hero stat; Badge; ProgressBar; Countdown; and Legend, as a key and as an explainer.
 -->
 <script lang="ts">
-  import Badge from '../Badge.svelte';
-  import Button from '../Button.svelte';
-  import Card from '../Card.svelte';
-  import Countdown from '../Countdown.svelte';
-  import Legend from '../Legend.svelte';
-  import LinkButton from '../LinkButton.svelte';
-  import ProgressBar from '../ProgressBar.svelte';
-  import SidePanel from '../SidePanel.svelte';
-  import Specimen from './Specimen.svelte';
-  import Stat from '../Stat.svelte';
-  import type { LegendGroup } from '../legend.types.ts';
+  import Badge from '../../badge/Badge.svelte';
+  import Button from '../../button/Button.svelte';
+  import Card from '../../card/Card.svelte';
+  import Countdown from '../../countdown/Countdown.svelte';
+  import Legend from '../../legend/Legend.svelte';
+  import LinkButton from '../../link-button/LinkButton.svelte';
+  import ProgressBar from '../../progress-bar/ProgressBar.svelte';
+  import SidePanel from '../../side-panel/SidePanel.svelte';
+  import Specimen from '../specimen/Specimen.svelte';
+  import Stat from '../../stat/Stat.svelte';
+  import type { LegendGroup } from '../../legend/legend.types.ts';
 
   const TIMING: LegendGroup = {
     label: 'Timing',

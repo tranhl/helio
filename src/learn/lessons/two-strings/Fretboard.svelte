@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import { DOTS, STRINGS, TARGETS, TOP_FRET } from './two-strings.ts';
-  import Icon from '../../../ui/Icon.svelte';
+  import Icon from '../../../ui/icon/Icon.svelte';
   import type { Mark, StringId } from './two-strings.types.ts';
 
   interface Props {

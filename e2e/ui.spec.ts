@@ -1,10 +1,10 @@
 import { readdirSync } from 'node:fs';
 import { test, expect } from './fixtures.ts';
 
-/** The library's components: each .svelte file in src/ui. */
-const COMPONENTS = readdirSync(new URL('../src/ui/', import.meta.url))
-  .filter((name) => name.endsWith('.svelte'))
-  .map((name) => name.replace('.svelte', ''));
+/** The library's components: each .svelte file in src/ui and its folders, the gallery's own left out. */
+const COMPONENTS = readdirSync(new URL('../src/ui/', import.meta.url), { recursive: true, encoding: 'utf8' })
+  .filter((path) => path.endsWith('.svelte') && !path.startsWith('gallery/'))
+  .map((path) => path.split('/').pop()!.replace('.svelte', ''));
 
 test('the gallery (ui.html) shows every component in src/ui, with nothing logged as an error', async ({ page }) => {
   const errors: string[] = [];

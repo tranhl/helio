@@ -8,9 +8,9 @@
   the children, a sentence or two on what the thing beside it does.
 -->
 <script lang="ts">
-  import Icon from './Icon.svelte';
+  import Icon from '../icon/Icon.svelte';
   import { placePopover } from './legend.ts';
-  import Button from './Button.svelte';
+  import Button from '../button/Button.svelte';
   import type { Snippet } from 'svelte';
   import type { LegendGroup } from './legend.types.ts';
 

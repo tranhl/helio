@@ -4,9 +4,9 @@
   import { chordLabel, chordOf } from '../../common/chords/chords.ts';
   import { live } from '../live.svelte.ts';
   import { mic } from '../../common/audio/mic.svelte.ts';
-  import Icon from '../../ui/Icon.svelte';
+  import Icon from '../../ui/icon/Icon.svelte';
   import type { Ranked } from '../../common/audio/chroma.types.ts';
-  import type { IconName } from '../../ui/icons.types.ts';
+  import type { IconName } from '../../ui/icon/icons.types.ts';
   import type { Reading, ReadingVerdict } from '../live.types.ts';
 
   const MARK: Partial<Record<ReadingVerdict, IconName>> = { right: 'check', buzz: 'zigzag' };

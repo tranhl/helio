@@ -3,16 +3,16 @@
   the two ways a control sits with its label, Field (over it) and Row (beside it).
 -->
 <script lang="ts">
-  import Card from '../Card.svelte';
-  import Chip from '../Chip.svelte';
-  import Dropdown from '../Dropdown.svelte';
-  import Field from '../Field.svelte';
-  import Row from '../Row.svelte';
-  import Segmented from '../Segmented.svelte';
-  import Specimen from './Specimen.svelte';
-  import Stepper from '../Stepper.svelte';
-  import Switch from '../Switch.svelte';
-  import Toggle from '../Toggle.svelte';
+  import Card from '../../card/Card.svelte';
+  import Chip from '../../chip/Chip.svelte';
+  import Dropdown from '../../dropdown/Dropdown.svelte';
+  import Field from '../../field/Field.svelte';
+  import Row from '../../row/Row.svelte';
+  import Segmented from '../../segmented/Segmented.svelte';
+  import Specimen from '../specimen/Specimen.svelte';
+  import Stepper from '../../stepper/Stepper.svelte';
+  import Switch from '../../switch/Switch.svelte';
+  import Toggle from '../../toggle/Toggle.svelte';
 
   const MIN_BPM = 40;
   let mode = $state('challenge');

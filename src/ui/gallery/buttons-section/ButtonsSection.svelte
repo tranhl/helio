@@ -1,10 +1,10 @@
 <!-- The gallery's buttons: Button in each variant and state, the Start button a tool runs from, and LinkButton. -->
 <script lang="ts">
-  import Button from '../Button.svelte';
-  import Icon from '../Icon.svelte';
-  import LinkButton from '../LinkButton.svelte';
-  import Specimen from './Specimen.svelte';
-  import StartButton from '../StartButton.svelte';
+  import Button from '../../button/Button.svelte';
+  import Icon from '../../icon/Icon.svelte';
+  import LinkButton from '../../link-button/LinkButton.svelte';
+  import Specimen from '../specimen/Specimen.svelte';
+  import StartButton from '../../start-button/StartButton.svelte';
 
   let running = $state(false);
 </script>

@@ -4,8 +4,8 @@
   goes on the stepper: a group's role and what labels it, a class.
 -->
 <script lang="ts">
-  import Button from './Button.svelte';
-  import Icon from './Icon.svelte';
+  import Button from '../button/Button.svelte';
+  import Icon from '../icon/Icon.svelte';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import type { Step } from './stepper.types.ts';

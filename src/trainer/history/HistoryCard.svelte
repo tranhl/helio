@@ -10,12 +10,12 @@
   import { history } from './history.svelte.ts';
   import { downloadEverything } from '../../app/export.svelte.ts';
   import { runChordIds } from '../../settings/settings.svelte.ts';
-  import Legend from '../../ui/Legend.svelte';
+  import Legend from '../../ui/legend/Legend.svelte';
   import TrendChart from './TrendChart.svelte';
-  import Button from '../../ui/Button.svelte';
-  import Stat from '../../ui/Stat.svelte';
-  import Card from '../../ui/Card.svelte';
-  import type { LegendGroup } from '../../ui/legend.types.ts';
+  import Button from '../../ui/button/Button.svelte';
+  import Stat from '../../ui/stat/Stat.svelte';
+  import Card from '../../ui/card/Card.svelte';
+  import type { LegendGroup } from '../../ui/legend/legend.types.ts';
   import type { Result } from '../attempt.types.ts';
   import type { RunRecord } from './history.types.ts';
   import type { CardStatus } from './spaced.types.ts';

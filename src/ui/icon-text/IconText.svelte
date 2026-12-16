@@ -3,8 +3,8 @@
   again from {gear} Settings." Each icon keeps to the line of the word after it.
 -->
 <script lang="ts">
-  import { iconRuns } from './icons.ts';
-  import Icon from './Icon.svelte';
+  import { iconRuns } from '../icon/icons.ts';
+  import Icon from '../icon/Icon.svelte';
 
   let { text }: { text: string } = $props();
 </script>

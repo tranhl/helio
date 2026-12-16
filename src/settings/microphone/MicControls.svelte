@@ -8,8 +8,8 @@
   import { settings } from '../settings.svelte.ts';
   import DevicePicker from './DevicePicker.svelte';
   import StrumDot from './StrumDot.svelte';
-  import Button from '../../ui/Button.svelte';
-  import Row from '../../ui/Row.svelte';
+  import Button from '../../ui/button/Button.svelte';
+  import Row from '../../ui/row/Row.svelte';
 
   let { prefix }: { prefix: string } = $props();
 </script>

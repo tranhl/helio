@@ -133,7 +133,7 @@
   color: var(--bad);
 }
 
-/* Graded as the strip is (and the legend's swatches, in ui/key.css). */
+/* Graded as the strip is (and the legend's swatches, in ui/legend/key.css). */
 .walk-dot.tight {
   --grade: var(--good);
 }
@@ -195,7 +195,7 @@
   color: color-mix(in oklab, var(--grade) 60%, var(--surface));
 }
 
-/* A timed exercise's legend (RunKey.svelte): each swatch drawn as the note is (see ui/key.css). */
+/* A timed exercise's legend (RunKey.svelte): each swatch drawn as the note is (see ui/legend/key.css). */
 .key-swatch.now {
   margin-inline: 4px;
   background: var(--text);

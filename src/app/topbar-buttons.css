@@ -1,4 +1,4 @@
-/* The top bar's buttons (TopBar.svelte): theme, Tuner and Settings, after the buttons they restyle (ui/buttons.css). */
+/* The top bar's buttons (TopBar.svelte): theme, Tuner and Settings, after the buttons they restyle (ui/button/buttons.css). */
 
 .top-actions {
   justify-self: end;

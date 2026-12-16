@@ -9,8 +9,8 @@
   import NoteStrip from './NoteStrip.svelte';
   import RunKey from './RunKey.svelte';
   import RunSay from './RunSay.svelte';
-  import StartButton from '../ui/StartButton.svelte';
-  import ProgressBar from '../ui/ProgressBar.svelte';
+  import StartButton from '../ui/start-button/StartButton.svelte';
+  import ProgressBar from '../ui/progress-bar/ProgressBar.svelte';
   import type { Block } from './today.types.ts';
   import type { TimingPlan } from './timing.types.ts';
 
