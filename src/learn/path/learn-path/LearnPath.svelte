@@ -9,11 +9,10 @@
   import { twoShapes, TWO_SHAPES } from '../../lessons/two-shapes/two-shapes.svelte.ts';
   import { twoStrings, TWO_STRINGS } from '../../lessons/two-strings/two-strings.svelte.ts';
   import { TARGETS } from '../../lessons/two-strings/two-strings.ts';
-  import Check from '../../../ui/check/Check.svelte';
   import Icon from '../../../ui/icon/Icon.svelte';
   import LessonCards from '../lesson-cards/LessonCards.svelte';
   import PathTabs from '../tabs/PathTabs.svelte';
-  import Button from '../../../ui/button/Button.svelte';
+  import StartCard from '../start-card/StartCard.svelte';
   import type { LessonId } from '../../learn.types.ts';
   import type { PathLesson } from '../path.types.ts';
 
@@ -65,21 +64,22 @@
   </p>
 </div>
 
-<section class="start-here" class:featured={!done} id="startHere" aria-labelledby="startHereTitle">
-  <span class="step-no" class:done aria-hidden="true">0</span>
-  <div class="start-text">
-    <h2 id="startHereTitle">Start here: how barre chords work</h2>
-    <p>What a barre does, why sliding a shape up the neck renames the chord, and what the root is. With your guitar, about 5 minutes.</p>
-  </div>
-  <div class="slide-chips" aria-hidden="true">
+<StartCard
+  no={0}
+  id="startHere"
+  titleId="startHereTitle"
+  openId="startHereOpen"
+  doneId="startHereDone"
+  title="Start here: how barre chords work"
+  text="What a barre does, why sliding a shape up the neck renames the chord, and what the root is. With your guitar, about 5 minutes."
+  href="#learn/{BASICS}"
+  {done}
+  featured={!done}
+  primary
+>
+  {#snippet chips()}
     <span>E</span><Icon name="arrow-right" /><span>F</span><Icon name="arrow-right" /><span>F♯</span><Icon name="arrow-right" /><span class="on">G</span>
-  </div>
-  {#if done}
-    <span class="lesson-status good" id="startHereDone"><Check />Done</span>
-    <Button href="#learn/{BASICS}" id="startHereOpen">Revisit</Button>
-  {:else}
-    <Button variant="primary" href="#learn/{BASICS}" id="startHereOpen">Start</Button>
-  {/if}
-</section>
+  {/snippet}
+</StartCard>
 
 <LessonCards {lessons} {next} first={1} />
