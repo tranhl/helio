@@ -5,21 +5,21 @@
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { CHORD_MAP, chordOf } from '../common/chords/chords.ts';
-  import { chordDiagramSVG } from '../common/chords/diagram.ts';
-  import { SIXTEENTHS } from './rhythm.ts';
-  import { rhythm } from './rhythm.svelte.ts';
-  import { settings } from '../settings/settings.svelte.ts';
-  import Check from '../ui/check/Check.svelte';
-  import Icon from '../ui/icon/Icon.svelte';
-  import IconText from '../ui/icon-text/IconText.svelte';
-  import StartButton from '../ui/start-button/StartButton.svelte';
-  import RhythmKey from './RhythmKey.svelte';
-  import RhythmResults from './RhythmResults.svelte';
-  import { barText, counts, slotIcon, slotLabel } from './text.ts';
-  import { showWhole } from '../common/in-view.ts';
-  import Card from '../ui/card/Card.svelte';
-  import ProgressBar from '../ui/progress-bar/ProgressBar.svelte';
+  import { CHORD_MAP, chordOf } from '../../common/chords/chords.ts';
+  import { chordDiagramSVG } from '../../common/chords/diagram.ts';
+  import { SIXTEENTHS } from '../rhythm.ts';
+  import { rhythm } from '../rhythm.svelte.ts';
+  import { settings } from '../../settings/settings.svelte.ts';
+  import Check from '../../ui/check/Check.svelte';
+  import Icon from '../../ui/icon/Icon.svelte';
+  import IconText from '../../ui/icon-text/IconText.svelte';
+  import StartButton from '../../ui/start-button/StartButton.svelte';
+  import RhythmKey from '../key/RhythmKey.svelte';
+  import RhythmResults from './results/RhythmResults.svelte';
+  import { barText, counts, slotIcon, slotLabel } from '../text.ts';
+  import { showWhole } from '../../common/in-view.ts';
+  import Card from '../../ui/card/Card.svelte';
+  import ProgressBar from '../../ui/progress-bar/ProgressBar.svelte';
 
   const position = $derived(rhythm.running ? rhythm.position : null);
   const done = $derived(!rhythm.running && rhythm.result !== null);

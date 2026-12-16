@@ -1,15 +1,15 @@
 <!-- Make it your own: the progression, a chord a bar, and the strumming pattern, a slot at a time. -->
 <script lang="ts">
   import { tick } from 'svelte';
-  import { CATEGORIES, CHORDS } from '../common/chords/chords.ts';
-  import { EIGHTHS, MAX_BARS, SIXTEENTHS } from './rhythm.ts';
-  import { rhythm } from './rhythm.svelte.ts';
-  import Dropdown from '../ui/dropdown/Dropdown.svelte';
-  import Segmented from '../ui/segmented/Segmented.svelte';
-  import Icon from '../ui/icon/Icon.svelte';
-  import { counts, slotIcon, slotLabel } from './text.ts';
-  import Card from '../ui/card/Card.svelte';
-  import LinkButton from '../ui/link-button/LinkButton.svelte';
+  import { CATEGORIES, CHORDS } from '../../common/chords/chords.ts';
+  import { EIGHTHS, MAX_BARS, SIXTEENTHS } from '../rhythm.ts';
+  import { rhythm } from '../rhythm.svelte.ts';
+  import Dropdown from '../../ui/dropdown/Dropdown.svelte';
+  import Segmented from '../../ui/segmented/Segmented.svelte';
+  import Icon from '../../ui/icon/Icon.svelte';
+  import { counts, slotIcon, slotLabel } from '../text.ts';
+  import Card from '../../ui/card/Card.svelte';
+  import LinkButton from '../../ui/link-button/LinkButton.svelte';
 
   // Each chord under its kind, as a select's optgroups.
   const CHORD_OPTIONS = CATEGORIES.flatMap(({ id, label }) => CHORDS.filter((c) => c.category === id).map((chord) => ({ value: chord.id, label: chord.name, group: label })));

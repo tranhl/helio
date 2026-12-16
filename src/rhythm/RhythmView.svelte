@@ -6,10 +6,10 @@
 -->
 <script lang="ts">
   import { navigation } from '../app/navigation.svelte.ts';
-  import RhythmBuild from './RhythmBuild.svelte';
-  import RhythmControls from './RhythmControls.svelte';
+  import RhythmBuild from './build/RhythmBuild.svelte';
+  import RhythmControls from './controls/RhythmControls.svelte';
   import RhythmHistory from './history/RhythmHistory.svelte';
-  import RhythmStage from './RhythmStage.svelte';
+  import RhythmStage from './stage/RhythmStage.svelte';
 </script>
 
 <main class="layout rhythm-view" id="rhythmView" aria-label="Rhythm" hidden={navigation.view !== 'rhythm'}>

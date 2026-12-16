@@ -1,9 +1,9 @@
 <!-- The legend for the colours a strum is graded in: on the lane, in the results and in History. -->
 <script lang="ts">
-  import { CLOSE, TIGHT } from './rhythm.ts';
-  import { ms } from './text.ts';
-  import Legend from '../ui/legend/Legend.svelte';
-  import type { LegendGroup } from '../ui/legend/legend.types.ts';
+  import { CLOSE, TIGHT } from '../rhythm.ts';
+  import { ms } from '../text.ts';
+  import Legend from '../../ui/legend/Legend.svelte';
+  import type { LegendGroup } from '../../ui/legend/legend.types.ts';
 
   let { id }: { id: string } = $props();
 

@@ -1,14 +1,14 @@
 <!-- What a Rhythm run plays: the progression, the strumming pattern, the tempo and how many times through. -->
 <script lang="ts">
-  import { BPM_MIN, BPM_STEP, CUSTOM, PATTERNS, PROGRESSIONS } from './rhythm.ts';
-  import { REPEAT_OPTIONS, clampBpm } from '../settings/settings.ts';
-  import { rhythm } from './rhythm.svelte.ts';
-  import { settings } from '../settings/settings.svelte.ts';
-  import Dropdown from '../ui/dropdown/Dropdown.svelte';
-  import Segmented from '../ui/segmented/Segmented.svelte';
-  import Stepper from '../ui/stepper/Stepper.svelte';
-  import Field from '../ui/field/Field.svelte';
-  import Card from '../ui/card/Card.svelte';
+  import { BPM_MIN, BPM_STEP, CUSTOM, PATTERNS, PROGRESSIONS } from '../rhythm.ts';
+  import { REPEAT_OPTIONS, clampBpm } from '../../settings/settings.ts';
+  import { rhythm } from '../rhythm.svelte.ts';
+  import { settings } from '../../settings/settings.svelte.ts';
+  import Dropdown from '../../ui/dropdown/Dropdown.svelte';
+  import Segmented from '../../ui/segmented/Segmented.svelte';
+  import Stepper from '../../ui/stepper/Stepper.svelte';
+  import Field from '../../ui/field/Field.svelte';
+  import Card from '../../ui/card/Card.svelte';
 
   // A dropdown's rows: the presets, then Custom.
   const options = (presets: { id: string; label: string }[]) => [...presets, { id: CUSTOM, label: 'Custom' }].map(({ id, label }) => ({ value: id, label }));

@@ -1,10 +1,10 @@
 <!-- How a Rhythm run went: strums on the beat, clean bars, the timing's lean, and each bar. -->
 <script lang="ts">
-  import { chordOf } from '../common/chords/chords.ts';
-  import { gradeStrum } from './rhythm.ts';
-  import { barText, leanText, ms, strumTitle } from './text.ts';
-  import Stat from '../ui/stat/Stat.svelte';
-  import type { RunResult } from './rhythm.types.ts';
+  import { chordOf } from '../../../common/chords/chords.ts';
+  import { gradeStrum } from '../../rhythm.ts';
+  import { barText, leanText, ms, strumTitle } from '../../text.ts';
+  import Stat from '../../../ui/stat/Stat.svelte';
+  import type { RunResult } from '../../rhythm.types.ts';
 
   interface Props {
     result: RunResult;
