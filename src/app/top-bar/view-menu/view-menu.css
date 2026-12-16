@@ -1,0 +1,127 @@
+/* The view picker (ViewMenu.svelte): a button naming the current view, opening a menu of the others. Its sizes are with the bar's, in topbar-sizes.css. */
+
+.view-menu {
+  position: relative;
+}
+
+.view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  padding: 6px 10px 6px 14px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.view-btn[aria-expanded='true'] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+@media (hover: hover) {
+  .view-btn:hover {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
+  }
+}
+
+.view-btn[aria-expanded='true'] .chevron {
+  stroke: var(--bg);
+}
+
+@media (hover: hover) {
+  .view-btn:hover .chevron {
+    stroke: var(--bg);
+  }
+}
+
+.view-btn .chevron {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.4;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  transition: transform 120ms;
+}
+
+.view-btn[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.view-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 290px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 2px solid var(--text);
+  box-shadow: var(--lift-accent);
+}
+
+.view-list[hidden] {
+  display: none;
+}
+
+.view-list [role='menuitemradio'] {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  column-gap: 8px;
+  align-items: center;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  padding: 10px 12px 10px 8px;
+  cursor: pointer;
+}
+
+.view-list [role='menuitemradio'] + [role='menuitemradio'] {
+  border-top: 2px solid var(--border);
+}
+
+.view-list [role='menuitemradio']::before {
+  content: '';
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  justify-self: center;
+}
+
+.view-list [role='menuitemradio'][aria-checked='true']::before {
+  background: var(--accent);
+}
+
+.view-list [role='menuitemradio']:focus-visible {
+  background: var(--text);
+  color: var(--bg);
+  outline: none;
+}
+
+@media (hover: hover) {
+  .view-list [role='menuitemradio']:hover {
+    background: var(--text);
+    color: var(--bg);
+    outline: none;
+  }
+}
+
+.view-item-name {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

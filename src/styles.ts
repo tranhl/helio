@@ -10,6 +10,8 @@ import '@fontsource-variable/jetbrains-mono';
 import './ui/base.css';
 import './ui/type.css';
 import './app/top-bar/topbar.css';
+import './app/top-bar/view-menu/view-menu.css';
+import './app/top-bar/topbar-sizes.css';
 import './ui/card/cards.css';
 import './ui/side-panel/side-panel.css';
 import './trainer/trainer.css';
