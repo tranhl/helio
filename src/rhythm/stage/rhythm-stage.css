@@ -1,4 +1,4 @@
-/* The Rhythm view: its stage (RhythmStage.svelte), where the run is, the chord and the lane of strums; and the widths of the run's options. Its other parts each have a stylesheet beside this one. */
+/* The Rhythm view's stage (RhythmStage.svelte): where the run is, the chord and the lane of strums. At other sizes, see rhythm-sizes.css. */
 
 .rhythm-stage {
   display: flex;
@@ -226,12 +226,4 @@
 
 .rhythm-stage .progress {
   margin-top: auto;
-}
-
-.rhythm-view .controls .dropdown-btn {
-  min-width: 190px;
-}
-
-.rhythm-view .controls .time-value {
-  min-width: 4.6em;
 }

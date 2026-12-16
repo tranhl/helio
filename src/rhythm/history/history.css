@@ -1,0 +1,20 @@
+/* A run in History (RhythmHistory.svelte): a dot a strum, coloured as in the results (see rhythm/stage/results/rhythm-results.css), and a gap between bars. */
+
+.rhythm-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rhythm-strip li {
+  display: flex;
+  gap: 2px;
+}
+
+.rhythm-strip .dot {
+  width: 7px;
+  height: 7px;
+}

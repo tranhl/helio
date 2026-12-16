@@ -1,0 +1,9 @@
+/* The Rhythm view's run options (RhythmControls.svelte): the widths of the progression's menu and the tempo. */
+
+.rhythm-view .controls .dropdown-btn {
+  min-width: 190px;
+}
+
+.rhythm-view .controls .time-value {
+  min-width: 4.6em;
+}

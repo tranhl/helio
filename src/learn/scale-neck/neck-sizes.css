@@ -1,4 +1,4 @@
-/* The neck diagram (see scale.css) on a touch screen, on a phone, and on a phone on its side. */
+/* The neck diagram (see scale-neck.css) on a touch screen, on a phone, and on a phone on its side. */
 
 /* A touch screen: the fingers' names at 11 px. */
 @media (pointer: coarse) {
@@ -17,8 +17,8 @@
 
 /*
  * A phone on its side: the strings closer, so a part's neck and what it says fit the screen above
- * the lesson bar (see lessons.css). Not the spider walk's neck, which has its own
- * (today/run-notes.css).
+ * the lesson bar (see learn/lesson-bar/lesson-bar.css). Not the spider walk's neck, which has its
+ * own (today/run-notes.css).
  */
 @media (orientation: landscape) and (max-height: 500px) {
   .neck:not(.walk-neck) .neck-cell {
