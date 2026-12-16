@@ -1,0 +1,54 @@
+/* Between runs, before the first (ReadyPanel.svelte): what Start will do, and anything stopping it. */
+
+.ready {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.ready-title {
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.ready-mic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  max-width: 440px;
+}
+
+.ready-setup {
+  justify-content: center;
+  color: var(--muted);
+}
+
+.ready-barre {
+  column-gap: 12px;
+}
+
+.ready-chords {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 520px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ready-chords li {
+  padding: 3px 10px;
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  font-weight: 800;
+}

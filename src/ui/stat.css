@@ -68,7 +68,7 @@
   color: var(--good);
 }
 
-/* A phone: a run's numbers one to a row, each beside what it counts (see .results-hero in stage.css). */
+/* A phone: a run's numbers one to a row, each beside what it counts (see .results-hero in trainer/stage/stage-sizes.css). */
 @media (max-width: 600px) {
   .hero-value {
     font-size: 30px;
@@ -91,7 +91,7 @@
   }
 }
 
-/* A short screen, where the stage is one screen tall (see stage.css): smaller. */
+/* A short screen, where the stage is one screen tall (see trainer/stage/stage-sizes.css): smaller. */
 @media (orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-height: 700px) {
   .hero-value {
     font-size: 30px;
