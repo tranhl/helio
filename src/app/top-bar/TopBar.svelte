@@ -1,14 +1,14 @@
 <!-- The top bar: the app's name, the menu that switches views, the keys, and the theme, Tuner and Settings buttons. -->
 <script lang="ts">
-  import { LESSONS, PATHS } from '../learn/lessons.ts';
+  import { LESSONS, PATHS } from '../../learn/lessons.ts';
   import { flushSync } from 'svelte';
-  import { VIEWS, navigation } from './navigation.svelte.ts';
-  import { mic } from '../common/audio/mic.svelte.ts';
-  import { settings, updateSettings } from '../settings/settings.svelte.ts';
-  import Icon from '../ui/icon/Icon.svelte';
-  import Logo from '../ui/logo/Logo.svelte';
-  import Button from '../ui/button/Button.svelte';
-  import type { MenuView } from './navigation.types.ts';
+  import { VIEWS, navigation } from '../navigation.svelte.ts';
+  import { mic } from '../../common/audio/mic.svelte.ts';
+  import { settings, updateSettings } from '../../settings/settings.svelte.ts';
+  import Icon from '../../ui/icon/Icon.svelte';
+  import Logo from '../../ui/logo/Logo.svelte';
+  import Button from '../../ui/button/Button.svelte';
+  import type { MenuView } from '../navigation.types.ts';
 
   interface Props {
     onOpenSettings: () => void;

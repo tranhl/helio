@@ -28,7 +28,7 @@
   import { LESSON_IDS, LESSONS, stopLessons } from '../learn/lessons.ts';
   import IntroDialog from '../intro/IntroDialog.svelte';
   import ToneAlert from '../tone/ToneAlert.svelte';
-  import TopBar from './TopBar.svelte';
+  import TopBar from './top-bar/TopBar.svelte';
   import LearnView from '../learn/LearnView.svelte';
   import DrillsView from '../drills/DrillsView.svelte';
   import RhythmView from '../rhythm/RhythmView.svelte';
