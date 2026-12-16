@@ -1,4 +1,4 @@
-/* A card beside the stage that folds away to its head (SidePanel.svelte). */
+/* A card beside the stage that folds away to its head (SidePanel.svelte), at its chevron (fold-chevron.css). */
 
 .side-panel > summary {
   cursor: pointer;
@@ -12,29 +12,6 @@
 
 .side-panel > summary h2 {
   margin-right: auto;
-}
-
-.side-panel .chevron {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 2.4;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-  transform: rotate(-90deg);
-  transition: transform 120ms;
-}
-
-@media (hover: hover) {
-  .side-panel > summary:hover .chevron {
-    stroke: var(--text);
-  }
-}
-
-.side-panel[open] .chevron {
-  transform: none;
 }
 
 .side-panel-body {

@@ -180,6 +180,19 @@
   height: 48px;
 }
 
+/* A fold of its own, its chevron before its word. */
+.fold-sample > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fold-sample > summary::-webkit-details-marker {
+  display: none;
+}
+
 @media (max-width: 600px) {
   .gallery-bar,
   .gallery-page {

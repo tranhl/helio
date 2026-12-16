@@ -13,6 +13,7 @@ import './app/top-bar/topbar.css';
 import './app/top-bar/view-menu/view-menu.css';
 import './app/top-bar/topbar-sizes.css';
 import './ui/card/cards.css';
+import './ui/fold-chevron/fold-chevron.css';
 import './ui/side-panel/side-panel.css';
 import './trainer/trainer.css';
 import './ui/progress-bar/progress.css';

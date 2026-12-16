@@ -1,0 +1,27 @@
+/*
+ * A fold's chevron (FoldChevron.svelte), in a details' summary: pointing on while it's closed,
+ * turned down once it's open, in the text's colour under the pointer. A side panel's size; a
+ * place that sets it in a line of text sizes it there.
+ */
+.fold-chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.4;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  transform: rotate(-90deg);
+  transition: transform 120ms;
+}
+
+@media (hover: hover) {
+  summary:hover .fold-chevron {
+    stroke: var(--text);
+  }
+}
+
+details[open] > summary .fold-chevron {
+  transform: none;
+}

@@ -4,6 +4,7 @@
   (see settings/saved-panel/SavedPanel.svelte); the gallery's keeps its own.
 -->
 <script lang="ts">
+  import FoldChevron from '../fold-chevron/FoldChevron.svelte';
   import type { Snippet } from 'svelte';
 
   interface Props {
@@ -21,7 +22,7 @@
 <details class="card side-panel {className}" data-panel={panel} bind:open>
   <summary class="card-head">
     {@render head()}
-    <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+    <FoldChevron />
   </summary>
   <div class="side-panel-body">
     {@render children()}

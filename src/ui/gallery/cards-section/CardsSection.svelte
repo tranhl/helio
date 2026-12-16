@@ -1,12 +1,14 @@
 <!--
-  The gallery's cards and figures: Card plain, with a head, and the hero; SidePanel; Stat and the
-  hero stat; Badge; ProgressBar; Countdown; Legend, as a key and as an explainer; TrendChart; and RunsCard, a History card's frame.
+  The gallery's cards and figures: Card plain, with a head, and the hero; SidePanel, and the
+  FoldChevron it folds at; Stat and the hero stat; Badge; ProgressBar; Countdown; Legend, as a key
+  and as an explainer; TrendChart; and RunsCard, a History card's frame.
 -->
 <script lang="ts">
   import Badge from '../../badge/Badge.svelte';
   import Button from '../../button/Button.svelte';
   import Card from '../../card/Card.svelte';
   import Countdown from '../../countdown/Countdown.svelte';
+  import FoldChevron from '../../fold-chevron/FoldChevron.svelte';
   import Legend from '../../legend/Legend.svelte';
   import LinkButton from '../../link-button/LinkButton.svelte';
   import ProgressBar from '../../progress-bar/ProgressBar.svelte';
@@ -62,6 +64,10 @@
           <div class="chips"><LinkButton>All</LinkButton></div>
         </SidePanel>
       </div>
+    </Specimen>
+    <Specimen label="FoldChevron: a fold's, pointing on while it's closed and down once it's open; SidePanel's, and This run's in Drills, a fold a time through" component="FoldChevron">
+      <details class="fold-sample"><summary><FoldChevron />Closed</summary></details>
+      <details class="fold-sample" open><summary><FoldChevron />Open</summary></details>
     </Specimen>
     <Specimen label="Stat: a figure and what it counts" component="Stat" wide>
       <div class="stat-row">
