@@ -30,6 +30,10 @@
 
   The pass at the line keeps its name at the strip's left once its own has scrolled off, as long
   as the next one's is clear of it.
+
+  A run played several times through is the whole run on the strip: each time through after the
+  first starts at a rule stronger than a pass's, its first pass named with it ("Repeat 2, down,
+  frets 5 to 8").
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -67,6 +71,8 @@
   const note = $derived(run.notes[at]);
   const pass = $derived(run.passes[note.pass]);
   const first = (p: RunPass) => p.groups[0].notes[0].i;
+  /** Whether a pass starts a time through after the first. */
+  const starts = (p: RunPass) => p.repeat > 0 && run.repeats[p.repeat].passes[0] === p;
   const still = new MediaQuery('prefers-reduced-motion: reduce');
   /** How long the slide to the next note takes, ending as that note comes up; none between runs or with reduced motion asked for. */
   const slide = $derived(!free && !still.current && slot > 0 ? Math.min(SLIDE_MS, SLIDE_SHARE * slot) : 0);
@@ -190,8 +196,8 @@
     >
       <div class="tab-notes">
         {#each run.passes as each (each.i)}
-          {#if each.i}<i class="tab-turn" style:--x={first(each)}></i>{/if}
-          <span class="tab-pass" class:gone={held && each === pass} style:--x={first(each)}><PassName pass={each} /></span>
+          {#if each.i}<i class="tab-turn" class:repeat={starts(each)} style:--x={first(each)}></i>{/if}
+          <span class="tab-pass" class:gone={held && each === pass} style:--x={first(each)}><PassName pass={each} repeat={starts(each)} /></span>
           {#each each.groups.slice(1) as group (group.i)}<i class="tab-rule" style:--x={group.notes[0].i}></i>{/each}
         {/each}
         {#each run.notes as { i, string, fret } (i)}
@@ -219,5 +225,5 @@
       </div>
     </div>
   </div>
-  <span class="tab-pass tab-held" class:shown={held} aria-hidden="true" bind:clientWidth={heldWidth}><PassName {pass} /></span>
+  <span class="tab-pass tab-held" class:shown={held} aria-hidden="true" bind:clientWidth={heldWidth}><PassName {pass} repeat={starts(pass)} /></span>
 </div>

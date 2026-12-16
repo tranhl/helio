@@ -269,6 +269,13 @@
   background: var(--muted);
 }
 
+/* Where a time through starts, after the first: stronger than a pass's. */
+.tab-turn.repeat {
+  width: 4px;
+  margin-left: -2px;
+  background: var(--text);
+}
+
 /* A time across's name, after the rule it starts at; the one at the line kept at the strip's left once its own has gone. */
 .tab-pass {
   position: absolute;

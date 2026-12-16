@@ -1,0 +1,47 @@
+/*
+ * A time through as a row of ticks (RepeatStrip.svelte): a column a note of the first time through,
+ * the row's first tick in the column of its lead, the rest after it; coloured as History's ticks
+ * are (drills/history/recent-runs/recent-runs.css). Past sixty columns the ticks touch.
+ */
+.repeat-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: 2px;
+}
+
+.repeat-strip.dense {
+  column-gap: 0;
+}
+
+.repeat-strip li {
+  height: 8px;
+  background: var(--surface-3);
+}
+
+.repeat-strip li:first-child {
+  grid-column-start: calc(var(--lead) + 1);
+}
+
+.repeat-strip li:is(.tight) {
+  background: var(--good);
+}
+
+.repeat-strip li.close {
+  background: var(--info);
+}
+
+.repeat-strip li:is(.early, .late) {
+  background: var(--accent);
+}
+
+.repeat-strip li.wrong {
+  background: var(--bad);
+}
+
+.repeat-strip li.missed {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--bad);
+}

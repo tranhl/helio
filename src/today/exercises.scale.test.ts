@@ -1,8 +1,8 @@
 /** The scale boxes: their notes in every pattern and key, the groups they're played in, and how the stage and the neck show them (see exercises.ts). */
 import { expect, test } from 'vitest';
-import { inView, neckNotes, SCALE_PATTERNS, scaleGroups, scaleHalves, scaleRun, simplePattern, spiderRun, stackDepths, stageRun } from './exercises.ts';
+import { inView, neckNotes, SCALE_PATTERNS, scaleGroups, scaleHalves, scaleRun, stackDepths } from './exercises.ts';
 import { BOX_NUMBERS, G_MAJOR, KEYS, degreeOf, midiAt } from '../learn/scale/scale.ts';
-import { groupsOf, walk } from './testing/exercises.ts';
+import { groupsOf } from './testing/exercises.ts';
 import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
 import type { ScalePattern, TimedExercise } from './today.types.ts';
 
@@ -113,8 +113,6 @@ test('a scale as its stage reads it: its way up, then its way down, each named f
     'up 2 to 5: 3 3 3 3 2 3',
     'down 2 to 5: 2 2 3 3 3 3',
   ]);
-  expect(stageRun(scale(1, 'threes')), "a scale on the stage, as scaleHalves builds it").toEqual(scaleHalves(1, 'threes'));
-  expect(stageRun(walk(5, simplePattern('1234'))), 'the walk, as spiderRun does').toEqual(spiderRun(5, simplePattern('1234')));
 });
 
 test('a scale’s squares say each note’s number in the scale, the same in every key, in the groups it is played in', () => {

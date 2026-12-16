@@ -2,10 +2,11 @@
 import { ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES, readLadderKey, rungOf, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
 import { COMMON_ORDERS, isFingerOrder, isTodays, patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern } from '../today/exercises.ts';
 import { BOX_NUMBERS, G_MAJOR, KEYS } from '../learn/scale/scale.ts';
-import { rightInTime } from '../today/timing.ts';
+import { rightInTime, worstGrade } from '../today/timing.ts';
+import { readRepeats } from './repeats.ts';
 import type { DrillExercise, DrillPicks, LadderRow, SpiderPicks, TabLine } from './drills.types.ts';
 import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
-import type { FingerOrder, Ladder, NoteValue, Rung, RunGroup, ScalePattern, SpiderPattern, StageRun, TimedExercise } from '../today/today.types.ts';
+import type { FingerOrder, Ladder, NoteValue, Rung, RunGroup, RunNote, ScalePattern, SpiderPattern, StageRun, TimedExercise } from '../today/today.types.ts';
 import type { NoteGrade } from '../today/timing.types.ts';
 
 /** The frets the index finger can start on: the 9th keeps the walk's highest note at the 12th. */
@@ -65,6 +66,7 @@ export function sanitizePicks(raw: unknown): DrillPicks {
       fret: wholeIn(spider.fret, MIN_DRILL_FRET, MAX_DRILL_FRET, spiderDefault.fret),
       notes: noteValue(spider.notes, spiderDefault.notes),
       bpm: wholeIn(spider.bpm, MIN_BPM, MAX_BPM, spiderDefault.bpm),
+      ...readRepeats(spider.repeats),
     }),
     scale: {
       box: BOX_NUMBERS.find((b) => b === scale.box) ?? scaleDefault.box,
@@ -72,6 +74,7 @@ export function sanitizePicks(raw: unknown): DrillPicks {
       key: KEYS.find((k) => k.name === scale.key) ?? scaleDefault.key,
       notes: noteValue(scale.notes, scaleDefault.notes),
       bpm: wholeIn(scale.bpm, MIN_BPM, MAX_BPM, scaleDefault.bpm),
+      ...readRepeats(scale.repeats),
     },
     ladder: typeof picks.ladder === 'boolean' ? picks.ladder : DEFAULT_PICKS.ladder,
     advanced: typeof picks.advanced === 'boolean' ? picks.advanced : DEFAULT_PICKS.advanced,
@@ -103,6 +106,12 @@ export const waysBack = ({ reverse, mirror }: SpiderPattern) => [
 export function stopAt(grades: readonly NoteGrade[]): number {
   const wrong = grades.findIndex((grade) => grade === 'wrong' || grade === 'missed');
   return wrong >= 0 ? wrong : Math.max(0, grades.findIndex((grade) => !rightInTime(grade)));
+}
+
+/** A group's colour on the map once each of its notes is graded (`grades` by each note's place in the run): its worst note's; none till then. */
+export function groupGrade(notes: RunNote[], grades: readonly (NoteGrade | '')[]): NoteGrade | '' {
+  const each = notes.map((note) => grades[note.i] ?? '');
+  return each.every((grade) => grade !== '') ? worstGrade(each as NoteGrade[]) : '';
 }
 
 /** The most notes This run writes on a line: the most a time across of the spider walk has, on one string, so no line's columns are narrower than the walk's. Half that on a phone. */

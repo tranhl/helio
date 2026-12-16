@@ -10,12 +10,13 @@
   import { BPM_STEP, goodNotes, MAX_BPM, MIN_BPM, NOTE_VALUES } from '../today/plan.ts';
   import { drills } from './drills.svelte.ts';
   import { navigation } from '../app/navigation.svelte.ts';
-  import { stageRun } from '../today/exercises.ts';
   import { runGrades } from './history/history.ts';
   import DrillHistory from './history/DrillHistory.svelte';
   import DrillsStage from './stage/DrillsStage.svelte';
   import Dropdown from '../ui/dropdown/Dropdown.svelte';
   import RunTab from './run-tab/RunTab.svelte';
+  import RunRepeats from './run-repeats/RunRepeats.svelte';
+  import RepeatsField from './repeats-field/RepeatsField.svelte';
   import ScalePanel from './scale-panel/ScalePanel.svelte';
   import SpiderPanel from './spider-panel/SpiderPanel.svelte';
   import TempoLadder from './tempo-ladder/TempoLadder.svelte';
@@ -30,8 +31,11 @@
   const bpm = $derived(drills.bpm);
   const climbing = $derived(drills.picks.ladder);
   const good = $derived(runner.results.length ? goodNotes(runner.results) : null);
+  /** The exercise as its stage reads it, as many times through as picked: each time, its passes, their groups and its notes. */
+  const staged = $derived(drills.staged.run);
+  const repeats = $derived(staged.repeats.length);
   /** The run last played to the end, for This run to write as tab, with how each note went as saved; null with none. New picks forget it, so it's the stage's exercise. */
-  const played = $derived(drills.last ? { run: stageRun(exercise), grades: runGrades(drills.last) } : null);
+  const played = $derived(drills.last ? { run: staged, grades: runGrades(drills.last) } : null);
 </script>
 
 <main class="layout parted" id="drillsView" aria-label="Drills" hidden={navigation.view !== 'drills'}>
@@ -59,6 +63,7 @@
           <output class="time-value" id="drillsTempo" aria-labelledby="drillsTempoLabel">{bpm} bpm</output>
         </Stepper>
       </Field>
+      <RepeatsField />
     </Card>
   </div>
 
@@ -78,7 +83,7 @@
         <Stat id="drillsGood" value={good === null ? '–' : `${good}/${runner.results.length}`} label="Right & in time" />
         <Stat id="drillsRuns" value={drills.runs} label="Runs" />
       </div>
-      {#if played}<RunTab {...played} id="drillsRunTab" />{/if}
+      {#if played && repeats > 1}<RunRepeats {...played} id="drillsRunTab" />{:else if played}<RunTab {...played} id="drillsRunTab" />{/if}
     </Card>
 
     <DrillHistory />

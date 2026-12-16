@@ -15,6 +15,10 @@
   Given `preview`, a note's place in the plan, the neck shows the run as it stands when that note
   is the one to play, whatever the runner holds, and grades nothing: a preview steps through it.
 
+  Given `shown` (the Drills stage, a run played several times through), it draws those notes
+  alone, piled among themselves: a time through, and the group after it across the join. The rest
+  of the run is still followed, shaded and counted.
+
   Given `tally` (the Drills stage, whose run its tab strip holds), once the run is over
   the neck counts each place the run played in place of its notes (see tallyPlaces): a tick where
   every note there was right and in time, else how many weren't, tinted as the worst of them.
@@ -31,7 +35,7 @@
   import { INLAYS, STRING_LABELS, STRING_NAMES } from '../../../learn/scale/scale.ts';
   import { inView, stackDepths, tallyPlaces } from '../../../today/exercises.ts';
   import Icon from '../../../ui/icon/Icon.svelte';
-  import type { NeckNote, PlaceTally } from '../../../today/today.types.ts';
+  import type { NeckNote, NoteSpan, PlaceTally } from '../../../today/today.types.ts';
   import type { NoteRunner } from '../../../today/runner.svelte.ts';
   import type { TimingPlan } from '../../../today/timing.types.ts';
 
@@ -48,10 +52,12 @@
     preview?: number | null;
     /** Once the run is over, each place it played is counted in place of its notes. */
     tally?: boolean;
+    /** The notes drawn, by their places in the plan; every note unless given. */
+    shown?: NoteSpan;
     id: string;
   }
 
-  let { runner, plan, neckNotes, name, numbered, preview = null, tally = false, id }: Props = $props();
+  let { runner, plan, neckNotes, name, numbered, preview = null, tally = false, shown, id }: Props = $props();
 
   const STRINGS = [5, 4, 3, 2, 1, 0];
   const PILE = 2; // notes shown behind the front one, either way; more sit under the last
@@ -64,14 +70,19 @@
   /** The note to play, for the pile: −1 before a run and while it's counted in, Infinity once it's over. */
   const upto = $derived(now >= 0 ? now : results.length && !running ? Infinity : -1);
   const groups = $derived(neckNotes.map((note) => note.group));
-  const depths = $derived(stackDepths(plan.notes, upto, groups));
+  const span = $derived(shown ?? { from: 0, to: plan.notes.length });
+  /** Each drawn note's depth in its pile, by its place in the span: piled among the notes drawn alone. */
+  const depths = $derived(stackDepths(plan.notes.slice(span.from, span.to), upto < 0 || upto === Infinity ? upto : upto - span.from, groups.slice(span.from, span.to)));
   const lo = $derived(Math.min(...plan.notes.map((n) => n.fret)));
   const hi = $derived(Math.max(...plan.notes.map((n) => n.fret)));
   const frets = $derived(Array.from({ length: hi - lo + 3 }, (_, i) => lo - 1 + i));
-  /** The notes at each place, by 'string:fret'. */
+  /** The notes drawn at each place, by 'string:fret'. */
   const at = $derived.by(() => {
     const map = new Map<string, number[]>();
-    plan.notes.forEach((n, i) => map.set(`${n.string}:${n.fret}`, [...(map.get(`${n.string}:${n.fret}`) ?? []), i]));
+    for (let i = span.from; i < span.to; i++) {
+      const n = plan.notes[i];
+      map.set(`${n.string}:${n.fret}`, [...(map.get(`${n.string}:${n.fret}`) ?? []), i]);
+    }
     return map;
   });
   /** The places of the group being played (the first, before a run), by 'string:fret', shaded; none once it's over. */
@@ -147,7 +158,7 @@
             {/if}
           {:else}
             {#each at.get(`${string}:${fret}`) ?? [] as i (i)}
-              {@const depth = Math.max(-PILE, Math.min(PILE, depths[i]))}
+              {@const depth = Math.max(-PILE, Math.min(PILE, depths[i - span.from]))}
               <span
                 class="walk-dot {grade(i)}"
                 class:now={i === now}

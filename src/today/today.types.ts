@@ -82,6 +82,8 @@ export interface RunGroup<N extends RunNote = RunNote> {
  */
 export interface RunPass<N extends RunNote = RunNote> {
   i: number;
+  /** Its time through's place in the run, from 0 (see StageRun.repeats). */
+  repeat: number;
   way: Way;
   from: number;
   to: number;
@@ -89,11 +91,26 @@ export interface RunPass<N extends RunNote = RunNote> {
 }
 
 /**
+ * A time through a run that Drills plays several times without a stop (see repeatRun): its place
+ * in the run, from 0; its passes and its notes, in the order played; and `lead`, how many notes
+ * its join leaves out at its start, so that its first note is played where note `lead` of the
+ * first time through is. The first time through leaves none out.
+ */
+export interface RunRepeat<N extends RunNote = RunNote> {
+  i: number;
+  lead: number;
+  passes: RunPass<N>[];
+  notes: N[];
+}
+
+/**
  * A run as the Drills stage reads it, the spider walk's (see spiderRun) or a scale's (see
- * scaleHalves): each pass, each group and each note, in the order played. A group and a note are
- * in it once each, in its pass and in the run's lists alike.
+ * scaleHalves): each time through, each pass, each group and each note, in the order played. A
+ * pass, a group and a note are in it once each, in what holds it and in the run's lists alike.
+ * An exercise is one time through; Drills plays it as many as are picked (see repeatRun).
  */
 export interface StageRun<N extends RunNote = RunNote> {
+  repeats: RunRepeat<N>[];
   passes: RunPass<N>[];
   groups: RunGroup<N>[];
   notes: N[];
@@ -143,6 +160,12 @@ export interface NeckNote {
   group: number;
   label: string;
   title: string;
+}
+
+/** Some of a run's notes, by their places in it: from `from`, up to and not with `to`. */
+export interface NoteSpan {
+  from: number;
+  to: number;
 }
 
 /** How the notes a run played at one place on the neck went, as the walk's neck counts them once it's over (see tallyPlaces). */

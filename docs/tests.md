@@ -256,7 +256,18 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - Once a run is over, each place it played is counted: how many notes there, how many weren't right and in time, and the worst of those, or of them all where every one was.
 - A key's five boxes, listed as they lie on the neck, are each above the one before and the next fingering round: 1 to 5 in G, 4 5 1 2 3 in C, 2 3 4 5 1 in F.
 - Every scale pattern stays in its box, starts and ends on its lowest note, and never plays a note twice running.
-- A scale as Drills' stage reads it is its way up, then its way down, each named for its way and on its box's frets, in the groups it's played in: each group and each note once, in order, in its group and its half. The way up ends on the top note, which the way down doesn't play again. Every box, in every pattern, in G and B♭. Box 1 straight goes up its strings' 3 3 3 3 2 3 notes, then down 2 2 3 3 3 3. The stage reads a walk as its times across, and a scale as its halves.
+- A scale as Drills' stage reads it is its way up, then its way down, each named for its way and on its box's frets, in the groups it's played in: each group and each note once, in order, in its group and its half. The way up ends on the top note, which the way down doesn't play again. Every box, in every pattern, in G and B♭. Box 1 straight goes up its strings' 3 3 3 3 2 3 notes, then down 2 2 3 3 3 3.
+
+**Repeats** (`src/drills/repeats.test.ts`).
+
+- Once through, a run is the exercise as it was: the same notes, the same squares on the neck, one time through. Every walk pattern is checked, and every box and pattern in G and B♭. The stage reads a walk as its times across, and a scale as its halves.
+- The plain walk goes round again the way it turns at the high e: the low E group once, and the next time from the A string. That's 84 notes twice through, with no note played twice in a row. Reversed, the low E group is played both ways, and the note at the turn is played again, as at the high e: 96 notes. Mirrored across two strings, the group is played both ways, with no note played twice in a row.
+- Up the neck, each time through starts again from the fret picked, down from the low E. From fret 5 that's 240 notes twice through: the first time ends on the high e at frets 9 to 12, and the next starts on the low E at fret 5. From fret 4, the first time ends back on the low E at frets 9 to 12.
+- A scale's lowest note is played once at each join: box 1 straight is 33 notes, then 32. Every box, pattern and key in G and B♭ is checked eight times through. No note is played twice in a row, and each time after the first is the first without its first note.
+- The notes once, twice and eight times through: the plain walk 44, 84 and 324; reversed 48, 96 and 384; the diagonal 52, 100 and 388; the diagonal reversed 72, 144 and 576; up the neck from fret 1, 216, 432 and 1728; from fret 5, 120, 240 and 960; box 1 up and back 33, 65 and 257; in thirds 59, 117 and 465.
+- Every walk, three times through, holds its passes, groups and notes each once and in order. Each time after the first plays the first's notes from its lead on.
+- The neck holds the time through at the line and the first group of the next. Once through, it holds the whole run.
+- The picks keep each exercise's times through, from 2 to 8, and read them back. Once through, or anything outside 2 to 8, is kept as nothing. The ladder's key is the exercise's, whatever its times through.
 
 **The plan.**
 
@@ -284,6 +295,9 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - Saved runs are read back safely: a pattern that doesn't read, a note value there isn't, or no notes, and it isn't a run. The newest 200 are kept, and the totals cover the last 10 runs.
 - A walk saved before its pattern played more notes, reversed on one string at 44, reads back with a grade for each of the notes it had.
 - A walk up the neck is saved with `u` in its pattern's code, and read back. One saved with a `c` code isn't a run.
+- A run played more than once through is saved with its times through and read back. Once through, it's saved as runs always were, and times through outside 2 to 8 read back as once.
+- History rebuilds a saved run's times through from what it played: the plain walk twice is 44 notes, then 40 from the A string. A run played once, or one whose notes don't match, is drawn whole. The run is judged over all its notes.
+- Runs played more than once through are kept beside runs saved before, each read back as it was.
 
 **The neck following the hand** (`src/common/in-view.test.ts`).
 
@@ -377,7 +391,7 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 
 ### Drills (`drills-*.spec.ts`)
 
-A file an area: the tempo ladder (`drills-ladder.spec.ts`), the pattern and the way back (`drills-pattern.spec.ts`), the walk up the neck (`drills-up-the-neck.spec.ts`), **Preview** and the tab (`drills-tab.spec.ts`), the neck's piles, the stage's line and **Legend** (`drills-stage.spec.ts`), History (`drills-history.spec.ts`), and the scale boxes (`drills-scales.spec.ts`).
+A file an area: the tempo ladder (`drills-ladder.spec.ts`), the pattern and the way back (`drills-pattern.spec.ts`), the walk up the neck (`drills-up-the-neck.spec.ts`), **Preview** and the tab (`drills-tab.spec.ts`), the neck's piles, the stage's line and **Legend** (`drills-stage.spec.ts`), History (`drills-history.spec.ts`), the scale boxes (`drills-scales.spec.ts`), and **Repeats** (`drills-repeats.spec.ts`).
 
 - The spider walk, in the order and from the fret picked, is played at its own rung and climbs it when played clean. The same order from fret 5 shares Today's rung.
 - The fret steps from 1 to 9 and no further. Drills starts on fret 5, in quarters. A change of fret leaves the neck's shading where it is, with nothing fading across it.
@@ -413,6 +427,9 @@ A file an area: the tempo ladder (`drills-ladder.spec.ts`), the pattern and the 
 - **Your ladders** is under the stage and its settings, as wide as they are, its tiles side by side: a scale's, then the walks'. Picking a scale's puts it on the stage with its box, pattern, key (B♭ spelled as it is, though set in capitals), note value and tempo; picking a walk's, its fret, note value and tempo.
 - A scale run is kept in History, under **Exercise**, as its box, pattern and key, the box and key marked, *off the ladder*, a tick for each note, and across a reload. **This run** counts it, *0/33*, and writes it as tab, a line a half, on the box's frets three up: *Up, frets 5 to 8*, *0 of 17*.
 - Under the boxes, the lesson that teaches the box picked: learned, a check, *Learned in lesson 2* and **Revisit**; not yet, *Taught in lesson 3* or *4* and **Go to lesson**, which opens it.
+- **Repeats** starts on 1×, with − off. At 2× the meter says *84 notes 0:21* and the line *Repeat 1 of 2*. The tab holds all 84 notes, with one stronger rule named *Repeat 2, down, frets 5 to 8*, the neck 48 squares, and the map a row of two over its first time's eleven marks. At 8× it's 324 notes and 1:21, with + off. The scale keeps its own: 1× until it's picked, then 3× of box 1 is 97 notes and 0:49. Each is read back on a reload, and back at 1× none is kept. **Preview** counts once through.
+- A walk played twice through with the fake mic, with one note of the second time not played, is one plan: each note a slot after the one before, the first on the downbeat. The settings are locked during the run. The line says *Repeat 1 of 2* and the neck has 48 squares; across the join it says *Repeat 2 of 2*, with no second count-in, and the neck has 40, the map's second time ringed. Over, it's 83 of 84. The neck counts the D's fret 5 played 4 times and the low E's 3. **This run** has two closed folds, *Repeat 1 44 of 44* and *Repeat 2 39 of 40*, and the second opens to its tab with the missed note. A mark of the first time brings it back to the line. History has the run as *2× through*, in two rows of 44 and 40 ticks, the second's under the first's from the fifth on, beside an older run's single strip. A reload keeps both, and Export has the older one with no times through and the new one with 2.
+- Today's walk block opens Drills at 1×, even with the walk kept at 4×.
 
 ### Phones and tablets (`mobile.spec.ts`)
 

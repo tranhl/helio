@@ -29,6 +29,8 @@ export interface SpiderPicks {
   notes: NoteValue;
   /** The tempo played at off the ladder. */
   bpm: number;
+  /** Times through a run, 2 to MAX_REPEATS (see repeatRun); none, once, as picks were kept before. */
+  repeats?: number;
 }
 
 /** The scale as picked. */
@@ -40,6 +42,8 @@ export interface ScalePicks {
   notes: NoteValue;
   /** The tempo played at off the ladder. */
   bpm: number;
+  /** Times through a run, 2 to MAX_REPEATS (see repeatRun); none, once, as picks were kept before. */
+  repeats?: number;
 }
 
 /** What the player picked, kept between visits: each exercise remembers its own. */

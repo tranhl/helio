@@ -1,10 +1,16 @@
-<!-- The Drills History card's recent runs: a run's exercise and figures under the headings, then a tick for each note, coloured as the stage colours it, and any remark. -->
+<!--
+  The Drills History card's recent runs: a run's exercise and figures under the headings, then a
+  tick for each note, coloured as the stage colours it, and any remark. A run played several times
+  through is a row of ticks a time through, one under another, lined up note for note (see
+  RepeatStrip).
+-->
 <script lang="ts">
   import { formatWhen, percent } from '../../../common/format.ts';
   import { onOneString, readPattern, SCALE_PATTERN_NAMES, shapeName } from '../../../today/exercises.ts';
   import { ms } from '../../../rhythm/text.ts';
-  import { waysBack } from '../../drills.ts';
-  import { runGrades, runSummary } from '../history.ts';
+  import { spaced, waysBack } from '../../drills.ts';
+  import { repeatsOf, runGrades, runSummary } from '../history.ts';
+  import RepeatStrip from '../../repeat-strip/RepeatStrip.svelte';
   import { drillHistory } from '../history.svelte.ts';
   import Check from '../../../ui/check/Check.svelte';
   import Icon from '../../../ui/icon/Icon.svelte';
@@ -27,7 +33,7 @@
         const summary = runSummary(record);
         const where = [record.ladder ? '' : 'off the ladder', record.today ? 'in Today' : ''].filter(Boolean).join(' ');
         const remarks = [...(where ? [where] : []), ...(summary.clean ? ['clean'] : [])];
-        return [{ record, pattern, summary, grades: runGrades(record), remarks }];
+        return [{ record, pattern, summary, grades: runGrades(record), remarks, repeated: repeatsOf(record) }];
       }),
   );
 
@@ -49,7 +55,7 @@
         <th scope="col" class="num">Right &amp; in time</th>
       </tr>
     </thead>
-    {#each recent as { record, pattern, summary, grades, remarks } (record)}
+    {#each recent as { record, pattern, summary, grades, remarks, repeated } (record)}
       <tbody>
         <tr class="run-figures">
           <td class="run-when">{formatWhen(record.started)}</td>
@@ -57,14 +63,18 @@
           <td
             >{#if record.kind === 'spider' && pattern}<span class="facts run-walk"
                 ><span
-                  ><b>{[...pattern.order].join(' ')}</b>{#if !onOneString(pattern.strings)}{' '}<ShapeMark strings={pattern.strings} /><span class="sr-only"
+                  ><b>{spaced(pattern.order)}</b>{#if !onOneString(pattern.strings)}{' '}<ShapeMark strings={pattern.strings} /><span class="sr-only"
                       >{shapeName(pattern.strings) ?? 'custom shape'}</span
                     >{/if}{#each waysBack(pattern) as { icon, name, title } (icon)}{' '}<span class="way-mark" {title}
                       ><Icon name={icon} /><span class="sr-only">{name}</span></span
                     >{/each}</span
-                >{' '}<span>{pattern.upTheNeck ? 'up the neck from ' : ''}fret <b>{record.fret}</b></span></span
+                >{' '}<span>{pattern.upTheNeck ? 'up the neck from ' : ''}fret <b>{record.fret}</b></span>{#if record.repeats}{' '}<span
+                    ><b>{record.repeats}×</b> through</span
+                  >{/if}</span
               >{:else if record.kind === 'scale'}<span class="facts run-walk"
-                ><span><b>Box {record.box}</b> {SCALE_PATTERN_NAMES[record.pattern]}</span>{' '}<span><b>{record.key}</b> major</span></span
+                ><span><b>Box {record.box}</b> {SCALE_PATTERN_NAMES[record.pattern]}</span>{' '}<span><b>{record.key}</b> major</span>{#if record.repeats}{' '}<span
+                    ><b>{record.repeats}×</b> through</span
+                  >{/if}</span
               >{/if}</td
           >
           <td><b>{record.notes}</b></td>
@@ -75,9 +85,20 @@
         <tr class="run-more" aria-hidden={remarks.length ? undefined : true}>
           <td colspan="5">
             <div class="run-line">
-              <ol class="run-strip drill-strip" aria-hidden="true">
-                {#each grades as grade, i (i)}<li class={grade} title={tickTitle(i, grade, record.offsets[i])}></li>{/each}
-              </ol>
+              {#if repeated}
+                <div class="repeat-stack" style:--columns={repeated.repeats[0].notes.length} aria-hidden="true">
+                  {#each repeated.repeats as repeat (repeat.i)}<RepeatStrip
+                      {repeat}
+                      columns={repeated.repeats[0].notes.length}
+                      {grades}
+                      title={(i) => tickTitle(i, grades[i], record.offsets[i])}
+                    />{/each}
+                </div>
+              {:else}
+                <ol class="run-strip drill-strip" aria-hidden="true">
+                  {#each grades as grade, i (i)}<li class={grade} title={tickTitle(i, grade, record.offsets[i])}></li>{/each}
+                </ol>
+              {/if}
               {#if remarks.length}<span class="facts"
                   >{#each remarks as remark, i (i)}{i ? ' ' : ''}<span>{#if remark === 'clean'}<Check />{/if}{remark}</span>{/each}</span
                 >{/if}

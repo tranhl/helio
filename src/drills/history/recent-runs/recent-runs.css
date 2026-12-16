@@ -37,6 +37,14 @@
   box-shadow: inset 0 0 0 2px var(--bad);
 }
 
+/* A run played several times through: a row a time through (repeat-strip.css), as wide as a strip of the first's notes would be, or the row. */
+.repeat-stack {
+  width: min(100%, calc(var(--columns) * 9px));
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
 /* The clean run's check, before the word, as big as the strip's ticks. */
 .drills-history .run-tab-line .check {
   width: 14px;

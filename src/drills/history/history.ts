@@ -3,7 +3,10 @@ import { judgeGrades, NOTE_VALUES, SPIDER_FRET, START_BPM } from '../../today/pl
 import { patternCode, readPattern, SCALE_PATTERNS } from '../../today/exercises.ts';
 import { BOX_NUMBERS, KEYS } from '../../learn/scale/scale.ts';
 import { gradeHeard, gradeNote } from '../../today/timing.ts';
+import { readRepeats, repeatRun } from '../repeats.ts';
 import type { FinishedRun, NoteGrade } from '../../today/timing.types.ts';
+import type { StageRun } from '../../today/today.types.ts';
+import type { DrillExercise } from '../drills.types.ts';
 import type { DrillPlayed, DrillRecord, DrillSummary, DrillTotals, PlayedDrill } from './history.types.ts';
 
 /** Spider walks and scales played to the end in Drills, kept in this browser's localStorage: one record per run, oldest first, capped at MAX_RUNS. */
@@ -26,7 +29,7 @@ const playedRecord = (played: PlayedDrill): DrillPlayed =>
     ? { kind: 'spider', pattern: patternCode(played.pattern), fret: played.fret }
     : { kind: 'scale', box: played.box, pattern: played.pattern, key: played.key.name };
 
-/** A spider walk or a scale played to the end, as it's saved (see DrillRecord): each note as it was graded on the stage (see gradeNote). */
+/** A spider walk or a scale played to the end, as it's saved (see DrillRecord): each note as it was graded on the stage (see gradeNote); its times through from 2 up (see readRepeats). */
 export function runRecord({ started, plan, results, extras }: FinishedRun, played: PlayedDrill): DrillRecord {
   return {
     ...playedRecord(played),
@@ -39,6 +42,7 @@ export function runRecord({ started, plan, results, extras }: FinishedRun, playe
     offsets: results.map(({ note, heard }) => (heard ? heard.at - note.at : null)),
     wrong: results.flatMap((result, i) => (gradeNote(result) === 'wrong' ? [i] : [])),
     extras: extras.length,
+    ...readRepeats(played.repeats),
   };
 }
 
@@ -59,7 +63,8 @@ function readPlayed(raw: Record<string, unknown>): DrillPlayed | null {
 
 /**
  * A run as stored (see DrillRecord), cleaned up: bad offsets become null (not heard), a wrong
- * note that isn't one of them is dropped, and bad numbers fall back. Null if it isn't a run: what
+ * note that isn't one of them is dropped, bad numbers fall back, and times through that aren't
+ * from 2 to MAX_REPEATS are once (see readRepeats). Null if it isn't a run: what
  * it played doesn't read back (a walk's pattern, see readPattern; a scale's box, pattern or key),
  * its note value isn't one, or it has no notes.
  */
@@ -80,6 +85,7 @@ export function sanitizeRun(raw: unknown): DrillRecord | null {
     offsets,
     wrong: Array.isArray(raw.wrong) ? raw.wrong.filter((i) => Number.isInteger(i) && i >= 0 && i < offsets.length) : [],
     extras: Math.max(0, num(raw.extras)),
+    ...readRepeats(raw.repeats),
   };
 }
 
@@ -98,6 +104,27 @@ export function addRun(runs: DrillRecord[], run: DrillRecord): DrillRecord[] {
 /** Deletes every saved Drills run. */
 export function clearRuns() {
   writeJson(RUNS_KEY, []);
+}
+
+/** What a saved run played, as Drills plays it; null for a pattern or key that doesn't read back (never, for a run sanitizeRun kept). */
+function exerciseOf(record: DrillRecord): DrillExercise | null {
+  if (record.kind === 'scale') {
+    const key = KEYS.find((k) => k.name === record.key);
+    return key ? { kind: 'scale', box: record.box, pattern: record.pattern, key, notes: record.notes } : null;
+  }
+  const pattern = readPattern(record.pattern);
+  return pattern ? { kind: 'spider', pattern, fret: record.fret, notes: record.notes } : null;
+}
+
+/**
+ * A saved run played several times through, as its stage read it (see repeatRun), so that History
+ * can draw it a time through at a time; null for one played once, or one whose notes don't match
+ * what it played as Drills plays it now (as a walk saved before its pattern played more notes).
+ */
+export function repeatsOf(record: DrillRecord): StageRun | null {
+  const exercise = record.repeats ? exerciseOf(record) : null;
+  const run = exercise && repeatRun(exercise, record.repeats ?? 1).run;
+  return run && run.notes.length === record.offsets.length ? run : null;
 }
 
 /** Each planned note of a saved run, graded as the stage graded it (see gradeHeard). */

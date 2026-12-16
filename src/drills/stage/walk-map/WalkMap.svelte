@@ -9,11 +9,16 @@
   With no run or preview under way (`onpick` given) it's the way round the run, a slider a group a
   step: pressing a mark, or sliding along them, brings its group to the strip's line, and so do the
   arrow keys, Page Up and Page Down a pass at a time, Home and End.
+
+  A run played several times through maps the time through at the line, under a row of them all
+  (MapRepeats), the one at the line ringed: pressing a mark there, or sliding along them, brings
+  its group to the line too. The keys go on across a join.
 -->
 <script lang="ts">
-  import { worstGrade } from '../../../today/timing.ts';
+  import { groupGrade } from '../../drills.ts';
+  import MapRepeats from './map-repeats/MapRepeats.svelte';
   import type { NoteGrade } from '../../../today/timing.types.ts';
-  import type { RunNote, StageRun } from '../../../today/today.types.ts';
+  import type { StageRun } from '../../../today/today.types.ts';
 
   interface Props {
     run: StageRun;
@@ -34,26 +39,24 @@
   const pass = $derived(run.passes[run.notes[at].pass]);
   /** Up the neck, the hand moves each time across: each pass is named by its fret, else by its way. */
   const moves = $derived(run.passes.some((each) => each.from !== run.passes[0].from));
-
-  /** A group's colour once each of its notes is graded: its worst note's. */
-  function gradeOf(notes: RunNote[]): NoteGrade | '' {
-    const each = notes.map((note) => grades[note.i] ?? '');
-    return each.every((grade) => grade !== '') ? worstGrade(each as NoteGrade[]) : '';
-  }
+  /** The times through, and the one at the line, whose passes are mapped. */
+  const repeats = $derived(run.repeats.length);
+  const repeat = $derived(run.repeats[pass.repeat]);
 
   let map: HTMLDivElement;
-  let sliding = false;
+  /** The marks a press went down on and slides along: the map's, or those of the row of times through. */
+  let sliding: '.map-mark' | '.map-sliver' | null = null;
 
-  /** Picks the group whose mark is nearest `x`, px from the screen's left. */
+  /** Picks the group whose mark is nearest `x`, px from the screen's left, of the marks slid along. */
   function pickAt(x: number) {
-    const marks = [...map.querySelectorAll<HTMLElement>('.map-mark')].map((mark) => mark.getBoundingClientRect());
-    const distance = (box: DOMRect) => Math.abs(x - (box.left + box.width / 2));
-    onpick?.(marks.reduce((best, box, g) => (distance(box) < distance(marks[best]) ? g : best), 0));
+    const marks = [...map.querySelectorAll<HTMLElement>(sliding ?? '.map-mark')].map((mark) => ({ group: Number(mark.dataset.group), box: mark.getBoundingClientRect() }));
+    const distance = ({ box }: { box: DOMRect }) => Math.abs(x - (box.left + box.width / 2));
+    onpick?.(marks.reduce((best, mark) => (distance(mark) < distance(best) ? mark : best)).group);
   }
 
   function onpointerdown(event: PointerEvent) {
     if (!onpick) return;
-    sliding = true;
+    sliding = event.target instanceof Element && event.target.closest('.map-repeats') ? '.map-sliver' : '.map-mark';
     map.setPointerCapture(event.pointerId);
     pickAt(event.clientX);
   }
@@ -84,6 +87,7 @@
 <div
   class="walk-map"
   class:free={onpick !== null}
+  class:repeated={repeats > 1}
   {id}
   role="slider"
   tabindex={onpick ? 0 : -1}
@@ -91,18 +95,19 @@
   aria-valuemin={1}
   aria-valuemax={run.groups.length}
   aria-valuenow={group + 1}
-  aria-valuetext="group {group + 1} of {run.groups.length}, {pass.way}, frets {pass.from} to {pass.to}"
+  aria-valuetext="group {group + 1} of {run.groups.length}, {repeats > 1 ? `repeat ${pass.repeat + 1} of ${repeats}, ` : ''}{pass.way}, frets {pass.from} to {pass.to}"
   aria-disabled={onpick === null}
   bind:this={map}
   {onpointerdown}
   {onpointermove}
-  onpointerup={() => (sliding = false)}
-  onpointercancel={() => (sliding = false)}
+  onpointerup={() => (sliding = null)}
+  onpointercancel={() => (sliding = null)}
   {onkeydown}
 >
-  {#each run.passes as each (each.i)}
+  {#if repeats > 1}<MapRepeats {run} {grades} {group} />{/if}
+  {#each repeat.passes as each (each.i)}
     <span class="map-pass" class:on={each === pass} style:flex-grow={each.groups.length}>
-      <span class="map-marks">{#each each.groups as { i, notes } (i)}<i class={['map-mark', gradeOf(notes)]} class:now={i === group}></i>{/each}</span>
+      <span class="map-marks">{#each each.groups as { i, notes } (i)}<i class={['map-mark', groupGrade(notes, grades)]} class:now={i === group} data-group={i}></i>{/each}</span>
       <span class="map-fret">{#if moves}<span class="map-word">{'fret '}</span>{each.from}{:else}{each.way}{/if}</span>
     </span>
   {/each}

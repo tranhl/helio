@@ -4,7 +4,8 @@
  * pattern, the key and the note value picked. Each exercise remembers its own picks, and picking
  * anything of one puts it on the stage. Each run is played at its rung of the tempo ladder, the
  * one Today climbs too (see ladder.svelte.ts), or with the ladder off at a tempo of the player's;
- * either way it counts on the grid, and is kept in the history (see history/).
+ * either way it counts on the grid, and is kept in the history (see history/). A run plays the
+ * exercise as many times through as picked, with no stop (see repeats.ts).
  */
 import { keptPicks, playable, sanitizePicks } from './drills.ts';
 import { NoteRunner } from '../today/runner.svelte.ts';
@@ -17,8 +18,10 @@ import { drillHistory } from './history/history.svelte.ts';
 import { runRecord } from './history/history.ts';
 import { readJson, storageKey, writeJson } from '../common/storage.ts';
 import { eachFrame } from '../common/audio/sync.ts';
-import { COMMON_ORDERS, placesOf } from '../today/exercises.ts';
+import { COMMON_ORDERS } from '../today/exercises.ts';
+import { MAX_REPEATS, MIN_REPEATS, readRepeats, repeatRun, timesThrough } from './repeats.ts';
 import type { DrillExercise, DrillPicks, ScalePicks, SpiderPicks } from './drills.types.ts';
+import type { Staged } from './repeats.types.ts';
 import type { DrillRecord } from './history/history.types.ts';
 import type { FinishedRun, TimingPlan } from '../today/timing.types.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
@@ -27,6 +30,9 @@ import type { FingerOrder, NoteValue, Rung, RunVerdict } from '../today/today.ty
 const PICKS_KEY = storageKey('drills:v1');
 /** How long a preview stays on each note: the whole run in a few seconds, whatever the tempo. */
 export const PREVIEW_STEP_MS = 120;
+
+/** An exercise's picks with no times through kept: once. */
+const once = <T extends SpiderPicks | ScalePicks>({ repeats: _repeats, ...picks }: T) => picks;
 
 /** The picks with the playing exercise's note value or tempo changed. */
 const withPlaying = (picks: DrillPicks, changes: { notes?: NoteValue; bpm?: number }): DrillPicks =>
@@ -73,11 +79,16 @@ class Drills {
     return this.picks.ladder ? this.rung.bpm : this.picks[this.picks.playing].bpm;
   }
 
-  /** The run played next. */
-  get run(): TimingPlan {
-    const exercise = this.exercise;
-    return planRun(placesOf(exercise), { bpm: this.bpm, perBeat: PER_BEAT[exercise.notes] });
+  /** Times through the exercise on the stage, as picked: once unless more are. */
+  get repeats(): number {
+    return timesThrough(this.picks[this.picks.playing]);
   }
+
+  /** The exercise on the stage as the next run plays it, as many times through as picked, and as its stage reads it (see repeatRun). */
+  staged: Staged = $derived(repeatRun(this.exercise, this.repeats));
+
+  /** The run played next. */
+  run: TimingPlan = $derived(planRun(this.staged.run.notes.map(({ string, fret }) => ({ string, fret })), { bpm: this.bpm, perBeat: PER_BEAT[this.exercise.notes] }));
 
   /**
    * Picks the spider walk, in another pattern, from another fret or in another note value, or
@@ -98,6 +109,13 @@ class Drills {
   pickExercise(exercise: DrillExercise) {
     if (exercise.kind === 'spider') this.pickSpider({ pattern: exercise.pattern, fret: exercise.fret, notes: exercise.notes });
     else this.pickScale({ box: exercise.box, pattern: exercise.pattern, key: exercise.key, notes: exercise.notes });
+  }
+
+  /** Sets how many times through the exercise on the stage is played, MIN_REPEATS to MAX_REPEATS, between runs: once is kept as nothing, as picks were kept before. */
+  setRepeats(times: number) {
+    const repeats = readRepeats(Math.max(MIN_REPEATS, Math.min(MAX_REPEATS, times)));
+    const { picks } = this;
+    this.#set(picks.playing === 'spider' ? { ...picks, spider: { ...once(picks.spider), ...repeats } } : { ...picks, scale: { ...once(picks.scale), ...repeats } });
   }
 
   /** Sets the note value of the exercise on the stage, between runs. */
@@ -165,16 +183,16 @@ class Drills {
 
   /**
    * Starts a preview of the exercise on the stage, or stops the one under way: the stage steps
-   * through the run's notes, one after the other, a note every PREVIEW_STEP_MS, to show how it's
-   * played, its neck a note at a time and its tab sliding as a run's does (previewPlace, see
-   * TabStrip). Nothing sounds, nothing is listened for and nothing is kept. A run, or another
-   * pick, ends it. Stopped, or at its last note, it leaves the tab strip where it was (see
-   * looking).
+   * through the run's notes once through, one after the other, a note every PREVIEW_STEP_MS, to
+   * show how it's played, its neck a note at a time and its tab sliding as a run's does
+   * (previewPlace, see TabStrip). Nothing sounds, nothing is listened for and nothing is kept. A
+   * run, or another pick, ends it. Stopped, or at its last note, it leaves the tab strip where it
+   * was (see looking).
    */
   togglePreview() {
     if (this.runner.running) return;
     if (this.preview !== null) return this.#endPreview();
-    const last = this.run.notes.length - 1;
+    const last = this.staged.run.repeats[0].notes.length - 1;
     const start = performance.now();
     this.looking = null;
     this.preview = 0;
@@ -222,7 +240,7 @@ class Drills {
     this.verdict = this.picks.ladder ? ladder.step(exercise, results) : judgeRun(results);
     this.looking = null;
     this.runs += 1;
-    this.last = runRecord(run, { ...exercise, ladder: this.picks.ladder, today: exercise.kind === 'spider' && today.active === 'spider' });
+    this.last = runRecord(run, { ...exercise, ladder: this.picks.ladder, today: exercise.kind === 'spider' && today.active === 'spider', repeats: this.repeats });
     drillHistory.record(this.last);
     practice.record('exercise', plan.length + COUNT_IN * plan.beat);
     if (exercise.kind === 'spider') today.walked();

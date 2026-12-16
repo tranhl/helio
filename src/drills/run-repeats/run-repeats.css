@@ -1,0 +1,39 @@
+/*
+ * This run, played several times through (RunRepeats.svelte): a fold a time through, its head as a
+ * pass's line is headed (run-tab.css) with a side panel's chevron (fold-chevron.css), pointing on
+ * while it's closed and down once it's open, sized to the head's text; its row of ticks under it,
+ * and its tab under that once opened.
+ */
+.run-repeats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.run-repeat summary {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.run-repeat summary::-webkit-details-marker {
+  display: none;
+}
+
+.run-repeat summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.run-repeat .fold-chevron {
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.run-repeat[open] > .run-tab {
+  margin-top: 12px;
+}

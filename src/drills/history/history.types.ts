@@ -27,6 +27,8 @@ interface DrillRun {
   wrong: number[];
   /** Notes heard that no planned note took. */
   extras: number;
+  /** Times through, 2 to MAX_REPEATS, the notes of them all in offsets; none, once, as every run saved before was. */
+  repeats?: number;
 }
 
 /**
@@ -36,8 +38,8 @@ interface DrillRun {
  */
 export type DrillRecord = DrillPlayed & DrillRun;
 
-/** An exercise as it was played (see runRecord): on the ladder or off it, and in Today's plan or not. */
-export type PlayedDrill = DrillExercise & Pick<DrillRun, 'ladder' | 'today'>;
+/** An exercise as it was played (see runRecord): on the ladder or off it, in Today's plan or not, and how many times through. */
+export type PlayedDrill = DrillExercise & Pick<DrillRun, 'ladder' | 'today' | 'repeats'>;
 
 /** A saved run's figures (see runSummary), as the stage said them: its notes, those right and in time, and whether it was clean. */
 export type DrillSummary = Omit<RunVerdict, 'step'>;

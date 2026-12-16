@@ -7,7 +7,7 @@
 import { boxIn, degreeOf, G_MAJOR, midiAt, notesOf } from '../learn/scale/scale.ts';
 import type { BoxNumber, Key, Place } from '../learn/scale/scale.types.ts';
 import { rightInTime, worstGrade } from './timing.ts';
-import type { Finger, FingerOrder, NeckNote, PlaceTally, RunGroup, RunPass, ScalePattern, SpiderPattern, SpiderShape, StageRun, StringUp, TimedExercise, WalkNote } from './today.types.ts';
+import type { Finger, FingerOrder, NeckNote, PlaceTally, RunGroup, RunNote, RunPass, ScalePattern, SpiderPattern, SpiderShape, StageRun, StringUp, TimedExercise, WalkNote } from './today.types.ts';
 import type { NoteGrade } from './timing.types.ts';
 
 /** The finger orders Today's plan turns through, each on one string, the same both ways; and Drills offers as buttons, on Basic. */
@@ -135,11 +135,11 @@ export function spiderRun(fret: number, pattern: SpiderPattern = simplePattern('
   // length, nearest one string's; a tie rounds up, to the longer run. Up the neck, a fret higher each time, to the top.
   const laps = Math.round(ONE_STRING_TOP / top);
   const hands = pattern.upTheNeck ? Array.from({ length: TOP_INDEX - fret + 1 }, (_, k) => fret + k) : Array<number>(2 * laps).fill(fret);
-  const run: StageRun<WalkNote> = { passes: [], groups: [], notes: [] };
+  const run: StageRun<WalkNote> = { repeats: [], passes: [], groups: [], notes: [] };
   let before: Place[] = []; // the group before, played or not
   hands.forEach((hand, p) => {
     const [way, steps, from] = p % 2 ? (['back', up, bases.toReversed()] as const) : (['down', down, bases] as const);
-    const pass: RunPass<WalkNote> = { i: p, way, from: hand, to: hand + 3, groups: [] };
+    const pass: RunPass<WalkNote> = { i: p, repeat: 0, way, from: hand, to: hand + 3, groups: [] };
     for (const base of from) {
       const places = steps.map(({ finger, string }) => ({ finger, string: base + string, fret: hand + finger - 1 }));
       // A group played twice running, at an end where the way back plays it as the way down does, is played once. Up the neck the hand has moved: never.
@@ -154,6 +154,7 @@ export function spiderRun(fret: number, pattern: SpiderPattern = simplePattern('
     }
     run.passes.push(pass);
   });
+  run.repeats.push({ i: 0, lead: 0, passes: run.passes, notes: run.notes });
   return run;
 }
 
@@ -255,9 +256,9 @@ export function scaleHalves(box: BoxNumber, pattern: ScalePattern, key: Key = G_
   const ways = scaleWays(box, pattern, key);
   const frets = ways.flat(2).map((place) => place.fret);
   const [from, to] = [Math.min(...frets), Math.max(...frets)];
-  const run: StageRun = { passes: [], groups: [], notes: [] };
+  const run: StageRun = { repeats: [], passes: [], groups: [], notes: [] };
   ways.forEach((groups, p) => {
-    const pass: RunPass = { i: p, way: p ? 'down' : 'up', from, to, groups: [] };
+    const pass: RunPass = { i: p, repeat: 0, way: p ? 'down' : 'up', from, to, groups: [] };
     for (const places of groups) {
       const [g, first] = [run.groups.length, run.notes.length];
       const group: RunGroup = { i: g, notes: places.map(({ string, fret }, k) => ({ string, fret, i: first + k, group: g, pass: p })) };
@@ -267,12 +268,9 @@ export function scaleHalves(box: BoxNumber, pattern: ScalePattern, key: Key = G_
     }
     run.passes.push(pass);
   });
+  run.repeats.push({ i: 0, lead: 0, passes: run.passes, notes: run.notes });
   return run;
 }
-
-/** A timed exercise as the Drills stage reads it: the spider walk's times across the strings (see spiderRun), a scale's way up and down (see scaleHalves). */
-export const stageRun = (exercise: TimedExercise): StageRun =>
-  exercise.kind === 'spider' ? spiderRun(exercise.fret, exercise.pattern) : scaleHalves(exercise.box, exercise.pattern, exercise.key);
 
 /** A box of a key, G major unless another is given, played in a pattern: up from its lowest note, then down to it. */
 export const scaleRun = (box: BoxNumber, pattern: ScalePattern, key: Key = G_MAJOR): Place[] => scaleGroups(box, pattern, key).flat();
@@ -280,6 +278,17 @@ export const scaleRun = (box: BoxNumber, pattern: ScalePattern, key: Key = G_MAJ
 /** Where each note of a timed exercise is played, in order. */
 export const placesOf = (exercise: TimedExercise): Place[] =>
   exercise.kind === 'spider' ? spiderWalk(exercise.fret, exercise.pattern) : scaleRun(exercise.box, exercise.pattern, exercise.key);
+
+/** A note of the spider walk as the neck shows it (see neckNotes): numbered by when it's played in its group of four, its finger in its title. */
+export const walkSquare = ({ group, order, finger }: WalkNote): NeckNote => ({ group, label: String(order), title: `finger ${finger}, played ${order} of 4` });
+
+/** A note of a scale in `key` as the neck shows it (see neckNotes): numbered by its place in the key's scale, 1 the root. */
+export const scaleSquare =
+  (key: Key) =>
+  ({ group, string, fret }: RunNote): NeckNote => {
+    const degree = degreeOf(midiAt({ string, fret }), key);
+    return { group, label: String(degree), title: `number ${degree} in the scale` };
+  };
 
 /**
  * Each note of a timed exercise as the walk's neck shows it (see NeckNote), in the order of
@@ -289,13 +298,6 @@ export const placesOf = (exercise: TimedExercise): Place[] =>
  * (see scaleGroups), each numbered by its place in the key's scale, 1 the root.
  */
 export function neckNotes(exercise: TimedExercise): NeckNote[] {
-  if (exercise.kind === 'spider')
-    return spiderRun(exercise.fret, exercise.pattern).notes.map(({ group, order, finger }) => ({ group, label: String(order), title: `finger ${finger}, played ${order} of 4` }));
-  return scaleGroups(exercise.box, exercise.pattern, exercise.key).flatMap((group, g) =>
-    group.map((place) => {
-      const degree = degreeOf(midiAt(place), exercise.key);
-      return { group: g, label: String(degree), title: `number ${degree} in the scale` };
-    }),
-  );
+  if (exercise.kind === 'spider') return spiderRun(exercise.fret, exercise.pattern).notes.map(walkSquare);
+  return scaleHalves(exercise.box, exercise.pattern, exercise.key).notes.map(scaleSquare(exercise.key));
 }
-

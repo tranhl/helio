@@ -3,7 +3,7 @@ import { assert, expect, test } from 'vitest';
 import { judgeRun, SPIDER_FRET, START_BPM } from '../../today/plan.ts';
 import { gradeNote, planRun } from '../../today/timing.ts';
 import { KEYS } from '../../learn/scale/scale.ts';
-import { MAX_RUNS, addRun, clearRuns, historyTotals, loadRuns, runGrades, runRecord, runSummary, sanitizeRun } from './history.ts';
+import { MAX_RUNS, addRun, clearRuns, historyTotals, loadRuns, repeatsOf, runGrades, runRecord, runSummary, sanitizeRun } from './history.ts';
 import type { FinishedRun, NoteResult } from '../../today/timing.types.ts';
 import type { DrillRecord } from './history.types.ts';
 
@@ -228,4 +228,39 @@ test('totals: every run’s time, and the notes right and in time and the clean 
   const half = sampleRun({ seconds: 4, offsets: [0, 0, 0, 0, 0, null, null, null, null, null] });
   const recent = [...Array.from({ length: 8 }, () => sampleRun()), half, half];
   expect(historyTotals([...old, ...recent])).toEqual({ runs: 12, seconds: 10 * 11 + 2 * 4, good: (8 * 10 + 2 * 5) / (10 * 10), clean: 8 / 10 });
+});
+
+test('a run played several times through is saved with its times through, and read back; one played once is saved as runs always were', () => {
+  const plain = { kind: 'spider', pattern: { order: '1234', strings: [0, 0, 0, 0], reverse: false, mirror: false, upTheNeck: false }, fret: 5, notes: 'eighths' } as const;
+  const once = runRecord(finished(MIXED), { ...plain, ladder: true, today: false });
+  expect(once, 'once through: no times through kept').not.toHaveProperty('repeats');
+  expect(runRecord(finished(MIXED), { ...plain, ladder: true, today: false, repeats: 1 })).toEqual(once);
+  const four = runRecord(finished(MIXED), { ...plain, ladder: true, today: false, repeats: 4 });
+  expect(four).toEqual({ ...once, repeats: 4 });
+  expect(sanitizeRun(JSON.parse(JSON.stringify(four))), 'read back').toEqual(four);
+  for (const repeats of [0, 1, 9, 2.5, '3', null]) expect(sanitizeRun({ ...four, repeats }), `times through ${repeats}: once`).toEqual(once);
+});
+
+test('a run played several times through is drawn a time through at a time in History, rebuilt from what it played; one played once, or whose notes no longer match, is drawn whole', () => {
+  const walkTwice = sampleRun({ pattern: '1234', fret: 5, offsets: Array(84).fill(0), repeats: 2 });
+  const run = repeatsOf(walkTwice);
+  expect(run?.repeats.map((repeat) => [repeat.notes.length, repeat.lead]), 'the plain walk twice: 44, then 40 from the A string').toEqual([
+    [44, 0],
+    [40, 4],
+  ]);
+  expect(repeatsOf(sampleRun({ pattern: '1234', fret: 5, offsets: Array(44).fill(0) })), 'once through').toEqual(null);
+  expect(repeatsOf({ ...walkTwice, offsets: Array(88).fill(0) }), 'notes that no longer match').toEqual(null);
+  const scaleThrice: DrillRecord = { ...sampleRun({ offsets: Array(33 + 32 + 32).fill(null), repeats: 3 }), kind: 'scale', box: 1, pattern: 'straight', key: 'G' };
+  expect(repeatsOf(scaleThrice)?.repeats.map((repeat) => repeat.notes.length)).toEqual([33, 32, 32]);
+  expect(runSummary(scaleThrice), 'judged over the whole run').toEqual({ notes: 97, good: 0, clean: false });
+});
+
+test('runs played several times through are kept beside those saved before, each read back as it was', async () => {
+  await withCleanStorage(() => {
+    const before = sampleRun({ started: 1 });
+    const twice = sampleRun({ started: 2, pattern: '1234', fret: 5, offsets: Array(84).fill(0), repeats: 2 });
+    localStorage.setItem(KEY, JSON.stringify([before, twice]));
+    expect(loadRuns()).toEqual([before, twice]);
+    expect(loadRuns()[0]).not.toHaveProperty('repeats');
+  });
 });

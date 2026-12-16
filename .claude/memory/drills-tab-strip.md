@@ -46,7 +46,7 @@ Mine, so open to change:
 
 **How to apply:**
 
-- `StageRun` (`src/today/today.types.ts`) is the one shape: passes, groups, notes. `spiderRun` builds the walk's and `stageRun` either exercise's. The neck, the tab, the map and This run all read it. Don't add index sums to a component.
+- `StageRun` (`src/today/today.types.ts`) is the one shape: times through, passes, groups, notes. `spiderRun` builds the walk's, `scaleHalves` a scale's, and `repeatRun` (`src/drills/repeats.ts`) either exercise's as many times through as picked. The neck, the tab, the map and This run all read it. Don't add index sums to a component.
 - The box holds a clipped copy of the notes in the dark ink. It must keep exactly the notes' positions and the track's transform and timing, so any change to how notes are placed or moved changes both. Between runs the copy follows the view's scroll timeline, and scroll events where a browser has none.
 - Don't put the lit look back on a note, and don't make the tab glide. Both were tried and turned down.
 - The stage's box rule is scoped to `.tab > .tab-box` because the Legend's swatch shares the class name.
