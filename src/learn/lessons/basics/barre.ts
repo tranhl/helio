@@ -6,6 +6,7 @@
 import { CHORDS, STRING_MIDI } from '../../../common/chords/chords.ts';
 import { buildTemplates, hearVoicing, rankChords } from '../../../common/audio/chroma.ts';
 import type { Ranked, Strictness } from '../../../common/audio/chroma.types.ts';
+import type { StringEar } from '../../../common/audio/string-ear.ts';
 import type { EShape, ShapeHeard, ShapeTemplate } from './barre.types.ts';
 
 /** The shape, from the index finger's fret: low E to high e. */
@@ -65,8 +66,8 @@ const SHAPES_BY_ID = new Map(SHAPE_TEMPLATES.map((t) => [t.id, t]));
  * fret 12 make the same notes an octave apart, and an open G matches the shape at fret 3: the
  * strings tell them apart. `placed` says it really is the E shape at that fret.
  */
-export function hearEShape(chroma: Float64Array, notes: Float64Array, level: Strictness): ShapeHeard | null {
-  const heard = hearVoicing(chroma, notes, E_SHAPE_TEMPLATES, SHAPES_BY_ID, level);
+export function hearEShape(chroma: Float64Array, ear: StringEar, level: Strictness): ShapeHeard | null {
+  const heard = hearVoicing(chroma, ear, E_SHAPE_TEMPLATES, SHAPES_BY_ID, level);
   const fret = heard ? SHAPES_BY_ID.get(heard.id)?.fret : undefined;
   if (!heard || fret === undefined) return null;
   const { placed, missing, score } = heard;

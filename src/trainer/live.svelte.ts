@@ -6,6 +6,7 @@
 import { median } from '../common/audio/buzz.ts';
 import { judgeChroma } from '../common/audio/chroma.ts';
 import { RESPONSE } from '../common/audio/response.ts';
+import { StringEar } from '../common/audio/string-ear.ts';
 import { chordOf } from '../common/chords/chords.ts';
 import { STRUM_SPAN } from './attempt.ts';
 import { audio } from '../common/audio/audio.svelte.ts';
@@ -20,6 +21,7 @@ import type { Reading, ReadingKind, ReadingVerdict } from './live.types.ts';
 
 const HOLD_FRAMES = 10; // ≈0.4 s of quiet before what was heard is forgotten
 const BUZZ_FRAMES = 8; // ≈0.3 s of buzz readings behind the live indicator
+const DOUBT = 1; // seconds a string may stay in doubt before the stage says so
 
 /** How close a match has to be to name the chord heard. */
 export const CONFIDENT_MATCH = 0.7;
@@ -60,8 +62,9 @@ class LiveHearing {
   buzzLevel = $state<number | null>(null); // the buzz level of the last moments, once there are enough readings
 
   #chroma: Float64Array | null = null;
-  #notes: Float64Array | null = null; // the latest frame's note spectrum, for checking each string
+  #ear = new StringEar(); // what each string has been heard to do
   #okSince: number | null = null; // when the sound started matching the chord on screen
+  #doubtSince: number | null = null; // when only a string it couldn't tell about was left in the way
   #buzz: number[] = []; // recent buzz readings, newest last
   #quietFrames = 0;
   // What is shown changes only once a new reading has lasted (see RESPONSE).
@@ -75,9 +78,9 @@ class LiveHearing {
       if (this.#buzz.length > BUZZ_FRAMES) this.#buzz.shift();
       this.buzzLevel = this.#buzz.length >= 3 ? median(this.#buzz) : null;
     }
+    this.#ear.frame(frame);
     if (frame.voiced && frame.chroma) {
       this.#chroma = this.#chroma ? blend(this.#chroma, frame.chroma) : Float64Array.from(frame.chroma);
-      this.#notes = frame.notes;
       this.#quietFrames = 0;
     } else if (++this.#quietFrames > HOLD_FRAMES) {
       this.clear();
@@ -88,7 +91,7 @@ class LiveHearing {
   /** Forgets what was heard (the microphone stopped). */
   clear() {
     this.#chroma = null;
-    this.#notes = null;
+    this.#ear = new StringEar();
     this.#buzz = [];
     this.buzzLevel = null;
   }
@@ -103,6 +106,7 @@ class LiveHearing {
     this.bars = this.#chroma;
     if (!this.#chroma) {
       this.#okSince = null;
+      this.#doubtSince = null;
       this.heard = this.#shownHeard.show(null);
       this.reading = this.#shownReading.show({ kind: 'idle', verdict: trainer.phase === 'idle' ? 'test' : 'listening' });
       return;
@@ -110,10 +114,15 @@ class LiveHearing {
 
     const { chordId } = trainer;
     // With no chord on screen, '' matches no template: only the chord heard counts.
-    const result = judgeChroma(this.#chroma, chordId, templates, judgeLevel(), this.#notes);
+    const result = judgeChroma(this.#chroma, chordId, templates, judgeLevel(), this.#ear);
     // As in judging: the first moments of a strum haven't reached every string yet.
     const now = performance.now() / 1000;
-    this.#okSince = result.ok ? (this.#okSince ?? now) : null;
+    // Once right, a chord stays right while it only fades: a string in doubt then was heard before.
+    const { missing, unsure, extra, stray } = result;
+    const doubted = result.chordOk && unsure.length > 0 && !missing.length && !extra.length && !stray.length;
+    const right = result.ok || (doubted && this.#okSince !== null);
+    this.#okSince = right ? (this.#okSince ?? now) : null;
+    this.#doubtSince = doubted && !right ? (this.#doubtSince ?? now) : null;
     const best = heardChord(result.ranked);
     const { hold } = RESPONSE[settings.response];
     // After quiet, the first chord heard is named at once.
@@ -124,12 +133,13 @@ class LiveHearing {
     // Until the chord on screen is strummed, the analyser hears the previous one ringing on.
     if (trainer.phase === 'playing' && trainer.attempt && !trainer.strummed) reading = read('idle', 'listening');
     else if (!chordId) reading = read('idle', 'heard');
-    else if (result.ok && this.#okSince !== null && now - this.#okSince < STRUM_SPAN) reading = read('idle', 'listening');
-    else if (result.ok && isBuzzing(this.buzzLevel)) reading = read('warn', 'buzz');
-    else if (result.ok) reading = read('good', 'right');
-    else if (result.chordOk && result.missing.length) reading = read('warn', 'missing', { strings: result.missing });
-    else if (result.chordOk && result.extra.length) reading = read('warn', 'extra', { strings: result.extra });
-    else if (result.chordOk && result.stray.length) reading = read('warn', 'stray', { notes: result.stray });
+    else if (this.#okSince !== null && now - this.#okSince < STRUM_SPAN) reading = read('idle', 'listening');
+    else if (right && isBuzzing(this.buzzLevel)) reading = read('warn', 'buzz');
+    else if (right) reading = read('good', 'right');
+    else if (this.#doubtSince !== null) reading = now - this.#doubtSince < DOUBT ? read('idle', 'listening') : read('idle', 'unsure', { strings: unsure });
+    else if (result.chordOk && missing.length) reading = read('warn', 'missing', { strings: missing });
+    else if (result.chordOk && extra.length) reading = read('warn', 'extra', { strings: extra });
+    else if (result.chordOk && stray.length) reading = read('warn', 'stray', { notes: stray });
     else if (best && best.score >= CONFIDENT_MATCH) reading = read('bad', 'other');
     else reading = read('bad', 'unclear');
     // Waiting for a strum shows at once, and so does the first word on it: the strum has

@@ -3,12 +3,13 @@ import { describeHeard, hearChord, LESSON_SHAPES, movedFromMajor, rolesOf, shape
 import { BARRE_FRET_MAX, BARRE_FRET_MIN } from '../../../common/chords/barre.ts';
 import { barreChordAt, chordOf } from '../../../common/chords/chords.ts';
 import { STRICTNESS } from '../../../common/audio/chroma.ts';
+import { StringEar } from '../../../common/audio/string-ear.ts';
 import { heardOf, VARIANTS } from '../../../common/audio/testing/strums.ts';
 import type { StrumOptions } from '../../../common/audio/testing/synth.types.ts';
 
 const hear = (frets: number[], opts: StrumOptions = { seed: 1 }, level = STRICTNESS.normal) => {
   const heard = heardOf(frets, opts);
-  return hearChord(heard.chroma, heard.notes, level);
+  return hearChord(heard.chroma, StringEar.of(heard), level);
 };
 
 test('the eight shapes: E and A, each major, minor, 7 and m7', () => {

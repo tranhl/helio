@@ -598,7 +598,7 @@ The gear button, top right, in every view. On a screen at least 1100 px wide the
 
 ### Strictness
 
-How close a match must be, and how loud a string must be to count as sounding, or as ringing when it shouldn't.
+How close a match must be, how sure the app must be that a string is sounding, and how loud one must be to count as ringing when it shouldn't.
 
 | Setting | What it rejects |
 | --- | --- |

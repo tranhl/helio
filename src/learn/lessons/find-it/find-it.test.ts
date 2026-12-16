@@ -3,12 +3,13 @@ import { beats, isClean, isFound, pickNext, placesOf, poolOf, RUN_LENGTH, summar
 import { hearChord } from '../two-shapes/two-shapes.ts';
 import { chordOf, positionText } from '../../../common/chords/chords.ts';
 import { STRICTNESS } from '../../../common/audio/chroma.ts';
+import { StringEar } from '../../../common/audio/string-ear.ts';
 import { heardOf } from '../../../common/audio/testing/strums.ts';
 import { mulberry32 } from '../../../common/audio/testing/synth.ts';
 
 const hear = (frets: number[]) => {
   const heard = heardOf(frets, { seed: 1 });
-  return hearChord(heard.chroma, heard.notes, STRICTNESS.normal);
+  return hearChord(heard.chroma, StringEar.of(heard), STRICTNESS.normal);
 };
 const where = (target: ReturnType<typeof targetOf>) => placesOf(target).map((c) => `${c.name} ${c.position && positionText(c.position)}`);
 

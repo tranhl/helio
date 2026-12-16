@@ -1,3 +1,5 @@
+import type { PartialLevels } from './partials.ts';
+
 /** What the microphone heard over one frame (see MicListener). */
 export interface Frame {
   /** The middle of the audio analysed (AudioContext time, seconds), and how long it is. */
@@ -5,13 +7,15 @@ export interface Frame {
   span: number;
   /** In-band level, dB (see bandLevelDb). */
   levelDb: number;
-  /** Whether anything stood out to judge: `chroma` and `notes` are null when not. */
+  /** Whether anything stood out to judge: `chroma`, `notes` and `partials` are null when not. */
   voiced: boolean;
   /** Whether a strum began in this frame. */
   onset: boolean;
   chroma: Float64Array | null;
   /** Peak level per semitone from NOTE_LOW (see analyseSpectrum), for checking each string. */
   notes: Float64Array | null;
+  /** The spectrum itself, for checking each string by its own partials (see StringEar). */
+  partials: PartialLevels | null;
   /** Fret buzz, dB, or null when the slice is too quiet to judge; `buzzTime` is that slice's middle. */
   buzzDb: number | null;
   buzzTime: number;

@@ -1,7 +1,9 @@
 import { CHORD_MAP } from '../common/chords/chords.ts';
 import { judgeChroma } from '../common/audio/chroma.ts';
+import { StringEar } from '../common/audio/string-ear.ts';
 import type { Frame } from '../common/audio/listener.types.ts';
 import type { Strictness, Template } from '../common/audio/chroma.types.ts';
+import type { EarFrame } from '../common/audio/string-ear.types.ts';
 import type {
   BarJudgeOptions,
   BarRef,
@@ -195,17 +197,22 @@ export function timingSummary(offsets: (number | null)[], extra: number): Timing
 
 /** Frames in a row a bar's chord has to match to count as clean (about a tenth of a second). */
 const CLEAN_FRAMES = 3;
+/** A frame whose chord matched with nothing wrong, but a string it couldn't tell about yet. */
+const UNSURE = 'unsure';
 
 /**
  * Judges each bar's chord from the frames heard during it. Only frames recorded entirely
  * within the bar count, so the previous bar's chord ringing over the change doesn't.
  * A bar is 'clean' once its chord matches, every string included, for a few frames in a
- * row; otherwise it reports what was wrong most often.
+ * row; otherwise it reports what was wrong most often. If nothing was, only that a string
+ * couldn't be told either way, the bar is clean: the player isn't blamed for a doubt.
  */
 export class BarJudge {
   templates: Template[];
   getLevel: () => Strictness;
   bars: Map<number, BarState>;
+  #ear = new StringEar();
+  #bar: number | null = null; // the bar the strings are being heard in
 
   constructor({ templates, getLevel }: BarJudgeOptions) {
     this.templates = templates;
@@ -213,8 +220,12 @@ export class BarJudge {
     this.bars = new Map();
   }
 
-  /** @param frame a listener frame, recorded entirely within the bar */
-  addFrame(bar: BarRef, frame: Pick<Frame, 'voiced' | 'chroma' | 'notes'>): void {
+  /** A listener frame. @param bar the bar it was recorded entirely within, if it was */
+  addFrame(bar: BarRef | undefined, frame: EarFrame & Pick<Frame, 'voiced' | 'chroma'>): void {
+    this.#ear.frame(frame);
+    if (!bar) return;
+    if (bar.index !== this.#bar) this.#ear.clear(); // the last bar's strings say nothing of this one's
+    this.#bar = bar.index;
     const state: BarState = this.bars.get(bar.index) ?? { chordId: bar.chordId, voiced: 0, streak: 0, clean: false, issues: new Map(), heard: new Map() };
     this.bars.set(bar.index, state);
     if (!frame.voiced || !frame.chroma) {
@@ -222,7 +233,7 @@ export class BarJudge {
       return;
     }
     state.voiced++;
-    const r = judgeChroma(frame.chroma, bar.chordId, this.templates, this.getLevel(), frame.notes);
+    const r = judgeChroma(frame.chroma, bar.chordId, this.templates, this.getLevel(), this.#ear);
     if (r.ok) {
       state.streak++;
       if (state.streak >= CLEAN_FRAMES) state.clean = true;
@@ -234,9 +245,13 @@ export class BarJudge {
         ? `missing:${r.missing.join(',')}`
         : r.extra.length
           ? `extra:${r.extra.join(',')}`
-          : `stray:${[...new Set(r.stray.map((m) => m % 12))].join(',')}`
+          : r.stray.length
+            ? `stray:${[...new Set(r.stray.map((m) => m % 12))].join(',')}`
+            : UNSURE
       : `wrong:${r.best.id}`;
-    state.issues.set(key, (state.issues.get(key) ?? 0) + 1);
+    // As a strum lands no string can be told yet. At a quick tempo that is half of every beat: it mustn't outvote a string then heard to be silent.
+    const votes = key === UNSURE && !this.#ear.hears ? 0 : 1;
+    state.issues.set(key, (state.issues.get(key) ?? 0) + votes);
   }
 
   /** How the bar went: clean, silent, or what was wrong most often (see BarVerdict). */
@@ -246,6 +261,7 @@ export class BarJudge {
     if (!state || state.voiced === 0) return { ...base, result: 'silent', detail: null };
     if (state.clean) return { ...base, result: 'clean', detail: null };
     const [key] = [...state.issues.entries()].sort((a, b) => b[1] - a[1])[0] ?? ['wrong:'];
+    if (key === UNSURE) return { ...base, result: 'clean', detail: null };
     const [result, rest] = key.split(':');
     if (result === 'missing' || result === 'extra' || result === 'stray') return { ...base, result, detail: rest.split(',').map(Number) };
     return { ...base, result: 'wrong', detail: rest || null };

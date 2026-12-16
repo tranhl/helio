@@ -1,4 +1,6 @@
 import type { Chord } from '../chords/chords.types.ts';
+import type { PartialLevels } from './partials.ts';
+import type { StringPartials } from './partials.types.ts';
 
 /** How spectra are read and templates built (see TUNING). */
 export interface Tuning {
@@ -17,6 +19,7 @@ export interface Strictness {
   label: string;
   minScore: number;
   margin: number;
+  minSure: number;
   minString: number;
   maxExtra: number;
   maxHarmonic: number;
@@ -32,10 +35,14 @@ export interface Tone {
   distorted: boolean;
 }
 
-/** A spectrum's peaks two ways: 12 pitch classes (unit length), and magnitude per semitone from NOTE_LOW. */
+/**
+ * A spectrum's peaks two ways: 12 pitch classes (unit length), and magnitude per semitone from
+ * NOTE_LOW. `partials` is the spectrum itself, to look a string's own partials up in.
+ */
 export interface Spectrum {
   chroma: Float64Array;
   notes: Float64Array;
+  partials: PartialLevels;
 }
 
 /** A string that sounds, and its note (MIDI). */
@@ -56,6 +63,7 @@ export interface MutedString {
 
 /** What can be checked string by string, from the sound alone (see voicingChecks). */
 export interface VoicingChecks {
+  own: StringPartials[];
   sounding: StringNote[];
   muted: MutedString[];
   foreign: number[];
@@ -73,12 +81,29 @@ export interface Template {
   pitchClasses: number;
 }
 
-/** The voicing checked: strings missing or ringing that shouldn't (indices), stray notes (MIDI). */
+/**
+ * The voicing checked: strings missing or ringing that shouldn't (indices), stray notes (MIDI).
+ * `unsure` are the strings that can't be told either way yet: the chord isn't `ok` until they
+ * can, but nothing is known to be wrong with them.
+ */
 export interface VoicingResult {
   ok: boolean;
   missing: number[];
+  unsure: number[];
   extra: number[];
   stray: number[];
+}
+
+/**
+ * A string checked. `sure` is how sure it is that the string rings (see StringEar.weigh), or on a
+ * distorted tone how loud its note is. `rings` says that's as sure as the level asks, and `silent`
+ * that it surely doesn't ring: between the two, it can't be told yet.
+ */
+export interface StringHeard {
+  string: number;
+  sure: number;
+  rings: boolean;
+  silent: boolean;
 }
 
 /** How well the chroma matches a chord: cosine similarity, 0–1. */
@@ -95,10 +120,11 @@ export interface Judgement extends VoicingResult {
   ranked: Ranked[];
 }
 
-/** A voicing the sound fits: its template's id, and its strings that don't ring (indices). */
+/** A voicing the sound fits: its template's id, its strings that don't ring (indices), and those it can't tell about yet. */
 export interface VoicingMatch {
   id: string;
   missing: number[];
+  unsure: number[];
 }
 
 /**

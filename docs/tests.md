@@ -44,6 +44,13 @@ All 144 barre chords are played clean, and sharp on a thin laptop mic, at Normal
 - Each one played right is accepted.
 - The open chord of the same name, and the other shape's voicing, are rejected. The exceptions are [the pairs that make the same notes](listening.md#what-the-sound-cant-tell).
 
+**A guitar picked at random** (`src/common/audio/testing/any-guitar.ts`) is the third kind of sound, after the synthesized guitar and its conditions. Its body, strings, pick, mic, room and tuning are all settings. The string check is tested on one whose body swallows the G string's note, as the fuzzer found real guitars to come near:
+
+- A string whose own note is gone is still heard, by its harmonics. The same string left out or deadened is heard to be silent.
+- Nothing is told of a string until the strike is over, and strums too close together to be heard one by one are still judged.
+- A chord trainer's verdict comes inside Challenge mode's grace period, and the change is timed from the strum all the same.
+- In Rhythm, a string left out is named at a tempo where half of each beat is over before the strings can be told.
+
 The detection tests are split across several files (`src/common/audio/strings-*.test.ts`, with shared strums in `src/common/audio/testing/strums.ts`) so that Vitest can run them in parallel.
 
 ### Strums and chord changes

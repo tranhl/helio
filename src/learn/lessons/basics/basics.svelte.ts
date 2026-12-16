@@ -7,6 +7,7 @@
  * the lesson.
  */
 import { bestOpenChord, hearEShape } from './barre.ts';
+import { StringEar } from '../../../common/audio/string-ear.ts';
 import { progress } from '../../learn.svelte.ts';
 import { judgeLevel } from '../../../settings/settings.svelte.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
@@ -27,6 +28,7 @@ class BasicsLesson {
   /** What the listening bar says was heard last; null before anything is. */
   heard = $state.raw<Heard | null>(null);
 
+  #ear = new StringEar();
   #key: string | null = null; // what the last frames heard, to see they agree
   #count = 0;
 
@@ -47,11 +49,12 @@ class BasicsLesson {
 
   /** A microphone frame. */
   frame(frame: Frame) {
-    if (!frame.voiced || !frame.chroma || !frame.notes) {
+    this.#ear.frame(frame);
+    if (!frame.voiced || !frame.chroma) {
       this.#key = null;
       return;
     }
-    const shape = hearEShape(frame.chroma, frame.notes, judgeLevel());
+    const shape = hearEShape(frame.chroma, this.#ear, judgeLevel());
     const chord = shape ? null : bestOpenChord(frame.chroma, NAME_MATCH);
     const key = shape ? `${shape.fret}${shape.placed ? '' : '?'}` : (chord?.id ?? null);
     if (key !== this.#key) {

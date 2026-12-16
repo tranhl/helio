@@ -28,3 +28,4 @@
 - [File size](file-size.md) — about 300 to 500 lines a file at most, longer only when it does one thing; split by responsibility; the user's rule from 2026-12-16
 - [UI component library](ui-component-library.md) — components in src/ui, every one shown in ui.html (a test holds it); src/styles.ts the one stylesheet list, in cascade order; text classes stay classes
 - [Component folders](component-folders.md) — every component in a folder of its own with its code; one too large is broken into subcomponents in subfolders; the user's rule from 2026-12-16
+- [How a string is told to ring](string-ear.md) — evidence from the partials only it makes, weighed by learned points, with doubt as a third answer; what was tried, the limits; check a change with `npm run fuzz`, which stays out of CI

@@ -9,6 +9,7 @@ import { CHORD_MAP, chordOf, positionText, STRING_MIDI } from '../../../common/c
 import { buildTemplates, describeStrings, hearVoicing } from '../../../common/audio/chroma.ts';
 import { storageKey } from '../../../common/storage.ts';
 import type { Strictness } from '../../../common/audio/chroma.types.ts';
+import type { StringEar } from '../../../common/audio/string-ear.ts';
 import type { BarreShape, Chord } from '../../../common/chords/chords.types.ts';
 import type { ChordHeard, Fit, LessonShape, Moved, PlayedShape, ShapeQuality } from './two-shapes.types.ts';
 import type { HeardLine } from '../../lesson-bar/lesson-bar.types.ts';
@@ -28,10 +29,10 @@ const TEMPLATES = buildTemplates([...CHORD_MAP.values()]);
 const BY_ID = new Map(TEMPLATES.map((t) => [t.id, t]));
 
 /** The chord heard, open or barre, where its strings say; null if none matches well enough (see hearVoicing). */
-export function hearChord(chroma: Float64Array, notes: Float64Array, level: Strictness): ChordHeard | null {
-  const heard = hearVoicing(chroma, notes, TEMPLATES, BY_ID, level);
+export function hearChord(chroma: Float64Array, ear: StringEar, level: Strictness): ChordHeard | null {
+  const heard = hearVoicing(chroma, ear, TEMPLATES, BY_ID, level);
   if (!heard) return null;
-  const fits = [heard, ...heard.alike].map(({ id, missing }) => ({ chord: chordOf(id), missing }));
+  const fits = [heard, ...heard.alike].map(({ id, missing, unsure }) => ({ chord: chordOf(id), missing, unsure }));
   return { placed: heard.placed, fits };
 }
 
@@ -42,10 +43,10 @@ function tellingStrings(shape: BarreShape): number[] {
 }
 export const TELLING_STRINGS: Record<BarreShape, number[]> = { E: tellingStrings('E'), A: tellingStrings('A') };
 
-/** One of the eight, if the voicing is one: a barre chord in one of the four qualities, the strings that tell its quality ringing. */
-function shapeOf({ chord, missing }: Fit): PlayedShape | null {
+/** One of the eight, if the voicing is one: a barre chord in one of the four qualities, the strings that tell its quality surely ringing. */
+function shapeOf({ chord, missing, unsure }: Fit): PlayedShape | null {
   const { position, category } = chord;
-  if (!position || !isShapeQuality(category) || TELLING_STRINGS[position.shape].some((s) => missing.includes(s))) return null;
+  if (!position || !isShapeQuality(category) || TELLING_STRINGS[position.shape].some((s) => missing.includes(s) || unsure.includes(s))) return null;
   return { id: `${position.shape}-${category}`, shape: position.shape, quality: category, fret: position.fret, rootPc: chord.rootPc };
 }
 

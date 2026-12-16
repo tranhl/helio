@@ -12,7 +12,8 @@
  * ratio scale with how hard you play, it doesn't depend on volume.
  */
 import { magnitudeSpectrum } from './fft.ts';
-import { bandLevelDb, MIN_FREQ, MAX_FREQ } from './chroma.ts';
+import { MAX_FREQ, MIN_FREQ } from './band.ts';
+import { bandLevelDb } from './chroma.ts';
 import type { BandPowers, BuzzLevel, BuzzSensitivity } from './buzz.types.ts';
 
 export const BUZZ_LOW_HZ = 2500;

@@ -5,7 +5,8 @@
  * options, and the best run, are kept in this browser; a clean run finishes the lesson.
  */
 import { beats, HINTS, isClean, isFound, LIMIT, loadFind, pickNext, poolOf, RUN_LENGTH, saveFind, summarise } from './find-it.ts';
-import { describeHeard, hearChord, SHAPE_QUALITIES } from '../two-shapes/two-shapes.ts';
+import { ChordEar } from '../two-shapes/chord-ear.ts';
+import { describeHeard, SHAPE_QUALITIES } from '../two-shapes/two-shapes.ts';
 import { audioContext, cue, ensureAudio } from '../../../common/audio/audio.svelte.ts';
 import { judgeLevel } from '../../../settings/settings.svelte.ts';
 import { mic, NO_MIC } from '../../../common/audio/mic.svelte.ts';
@@ -17,8 +18,6 @@ import type { FindOptions, LastChord, Phase, Result, RootsOption, Summary, Targe
 import type { HeardLine } from '../../lesson-bar/lesson-bar.types.ts';
 
 export const FIND_IT = 'find-it' satisfies LessonId;
-/** Frames in a row that must agree before the lesson acts on what it hears (≈0.12 s). */
-const STEADY = 3;
 /** Seconds a chord not found stays on show, before the next. */
 const SHOW_ANSWER = 2.5;
 
@@ -41,8 +40,7 @@ class FindItDrill {
   #asked = 0; // when the chord went up
   #answerUntil = 0;
   #results: Result[] = [];
-  #key: string | null = null; // what the last frames heard, to see they agree
-  #count = 0;
+  #ear = new ChordEar();
 
   get running() {
     return this.phase !== 'idle';
@@ -114,15 +112,10 @@ class FindItDrill {
     }
   }
 
-  /** A microphone frame: the chord heard, once the same has been for STEADY frames. */
+  /** A microphone frame: the chord heard, once it settles. */
   frame(frame: Frame) {
-    const heard = frame.voiced && frame.chroma && frame.notes ? hearChord(frame.chroma, frame.notes, judgeLevel()) : null;
-    const key = heard && `${heard.fits.map((f) => f.chord.id).join(' ')}${heard.placed ? '' : '?'}`;
-    if (key !== this.#key) {
-      this.#key = key;
-      this.#count = 0;
-    }
-    if (!heard || ++this.#count !== STEADY) return; // once each time it settles
+    const heard = this.#ear.hear(frame, judgeLevel());
+    if (!heard) return;
     const { target } = this;
     this.heard = describeHeard(heard, ({ chord }) => chord.rootPc === target?.rootPc && chord.category === target.quality);
     if (this.phase === 'playing' && target && isFound(heard, target)) this.#found(target);

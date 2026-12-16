@@ -45,7 +45,7 @@ class Tone {
   /** Measures the distortion on frames where the chord being played (`chordId`) is recognised. */
   frame(frame: Frame, chordId: string | null) {
     if (!chordId || !frame.voiced || !frame.chroma) return;
-    const result = judgeChroma(frame.chroma, chordId, templates, judgeLevel(), frame.notes);
+    const result = judgeChroma(frame.chroma, chordId, templates, judgeLevel());
     if (!result.chordOk) return;
     const voicing = templates.find((t) => t.id === chordId)?.voicing;
     if (!voicing) return;

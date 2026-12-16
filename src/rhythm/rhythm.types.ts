@@ -104,7 +104,7 @@ export interface BarState {
   /** Frames in a row the chord matched. */
   streak: number;
   clean: boolean;
-  /** What was wrong ('missing:1,2', 'wrong:Em', …), and in how many frames. */
+  /** What was wrong ('missing:1,2', 'wrong:Em', …, or 'unsure'), and in how many frames. */
   issues: Map<string, number>;
   heard: Map<string, number>;
 }

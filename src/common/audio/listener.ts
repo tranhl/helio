@@ -289,8 +289,9 @@ export function samplesOn(last: Float32Array, newest: Float32Array, expected: nu
 /**
  * Captures the microphone and, every 40 ms, analyses the most recent ~340 ms of audio
  * for the chord, and the newest ~43 ms of it for fret buzz.
- * Each frame: { time, span, levelDb, voiced, onset, chroma, notes, buzzDb, buzzTime, samples }.
- * `notes` is the peak level per semitone (see analyseSpectrum), for checking each string.
+ * Each frame: { time, span, levelDb, voiced, onset, chroma, notes, partials, buzzDb, buzzTime, samples }.
+ * `notes` is the peak level per semitone (see analyseSpectrum), and `partials` the spectrum they
+ * came from, for checking each string (see StringEar).
  * `samples` is the analysed audio itself; it is reused, so it is only valid during the callback.
  * `buzzDb` is null when that slice is too quiet to judge.
  */
@@ -414,6 +415,7 @@ export class MicListener {
       onset,
       chroma,
       notes: heard?.notes ?? null,
+      partials: heard?.partials ?? null,
       buzzDb,
       buzzTime: now - buzz.span / 2,
       samples: buffer,

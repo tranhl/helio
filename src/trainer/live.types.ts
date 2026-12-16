@@ -5,7 +5,8 @@ export type ReadingKind = '' | 'idle' | 'good' | 'warn' | 'bad';
 
 /**
  * 'none' before the first reading, 'paused' (audio waits for a click), 'test', 'listening',
- * 'heard', 'buzz', 'right', 'missing', 'extra', 'stray', 'other', 'unclear'.
+ * 'heard', 'buzz', 'right', 'unsure' (a string it can't tell about), 'missing', 'extra', 'stray',
+ * 'other', 'unclear'.
  */
 export type ReadingVerdict =
   | 'none'
@@ -15,13 +16,14 @@ export type ReadingVerdict =
   | 'heard'
   | 'buzz'
   | 'right'
+  | 'unsure'
   | 'missing'
   | 'extra'
   | 'stray'
   | 'other'
   | 'unclear';
 
-/** What the stage says: `strings` (indices) with 'missing' and 'extra', `notes` (MIDI) with 'stray'. */
+/** What the stage says: `strings` (indices) with 'unsure', 'missing' and 'extra', `notes` (MIDI) with 'stray'. */
 export interface Reading {
   kind: ReadingKind;
   verdict: ReadingVerdict;

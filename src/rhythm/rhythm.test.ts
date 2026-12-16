@@ -24,6 +24,8 @@ import {
 } from './rhythm.ts';
 import { counts, slotLabel } from './text.ts';
 import { amp, strum } from '../common/audio/testing/synth.ts';
+import { PLAIN, SAMPLE_RATE, STRIKE, strumAny } from '../common/audio/testing/any-guitar.ts';
+import { framesOf } from '../common/audio/testing/frames.ts';
 import type { ToneName } from '../common/audio/chroma.types.ts';
 import type { AmpOptions, StrumOptions } from '../common/audio/testing/synth.types.ts';
 import type { Slot } from './rhythm.types.ts';
@@ -74,7 +76,7 @@ function* frames(audio: Float32Array, { notes = false, tone = 'clean', canceller
     const onset = onsets.detect(window, now, voiced || onsets.newestLevelDb(window) > -50);
     const flux = onsets.lastFlux;
     const heard = notes && voiced ? analyseSpectrum(mag, SR) : null;
-    yield { now, window, onset, flux, voiced: Boolean(heard?.chroma), chroma: heard?.chroma ?? null, notes: heard?.notes ?? null, time: now - SIZE / SR / 2, span: SIZE / SR };
+    yield { now, window, onset, flux, voiced: Boolean(heard?.chroma), chroma: heard?.chroma ?? null, notes: heard?.notes ?? null, partials: heard?.partials ?? null, time: now - SIZE / SR / 2, span: SIZE / SR };
   }
 }
 
@@ -210,11 +212,33 @@ test("each bar's chord is judged on its own, string by string", () => {
     const from = frame.time - frame.span / 2 - start;
     const to = frame.time + frame.span / 2 - start;
     const bar = plan.bars.find((b) => from >= b.start && to <= b.end);
-    if (bar) judge.addFrame(bar, frame);
+    judge.addFrame(bar, frame);
   }
   const verdicts = plan.bars.map((bar) => judge.verdict(bar));
   expect(verdicts.map((v) => v.result)).toEqual(['clean', 'clean', 'clean', 'stray']);
   expect(verdicts[3].detail).toEqual([1]); // C♯
+});
+
+test('a string left out is named at a tempo where half of each beat is over before the strings can be told', () => {
+  // Em strummed on every beat at 86 bpm, 0.7 s apart: whole, then with no G string.
+  const beat = 0.7;
+  const bars = [0, 1].map((index) => ({ index, chordId: 'Em', start: STRIKE + index * 4 * beat, end: STRIKE + (index + 1) * 4 * beat }));
+  const audio = new Float32Array(Math.round((bars[1].end + 0.2) * SAMPLE_RATE));
+  for (const { index } of bars) {
+    const strummed = strumAny(chordOf('Em').frets, PLAIN, index === 1 ? { kind: 'silent', string: 3 } : null, 1, beat + STRIKE);
+    const length = Math.round(beat * SAMPLE_RATE);
+    for (let n = 0; n < 4; n++) audio.set(strummed.subarray(0, length), (index * 4 + n) * length);
+  }
+  const judge = new BarJudge({ templates, getLevel: () => STRICTNESS.normal });
+  for (const frame of framesOf(audio, SAMPLE_RATE)) {
+    const from = frame.time - frame.span / 2;
+    judge.addFrame(
+      bars.find((b) => from >= b.start && from + frame.span <= b.end),
+      frame,
+    );
+  }
+  expect(judge.verdict(bars[0])).toMatchObject({ result: 'clean' });
+  expect(judge.verdict(bars[1])).toMatchObject({ result: 'missing', detail: [3] });
 });
 
 test('a slot tapped goes rest → down → up → rest', () => {

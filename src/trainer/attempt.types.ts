@@ -16,10 +16,10 @@ export interface Attempt {
 
 /**
  * What the judge reads of a microphone frame (see Frame). It copes without the level, the
- * strum, the note spectrum and the buzz reading.
+ * strum, the spectra the strings are checked by, and the buzz reading.
  */
 export type HeardFrame = Pick<Frame, 'time' | 'span' | 'voiced' | 'chroma'> &
-  Partial<Pick<Frame, 'levelDb' | 'onset' | 'notes' | 'buzzDb'>>;
+  Partial<Pick<Frame, 'levelDb' | 'onset' | 'notes' | 'partials' | 'buzzDb'>>;
 
 export interface JudgeOptions {
   templates: Template[];
@@ -57,6 +57,7 @@ export interface Listening extends Attempt {
   buzz: number[];
   buzzing: Buzzing | null;
   strings: WrongStrings | null;
+  unsure: number[];
   done: boolean;
 }
 

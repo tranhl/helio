@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { CHORDS } from '../chords/chords.ts';
 import { magnitudeSpectrum } from './fft.ts';
 import { analyseSpectrum, judgeChroma, STRICTNESS } from './chroma.ts';
+import { StringEar } from './string-ear.ts';
 import { strum } from './testing/synth.ts';
 import { templates, VARIANTS } from './testing/strums.ts';
 import type { StrumOptions } from './testing/synth.types.ts';
@@ -15,7 +16,7 @@ const heard = (frets: number[], opts: StrumOptions) => analyseSpectrum(magnitude
 const judge = (frets: number[], id: string, opts: StrumOptions) => {
   const h = heard(frets, opts);
   if (!h) throw new Error('Nothing stood out in the strum');
-  return judgeChroma(h.chroma, id, templates, STRICTNESS.normal, h.notes);
+  return judgeChroma(h.chroma, id, templates, STRICTNESS.normal, StringEar.of(h));
 };
 
 test('at 44.1 kHz, chords played right are accepted and strings a fret off are caught', () => {

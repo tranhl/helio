@@ -12,7 +12,7 @@
   const MARK: Partial<Record<ReadingVerdict, IconName>> = { right: 'check', buzz: 'zigzag' };
   const mark = $derived(MARK[live.reading.verdict]);
 
-  // `strings` come with 'missing' and 'extra', `notes` with 'stray' (see Reading).
+  // `strings` come with 'unsure', 'missing' and 'extra', `notes` with 'stray' (see Reading).
   function message({ verdict, strings = [], notes = [] }: Reading, heard: Ranked | null): string {
     const name = heard ? chordLabel(chordOf(heard.id)) : '';
     switch (verdict) {
@@ -31,6 +31,8 @@
         return 'Buzzing: press right behind the fret';
       case 'right':
         return 'Sounds right';
+      case 'unsure':
+        return `Can't tell if ${describeStrings(strings)} ${strings.length > 1 ? 'ring' : 'rings'}: strum again`;
       case 'missing':
         return `Almost: ${describeStrings(strings)} ${strings.length > 1 ? "aren't" : "isn't"} sounding`;
       case 'extra':

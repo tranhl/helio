@@ -5,10 +5,14 @@
  *
  * Chroma folds octaves together, so a chord with a string left out, or with an extra
  * open string ringing, can still match, and two voicings of one chord (the open G and the
- * barre G) look alike. So the judge also checks the voicing string by string, on a spectrum
- * that keeps the octaves apart (see `checkVoicing`).
+ * barre G) look alike. So the judge also checks the voicing string by string (see
+ * `checkVoicing`): that each string rings, by the partials only it can make (string-ear.ts), and
+ * that nothing else does, on a spectrum that keeps the octaves apart.
  */
+import { MAX_FREQ, MIN_FREQ } from './band.ts';
+import { ownPartials, PartialLevels } from './partials.ts';
 import { PITCH_NAMES, STRING_MIDI, STRING_NAMES } from '../chords/chords.ts';
+import type { StringEar } from './string-ear.ts';
 import type {
   Judgement,
   MutedString,
@@ -16,6 +20,7 @@ import type {
   Spectrum,
   Strictness,
   StrictnessName,
+  StringHeard,
   Template,
   TemplateSource,
   Tone,
@@ -26,9 +31,6 @@ import type {
   VoicingMatch,
   VoicingResult,
 } from './chroma.types.ts';
-
-export const MIN_FREQ = 70;
-export const MAX_FREQ = 1400; // sound cues sit above this, so they never count as notes
 
 export const TUNING: Tuning = {
   templateHarmonics: 8,
@@ -42,17 +44,25 @@ export const TUNING: Tuning = {
 export const STRICTNESS: Record<StrictnessName, Strictness> = {
   // minScore: how well the chord itself must match. margin: how far a different chord may
   // out-score it (open voicings that differ by one string can be very close).
-  // minString: how loud each string's own note must be, against the loudest note.
+  // minSure: how sure it must be that each string rings (see StringEar.weigh).
+  // minString: on a distorted tone, how loud each string's own note must be instead, against the loudest note.
   // maxExtra: how loud a string that shouldn't sound may be, against the loudest note.
   // maxHarmonic: the same for its harmonics, which a string ringing in sympathy makes faintly.
   // maxBoom: the same for its own note where an acoustic's body booms (see BOOM), when the
   // chord leaves its harmonics to check (see checkVoicing).
   // maxStray: how loud any note the chord can't make may be (a wrong fret, a wrong chord).
   // Lenient forgives a muffled or missed string, but not an extra one ringing loudly.
-  lenient: { label: 'Lenient', minScore: 0.65, margin: 0.06, minString: 0, maxExtra: 0.15, maxHarmonic: 0.15, maxBoom: 0.2, maxStray: 0.15 },
-  normal: { label: 'Normal', minScore: 0.75, margin: 0.035, minString: 0.025, maxExtra: 0.035, maxHarmonic: 0.12, maxBoom: 0.2, maxStray: 0.08 },
-  strict: { label: 'Strict', minScore: 0.82, margin: 0.01, minString: 0.04, maxExtra: 0.025, maxHarmonic: 0.08, maxBoom: 0.15, maxStray: 0.06 },
+  lenient: { label: 'Lenient', minScore: 0.65, margin: 0.06, minSure: -Infinity, minString: 0, maxExtra: 0.15, maxHarmonic: 0.15, maxBoom: 0.2, maxStray: 0.15 },
+  normal: { label: 'Normal', minScore: 0.75, margin: 0.035, minSure: 0.5, minString: 0.025, maxExtra: 0.035, maxHarmonic: 0.12, maxBoom: 0.2, maxStray: 0.08 },
+  strict: { label: 'Strict', minScore: 0.82, margin: 0.01, minSure: 1, minString: 0.04, maxExtra: 0.025, maxHarmonic: 0.08, maxBoom: 0.15, maxStray: 0.06 },
 };
+
+/**
+ * A string counts as silent, and the player is told so, only once it is this sure (see
+ * StringEar.weigh). Between this and minSure it can't be told yet, and the chord is listened to
+ * for longer.
+ */
+const SILENT = -2;
 
 /** The note spectrum covers C2–C7, by semitone: wide enough for every string's harmonics up to MAX_FREQ. */
 export const NOTE_LOW = 36;
@@ -101,7 +111,8 @@ export function spectrumToChroma(mag: Float32Array, sampleRate: number, cfg = TU
 /**
  * The same peaks, two ways: `chroma` (12 pitch classes, unit length) for telling chords
  * apart, and `notes` (peak magnitude per semitone from NOTE_LOW, octaves kept apart) for
- * checking each string. Returns null if nothing stands out.
+ * checking what shouldn't sound. `partials` reads the spectrum itself, for checking that each
+ * string rings. Returns null if nothing stands out.
  */
 export function analyseSpectrum(mag: Float32Array, sampleRate: number, cfg = TUNING): Spectrum | null {
   const bins = mag.length;
@@ -153,7 +164,7 @@ export function analyseSpectrum(mag: Float32Array, sampleRate: number, cfg = TUN
     const n = Math.round(midi - tuning) - NOTE_LOW;
     if (n >= 0 && n < NOTE_COUNT) notes[n] += magnitude;
   }
-  return { chroma: normalize(chroma), notes };
+  return { chroma: normalize(chroma), notes, partials: new PartialLevels(mag, binHz, tuning, loudest) };
 }
 
 /** Expected chroma for a voicing (MIDI notes), including each string's harmonics. */
@@ -195,9 +206,11 @@ export const mutedNotes = ({ open, harmonics }: MutedString): number[] => (open 
 
 /**
  * What can be checked string by string, from the sound alone:
- * - `sounding`: strings whose note no other string makes (as a harmonic). If such a string
- *   is silent, its note is missing. A string an octave above another (G's top G over its
- *   bass G) can't be checked: the lower string's harmonic is the same note.
+ * - `own`: the partials that only one string makes (see ownPartials). If they're silent, so is
+ *   the string. A string an octave above another (G's top G over its bass G) has none, and
+ *   can't be checked: every harmonic of it is one of the lower string's too.
+ * - `sounding`: the same by each string's note alone, for a distorted guitar, whose amp makes
+ *   partials of its own: strings whose note no other string makes (as a harmonic).
  * - `muted`: strings that shouldn't sound, with the notes their open string would add that
  *   the chord doesn't make itself: its own note, and its next three harmonics.
  * - `foreign`: notes the chord can't make, so any of them ringing is a stray note.
@@ -236,7 +249,7 @@ export function voicingChecks(frets: number[], cfg = TUNING): VoicingChecks {
     ),
     foreign: foreign.filter((midi) => !fromDistortion.has(midi)),
   };
-  return { sounding, muted, foreign, distorted };
+  return { own: ownPartials(frets), sounding, muted, foreign, distorted };
 }
 
 /** Harmonics of each note that distortion mixes (see distortionNotes). */
@@ -289,8 +302,29 @@ export const TONES: Record<ToneName, Tone> = {
 /** A strictness level, adjusted for the guitar's tone. */
 export const withTone = (level: Strictness, tone: ToneName): Strictness => (TONES[tone]?.distorted ? { ...level, distorted: true } : level);
 
+/** How loud a note is in the note spectrum, against the loudest (0–1). */
+function noteLevels(notes: Float64Array): (midi: number) => number {
+  let loudest = 0;
+  for (const v of notes) if (v > loudest) loudest = v;
+  return (midi) => (notes[midi - NOTE_LOW] ?? 0) / (loudest || 1);
+}
+
 /**
- * Checks the voicing against the note spectrum: is every string that can be checked
+ * Each string that can be checked, and whether it rings, as far as the ear can tell (see
+ * StringHeard). An overdriven amp makes partials that no string did, so on a distorted tone each
+ * string's own note is gone by instead. Null if nothing has been heard long enough to say.
+ */
+function stringsHeard(ear: StringEar, voicing: VoicingChecks, level: Strictness): StringHeard[] | null {
+  if (level.distorted) {
+    const at = noteLevels(ear.notes ?? new Float64Array(NOTE_COUNT));
+    return voicing.sounding.map(({ string, midi }) => ({ string, sure: at(midi), rings: at(midi) >= level.minString, silent: at(midi) < level.minString }));
+  }
+  const sure = ear.weigh(voicing.own);
+  return sure && voicing.own.map(({ string }, i) => ({ string, sure: sure[i], rings: sure[i] >= level.minSure, silent: sure[i] < Math.min(SILENT, level.minSure) }));
+}
+
+/**
+ * Checks the voicing against what the ear has heard: is every string that can be checked
  * sounding, is every muted string quiet, and is nothing ringing that the chord can't make?
  * With `level.distorted` (an overdriven electric guitar; see withTone), the notes the
  * distortion makes of the chord itself count as neither (see distortionNotes).
@@ -302,29 +336,24 @@ export const withTone = (level: Strictness, tone: ToneName): Strictness => (TONE
  * over maxHarmonic, and its own note where the body booms only over maxBoom. Where the chord
  * leaves no harmonic of it to check, its own note is all there is to go by: it counts over
  * maxExtra, so that a struck string's note, faint through a thin mic, is still heard.
- * @returns { ok, missing: string indices, extra: string indices, stray: MIDI notes }
  */
-export function checkVoicing(
-  notes: Float64Array | null,
-  voicing: VoicingChecks | null | undefined,
-  level = STRICTNESS.normal,
-): VoicingResult {
-  if (!notes || !voicing) return { ok: true, missing: [], extra: [], stray: [] };
-  let loudest = 0;
-  for (const v of notes) if (v > loudest) loudest = v;
-  if (loudest <= 0) return { ok: false, missing: voicing.sounding.map((s) => s.string), extra: [], stray: [] };
-  const at = (midi: number) => notes[midi - NOTE_LOW] ?? 0;
-  const missing = voicing.sounding.filter(({ midi }) => at(midi) < level.minString * loudest).map((s) => s.string);
+export function checkVoicing(ear: StringEar | null, voicing: VoicingChecks | null | undefined, level = STRICTNESS.normal): VoicingResult {
+  if (!ear?.notes || !voicing) return { ok: true, missing: [], unsure: [], extra: [], stray: [] };
+  const at = noteLevels(ear.notes);
+  const strings = stringsHeard(ear, voicing, level);
+  const missing = (strings ?? []).filter((s) => s.silent).map((s) => s.string);
+  // Before anything can be told, every string is in doubt, unless the level doesn't ask.
+  const doubted = strings?.filter((s) => !s.rings && !s.silent) ?? (level.minSure > -Infinity ? voicing.own : []);
+  const unsure = doubted.map((s) => s.string);
   const { muted, foreign } = level.distorted ? voicing.distorted : voicing;
   const booms = (open: number, harmonics: number[]) => harmonics.length > 0 && open >= BOOM[0] && open <= BOOM[1];
   const rings = ({ open, harmonics }: MutedString) =>
-    harmonics.some((midi) => at(midi) > level.maxHarmonic * loudest) ||
-    (open !== null && at(open) > (booms(open, harmonics) ? level.maxBoom : level.maxExtra) * loudest);
+    harmonics.some((midi) => at(midi) > level.maxHarmonic) || (open !== null && at(open) > (booms(open, harmonics) ? level.maxBoom : level.maxExtra));
   const extra = muted.filter(rings).map((s) => s.string);
   // A muted string's notes are its own check's to judge, ringing or not: they are never stray.
   const named = new Set(muted.flatMap(mutedNotes));
-  const stray = foreign.filter((midi) => !named.has(midi) && at(midi) > level.maxStray * loudest);
-  return { ok: !missing.length && !extra.length && !stray.length, missing, extra, stray };
+  const stray = foreign.filter((midi) => !named.has(midi) && at(midi) > level.maxStray);
+  return { ok: !missing.length && !unsure.length && !extra.length && !stray.length, missing, unsure, extra, stray };
 }
 
 /** "the A string", "the low E and A strings" */
@@ -354,21 +383,21 @@ export function rankChords(chroma: Float64Array, templates: Template[]): Ranked[
 
 /**
  * Is `targetId` what's being played? It must match well enough on its own and be
- * (nearly) the best match among all known chords. Given the note spectrum too, every
+ * (nearly) the best match among all known chords. Given an ear for the strings too, every
  * string that can be checked must also be sounding, and no muted string ringing. With no
  * target (null: no chord on screen), nothing is.
  *
  * Only a different chord can out-score the target: another voicing of the same chord (the
  * open G, for the barre G) makes the same pitch classes, and chroma can't say which voicing
  * it heard. The strings do: that is left to checkVoicing.
- * @returns { ok, chordOk (the chroma matches, whatever the strings), targetScore, best, ranked, missing, extra, stray }
+ * @returns { ok, chordOk (the chroma matches, whatever the strings), targetScore, best, ranked, missing, unsure, extra, stray }
  */
 export function judgeChroma(
   chroma: Float64Array,
   targetId: string | null,
   templates: Template[],
   level = STRICTNESS.normal,
-  notes: Float64Array | null = null,
+  ear: StringEar | null = null,
 ): Judgement {
   const ranked = rankChords(chroma, templates);
   const best = ranked[0];
@@ -378,9 +407,8 @@ export function judgeChroma(
   const rival = ranked.find((r) => !sameChord.has(r.id));
   const chordOk = target.score >= level.minScore && target.score >= (rival?.score ?? 0) - level.margin;
   const voicing = template?.voicing;
-  const strings: VoicingResult = chordOk ? checkVoicing(notes, voicing, level) : { ok: false, missing: [], extra: [], stray: [] };
-  const { missing, extra, stray } = strings;
-  return { ok: chordOk && strings.ok, chordOk, targetScore: target.score, best, ranked, missing, extra, stray };
+  const strings: VoicingResult = chordOk ? checkVoicing(ear, voicing, level) : { ok: false, missing: [], unsure: [], extra: [], stray: [] };
+  return { ...strings, chordOk, targetScore: target.score, best, ranked };
 }
 
 /** Whether ranking `a` comes before `b`: the first entry that differs decides, lower first. */
@@ -392,44 +420,45 @@ function before(a: number[], b: number[]): boolean {
 /**
  * Which voicing is ringing: one of `candidates`, heard against every template (so that a chord
  * no candidate makes is heard as what it is). Null if no candidate matches as well as judging
- * asks (see judgeChroma).
+ * asks (see judgeChroma), or the strings haven't been heard long enough to say.
  *
  * Several voicings of one chord match its chroma equally (the open G and the barre G at fret
  * 3), so the strings decide: the voicing heard has the fewest notes out of place (a stray note,
- * or a string that shouldn't ring), then the fewest strings missing, then the loudest quietest
- * string (the open E's low E and B are missing from the E shape at fret 12, however leniently
+ * or a string that shouldn't ring), then the fewest strings it isn't sure ring, then the surest
+ * of its least sure string (the open E's low E and B are missing from the E shape at fret 12, however leniently
  * strings are checked). `placed` says nothing was out of place. A string that doesn't ring
  * (`missing`) doesn't rule a voicing out: a barre takes practice to ring clean.
  *
  * Some voicings the strings can't tell apart: the E shape at fret 8 plays the A shape at fret 3
  * with one more root on top, which the strings below make as a harmonic. Those with as few notes
- * out of place and strings missing come in `alike`.
+ * out of place and as many strings surely ringing come in `alike`.
  */
 export function hearVoicing(
   chroma: Float64Array,
-  notes: Float64Array,
+  ear: StringEar,
   templates: Template[],
   candidates: ReadonlyMap<string, Template>,
   level: Strictness,
 ): VoicingHeard | null {
   const ranked = rankChords(chroma, templates);
   const floor = Math.max(level.minScore, ranked[0].score - level.margin);
-  let loudest = 0;
-  for (const v of notes) if (v > loudest) loudest = v;
   const heard: (VoicingMatch & { score: number; rank: number[]; pitchClasses: number })[] = [];
   for (const { id, score } of ranked) {
     if (score < floor) break;
     const template = candidates.get(id);
     if (!template?.voicing) continue;
     const { voicing, pitchClasses } = template;
-    const { missing, extra, stray } = checkVoicing(notes, voicing, level);
-    const weakest = Math.min(...voicing.sounding.map(({ midi }) => notes[midi - NOTE_LOW] ?? 0)) / (loudest || 1);
-    heard.push({ id, missing, score, pitchClasses, rank: [extra.length + stray.length, missing.length, -weakest] });
+    const strings = stringsHeard(ear, voicing, level);
+    if (!strings) return null;
+    const { missing, unsure, extra, stray } = checkVoicing(ear, voicing, level);
+    const weakest = Math.min(...strings.map((s) => s.sure));
+    heard.push({ id, missing, unsure, score, pitchClasses, rank: [extra.length + stray.length, missing.length + unsure.length, -weakest] });
   }
   const best = heard.reduce<(typeof heard)[number] | null>((a, b) => (!a || before(b.rank, a.rank) ? b : a), null);
   if (!best) return null;
   const alike = heard
     .filter((h) => h !== best && h.pitchClasses === best.pitchClasses && h.rank[0] === best.rank[0] && h.rank[1] === best.rank[1])
-    .map(({ id, missing }) => ({ id, missing }));
-  return { id: best.id, placed: best.rank[0] === 0, missing: best.missing, score: best.score, alike };
+    .map(({ id, missing, unsure }) => ({ id, missing, unsure }));
+  const { id, missing, unsure, score } = best;
+  return { id, placed: best.rank[0] === 0, missing, unsure, score, alike };
 }

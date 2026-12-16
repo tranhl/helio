@@ -241,7 +241,7 @@ class Rhythm {
     const from = frame.time - frame.span / 2 - shift;
     const to = end - shift;
     const bar = run.plan.bars.find((b) => from >= b.start && to <= b.end);
-    if (bar) run.judge.addFrame(bar, frame);
+    run.judge.addFrame(bar, frame);
     const { bars } = run.plan;
     while (run.verdicts.length < bars.length && from >= bars[run.verdicts.length].end) {
       run.verdicts.push(run.judge.verdict(bars[run.verdicts.length]));

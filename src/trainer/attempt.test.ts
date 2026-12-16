@@ -1,10 +1,12 @@
 import { assert, expect, test } from 'vitest';
 import { CHORDS, chordOf } from '../common/chords/chords.ts';
 import { magnitudeSpectrum } from '../common/audio/fft.ts';
-import { analyseSpectrum, bandLevelDb, buildTemplates, judgeChroma, spectrumToChroma, STRICTNESS } from '../common/audio/chroma.ts';
-import { OnsetDetector } from '../common/audio/listener.ts';
+import { buildTemplates, judgeChroma, spectrumToChroma, STRICTNESS } from '../common/audio/chroma.ts';
 import { AttemptJudge, GRACE, SETTLE } from './attempt.ts';
+import { framesOf } from '../common/audio/testing/frames.ts';
+import { PLAIN, SAMPLE_RATE, STRIKE, strumAny } from '../common/audio/testing/any-guitar.ts';
 import { strum } from '../common/audio/testing/synth.ts';
+import type { Knobs, Mistake } from '../common/audio/testing/any-guitar.types.ts';
 
 const SR = 48000;
 const SPAN = 0.34;
@@ -176,33 +178,13 @@ test('with buzz detection, the chord must ring clean before it counts', () => {
   expect(play(off, 0, 3, change('C', 'G', 0.5, -20)).verdict?.result, 'without buzz detection (a distorted tone), buzz is ignored').toEqual('correct');
 });
 
-/**
- * Runs real audio through the listener's analysis: silence, then `frets` strummed at
- * `strumAt` (one string every `strumMs`), framed every 40 ms over the last 16384 samples.
- */
+/** Plays the judge a recording: silence, then `frets` strummed at `strumAt` (one string every `strumMs`). */
 function listenTo(judge: AttemptJudge, frets: number[], { strumAt = 1, strumMs = 10, seed = 1 } = {}) {
-  const size = 16384;
   const end = strumAt + 1.5;
   const audio = strum(frets, { sampleRate: SR, offset: -strumAt, length: Math.ceil(end * SR), strumMs, seed });
-  const onsets = new OnsetDetector(SR);
-  for (let now = size / SR; now < end; now += HOP) {
-    const window = audio.subarray(Math.round(now * SR) - size, Math.round(now * SR));
-    const mag = magnitudeSpectrum(window);
-    const levelDb = bandLevelDb(mag, SR);
-    const voiced = levelDb > -50;
-    const heard = voiced ? analyseSpectrum(mag, SR) : null;
-    const frame = {
-      time: now - size / SR / 2,
-      span: size / SR,
-      levelDb,
-      voiced,
-      onset: onsets.detect(window, now, voiced),
-      chroma: heard?.chroma ?? null,
-      notes: heard?.notes ?? null,
-      buzzDb: null,
-    };
+  for (const frame of framesOf(audio, SR)) {
     const verdict = judge.addFrame(frame, 0);
-    if (verdict) return { verdict, at: now };
+    if (verdict) return { verdict, at: frame.end };
   }
   return { verdict: null, at: end };
 }
@@ -225,4 +207,27 @@ test('a slow strum is judged on every string, not just the first ones to sound',
       expect(Math.abs(played.verdict.time - 1) < 0.08, `G timed at ${played.verdict.time.toFixed(3)} s, expected 1 s`).toBeTruthy();
     }
   }
+});
+
+/** Plays the judge a chord as the simulated guitar strums it, the chord up for a second before. */
+function strummed(chordId: string, knobs: Knobs, mistake: Mistake | null, seed: number) {
+  const judge = makeJudge();
+  judge.begin({ index: 0, chordId, shownAt: -1 });
+  for (const frame of framesOf(strumAny(chordOf(chordId).frets, knobs, mistake, seed), SAMPLE_RATE)) {
+    const verdict = judge.addFrame(frame, 0);
+    if (verdict) return { verdict, at: frame.end - STRIKE };
+  }
+  return { verdict: judge.timeout(), at: null };
+}
+
+test('the beginner chords count on a guitar whose body swallows their G strings, and not with a string deadened', () => {
+  for (const id of ['C', 'G', 'D', 'Em', 'Am', 'A', 'E', 'Dm']) {
+    const resonant = { ...PLAIN, top: 196, body: 1.2 };
+    const { verdict, at } = strummed(id, resonant, null, 1);
+    expect(verdict?.result, id).toBe('correct');
+    expect(at! < GRACE, `${id} counted ${at?.toFixed(2)} s after the strum: too slow to fit the grace period`).toBeTruthy();
+    expect(Math.abs(verdict!.time! - 1 - STRIKE) < 0.05, `${id} timed at ${verdict!.time!.toFixed(3)} s`).toBeTruthy();
+  }
+  const { verdict } = strummed('Em', PLAIN, { kind: 'deadened', string: 3 }, 1);
+  expect(verdict, 'a time-out names the string').toMatchObject({ result: 'wrong', missing: [3] });
 });

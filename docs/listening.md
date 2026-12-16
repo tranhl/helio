@@ -21,9 +21,10 @@ Every 40 ms the app analyses a new frame of microphone audio.
 | 1 | The latest ~0.34 s of audio goes through an FFT | `src/common/audio/fft.ts` |
 | 2 | Spectral peaks from 70 Hz to 1.4 kHz are folded into a 12-note **chroma** vector | `src/common/audio/chroma.ts` |
 | 3 | The chroma is matched against a template of every chord | `src/common/audio/chroma.ts` |
-| 4 | The same peaks, kept note by note, are checked against the chord's strings | `src/common/audio/chroma.ts` |
-| 5 | The newest 40 ms is compared with the 40 ms before it, to spot a strum | `OnsetDetector` in `src/common/audio/listener.ts` |
-| 6 | The chord on screen counts once a fresh strum of it has matched for long enough | `src/trainer/attempt.ts` |
+| 4 | Each string is listened for at the harmonics only it can make | `src/common/audio/string-ear.ts` |
+| 5 | The same peaks, kept note by note, are checked for anything the chord shouldn't have | `src/common/audio/chroma.ts` |
+| 6 | The newest 40 ms is compared with the 40 ms before it, to spot a strum | `OnsetDetector` in `src/common/audio/listener.ts` |
+| 7 | The chord on screen counts once a fresh strum of it has matched for long enough | `src/trainer/attempt.ts` |
 
 ## Which chord
 
@@ -37,15 +38,41 @@ Another voicing of the same chord doesn't count as another chord. The open G and
 
 ## String by string
 
-Chroma folds octaves together, so a chord with a string left out, or an extra string ringing, can still match. So the same peaks are also kept note by note, from C2 to C7, and the voicing is checked against them.
+Chroma folds octaves together, so a chord with a string left out, or an extra string ringing, can still match. So the voicing is checked string by string too.
 
 | Check | What the app says |
 | --- | --- |
-| Every string whose note no other string makes must be sounding. | *Almost: the A string isn't sounding* |
+| Every string that makes a sound of its own must be ringing. | *Almost: the A string isn't sounding* |
 | Every muted string must stay quiet. Its own note and its harmonics must not ring like a struck string's. | *Almost: mute the low E string* |
 | No note the chord can't make, harmonics included, may ring. | *Almost: a stray F is ringing* |
 
-The third check catches a finger on the wrong fret, and a different chord that shares the same notes.
+The last two checks use the same peaks, kept note by note from C2 to C7. The third catches a finger on the wrong fret, and a different chord that shares the same notes.
+
+### Is every string ringing?
+
+A string rings at its own note and at its harmonics: twice, three times, four times its frequency and so on. In a chord, most of those fall on another string's. The ones that don't are the string's **own partials**. Sound there can only come from that string. In an Em, the low E's note and its fifth harmonic are its own, and the rest belong to the strings above it as well.
+
+**Why the note alone isn't enough.** The app used to look only for each string's own note. A guitar's body resonates at around 100 and 200 Hz, and it takes the energy out of any note near those within a third of a second. The G string plays a note from 196 to 220 Hz in all eight beginner chords. So its note was often gone while the string rang on, and the app said the G string wasn't sounding.
+
+**How it's done now.** `src/common/audio/partials.ts` works out each string's own partials. `StringEar` in `src/common/audio/string-ear.ts` weighs the evidence:
+
+1. It reads how loud each own partial is, against the loudest sound in the frame. A partial counts only if it stands out from the quiet around it.
+2. Each level is worth a number of points: positive if it's likelier from a string that rings, negative if it's likelier from a silent one. The points are logarithms of how much likelier, so they can be added up.
+3. A string's points are added up, and smoothed over the last few frames.
+
+Faint partials from the fourth harmonic up can add only a little. An amp driven even slightly makes sounds up there that no string did.
+
+**When it isn't sure.** A string can be ringing, silent, or in doubt. The chord counts once every string is surely ringing. The app says a string isn't sounding only once it surely isn't. In between it keeps listening, and after a second it says so: *Can't tell if the G string rings: strum again*. In Rhythm, a bar where a string was only ever in doubt counts as clean.
+
+**When it starts.** A deadened string still sounds for a moment as it's struck. So a frame counts only once the audio in it begins after the strike, about 0.4 s after the strum. Strums closer together than 0.65 s leave no time for that, so a run of them is heard as one.
+
+**Where the points come from.** They were learned from 20,000 synthesized strums in which every string is known to ring or not, on guitars, mics and rooms picked at random. `npm run fuzz:learn` learns them again.
+
+**Where the method comes from.** Listening for a known chord's notes at their own harmonics is *score-informed* transcription ([Ewert, Wang, Müller and Sandler, 2016](https://archives.ismir.net/ismir2016/paper/000123.pdf)). Adding up a note's harmonics to decide whether it's there is *harmonic summation* ([Klapuri, 2006](https://archives.ismir.net/ismir2006/paper/000125.pdf)). Adding up logarithms of likelihood is a naive Bayes classifier.
+
+On a distorted tone the amp makes partials that no string did, so there each string's own note is still all that's looked for.
+
+### Is anything ringing that shouldn't?
 
 **Muted strings on an acoustic.** An acoustic rings at a muted string's notes even when nobody strikes it. Its body booms as the strum lands, around A2, the A string's note. The boom has no harmonics, and it fades fast. An open string left out of the chord rings along in sympathy, faintly, at its harmonics. A struck string rings at its own note and its harmonics, nearly as loud as the strings played. So the second check looks for that:
 
@@ -57,7 +84,9 @@ A muted string's notes never count as stray notes. Its own check judges them.
 
 Leftover notes of the previous chord count as stray, so lift the old fingers as you change.
 
-**Strictness** (in Settings) sets how close a match must be, and how loud a string must be to count as sounding, or as ringing when it shouldn't.
+### Strictness
+
+**Strictness** (in Settings) sets how close a match must be, how sure the app must be that a string is sounding, and how loud one must be to count as ringing when it shouldn't.
 
 | Setting | What it does |
 | --- | --- |
@@ -69,9 +98,11 @@ Leftover notes of the previous chord count as stray, so lift the old fingers as 
 
 Some things can't be told apart by ear, and the app doesn't pretend to.
 
-**A string an octave above another string in the chord.** The lower string's harmonic is the same note, so the upper string can't be checked as missing. G's top G over its bass G is one.
+**A string an octave above another string in the chord.** Every harmonic of the upper string is one of the lower string's too, so it can't be checked as missing. G's top G over its bass G is one.
 
 **G and Gmaj7.** They differ only on the top string: G4 against F♯4. Each is a harmonic of the other chord, so the two can be mistaken for each other.
+
+**The E shape's maj7 with the high e a fret low.** That note is the chord's own seventh, an octave above the one on the D string. Nothing rings that the chord doesn't make, and the high e can't be checked as missing, so it counts as right.
 
 **Some barre chords and another voicing.** These pairs make the same notes, apart from notes an octave above ones both play, which are harmonics. Each counts as the other.
 
@@ -104,13 +135,13 @@ The problem is the previous chord. Ringing on, it can sound a lot like the next 
 - **Matching frames count only once they are mostly made of a fresh strum.** A fresh strum is one that came at least 0.2 s after the chord appeared.
 - **Strums in the first 0.2 s are ignored.** Nobody changes chord that fast. Ignoring them also keeps the sound cue, and fingers leaving the strings, from counting.
 - **If a strum is missed,** sound clearly louder than the previous chord also counts as fresh.
-- **The chord counts as played** once it has matched for 3 frames in a row, and for a quarter of a second after the strum. A strum takes a moment to reach the top strings, and a wrong note there isn't heard in the first frames.
+- **The chord counts as played** once it has matched for 3 frames in a row, every string surely ringing. That is usually about half a second after the strum, because [a string is judged only once the strike is over](#is-every-string-ringing). On Lenient, which doesn't check for missing strings, it's a quarter of a second: a strum takes a moment to reach the top strings, and a wrong note there isn't heard in the first frames.
 
 Until the chord is strummed, the live indicator shows *Listening…*.
 
-**Timing the change.** The change is timed from the strum that started the matching frames. If no strum was picked up close enough, it is timed from when the chord began to fill the analysis window.
+**Timing the change.** The change is timed from the strum that started the matching frames, so waiting to be sure of a string doesn't make it slower. If no strum was picked up close enough, it is timed from when the chord began to fill the analysis window.
 
-**The grace period.** Recognition lags the strum by about a quarter of a second. So in Challenge mode the app keeps listening for 0.35 s after the clock reaches zero. A chord strummed in time still counts. A chord strummed after the clock reached zero scores as *slow*.
+**The grace period.** Recognition lags the strum by about half a second. So in Challenge mode the app keeps listening for 0.65 s after the clock reaches zero. A chord strummed in time still counts. A chord strummed after the clock reached zero scores as *slow*.
 
 ## Distortion
 

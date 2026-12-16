@@ -17,10 +17,11 @@ export interface PlayedShape extends LessonShape {
   rootPc: number;
 }
 
-/** A voicing the sound fits: the library's chord, and its strings that don't ring (indices). */
+/** A voicing the sound fits: the library's chord, its strings that don't ring (indices), and those it can't tell about yet. */
 export interface Fit {
   chord: Chord;
   missing: number[];
+  unsure: number[];
 }
 
 /**

@@ -1,6 +1,7 @@
 import { CHORD_MAP } from '../../chords/chords.ts';
 import { magnitudeSpectrum } from '../fft.ts';
 import { analyseSpectrum, buildTemplates, judgeChroma, spectrumToChroma, STRICTNESS } from '../chroma.ts';
+import { StringEar } from '../string-ear.ts';
 import { mulberry32, strum } from './synth.ts';
 import type { Chord } from '../../chords/chords.types.ts';
 import type { Spectrum } from '../chroma.types.ts';
@@ -56,4 +57,4 @@ export function heardOf(frets: number[], opts?: StrumOptions): Spectrum {
   return heard;
 }
 
-export const judgeFull = (heard: Spectrum, targetId: string, level = STRICTNESS.normal) => judgeChroma(heard.chroma, targetId, templates, level, heard.notes);
+export const judgeFull = (heard: Spectrum, targetId: string, level = STRICTNESS.normal) => judgeChroma(heard.chroma, targetId, templates, level, StringEar.of(heard));

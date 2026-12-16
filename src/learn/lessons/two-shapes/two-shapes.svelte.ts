@@ -6,7 +6,8 @@
  * played are kept in this browser; the lesson is done once all eight are.
  */
 import { BARRE_FRET_MAX, BARRE_FRET_MIN } from '../../../common/chords/barre.ts';
-import { describeHeard, hearChord, LESSON_SHAPES, loadPlayed, savePlayed, shapesHeard } from './two-shapes.ts';
+import { ChordEar } from './chord-ear.ts';
+import { describeHeard, LESSON_SHAPES, loadPlayed, savePlayed, shapesHeard } from './two-shapes.ts';
 import { cue } from '../../../common/audio/audio.svelte.ts';
 import { judgeLevel } from '../../../settings/settings.svelte.ts';
 import { progress } from '../../learn.svelte.ts';
@@ -17,8 +18,6 @@ import type { PlayedShape } from './two-shapes.types.ts';
 import type { HeardLine } from '../../lesson-bar/lesson-bar.types.ts';
 
 export const TWO_SHAPES = 'two-shapes' satisfies LessonId;
-/** Frames in a row that must agree before the lesson acts on what it hears (≈0.12 s). */
-const STEADY = 3;
 /** Where each row's charts start: G and C. */
 const START_FRET = 3;
 
@@ -29,8 +28,7 @@ class TwoShapesLesson {
   now = $state<string | null>(null); // the shape heard last, by id, if it was one of the eight
   heard = $state<HeardLine | null>(null); // what the listening bar says was heard
 
-  #key: string | null = null; // what the last frames heard, to see they agree
-  #count = 0;
+  #ear = new ChordEar();
 
   get done() {
     return this.played.length === LESSON_SHAPES.length;
@@ -41,7 +39,7 @@ class TwoShapesLesson {
     this.asked = this.#nextAfter(null);
     this.now = null;
     this.heard = null;
-    this.#key = null;
+    this.#ear.reset();
   }
 
   ask(id: string) {
@@ -55,13 +53,8 @@ class TwoShapesLesson {
 
   /** A microphone frame. */
   frame(frame: Frame) {
-    const heard = frame.voiced && frame.chroma && frame.notes ? hearChord(frame.chroma, frame.notes, judgeLevel()) : null;
-    const key = heard && `${heard.fits.map((f) => f.chord.id).join(' ')}${heard.placed ? '' : '?'}`;
-    if (key !== this.#key) {
-      this.#key = key;
-      this.#count = 0;
-    }
-    if (!heard || ++this.#count !== STEADY) return; // once each time it settles
+    const heard = this.#ear.hear(frame, judgeLevel());
+    if (!heard) return;
     const shapes = shapesHeard(heard);
     // The one asked for, if the sound fits it; else the one it fits, if only one; else the one heard last, still ringing.
     const shape =

@@ -1,15 +1,16 @@
 import { judgeChroma } from '../common/audio/chroma.ts';
 import { median } from '../common/audio/buzz.ts';
+import { StringEar } from '../common/audio/string-ear.ts';
 import type { Strictness, Template } from '../common/audio/chroma.types.ts';
 import type { Attempt, HeardFrame, JudgeOptions, Listening, MissedVerdict, PlayedVerdict, Verdict } from './attempt.types.ts';
 
 /** Frames in a row that must match before a chord counts as played (≈0.12 s). */
 export const STABLE_FRAMES = 3;
 /**
- * The analyser hears a strum about a quarter of a second after it happens, so a chord
+ * A chord is told about half a second after its strum (19 in 20 within this long), so one
  * strummed just before time runs out is still listened for this long afterwards.
  */
-export const GRACE = 0.35;
+export const GRACE = 0.65;
 const BUZZ_READINGS = 5;
 const FRAME_STEP = 0.04;
 /** How much earlier than the window could explain a strum may be and still count as the one played. */
@@ -49,6 +50,7 @@ export class AttemptJudge {
   getLevel: () => Strictness;
   getBuzzThreshold: () => number | null;
   attempt: Listening | null;
+  #ear = new StringEar();
 
   constructor({ templates, getLevel, getBuzzThreshold = () => null }: JudgeOptions) {
     this.templates = templates;
@@ -59,6 +61,7 @@ export class AttemptJudge {
 
   /** @param shownAt audio-clock time the chord appeared */
   begin({ index, chordId, shownAt }: Attempt) {
+    this.#ear.clear();
     this.attempt = {
       index,
       chordId,
@@ -76,6 +79,7 @@ export class AttemptJudge {
       buzz: [],
       buzzing: null,
       strings: null, // the chord matched but a string was wrong: { missing, extra, stray }
+      unsure: [], // the chord matched, but these strings couldn't be told either way
       done: false,
     };
   }
@@ -107,12 +111,14 @@ export class AttemptJudge {
     // A strum the onset detector missed: the sound got louder than the last chord ever was.
     // Where it first does, take that as the strum.
     const risen = Number.isFinite(level) && level > a.lastLevel + RISE_DB;
-    if (risen && !a.risen && newest >= a.shownAt + SETTLE && (a.lastOnset === null || strumAt - a.lastOnset > STRUM_SPAN)) {
-      a.lastOnset = strumAt;
-    }
+    const louder = risen && !a.risen && newest >= a.shownAt + SETTLE && (a.lastOnset === null || strumAt - a.lastOnset > STRUM_SPAN);
+    if (louder) a.lastOnset = strumAt;
     a.risen = risen;
     if (centre < a.shownAt) return null;
     a.fresh = (a.lastOnset !== null && centre >= a.lastOnset) || risen;
+    const { time, span, notes = null, partials = null } = frame;
+    this.#ear.frame({ time, span, onset: frame.onset || louder, notes, partials });
+    if (!a.fresh) this.#ear.clear(); // the last chord's strings say nothing of this one's
 
     if (frame.buzzDb != null) {
       a.buzz.push(frame.buzzDb);
@@ -120,6 +126,7 @@ export class AttemptJudge {
     }
     if (!frame.voiced || !frame.chroma) {
       a.streak = 0;
+      a.streakStart = null;
       return null;
     }
     // What was heard instead, for a time-out: only frames recorded entirely after the change,
@@ -129,20 +136,27 @@ export class AttemptJudge {
       for (let i = 0; i < 12; i++) a.sum[i] += frame.chroma[i];
     }
 
-    const r = judgeChroma(frame.chroma, a.chordId, this.templates, this.getLevel(), frame.notes);
-    if (r.chordOk && !r.ok && a.fresh) a.strings = { missing: r.missing, extra: r.extra, stray: r.stray };
-    if (!r.ok || !a.fresh) {
+    const r = judgeChroma(frame.chroma, a.chordId, this.templates, this.getLevel(), this.#ear);
+    const { missing, unsure, extra, stray } = r;
+    const wrong = missing.length > 0 || extra.length > 0 || stray.length > 0;
+    if (r.chordOk && a.fresh) {
+      if (wrong) a.strings = { missing, extra, stray };
+      a.unsure = unsure;
+    }
+    if (!r.chordOk || wrong || !a.fresh) {
       a.streak = 0;
+      a.streakStart = null;
       return null;
     }
-    if (a.streak === 0) {
+    // The run begins with nothing wrong, though a string may still be in doubt: it counts once none is.
+    if (a.streakStart === null) {
       a.streakStart = centre;
       a.streakOnset = a.lastOnset;
       a.streakFrom = newest;
     }
-    a.streak++;
+    a.streak = r.ok ? a.streak + 1 : 0;
     const { streakStart, streakFrom } = a;
-    if (streakStart === null || streakFrom === null) return null; // set as the run of matches began, just above
+    if (streakFrom === null) return null; // set as the run of matches began, just above
     if (a.streak < STABLE_FRAMES || newest < (a.streakOnset ?? streakFrom) + STRUM_SPAN) return null;
 
     const buzzDb = a.buzz.length >= 3 ? median(a.buzz) : null;
@@ -190,8 +204,9 @@ export class AttemptJudge {
       this.templates,
       this.getLevel(),
     );
-    // The right chord, but with a string missing, one too many or a wrong note: say which.
-    const strings = r.chordOk && a.strings ? a.strings : { missing: [], extra: [], stray: [] };
+    // The right chord, but with a string missing, one too many or a wrong note: say which. A
+    // string still in doubt by now is the one that kept it from counting.
+    const strings = (r.chordOk && a.strings) || { missing: r.chordOk ? a.unsure : [], extra: [], stray: [] };
     return { ...base, result: 'wrong', score: r.targetScore, ranked: r.ranked.slice(0, 5), buzzDb: null, ...strings };
   }
 
