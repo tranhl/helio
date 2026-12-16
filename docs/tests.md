@@ -375,7 +375,9 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 - The plan is done, counts, and starts a streak once every block is done or skipped.
 - The streak counts any practice, and carries on over a day off.
 
-### Drills (`drills.spec.ts`)
+### Drills (`drills-*.spec.ts`)
+
+A file an area: the tempo ladder (`drills-ladder.spec.ts`), the pattern and the way back (`drills-pattern.spec.ts`), the walk up the neck (`drills-up-the-neck.spec.ts`), **Preview** and the tab (`drills-tab.spec.ts`), the neck's piles, the stage's line and **Legend** (`drills-stage.spec.ts`), History (`drills-history.spec.ts`), and the scale boxes (`drills-scales.spec.ts`).
 
 - The spider walk, in the order and from the fret picked, is played at its own rung and climbs it when played clean. The same order from fret 5 shares Today's rung.
 - The fret steps from 1 to 9 and no further. Drills starts on fret 5, in quarters. A change of fret leaves the neck's shading where it is, with nothing fading across it.
