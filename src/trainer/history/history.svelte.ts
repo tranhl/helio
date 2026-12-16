@@ -1,12 +1,12 @@
-/** The player's saved runs and each chord's spaced-repetition card, kept in this browser. */
+/** The player's saved runs and each chord's record, kept in this browser. */
 import { addRun, clearHistory, loadCards, loadRuns, saveCards } from './history.ts';
-import { review } from './spaced.ts';
+import { review } from './cards.ts';
 import type { RunRecord } from './history.types.ts';
 import type { Verdict } from '../attempt.types.ts';
 
 class History {
   runs = $state.raw(loadRuns());
-  cards = $state.raw(loadCards()); // spaced-repetition state per chord
+  cards = $state.raw(loadCards()); // each chord's record
 
   /** Saves a finished run. Returns the stored record, or null if it wasn't kept. */
   record(run: RunRecord): RunRecord | null {
@@ -16,9 +16,9 @@ class History {
     return last && last !== previousLast ? last : null;
   }
 
-  /** Updates a chord's spaced-repetition card with how it was just played. */
+  /** Adds how a chord was just played to its record. */
   review(verdict: Verdict) {
-    const card = review(this.cards[verdict.chordId], verdict.result, Date.now() / 1000, verdict.time);
+    const card = review(this.cards[verdict.chordId], verdict.result, verdict.time);
     this.cards = { ...this.cards, [verdict.chordId]: card };
     saveCards(this.cards);
   }

@@ -17,7 +17,7 @@ export const TIME_MAX = 10;
 export const TIME_STEP = 0.5;
 export const RUN_OPTIONS = [8, 16, 24, 32, 0]; // chords per run; 0 = endless
 export const MODES: readonly Mode[] = ['challenge', 'practice'];
-export const ORDERS: readonly Order[] = ['random', 'sequential']; // practice mode always uses spaced repetition
+export const ORDERS: readonly Order[] = ['random', 'sequential']; // Practice always brings up the slowest chords most
 export const SIDE_PANELS: readonly SidePanel[] = ['chords', 'barre', 'spider', 'scale'];
 export const THEMES: readonly Theme[] = ['dark', 'light'];
 export const A4_MIN = 430; // tuner reference pitch, Hz

@@ -53,7 +53,7 @@ The stage shows a chord and its chart. Play the chord, and the next one comes up
 | --- | --- | --- |
 | Time per chord | 1 to 10 s, in half-second steps. The clock counts down. | No limit. A clock counts up. |
 | A chord you don't play | When time runs out it is marked wrong (with what it sounded like) or "nothing heard", and the run moves on. | It waits until you play it. `→` or **Skip** moves on. |
-| Order | Shuffled, or in the order you selected the chords | Spaced repetition: the chords you miss or skip come back within a few changes |
+| Order | Shuffled, or in the order you selected the chords | The slowest chords come up most. See [Practice order](#practice-order) |
 
 In Challenge mode, the bar under the clock shrinks and turns red in the last quarter. Shuffled means each chord comes once per round, and never twice in a row. The order you selected is handy for a fixed progression.
 
@@ -97,7 +97,7 @@ Every chord you play is timed from when it appeared to the strum that played it.
 
 - The score card shows the average. So do each run, each chord and the history chart.
 - In Challenge mode, a chord whose time runs out (wrong, nothing heard or buzzing) counts as the whole time limit. That is the least it would have taken, so misses can't make the average look faster. The run results say so when it happens.
-- A skip in Practice mode adds nothing to the average. The chord cards behind spaced repetition also count only chords actually played.
+- A skip in Practice mode adds nothing to the average.
 
 ### Which chords
 
@@ -116,7 +116,7 @@ How a barre chord is shown and judged:
 - On the stage it shows its name, where it is played (*E shape, fret 3*) and its chart. Up the neck, the chart names its top fret.
 - Everywhere else it is named with its place, *G (E shape, fret 3)*, so it isn't taken for the open G.
 - Only that voicing counts. An open G played for it is heard as a stray B ringing.
-- History and spaced repetition keep each barre chord apart from the open chord of the same name.
+- History and Practice's order keep each barre chord apart from the open chord of the same name.
 
 ### On the stage
 
@@ -134,28 +134,24 @@ Every run you finish or stop is saved in this browser, together with your settin
 - totals
 - a chart of the average change time for recent runs
 - a table of recent runs: when, how many chords, the mode, the average change and the accuracy, with a chord-by-chord strip for each
-- where each chord stands (needs work, learning or solid), with its average change time
+- each chord's change time lately, slowest first, and where it stands: needs work, learning or solid. A chord that's slow for you isn't solid, even if you always get it right.
 
 **Legend**, beside **Export**, says what each colour in the run strips and on the chords means. **Export** downloads everything the app keeps, the Rhythm and Drills runs included, as JSON. **Clear** deletes the Chords runs and chord progress. It keeps your settings and your Rhythm and Drills runs.
 
 ### Practice order
 
-Practice mode keeps a card per chord, in the style of SM-2, the SuperMemo and Anki scheduler (`src/trainer/history/spaced.ts`). The intervals are in seconds, so the schedule works within a run as well as across days.
+Practice brings up the chords you're slowest at most often (`src/trainer/history/lately.ts`).
 
-| What you did | What the card does |
-| --- | --- |
-| Played the chord right | The interval grows: 30 s, then 2 min, then the last interval × the chord's *ease*. Ease starts at 2.5 and rises a little with each success. |
-| Missed it | The interval drops to 10 s and the ease falls, so the chord also grows back more slowly. |
+**How slow a chord is.** Its change time is the middle one of your last five on that chord, in Practice and Challenge alike. So one long pause doesn't make a chord slow, and a chord you've sped up on stops coming up so much after a few quick changes.
 
-A miss is a wrong chord, nothing heard, a skip, a chord slower than the time in Challenge mode, or a buzzing chord. Slow and buzzing lower the ease less than a wrong chord does.
+**How often it comes up.** A chord's chance is its change time squared. A chord that takes you twice as long as another comes up four times as often, and one that takes three times as long, nine times. Never getting the same chord twice in a row evens that out a little: with eight chords, two that take three times as long get about half the run between them.
 
-To pick the next chord, Practice weights each chord by how overdue it is: the time since its last attempt ÷ its interval, squared. It never repeats the last chord, or the last two in pools of 5 or more. In practice:
+- A chord you missed or skipped last time counts as twice as slow, until you play it.
+- A chord you've never played counts as slow as your slowest, so it soon gets a time.
+- The last chord never comes up again straight away, nor do the last two when you're practising five chords or more.
+- Your quick chords still turn up, most of them in every run of 32.
 
-- A chord you keep missing comes back about every third change.
-- Chords you've nailed are rested, but still turn up now and then.
-- Chords never scored count as due.
-
-Challenge runs update the cards too, so Practice already knows your weak chords. Each card also keeps the chord's average change time.
+Practice goes by your saved runs, so it knows your slow chords from the first one. Under **Chords** in History they're listed in the same order, slowest first.
 
 ## Rhythm
 
@@ -711,7 +707,7 @@ Everything is kept in `localStorage`. It stays on this device, in this browser. 
 | Key | What it holds |
 | --- | --- |
 | `helio:runs:v1` | Chords runs, the newest 500 |
-| `helio:chords:v1` | The chord cards behind spaced repetition |
+| `helio:chords:v1` | Each chord's record: how often it was right, how many times in a row, and its average change time |
 | `helio:rhythm:v1` | Rhythm runs, the newest 200 |
 | `helio:settings:v1` | Settings, the theme, and which side panels are folded |
 | `helio:practice:v1` | The practice log behind the activity grid |

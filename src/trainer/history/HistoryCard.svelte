@@ -1,6 +1,6 @@
 <!--
   The History card: totals, the trend of change times, recent runs (RecentRuns) and how each chord
-  is coming along (ChordProgress), from the runs and spaced-repetition cards saved in this browser.
+  is coming along (ChordProgress), from the runs and chord records saved in this browser.
 -->
 <script lang="ts">
   import { formatSeconds, formatTotal, formatWhen, percent, runSetup } from '../../common/format.ts';

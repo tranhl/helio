@@ -11,6 +11,7 @@ import { reportRun } from './run-report.ts';
 import { audioContext, cue, ensureAudio } from '../common/audio/audio.svelte.ts';
 import { currentBuzzThreshold, learnBuzz } from './buzz.ts';
 import { history } from './history/history.svelte.ts';
+import { lately } from './history/lately.ts';
 import { practice } from '../today/log/log.svelte.ts';
 import { mic, NO_MIC } from '../common/audio/mic.svelte.ts';
 import { navigation } from '../app/navigation.svelte.ts';
@@ -54,7 +55,7 @@ class Trainer {
   /** The countdown before the first chord, while it runs (see countdownAt). */
   countdown = $state.raw<Countdown | null>(null);
 
-  picker = new ChordPicker(Math.random, { getCards: () => history.cards });
+  picker = new ChordPicker(Math.random, () => lately(this.run ? [...history.runs, this.run] : history.runs));
   judge = new AttemptJudge({
     templates,
     getLevel: () => judgeLevel(),
@@ -70,7 +71,7 @@ class Trainer {
     return this.phase === 'countin' || this.phase === 'playing';
   }
 
-  /** Practice mode always picks by spaced repetition; challenges shuffle or go in order. */
+  /** Practice mode always brings up the slowest chords most; challenges shuffle or go in order. */
   get order() {
     return settings.mode === 'practice' ? 'focus' : settings.order;
   }
@@ -280,11 +281,10 @@ class Trainer {
     this.#beginAttempt();
   }
 
-  /** Scores a judged chord, and feeds it to buzz learning and spaced repetition. */
+  /** Scores a judged chord, and feeds it to buzz learning and the chord's record. */
   #score(verdict: Verdict) {
     this.score.add(verdict, this.run);
     learnBuzz(verdict);
-    // Every scored chord, in either mode, feeds the spaced-repetition card practice mode picks from.
     history.review(verdict);
     this.lastVerdict = verdict;
   }

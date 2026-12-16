@@ -1,9 +1,9 @@
 import { CHORD_MAP } from '../../common/chords/chords.ts';
-import { newCard } from './spaced.ts';
+import { newCard } from './cards.ts';
 import { storageKey } from '../../common/storage.ts';
 import type { Result } from '../attempt.types.ts';
 import type { RunRecord, RunSummary } from './history.types.ts';
-import type { Card, Cards } from './spaced.types.ts';
+import type { Card, Cards } from './cards.types.ts';
 import type { Settings } from '../../settings/settings.types.ts';
 import type { RhythmRecord } from '../../rhythm/history/history.types.ts';
 import type { DrillRecord } from '../../drills/history/history.types.ts';
@@ -11,7 +11,7 @@ import type { DrillRecord } from '../../drills/history/history.types.ts';
 /**
  * Practice history, kept in this browser's localStorage next to the settings:
  *  - runs:  one record per run, oldest first, capped at MAX_RUNS
- *  - cards: spaced-repetition state per chord (see spaced.ts)
+ *  - cards: each chord's record over every attempt (see cards.ts)
  */
 const RUNS_KEY = storageKey('runs:v1');
 const CARDS_KEY = storageKey('chords:v1');

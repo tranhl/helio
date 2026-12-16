@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { assert, expect, test } from 'vitest';
-import { review } from './spaced.ts';
+import { review } from './cards.ts';
 import {
   sanitizeRun,
   loadRuns,
@@ -78,14 +78,14 @@ test('runs and chord progress are saved in this browser', async () => {
     expect(runs.length, 'invalid runs are skipped').toEqual(2);
     expect(loadRuns(), 'reloads what was saved').toEqual(runs);
 
-    const cards = { C: review(undefined, 'correct', 5), G: review(undefined, 'wrong', 9) };
+    const cards = { C: review(undefined, 'correct', 1.5), G: review(undefined, 'wrong') };
     saveCards(cards);
     expect(loadCards()).toEqual(cards);
 
-    localStorage.setItem(KEYS[1], JSON.stringify({ C: { ease: 'x', reps: 2 }, Zz: {} }));
+    localStorage.setItem(KEYS[1], JSON.stringify({ C: { seen: 'x', reps: 2, ease: 2.5 }, Zz: {} }));
     const cleaned = loadCards();
     expect(Object.keys(cleaned), 'unknown chords dropped').toEqual(['C']);
-    expect([cleaned.C.ease, cleaned.C.reps], 'bad fields fall back').toEqual([2.5, 2]);
+    expect(cleaned.C, 'bad fields fall back, and ones no longer kept are dropped').toEqual({ reps: 2, seen: 0, correct: 0, timeSum: 0, timeCount: 0 });
 
     localStorage.setItem(KEYS[0], '{not json');
     expect(loadRuns(), 'corrupt storage reads as empty').toEqual([]);

@@ -1,14 +1,9 @@
-/** A chord's spaced-repetition card (see spaced.ts). Times are in seconds. */
+/** A chord's record over every attempt (see cards.ts). Times are in seconds. */
 export interface Card {
-  ease: number;
-  interval: number;
   /** Right this many times running. */
   reps: number;
-  /** When it was last scored (wall clock). */
-  last: number;
   seen: number;
   correct: number;
-  lapses: number;
   /** The change times summed, and how many there were. */
   timeSum: number;
   timeCount: number;
@@ -17,5 +12,5 @@ export interface Card {
 /** Cards by chord id. */
 export type Cards = Record<string, Card>;
 
-/** 'new' (never scored), 'missed' (last attempt missed), 'learning' (right 1–2 times running), 'solid' (3+). */
+/** 'new' (never scored), 'missed' (last attempt missed), 'learning' (right 1–2 times running, or still slow), 'solid' (3+, and not slow). */
 export type CardStatus = 'new' | 'missed' | 'learning' | 'solid';

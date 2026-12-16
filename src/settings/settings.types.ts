@@ -7,7 +7,7 @@ import type { Slot } from '../rhythm/rhythm.types.ts';
 /** Challenge: each chord against the clock. Practice: no clock, chords missed come back sooner. */
 export type Mode = 'challenge' | 'practice';
 
-/** The order in Challenge (Practice always uses spaced repetition). */
+/** The order in Challenge (Practice always brings up the slowest chords most). */
 export type Order = 'random' | 'sequential';
 
 /** The cards beside the stage that fold away: Chords' open chords and barre chords, and Drills' spider walk and scale. */

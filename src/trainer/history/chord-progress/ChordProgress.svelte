@@ -1,34 +1,36 @@
-<!-- The History card's chords: each scored or being practised, weakest first, with its status and average change time. -->
+<!-- The History card's chords: each scored or being practised, slowest first as Practice weighs them, with its status and its change time lately. -->
 <script lang="ts">
   import { CHORD_MAP, chordLabel, chordOf } from '../../../common/chords/chords.ts';
   import { formatSeconds } from '../../../common/format.ts';
-  import { averageTime, cardStatus } from '../spaced.ts';
+  import { averageTime, cardStatus } from '../cards.ts';
+  import { isSlow, lately, slowness } from '../lately.ts';
   import { history } from '../history.svelte.ts';
   import { runChordIds } from '../../../settings/settings.svelte.ts';
   import { STATUS_LABEL } from './chord-progress.ts';
-  import type { CardStatus } from '../spaced.types.ts';
-
-  const RANK: Record<CardStatus, number> = { missed: 0, learning: 1, new: 2, solid: 3 };
 
   const cards = $derived(history.cards);
+  const recent = $derived(lately(history.runs));
   const hasRuns = $derived(history.runs.length > 0);
   const hasCards = $derived(Object.keys(cards).length > 0);
 
   const inRun = $derived(new Set(runChordIds()));
-  /** Every chord that has been scored or is being practised, weakest first. */
+  const slownessOf = (id: string) => slowness(recent.get(id), 0);
+  /** Every chord that has been scored or is being practised, slowest first; those never played come last. */
   const progress = $derived(
     !hasRuns
       ? []
       : [...CHORD_MAP.keys()]
       .filter((id) => cards[id] || inRun.has(id))
-      .sort((a, b) => RANK[cardStatus(cards[a])] - RANK[cardStatus(cards[b])] || (cards[a]?.ease ?? 9) - (cards[b]?.ease ?? 9))
+      .sort((a, b) => slownessOf(b) - slownessOf(a))
       .map((id) => {
         const card = cards[id];
-        const status = cardStatus(card);
-        const time = averageTime(card);
+        const time = recent.get(id)?.seconds ?? null;
+        const status = cardStatus(card, isSlow(time, recent));
+        const average = averageTime(card);
         const title = card?.seen
           ? `${STATUS_LABEL[status]}: ${card.correct} of ${card.seen} right overall, ${card.reps} in a row now` +
-            (time === null ? '' : `; ${formatSeconds(time)} per change on average`)
+            (time === null ? '' : `; ${formatSeconds(time)} a change lately`) +
+            (average === null ? '' : `, ${formatSeconds(average)} on average`)
           : STATUS_LABEL[status];
         return { id, status, time, title };
       }),

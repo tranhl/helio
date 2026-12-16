@@ -1,35 +1,27 @@
-import { pickFocus } from './history/spaced.ts';
-import type { Cards } from './history/spaced.types.ts';
+import { pickSlow } from './history/lately.ts';
+import type { LatelyById } from './history/lately.types.ts';
 import type { PickOrder } from './picker.types.ts';
 
 /**
  * Chooses the next chord from the practice pool.
  *  - shuffle:    a shuffle bag, so every chord comes up once per cycle and never twice in a row
  *  - sequential: the pool's own order (the order the chords were selected in)
- *  - focus:      spaced repetition: chords you miss come back sooner (see history/spaced.ts)
+ *  - focus:      the slower a chord has been lately, the likelier it comes up (see history/lately.ts)
  */
 const RECENT_SIZE = 4;
 
 export class ChordPicker {
   random: () => number;
-  getCards: () => Cards;
-  now: () => number;
+  getLately: () => LatelyById;
   pool: string[];
   order: PickOrder;
   bag: string[];
   recent: string[];
 
-  /**
-   * @param getCards spaced-repetition cards by chord id, for focus order
-   * @param now      seconds, for focus order
-   */
-  constructor(
-    random = Math.random,
-    { getCards = () => ({}), now = () => Date.now() / 1000 }: { getCards?: () => Cards; now?: () => number } = {},
-  ) {
+  /** @param getLately how each chord has gone lately, for focus order */
+  constructor(random = Math.random, getLately: () => LatelyById = () => new Map()) {
     this.random = random;
-    this.getCards = getCards;
-    this.now = now;
+    this.getLately = getLately;
     this.pool = [];
     this.order = 'random';
     this.bag = [];
@@ -55,7 +47,7 @@ export class ChordPicker {
     }
     if (pool.length === 0) return null;
     if (this.order === 'sequential') return pool[(pool.findIndex((id) => id === previous) + 1) % pool.length];
-    if (this.order === 'focus') return pickFocus(pool, this.getCards(), this.recent, this.now(), this.random);
+    if (this.order === 'focus') return pickSlow(pool, this.getLately(), this.recent, this.random);
     if (pool.length === 1) return pool[0];
 
     if (this.bag.length === 0 || (this.bag.length === 1 && this.bag[0] === previous)) {

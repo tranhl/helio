@@ -103,7 +103,7 @@ Strums with simulated fret buzz run alongside clean ones and pick scrapes. Buzzi
 ### Scores, practice order and storage
 
 - Timed-out Challenge chords count at the time limit in the averages.
-- In the spaced-repetition schedule, a chord that is always missed comes up far more often, and never back to back.
+- In Practice, the slower a chord has been lately, the more it comes up, even if it's always right. Chords played at one pace come up evenly, and none comes up twice in a row. One long pause doesn't make a chord slow, and a chord missed last time or never played counts as slow.
 - Runs, chord cards and settings are saved and read back safely. That includes runs saved by older versions, and the barre chords picked. **Keep awake** is on for settings saved before it existed.
 - The theme is dark for settings saved before it existed, and for anything but `light`.
 

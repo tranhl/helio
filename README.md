@@ -189,12 +189,12 @@ src/trainer/                Chords
   live.svelte.ts            what the microphone hears right now, against the chord on screen
   attempt.ts                listens for each chord, times the change
   buzz.ts                   the buzz threshold, learned from chords played right
-  picker.ts                 shuffle / in-order / spaced-repetition chord selection
+  picker.ts                 picks the next chord: shuffled, in order, or the slowest most
   run-report.ts             how a run went, against the runs before it
   stage/                    the chord carousel, timer, live readout, and the ready and results panels, each in its folder
   setup/                    the chords to practise (chord-pool/, with their presets, and barre-pool/), their order, and the run options
   score/                    the score of the run in progress
-  history/                  saved runs and chord cards (localStorage), spaced repetition, the History card: its recent runs and how each chord is coming along
+  history/                  saved runs and each chord's record (localStorage), how slow each chord has been lately (lately.ts), the History card: its recent runs and how each chord is coming along
 src/rhythm/                 Rhythm: the stage and its results (stage/), progression and pattern editing (build/), the run's controls and the key
   rhythm.ts                 patterns, progressions (presets and your own), strum timing and grading, bar-by-bar chord judging
   metronome.ts              the metronome and its click, a short woody tick, as samples

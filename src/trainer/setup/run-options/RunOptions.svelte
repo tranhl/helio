@@ -22,7 +22,7 @@
     { value: "challenge", label: "Challenge" },
     { value: "practice", label: "Practice" },
   ];
-  // Practice always picks by spaced repetition: only challenges have an order.
+  // Practice always brings up the slowest chords most: only challenges have an order.
   const ORDERS: { value: Order; label: string }[] = [
     { value: "random", label: "Shuffle" },
     { value: "sequential", label: "In order" },

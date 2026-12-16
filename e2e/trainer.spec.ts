@@ -284,7 +284,7 @@ test('challenges are shuffled or in the order picked, chosen beside the mode', a
   await expect(chords, 'listed in the order they come up').toHaveText(['G', 'C', 'Em']);
 
   await page.locator('#modeSeg button', { hasText: 'Practice' }).click();
-  await expect(page.locator('#orderField'), 'Practice picks by spaced repetition').toBeHidden();
+  await expect(page.locator('#orderField'), 'Practice picks by how slow each chord is').toBeHidden();
 });
 
 test('the side panels fold away to their heads, and stay folded after a reload', async ({ page, app }) => {
