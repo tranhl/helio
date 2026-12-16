@@ -16,6 +16,6 @@ On 2026-12-15 the user asked for a way round it. The workflow now tries the depl
 **How to apply:**
 
 - When CI is red, read which job failed before looking at the code. If only `deploy` failed and the error is about artifacts, the tests passed and the fix is to run the failed job again.
-- The retry is proven by one run: run 49562991588, for `53d5347`, on 2026-12-15. The first try found no artifact 0.8 s after the upload was finalized, and the second, 10 s later, found it and deployed. One run, so the 10 s wait isn't proven always to be enough; the 30 s third try is there for that.
+- The retry has rescued two runs: 49562991588, for `53d5347`, and 49587654551, for `754e849`, both on 2026-12-15. In the first, the first try found no artifact 0.8 s after the upload was finalized, and the second, 10 s later, found it and deployed. Neither needed the 30 s third try, so 10 s isn't proven always to be enough; the third is there for that.
 - A first try that fails and a second that passes leaves a red annotation on a green run. That is expected.
 - If GitHub closes issue 451 with a fix, the three tries can go back to one step.
