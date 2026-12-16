@@ -51,6 +51,8 @@ All 144 barre chords are played clean, and sharp on a thin laptop mic, at Normal
 - A chord trainer's verdict comes inside Challenge mode's grace period, and the change is timed from the strum all the same.
 - In Rhythm, a string left out is named at a tempo where half of each beat is over before the strings can be told.
 
+[The fuzzer](#the-fuzzer) goes much wider, and isn't part of these tests.
+
 The detection tests are split across several files (`src/common/audio/strings-*.test.ts`, with shared strums in `src/common/audio/testing/strums.ts`) so that Vitest can run them in parallel.
 
 ### Strums and chord changes
@@ -315,6 +317,47 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - The streak counts any practice, forgives a day off between two, ends on two in a row, and doesn't miss today until it's over.
 - The log counts each day, fills in from runs and lessons saved before it existed, and is read back safely.
 - The grid is laid out by week, with each month named.
+
+## The fuzzer
+
+`npm run fuzz` looks for what the chord judge gets wrong. It isn't a test: it has no pass or fail, it takes minutes, and neither `npm run ci` nor GitHub runs it. Run it before and after a change to how chords are heard, and compare.
+
+It strums each of the 174 chords on guitars, mics and rooms picked at random, and plays each strum to the same judge the Chords view uses. Some strums are right. The rest have one mistake: a string left out, a string deadened, a finger a fret too high or low, or an open string that should be muted. Then it reports:
+
+- how many right chords never counted, and how often a ringing string was called silent
+- how long after the strum a chord counted
+- how many mistakes counted as right, by kind
+- the chords, strings and mistakes it goes wrong on most
+
+Mistakes that make no sound of their own are left out of the figures, such as a missing string an octave above another one.
+
+| Command | What it does |
+| --- | --- |
+| `npm run fuzz` | Every chord and every string: about 45,000 strums, in 5 to 6 minutes on a 14-core machine |
+| `npm run fuzz -- --every 10` | One strum in ten, for a quick look |
+| `npm run fuzz -- --chords Em,G --kinds right` | Only these chords, only played right. The kinds are `right`, `silent`, `deadened`, `fret` and `extra` |
+| `npm run fuzz -- --level strict` | Judged as on another strictness |
+| `npm run fuzz -- --save outcomes.jsonl` | Saves every outcome, one to a line |
+| `npm run fuzz -- --replay Em:right:12` | One strum from the report, frame by frame: what was heard, and how sure the judge was of each string |
+| `npm run fuzz -- --replay Em:right:12 --simplify` | The same, on the plainest guitar it still goes wrong on |
+| `npm run fuzz -- --replay Em:right:12 --wav em.wav` | The same, saved as a WAV to listen to |
+| `npm run fuzz:learn` | Learns the string check's points again, and prints the table for `src/common/audio/string-ear.ts` |
+
+A strum's name is its seed, so `Em:right:12` is the same guitar and the same strum every time, whatever else is run.
+
+**On 17 December 2026**, the whole run gave these figures at Normal. "Before" is the judge that looked only for each string's own note.
+
+| | Before | Now |
+| --- | --- | --- |
+| Right chords that never counted | 2.7% | 1.7% |
+| Right chords with a ringing string called silent | 6.2% | 1.0% |
+| Counted after the strum, median | 0.34 s | 0.54 s |
+| A string left out, counted as right | 2.9% | 0.4% |
+| A string deadened, counted as right | 39.8% | 1.1% |
+| A finger one fret off, counted as right | 2.4% | 1.9% |
+| An extra open string, counted as right | 8.5% | 7.7% |
+
+The guitars are simulated, so these figures compare two judges. They don't say how often the app is wrong on a real guitar.
 
 ## End-to-end tests
 

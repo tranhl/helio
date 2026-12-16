@@ -65,6 +65,7 @@ npx playwright install chromium
 | `npm run test:e2e` | Runs the end-to-end tests (Playwright, headless Chromium) |
 | `npm run ci` | Runs all of the above and the build, and skips each one whose files haven't changed since it last passed ([Turborepo](https://turborepo.dev)) |
 | `npm run replay -- <report> <capture>` | Replays a capture from `helioDiagnose()` through the echo canceller as the code has it now (see [Checking it yourself](docs/timing.md#checking-it-yourself)) |
+| `npm run fuzz` | Plays the chord judge about 45,000 strums on random guitars and reports what it gets wrong. Not part of `npm run ci` (see [The fuzzer](docs/tests.md#the-fuzzer)) |
 | `npm run build` | Builds the GitHub Pages site into `_site/` |
 | `npm run preview` | Serves the built site on <http://localhost:8765> |
 
@@ -234,6 +235,7 @@ src/drills/                 Drills: the spider walk and the scale boxes on their
   spider-panel/, scale-panel/   a panel for each exercise
 e2e/                        end-to-end tests (Playwright), fake microphone
 scripts/replay-echo.ts      npm run replay: replays a capture from helioDiagnose() through the echo canceller
+scripts/fuzz/               npm run fuzz: looks for what the chord judge gets wrong, on random guitars
 docs/                       the guide, and how the listening, timing and tests work
 .github/                    CI: unit and end-to-end tests, then deploy to GitHub Pages
 ```

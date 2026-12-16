@@ -12,7 +12,9 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "ci": "export TURBO_TELEMETRY_DISABLED=1 && turbo run check test build && turbo run test:e2e",
-    "replay": "node scripts/replay-echo.ts"
+    "replay": "node scripts/replay-echo.ts",
+    "fuzz": "node scripts/fuzz/fuzz.ts",
+    "fuzz:learn": "node scripts/fuzz/learn.ts"
   },
   "devEngines": {
     "packageManager": {
