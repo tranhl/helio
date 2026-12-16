@@ -1,0 +1,15 @@
+/* The major scale's path page (ScalePath.svelte): the neck in G, and why. */
+.scale-path-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.scale-path-more > section:first-child {
+  flex: 999 1 600px;
+  min-width: 0;
+}
+
+.scale-path-more > section:last-child {
+  flex: 1 1 280px;
+}

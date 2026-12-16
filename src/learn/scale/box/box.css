@@ -1,0 +1,32 @@
+/* Lessons 2 to 4: the run's head, and each box's clean runs. */
+.run-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* How much of it is done, beside it in its own case. */
+.run-title .note {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.clean-runs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.clean-runs strong {
+  color: var(--text);
+}
+
+.clean-runs.learned,
+.clean-runs.learned strong {
+  color: var(--good);
+}

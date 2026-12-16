@@ -1,0 +1,87 @@
+/* The major scale, lesson 0 (ScaleBasicsLesson.svelte): the scale's notes named, and the scale along the low E string. */
+
+/* Lesson 0: the scale's notes named, do to do. */
+.scale-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scale-notes li {
+  min-width: 64px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: 2px solid var(--border);
+}
+
+.scale-notes b {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.scale-notes span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.scale-notes li.root {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+
+.scale-notes li.playing {
+  border-color: var(--accent);
+  background: var(--accent-fill);
+  color: var(--accent-ink);
+}
+
+.scale-notes li.playing span {
+  color: var(--accent-ink);
+}
+
+/* Lesson 0: the scale along the low E string, the frets between its notes under it. */
+.one-string {
+  min-width: 760px;
+  display: grid;
+  grid-template-columns: repeat(21, minmax(0, 1fr));
+  grid-template-rows: auto 34px auto;
+  row-gap: 4px;
+}
+
+.one-string .neck-no {
+  grid-row: 1;
+}
+
+.one-string .neck-cell {
+  grid-row: 2;
+}
+
+.os-dot {
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+}
+
+.os-step {
+  grid-row: 3;
+  margin: 0 12px;
+  border-top: 2px solid var(--faint);
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Each step's line runs under both its notes, so neighbours overlap under the note they share: the one-fret steps go on top. */
+.os-step.half {
+  z-index: 1;
+  border-color: var(--accent);
+  color: var(--accent);
+}

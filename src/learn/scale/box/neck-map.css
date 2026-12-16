@@ -1,0 +1,16 @@
+/* A phone: the neck map's six choices of what to show, in two rows of three, each wide enough for a fingertip. */
+@media (max-width: 400px) {
+  #mapShow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+
+  #mapShow button:nth-child(3n + 1) {
+    border-left: 0;
+  }
+
+  #mapShow button:nth-child(n + 4) {
+    border-top: 2px solid var(--border);
+  }
+}
