@@ -1,0 +1,141 @@
+/* Lesson 0's part 3 (RootPart.svelte): the shape at two frets with the notes it plays, then the sum of the two questions. */
+
+.root-examples,
+.root-sum-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.root-charts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 48px;
+}
+
+.root-example {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.root-example figcaption,
+.sum-term {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.root-name {
+  font-family: var(--font-display);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.root-where,
+.sum-q {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.root-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.sum-term {
+  min-width: 0;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+}
+
+.sum-q {
+  color: var(--text);
+}
+
+.sum-q .part-no {
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+}
+
+.sum-term .shape-chart {
+  width: 110px;
+  align-self: center;
+}
+
+/* The shape is the same anywhere: its fret is the second question. */
+.sum-term .sc-base {
+  display: none;
+}
+
+.sum-a {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sum-op {
+  align-self: center;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* The low E string, its root's fret lit. */
+.root-strip {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 24px));
+  gap: 2px;
+}
+
+.root-strip span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0;
+  border: 2px solid var(--border);
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.root-strip b {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.root-strip .root {
+  border-color: var(--accent);
+  background: var(--accent-fill);
+  color: var(--accent-ink);
+}
+
+.root-strip .root b {
+  color: var(--accent-ink);
+}
+
+.sum-chord {
+  min-width: 120px;
+  border-color: var(--accent);
+  box-shadow: var(--lift-accent);
+}
+
+/* Clear of the sum's shadow, and set apart as the lesson's end. */
+.root-sum-wrap + .play-row {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 2px solid var(--border);
+}

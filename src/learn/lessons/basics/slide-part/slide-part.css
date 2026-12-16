@@ -1,0 +1,98 @@
+/* Lesson 0's part 2 (SlidePart.svelte): the shape, moved along the neck. Part 3 names its chord as this part does (.slide-chord). */
+
+/* Part 2: the shape where it is now, its name, and the frets to move it to. */
+.shape-slide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 32px;
+}
+
+.slide-name {
+  flex: 0 0 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slide-chord {
+  font-family: var(--font-display);
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.slide-where {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.slide-where > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+}
+
+.slide-frets {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fret-picker {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.fret-picker button {
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  border: 2px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .fret-picker button:hover {
+    border-color: var(--text);
+  }
+}
+
+.fret-picker button[aria-pressed='true'] {
+  background: var(--accent-fill);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.fp-note {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.fp-fret {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.slide-frets .hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}

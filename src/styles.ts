@@ -56,6 +56,8 @@ import './learn/path/path.css';
 import './learn/lesson-back/lesson-back.css';
 import './learn/lesson-bar/lesson-bar.css';
 import './learn/lessons/basics/basics.css';
+import './learn/lessons/basics/slide-part/slide-part.css';
+import './learn/lessons/basics/root-part/root-part.css';
 import './learn/lessons/basics/shape-chart/shape-chart.css';
 import './learn/lessons/basics/basics-sizes.css';
 import './learn/lessons/two-strings/two-strings.css';
