@@ -1,20 +1,20 @@
 <!--
   The intro shown on a first visit: what the app does and how, why it needs the microphone
-  (asked for only when the player says so, not as the page loads), and which tone their guitar
-  has. It can be seen again from Settings.
+  (asked for only when the player says so, not as the page loads, see MicStep), and which tone
+  their guitar has (GuitarStep). It can be seen again from Settings. The dialog acts for every
+  step: their buttons say what they do in data-action, the tone's in data-tone.
 -->
 <script lang="ts">
   import { tick } from 'svelte';
   import { INTRO_STEPS, intro } from './intro.svelte.ts';
   import { mic } from '../common/audio/mic.svelte.ts';
-  import { settings } from '../settings/settings.svelte.ts';
   import { tone } from '../tone/tone.svelte.ts';
-  import Check from '../ui/check/Check.svelte';
   import Icon from '../ui/icon/Icon.svelte';
   import Logo from '../ui/logo/Logo.svelte';
-  import MicControls from '../settings/microphone/mic-controls/MicControls.svelte';
   import Button from '../ui/button/Button.svelte';
   import LinkButton from '../ui/link-button/LinkButton.svelte';
+  import GuitarStep from './guitar-step/GuitarStep.svelte';
+  import MicStep from './mic-step/MicStep.svelte';
   import type { IntroStep } from './intro.types.ts';
 
   let dialog: HTMLDialogElement;
@@ -100,69 +100,11 @@
   </section>
 
   <section class="intro-step" data-step="mic" hidden={step !== 'mic'} bind:this={steps.mic}>
-    <svg class="intro-art mic-art" viewBox="0 0 48 48" aria-hidden="true">
-      <rect x="17" y="6" width="14" height="24" rx="7" />
-      <path d="M11 22a13 13 0 0 0 26 0M24 35v7M17 42h14" />
-    </svg>
-    <h2 tabindex="-1">Let it hear you</h2>
-    <p class="intro-lead">
-      Helio needs your microphone to hear your guitar. The sound is analysed right here on your device: nothing is recorded, uploaded or kept.
-    </p>
-    <ul class="intro-tips">
-      <li>Your phone's or laptop's built-in mic works well. Keep it near the guitar.</li>
-      <li>Bluetooth headsets usually miss the high sounds that reveal fret buzz.</li>
-    </ul>
-    <div class="intro-mic" id="introMic" aria-live="polite">
-      <div data-mic="off" hidden={mic.state !== 'off'}>
-        <Button variant="primary" data-action="mic">Turn on the microphone</Button>
-        <p class="hint">Your browser will ask for permission.</p>
-      </div>
-      <div data-mic="pending" hidden={mic.state !== 'pending'}>
-        <p><span class="intro-spinner" aria-hidden="true"></span>Waiting for your answer. Look for the prompt from your browser.</p>
-      </div>
-      <div data-mic="on" hidden={!on}>
-        <p class="intro-ok"><Check />The microphone is on.</p>
-        <MicControls prefix="intro" />
-        <p class="hint" class:intro-ok={intro.heard} id="introHeard">
-          {#if intro.heard}<Check />Heard you. Sounds good.{:else}Give the guitar a strum to check it hears you.{/if}
-        </p>
-      </div>
-      <div data-mic="failed" hidden={mic.state !== 'failed'}>
-        <p class="error" id="introMicError">{mic.error}</p>
-        <Button data-action="mic" id="introMicRetry">Try again</Button>
-      </div>
-    </div>
-    <div class="intro-actions">
-      <Button variant="ghost" data-action="back">Back</Button>
-      <Button data-action="next" id="introMicLater" hidden={on}>Not now</Button>
-      <Button variant="primary" data-action="next" id="introMicNext" hidden={!on}>Next</Button>
-    </div>
+    <MicStep />
   </section>
 
   <section class="intro-step" data-step="guitar" hidden={step !== 'guitar'} bind:this={steps.guitar}>
-    <h2 tabindex="-1">What are you playing?</h2>
-    <div class="intro-choices" role="group" aria-label="Your guitar's sound">
-      <button type="button" class="intro-choice" data-tone="acoustic" aria-pressed={settings.tone === 'acoustic' ? 'true' : 'false'}>
-        <strong>Acoustic</strong>
-        <span>Every string is checked, and chords must ring free of fret buzz.</span>
-      </button>
-      <button type="button" class="intro-choice" data-tone="clean" aria-pressed={settings.tone === 'clean' ? 'true' : 'false'}>
-        <strong>Clean electric</strong>
-        <span>The same, on an electric through a clean or lightly crunchy amp.</span>
-      </button>
-      <button type="button" class="intro-choice" data-tone="distorted" aria-pressed={settings.tone === 'distorted' ? 'true' : 'false'}>
-        <strong>Electric with distortion</strong>
-        <span
-          >Distortion adds notes of its own, so the app hears fewer mistakes and can't check for buzz. Turn the gain down for the most accurate
-          judging.</span
-        >
-      </button>
-    </div>
-    <p class="hint">You can change this later in Settings.</p>
-    <div class="intro-actions">
-      <Button variant="ghost" data-action="back">Back</Button>
-      <Button variant="primary" data-action="next">Next</Button>
-    </div>
+    <GuitarStep />
   </section>
 
   <section class="intro-step" data-step="ready" hidden={step !== 'ready'} bind:this={steps.ready}>
