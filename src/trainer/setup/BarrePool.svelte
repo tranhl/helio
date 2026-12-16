@@ -7,7 +7,7 @@
   import { settings } from '../../settings/settings.svelte.ts';
   import SavedPanel from '../../settings/SavedPanel.svelte';
   import Stepper from '../../ui/Stepper.svelte';
-  import Row from '../../ui/Row.svelte';
+  import Field from '../../ui/Field.svelte';
   import Chip from '../../ui/Chip.svelte';
   import LinkButton from '../../ui/LinkButton.svelte';
 
@@ -65,27 +65,27 @@
       {/each}
     </div>
   </div>
-  <div class="fret-range">
-    <Row label="From fret" labelId="barreFromLabel">
+  <div class="control-pair">
+    <Field label="From fret" labelId="barreFromLabel">
       <Stepper
         role="group"
         aria-labelledby="barreFromLabel"
         less={{ id: 'barreFromDown', label: 'Lower first fret', disabled: barre.from <= BARRE_FRET_MIN, onclick: () => setBarre({ from: barre.from - 1 }) }}
         more={{ id: 'barreFromUp', label: 'Raise first fret', disabled: barre.from >= barre.to, onclick: () => setBarre({ from: barre.from + 1 }) }}
       >
-        <output id="barreFrom" aria-labelledby="barreFromLabel">{barre.from}</output>
+        <output class="time-value" id="barreFrom" aria-labelledby="barreFromLabel">{barre.from}</output>
       </Stepper>
-    </Row>
-    <Row label="To fret" labelId="barreToLabel">
+    </Field>
+    <Field label="To fret" labelId="barreToLabel">
       <Stepper
         role="group"
         aria-labelledby="barreToLabel"
         less={{ id: 'barreToDown', label: 'Lower last fret', disabled: barre.to <= barre.from, onclick: () => setBarre({ to: barre.to - 1 }) }}
         more={{ id: 'barreToUp', label: 'Raise last fret', disabled: barre.to >= BARRE_FRET_MAX, onclick: () => setBarre({ to: barre.to + 1 }) }}
       >
-        <output id="barreTo" aria-labelledby="barreToLabel">{barre.to}</output>
+        <output class="time-value" id="barreTo" aria-labelledby="barreToLabel">{barre.to}</output>
       </Stepper>
-    </Row>
+    </Field>
   </div>
   {#if barre.shapes.length}
     <p class="hint facts" id="barreHint">{#each span as fact, i (i)}{i ? ' ' : ''}<span>{fact}</span>{/each}</p>

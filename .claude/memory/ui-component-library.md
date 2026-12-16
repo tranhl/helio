@@ -11,7 +11,9 @@ The UI every view is drawn with lives in `src/ui/`: each component, its `.types.
 
 **One list of stylesheets.** `src/styles.ts` imports every stylesheet in cascade order, and both pages load it. With each page importing its own list, the build puts the stylesheets both share into a file of their own, loaded first: every library rule would then come before every view rule, unlike the dev server, and equal-specificity rules would swap winners on the live site. A component's stylesheet sits in the list just before the file its rules were taken from, so each rule keeps its place; moving a rule earlier can change which of two equal rules wins.
 
-**What stays a class (my call; the user asked me to choose).** The text classes `.ends`, `.facts`, `.note`, `.hint`, `.error` (base.css, cards.css) and `.kicker`, `.sub-head`, `.sr-only`, `kbd` (type.css) style words on whatever element the place needs and carry no behaviour, so they stay classes. Layout containers (`.chips`, `.toggles`, a `.controls` card's grid) stay classes too.
+**An option in a view is a control.** Its label goes over it (`Field`), and a stepper under a label is one box, as the run options' are: `.control .stepper` draws it, wherever the Field sits. `Row`, the label beside, is for Settings and the tuner. The user asked for this panel by panel: Key and Index finger on in Drills, then on 2026-12-16 the barre chords' From fret and To fret ("Make this a control"), which were Rows with loose buttons. Setting the two frets side by side was my call; `.control-pair` in controls.css does it, as for Drills' Key and Pattern.
+
+**What stays a class (my call; the user asked me to choose).** The text classes `.ends`, `.facts`, `.note`, `.hint`, `.error` (base.css, cards.css) and `.kicker`, `.sub-head`, `.sr-only`, `kbd` (type.css) style words on whatever element the place needs and carry no behaviour, so they stay classes. Layout containers (`.chips`, `.toggles`, `.control-pair`, a `.controls` card's grid) stay classes too.
 
 **Traps.**
 

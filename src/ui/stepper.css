@@ -27,19 +27,20 @@
   height: 12px;
 }
 
-:is(.controls, .drills-panel) .stepper {
+/* Under its label (Field), a control like the others: one box round the buttons and the value. */
+.control .stepper {
   gap: 0;
   padding: 0;
   background: var(--surface-2);
   border: 2px solid var(--border);
 }
 
-/* Stretched to its column (the run options' grid), the value stays centred between the buttons. */
-:is(.controls, .drills-panel) .stepper output {
+/* Stretched to its column (the run options' grid, a panel), the value stays centred between the buttons. */
+.control .stepper output {
   flex: 1;
 }
 
-:is(.controls, .drills-panel) .stepper .btn.icon {
+.control .stepper .btn.icon {
   width: 36px;
   height: 100%;
   border: 0;
@@ -48,13 +49,13 @@
 }
 
 @media (hover: hover) {
-  :is(.controls, .drills-panel) .stepper .btn.icon:hover {
+  .control .stepper .btn.icon:hover {
     background: var(--text);
     color: var(--bg);
   }
 }
 
-:is(.controls, .drills-panel) .time-value {
+.control .time-value {
   min-width: 3.6em;
   font-size: 16px;
 }

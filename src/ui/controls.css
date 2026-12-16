@@ -1,6 +1,6 @@
 /*
- * The controls card (.controls) and what is in it: a label over its control (.control), a label
- * beside its control (.row), and the run options' toggles (.toggle).
+ * The controls card (.controls) and what is in it: a label over its control (.control), two of them
+ * side by side (.control-pair), a label beside its control (.row), and the run options' toggles (.toggle).
  */
 
 .controls {
@@ -29,6 +29,18 @@
 
 .control .mode-seg button {
   padding: 5px 12px;
+}
+
+/* Two controls side by side in a panel, each under its label; one under the other where a pick would be cut short. */
+.control-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+  gap: 14px 12px;
+}
+
+/* Half a panel wide, a stepper's value takes what its buttons leave. */
+.control-pair .stepper output {
+  min-width: 0;
 }
 
 /* Independent on/off toggles: highlighted like the chord chips when on. */

@@ -1,4 +1,4 @@
-/* Picking chords to practise: presets and chips (see ui/chip.css), and the barre chords' fret range. */
+/* Picking chords to practise: presets and chips (see ui/chip.css). */
 
 .presets {
   display: flex;
@@ -25,14 +25,4 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--faint);
-}
-
-.fret-range {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.fret-range .stepper output {
-  min-width: 3em;
 }

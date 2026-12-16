@@ -54,7 +54,7 @@
       <span class="hint" id="drillsScaleState">Box {scale.box} {SCALE_PATTERN_NAMES[scale.pattern]}</span>
     {/if}
   {/snippet}
-  <div class="drills-pair">
+  <div class="control-pair">
     <Field label="Key" labelId="drillsKeyLabel">
       <Dropdown
         id="drillsKey"
