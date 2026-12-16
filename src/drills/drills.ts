@@ -1,11 +1,11 @@
-/** The Drills view's picks, reading them back, the ladders listed under the stage, how a walk's way back is marked, where the walk's tab stops once a run is over, its lines in This run, and a scale's keys and patterns as Drills names them. */
+/** The Drills view's picks, reading them back, the ladders listed under the stage, a finger order as it's written, how a walk's way back is marked, where the walk's tab stops once a run is over, its lines in This run, and a scale's keys and patterns as Drills names them. */
 import { ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES, readLadderKey, rungOf, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
 import { COMMON_ORDERS, isFingerOrder, isTodays, patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern } from '../today/exercises.ts';
 import { BOX_NUMBERS, G_MAJOR, KEYS } from '../learn/scale/scale.ts';
 import { rightInTime } from '../today/timing.ts';
 import type { DrillExercise, DrillPicks, LadderRow, SpiderPicks, TabLine } from './drills.types.ts';
 import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
-import type { Ladder, NoteValue, Rung, RunGroup, ScalePattern, SpiderPattern, StageRun, TimedExercise } from '../today/today.types.ts';
+import type { FingerOrder, Ladder, NoteValue, Rung, RunGroup, ScalePattern, SpiderPattern, StageRun, TimedExercise } from '../today/today.types.ts';
 import type { NoteGrade } from '../today/timing.types.ts';
 
 /** The frets the index finger can start on: the 9th keeps the walk's highest note at the 12th. */
@@ -85,6 +85,9 @@ export const keptPicks = (picks: DrillPicks) => ({
   spider: { ...picks.spider, pattern: patternCode(picks.spider.pattern) },
   scale: { ...picks.scale, key: picks.scale.key.name },
 });
+
+/** A finger order as Drills writes it, a space between its fingers: "1 2 3 4". */
+export const spaced = (order: FingerOrder) => [...order].join(' ');
 
 /** What changes on a walk's way back, as the stage's line, a ladder's row and a run in the history mark it: each with the icon its switch has in the pattern editor. */
 export const waysBack = ({ reverse, mirror }: SpiderPattern) => [

@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import { COMMON_ORDERS } from '../../../../today/exercises.ts';
+  import { spaced } from '../../../drills.ts';
   import Dropdown from '../../../../ui/dropdown/Dropdown.svelte';
   import type { DropdownOption } from '../../../../ui/dropdown/dropdown.types.ts';
   import type { FingerOrder } from '../../../../today/today.types.ts';
@@ -25,8 +26,6 @@
   }
 
   let { id, labelledby, value, saved, disabled, onpick, oncustom, onremove }: Props = $props();
-
-  const spaced = (order: FingerOrder) => [...order].join(' ');
 
   // Custom… is the row with no order.
   const options: DropdownOption<FingerOrder | null>[] = $derived([

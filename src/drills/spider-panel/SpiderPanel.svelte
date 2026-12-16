@@ -9,7 +9,7 @@
 -->
 <script lang="ts">
   import { drills } from '../drills.svelte.ts';
-  import { maxFret, MIN_DRILL_FRET } from '../drills.ts';
+  import { maxFret, MIN_DRILL_FRET, spaced } from '../drills.ts';
   import { isSimple, ONE_STRING, plainest, SIMPLE_ORDERS } from '../../today/exercises.ts';
   import PatternPanel from './pattern-panel/PatternPanel.svelte';
   import Segmented from '../../ui/segmented/Segmented.svelte';
@@ -18,14 +18,13 @@
   import Switch from '../../ui/switch/Switch.svelte';
   import Field from '../../ui/field/Field.svelte';
   import Badge from '../../ui/badge/Badge.svelte';
-  import type { FingerOrder, SpiderPattern } from '../../today/today.types.ts';
+  import type { SpiderPattern } from '../../today/today.types.ts';
 
   const spider = $derived(drills.picks.spider);
   const pattern = $derived(spider.pattern);
   const advanced = $derived(drills.picks.advanced);
   const onStage = $derived(drills.picks.playing === 'spider');
   const running = $derived(drills.runner.running);
-  const spaced = (order: FingerOrder) => [...order].join(' ');
 
   /**
    * Whether mirroring the shape would play what reversing the group does, as on one string. The

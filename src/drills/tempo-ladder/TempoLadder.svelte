@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { BPM_STEP, CLEAN_TO_CLIMB, ladderKey, MAX_BPM, MESSY_TO_DROP, MIN_BPM } from '../../today/plan.ts';
-  import { ladderRows, SCALE_PATTERN_WORDS, waysBack } from '../drills.ts';
+  import { ladderRows, SCALE_PATTERN_WORDS, spaced, waysBack } from '../drills.ts';
   import { drills } from '../drills.svelte.ts';
   import { ladder } from '../../today/ladder.svelte.ts';
   import { today } from '../../today/today.svelte.ts';
@@ -16,14 +16,12 @@
   import Switch from '../../ui/switch/Switch.svelte';
   import Badge from '../../ui/badge/Badge.svelte';
   import Card from '../../ui/card/Card.svelte';
-  import type { FingerOrder } from '../../today/today.types.ts';
 
   const exercise = $derived(drills.exercise);
   const running = $derived(drills.runner.running);
   const rung = $derived(drills.rung);
   const bpm = $derived(drills.bpm);
   const climbing = $derived(drills.picks.ladder);
-  const spaced = (order: FingerOrder) => [...order].join(' ');
   const rows = $derived(ladderRows(ladder.rungs, exercise, today.learned.boxes));
 </script>
 
