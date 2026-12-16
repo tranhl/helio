@@ -4,15 +4,15 @@
   along the block's foot.
 -->
 <script lang="ts">
-  import { ladder } from './ladder.svelte.ts';
-  import { today } from './today.svelte.ts';
-  import NoteStrip from './NoteStrip.svelte';
-  import RunKey from './RunKey.svelte';
-  import RunSay from './RunSay.svelte';
-  import StartButton from '../ui/start-button/StartButton.svelte';
-  import ProgressBar from '../ui/progress-bar/ProgressBar.svelte';
-  import type { Block } from './today.types.ts';
-  import type { TimingPlan } from './timing.types.ts';
+  import { ladder } from '../ladder.svelte.ts';
+  import { today } from '../today.svelte.ts';
+  import NoteStrip from './note-strip/NoteStrip.svelte';
+  import RunKey from '../run-key/RunKey.svelte';
+  import RunSay from '../run-say/RunSay.svelte';
+  import StartButton from '../../ui/start-button/StartButton.svelte';
+  import ProgressBar from '../../ui/progress-bar/ProgressBar.svelte';
+  import type { Block } from '../today.types.ts';
+  import type { TimingPlan } from '../timing.types.ts';
 
   interface Props {
     block: Extract<Block, { kind: 'scale' }>;

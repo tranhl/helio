@@ -1,7 +1,7 @@
 /** What a timed exercise's colours say about how a note went, and what makes a run clean: RunKey and Drills' History card both explain them with these. */
-import { CLEAN_SHARE } from './plan.ts';
-import { CLOSE, TIGHT } from '../rhythm/rhythm.ts';
-import type { LegendGroup } from '../ui/legend/legend.types.ts';
+import { CLEAN_SHARE } from '../plan.ts';
+import { CLOSE, TIGHT } from '../../rhythm/rhythm.ts';
+import type { LegendGroup } from '../../ui/legend/legend.types.ts';
 
 const ms = (seconds: number) => Math.round(seconds * 1000);
 

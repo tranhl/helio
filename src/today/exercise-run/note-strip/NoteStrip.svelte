@@ -3,10 +3,10 @@
   and each note coloured by how it went once it's heard, or is missed.
 -->
 <script lang="ts">
-  import { gradeNote } from './timing.ts';
-  import { STRING_LABELS } from '../learn/scale/scale.ts';
-  import type { NoteRunner } from './runner.svelte.ts';
-  import type { TimingPlan } from './timing.types.ts';
+  import { gradeNote } from '../../timing.ts';
+  import { STRING_LABELS } from '../../../learn/scale/scale.ts';
+  import type { NoteRunner } from '../../runner.svelte.ts';
+  import type { TimingPlan } from '../../timing.types.ts';
 
   interface Props {
     runner: NoteRunner;

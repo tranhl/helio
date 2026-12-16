@@ -28,9 +28,9 @@
   import Icon from '../ui/icon/Icon.svelte';
   import Legend from '../ui/legend/Legend.svelte';
   import PassName from './pass-name/PassName.svelte';
-  import RunKey from '../today/RunKey.svelte';
+  import RunKey from '../today/run-key/RunKey.svelte';
   import RunTab from './run-tab/RunTab.svelte';
-  import RunSay from '../today/RunSay.svelte';
+  import RunSay from '../today/run-say/RunSay.svelte';
   import ScalePanel from './scale-panel/ScalePanel.svelte';
   import ShapeMark from './shape-mark/ShapeMark.svelte';
   import SpiderPanel from './spider-panel/SpiderPanel.svelte';

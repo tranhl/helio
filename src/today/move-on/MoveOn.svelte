@@ -3,10 +3,10 @@
   counting down (see Countdown), with Go now and Stay here.
 -->
 <script lang="ts">
-  import { blockTitle } from './blocks.ts';
-  import { MOVE_ON, today } from './today.svelte.ts';
-  import Countdown from '../ui/countdown/Countdown.svelte';
-  import Button from '../ui/button/Button.svelte';
+  import { blockTitle } from '../blocks.ts';
+  import { MOVE_ON, today } from '../today.svelte.ts';
+  import Countdown from '../../ui/countdown/Countdown.svelte';
+  import Button from '../../ui/button/Button.svelte';
 
   let { id }: { id: string } = $props();
   const to = $derived(today.upcoming);

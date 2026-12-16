@@ -7,7 +7,7 @@
   import { formatTotal, formatWhen, percent } from '../../common/format.ts';
   import { onOneString, readPattern, SCALE_PATTERN_NAMES, shapeName } from '../../today/exercises.ts';
   import { ms } from '../../rhythm/text.ts';
-  import { CLEAN_RULE, TIMING } from '../../today/run-key.ts';
+  import { CLEAN_RULE, TIMING } from '../../today/run-key/run-key.ts';
   import { waysBack } from '../drills.ts';
   import { RECENT, historyTotals, runGrades, runSummary } from './history.ts';
   import { drillHistory } from './history.svelte.ts';

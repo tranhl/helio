@@ -11,9 +11,9 @@
   import { navigation } from '../app/navigation.svelte.ts';
   import { openBlock } from './open.ts';
   import Check from '../ui/check/Check.svelte';
-  import ActivityGrid from './log/ActivityGrid.svelte';
-  import ExerciseRun from './ExerciseRun.svelte';
-  import MoveOn from './MoveOn.svelte';
+  import ActivityGrid from './activity-grid/ActivityGrid.svelte';
+  import ExerciseRun from './exercise-run/ExerciseRun.svelte';
+  import MoveOn from './move-on/MoveOn.svelte';
   import Segmented from '../ui/segmented/Segmented.svelte';
   import Button from '../ui/button/Button.svelte';
 

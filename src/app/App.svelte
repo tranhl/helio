@@ -32,7 +32,7 @@
   import LearnView from '../learn/LearnView.svelte';
   import DrillsView from '../drills/DrillsView.svelte';
   import RhythmView from '../rhythm/RhythmView.svelte';
-  import TodayBanner from '../today/TodayBanner.svelte';
+  import TodayBanner from '../today/banner/TodayBanner.svelte';
   import TodayView from '../today/TodayView.svelte';
   import SettingsDialog from '../settings/SettingsDialog.svelte';
   import TapTip from '../ui/tap-tip/TapTip.svelte';

@@ -5,9 +5,9 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { dateOf, dayKey, gridOf, streakOf, totalsOf } from './log.ts';
-  import { practice } from './log.svelte.ts';
-  import type { Activity, Cell } from './log.types.ts';
+  import { dateOf, dayKey, gridOf, streakOf, totalsOf } from '../log/log.ts';
+  import { practice } from '../log/log.svelte.ts';
+  import type { Activity, Cell } from '../log/log.types.ts';
 
   const NAMES: Record<Activity, [string, string]> = {
     exercise: ['exercise run', 'exercise runs'],
