@@ -3,11 +3,11 @@
   above it, in a key picked from four. Pick a box to see which notes it takes.
 -->
 <script lang="ts">
-  import { BOX_NUMBERS, boxIn, degreeOf, KEYS, midiAt, OPEN, spanOf } from '../scale.ts';
-  import ScaleNeck from '../ScaleNeck.svelte';
-  import Segmented from '../../../ui/segmented/Segmented.svelte';
-  import type { BoxNumber } from '../scale.types.ts';
-  import type { NeckBand, NeckDot } from '../scale-neck.types.ts';
+  import { BOX_NUMBERS, boxIn, degreeOf, KEYS, midiAt, OPEN, spanOf } from '../../scale.ts';
+  import ScaleNeck from '../../../scale-neck/ScaleNeck.svelte';
+  import Segmented from '../../../../ui/segmented/Segmented.svelte';
+  import type { BoxNumber } from '../../scale.types.ts';
+  import type { NeckBand, NeckDot } from '../../../scale-neck/scale-neck.types.ts';
 
   /** The boxes the player knows already, shown filled. */
   let { known }: { known: BoxNumber[] } = $props();

@@ -27,7 +27,7 @@ import { NoteEar } from '../../../common/audio/note-ear.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
 import type { LessonId } from '../../learn.types.ts';
 import type { DrillOptions, LastNote, Mark, NotesOption, Phase, Place, Result, RightNote, StringId, StringsOption, Summary, Target } from './two-strings.types.ts';
-import type { HeardLine } from '../lesson-bar.types.ts';
+import type { HeardLine } from '../../lesson-bar/lesson-bar.types.ts';
 
 export const TWO_STRINGS = 'two-strings' satisfies LessonId;
 /** Seconds a note not found stays on show, at its place, before the next. */

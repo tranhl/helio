@@ -12,12 +12,12 @@
   import { scaleHand as lesson } from './scale-hand.svelte.ts';
   import Check from '../../../ui/check/Check.svelte';
   import Icon from '../../../ui/icon/Icon.svelte';
-  import LessonBar from '../../lessons/LessonBar.svelte';
-  import ScaleNeck from '../ScaleNeck.svelte';
+  import LessonBar from '../../lesson-bar/LessonBar.svelte';
+  import ScaleNeck from '../../scale-neck/ScaleNeck.svelte';
   import Segmented from '../../../ui/segmented/Segmented.svelte';
   import Button from '../../../ui/button/Button.svelte';
   import Stepper from '../../../ui/stepper/Stepper.svelte';
-  import type { NeckDot } from '../scale-neck.types.ts';
+  import type { NeckDot } from '../../scale-neck/scale-neck.types.ts';
 
   onMount(() => scrollTo(0, 0));
 

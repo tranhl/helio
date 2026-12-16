@@ -10,12 +10,12 @@
   import { rootHint } from './any-key.ts';
   import Check from '../../../ui/check/Check.svelte';
   import IconText from '../../../ui/icon-text/IconText.svelte';
-  import LessonBar from '../../lessons/LessonBar.svelte';
-  import ScaleNeck from '../ScaleNeck.svelte';
+  import LessonBar from '../../lesson-bar/LessonBar.svelte';
+  import ScaleNeck from '../../scale-neck/ScaleNeck.svelte';
   import Segmented from '../../../ui/segmented/Segmented.svelte';
   import Button from '../../../ui/button/Button.svelte';
   import type { AnyKeyOptions } from './any-key.types.ts';
-  import type { NeckDot } from '../scale-neck.types.ts';
+  import type { NeckDot } from '../../scale-neck/scale-neck.types.ts';
 
   onMount(() => scrollTo(0, 0));
 

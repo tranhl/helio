@@ -14,7 +14,7 @@ import type { BarreShape } from '../../../common/chords/chords.types.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
 import type { LessonId } from '../../learn.types.ts';
 import type { PlayedShape } from './two-shapes.types.ts';
-import type { HeardLine } from '../lesson-bar.types.ts';
+import type { HeardLine } from '../../lesson-bar/lesson-bar.types.ts';
 
 export const TWO_SHAPES = 'two-shapes' satisfies LessonId;
 /** Frames in a row that must agree before the lesson acts on what it hears (≈0.12 s). */

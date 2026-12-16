@@ -10,8 +10,8 @@
   import Segmented from '../../../ui/segmented/Segmented.svelte';
   import Check from '../../../ui/check/Check.svelte';
   import IconText from '../../../ui/icon-text/IconText.svelte';
-  import Fretboard from './Fretboard.svelte';
-  import LessonBar from '../LessonBar.svelte';
+  import Fretboard from '../fretboard/Fretboard.svelte';
+  import LessonBar from '../../lesson-bar/LessonBar.svelte';
   import Button from '../../../ui/button/Button.svelte';
   import Stepper from '../../../ui/stepper/Stepper.svelte';
   import Field from '../../../ui/field/Field.svelte';

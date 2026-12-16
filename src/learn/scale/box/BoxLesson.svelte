@@ -10,13 +10,13 @@
   import { BOX_LESSONS, boxDrill as drill, CLEAN_RUNS } from './box-drill.svelte.ts';
   import { boxIn, degreeOf, fingerFor, G_MAJOR, noteName, ORDINALS, spanOf, STRING_LABELS } from '../scale.ts';
   import Check from '../../../ui/check/Check.svelte';
-  import LessonBar from '../../lessons/LessonBar.svelte';
-  import NeckMap from './NeckMap.svelte';
-  import ScaleNeck from '../ScaleNeck.svelte';
+  import LessonBar from '../../lesson-bar/LessonBar.svelte';
+  import NeckMap from './neck-map/NeckMap.svelte';
+  import ScaleNeck from '../../scale-neck/ScaleNeck.svelte';
   import Segmented from '../../../ui/segmented/Segmented.svelte';
   import Button from '../../../ui/button/Button.svelte';
   import type { BoxLessonId } from './box-drill.types.ts';
-  import type { NeckDot } from '../scale-neck.types.ts';
+  import type { NeckDot } from '../../scale-neck/scale-neck.types.ts';
 
   onMount(() => scrollTo(0, 0));
 

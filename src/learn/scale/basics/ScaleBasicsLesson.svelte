@@ -11,7 +11,7 @@
   import { ONE_STRING, scaleBasics as lesson, START_FRETS } from './scale-basics.svelte.ts';
   import Check from '../../../ui/check/Check.svelte';
   import Icon from '../../../ui/icon/Icon.svelte';
-  import LessonBar from '../../lessons/LessonBar.svelte';
+  import LessonBar from '../../lesson-bar/LessonBar.svelte';
   import Segmented from '../../../ui/segmented/Segmented.svelte';
   import Button from '../../../ui/button/Button.svelte';
 

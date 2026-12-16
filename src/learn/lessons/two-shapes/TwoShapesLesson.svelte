@@ -12,7 +12,7 @@
   import { LESSON_SHAPES, movedFromMajor, rolesOf, SHAPE_QUALITIES } from './two-shapes.ts';
   import { twoShapes as lesson } from './two-shapes.svelte.ts';
   import Check from '../../../ui/check/Check.svelte';
-  import LessonBar from '../LessonBar.svelte';
+  import LessonBar from '../../lesson-bar/LessonBar.svelte';
   import Button from '../../../ui/button/Button.svelte';
   import Stepper from '../../../ui/stepper/Stepper.svelte';
   import type { BarreShape } from '../../../common/chords/chords.types.ts';

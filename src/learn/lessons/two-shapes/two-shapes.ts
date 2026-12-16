@@ -11,7 +11,7 @@ import { storageKey } from '../../../common/storage.ts';
 import type { Strictness } from '../../../common/audio/chroma.types.ts';
 import type { BarreShape, Chord } from '../../../common/chords/chords.types.ts';
 import type { ChordHeard, Fit, LessonShape, Moved, PlayedShape, ShapeQuality } from './two-shapes.types.ts';
-import type { HeardLine } from '../lesson-bar.types.ts';
+import type { HeardLine } from '../../lesson-bar/lesson-bar.types.ts';
 
 export const SHAPE_QUALITIES: readonly ShapeQuality[] = ['major', 'minor', 'dom7', 'min7'];
 

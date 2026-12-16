@@ -5,8 +5,8 @@
   is labelled with the note it plays rather than its name, the root's in the accent colour.
 -->
 <script lang="ts">
-  import { E_SHAPE, eShape, ROOT_STRINGS, shapeNoteNames } from './barre.ts';
-  import { STRING_NAMES } from '../../../common/chords/chords.ts';
+  import { E_SHAPE, eShape, ROOT_STRINGS, shapeNoteNames } from '../barre.ts';
+  import { STRING_NAMES } from '../../../../common/chords/chords.ts';
 
   interface Props {
     fret: number;

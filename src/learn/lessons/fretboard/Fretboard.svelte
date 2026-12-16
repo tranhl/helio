@@ -6,9 +6,9 @@
   `solid` filled.
 -->
 <script lang="ts">
-  import { DOTS, STRINGS, TARGETS, TOP_FRET } from './two-strings.ts';
+  import { DOTS, STRINGS, TARGETS, TOP_FRET } from '../two-strings/two-strings.ts';
   import Icon from '../../../ui/icon/Icon.svelte';
-  import type { Mark, StringId } from './two-strings.types.ts';
+  import type { Mark, StringId } from '../two-strings/two-strings.types.ts';
 
   interface Props {
     marks?: Mark[];

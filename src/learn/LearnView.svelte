@@ -6,10 +6,10 @@
   import BoxLesson from './scale/box/BoxLesson.svelte';
   import ClimbLesson from './scale/climb/ClimbLesson.svelte';
   import FindItLesson from './lessons/find-it/FindItLesson.svelte';
-  import LearnPath from './path/LearnPath.svelte';
+  import LearnPath from './path/learn-path/LearnPath.svelte';
   import ScaleBasicsLesson from './scale/basics/ScaleBasicsLesson.svelte';
   import ScaleHandLesson from './scale/hand/ScaleHandLesson.svelte';
-  import ScalePath from './path/ScalePath.svelte';
+  import ScalePath from './path/scale-path/ScalePath.svelte';
   import TwoShapesLesson from './lessons/two-shapes/TwoShapesLesson.svelte';
   import TwoStringsLesson from './lessons/two-strings/TwoStringsLesson.svelte';
   import type { Component } from 'svelte';

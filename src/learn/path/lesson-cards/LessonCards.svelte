@@ -1,10 +1,10 @@
 <!-- A path's lessons, a card each, numbered from `first`: what each teaches, how far it's got, and the button to open it. -->
 <script lang="ts">
-  import { progress } from '../learn.svelte.ts';
-  import Check from '../../ui/check/Check.svelte';
-  import Button from '../../ui/button/Button.svelte';
-  import type { LessonId } from '../learn.types.ts';
-  import type { PathLesson } from './path.types.ts';
+  import { progress } from '../../learn.svelte.ts';
+  import Check from '../../../ui/check/Check.svelte';
+  import Button from '../../../ui/button/Button.svelte';
+  import type { LessonId } from '../../learn.types.ts';
+  import type { PathLesson } from '../path.types.ts';
 
   interface Props {
     lessons: PathLesson[];

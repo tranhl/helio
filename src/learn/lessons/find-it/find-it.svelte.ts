@@ -14,7 +14,7 @@ import type { Frame } from '../../../common/audio/listener.types.ts';
 import type { LessonId } from '../../learn.types.ts';
 import type { ShapeQuality } from '../two-shapes/two-shapes.types.ts';
 import type { FindOptions, LastChord, Phase, Result, RootsOption, Summary, Target } from './find-it.types.ts';
-import type { HeardLine } from '../lesson-bar.types.ts';
+import type { HeardLine } from '../../lesson-bar/lesson-bar.types.ts';
 
 export const FIND_IT = 'find-it' satisfies LessonId;
 /** Frames in a row that must agree before the lesson acts on what it hears (≈0.12 s). */

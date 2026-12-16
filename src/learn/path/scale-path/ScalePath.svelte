@@ -4,25 +4,25 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { anyKey, ROUND, SCALE_ANY_KEY } from '../scale/any-key/any-key.svelte.ts';
-  import { BOX_LESSONS, boxDrill, CLEAN_RUNS } from '../scale/box/box-drill.svelte.ts';
-  import { BOXES, degreeOf, G_MAJOR, midiAt, OPEN } from '../scale/scale.ts';
-  import { CLIMB, SCALE_CLIMB } from '../scale/climb/climb.svelte.ts';
-  import { formatClock } from '../../common/format.ts';
-  import { progress } from '../learn.svelte.ts';
-  import { SCALE_BASICS } from '../scale/basics/scale-basics.svelte.ts';
-  import { SCALE_HAND } from '../scale/hand/scale-hand.svelte.ts';
-  import Check from '../../ui/check/Check.svelte';
-  import Legend from '../../ui/legend/Legend.svelte';
-  import LessonCards from './LessonCards.svelte';
-  import PathTabs from './PathTabs.svelte';
-  import ScaleNeck from '../scale/ScaleNeck.svelte';
-  import Button from '../../ui/button/Button.svelte';
-  import type { BoxLessonId } from '../scale/box/box-drill.types.ts';
-  import type { LegendGroup } from '../../ui/legend/legend.types.ts';
-  import type { LessonId } from '../learn.types.ts';
-  import type { NeckDot } from '../scale/scale-neck.types.ts';
-  import type { PathLesson } from './path.types.ts';
+  import { anyKey, ROUND, SCALE_ANY_KEY } from '../../scale/any-key/any-key.svelte.ts';
+  import { BOX_LESSONS, boxDrill, CLEAN_RUNS } from '../../scale/box/box-drill.svelte.ts';
+  import { BOXES, degreeOf, G_MAJOR, midiAt, OPEN } from '../../scale/scale.ts';
+  import { CLIMB, SCALE_CLIMB } from '../../scale/climb/climb.svelte.ts';
+  import { formatClock } from '../../../common/format.ts';
+  import { progress } from '../../learn.svelte.ts';
+  import { SCALE_BASICS } from '../../scale/basics/scale-basics.svelte.ts';
+  import { SCALE_HAND } from '../../scale/hand/scale-hand.svelte.ts';
+  import Check from '../../../ui/check/Check.svelte';
+  import Legend from '../../../ui/legend/Legend.svelte';
+  import LessonCards from '../lesson-cards/LessonCards.svelte';
+  import PathTabs from '../tabs/PathTabs.svelte';
+  import ScaleNeck from '../../scale-neck/ScaleNeck.svelte';
+  import Button from '../../../ui/button/Button.svelte';
+  import type { BoxLessonId } from '../../scale/box/box-drill.types.ts';
+  import type { LegendGroup } from '../../../ui/legend/legend.types.ts';
+  import type { LessonId } from '../../learn.types.ts';
+  import type { NeckDot } from '../../scale-neck/scale-neck.types.ts';
+  import type { PathLesson } from '../path.types.ts';
 
   const ORDER: LessonId[] = [SCALE_BASICS, SCALE_HAND, 'scale-box-1', 'scale-box-2', 'scale-boxes-3-5', SCALE_CLIMB, SCALE_ANY_KEY];
   const next = $derived(ORDER.find((id) => !progress.isDone(id)));

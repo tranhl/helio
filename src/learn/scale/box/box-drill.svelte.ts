@@ -13,7 +13,7 @@ import { storageKey } from '../../../common/storage.ts';
 import type { BoxLessonId, Clean, RunEnd } from './box-drill.types.ts';
 import type { BoxNumber, Note } from '../scale.types.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
-import type { HeardLine } from '../../lessons/lesson-bar.types.ts';
+import type { HeardLine } from '../../lesson-bar/lesson-bar.types.ts';
 
 /** Each lesson's boxes. */
 export const BOX_LESSONS: Record<BoxLessonId, BoxNumber[]> = { 'scale-box-1': [1], 'scale-box-2': [2], 'scale-boxes-3-5': [3, 4, 5] };

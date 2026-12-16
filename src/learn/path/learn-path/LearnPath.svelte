@@ -1,21 +1,21 @@
 <!-- The Learn path: barre chords, lesson by lesson. The first lesson not yet done stands out. -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { BASICS } from '../lessons/basics/basics.svelte.ts';
-  import { findIt, FIND_IT } from '../lessons/find-it/find-it.svelte.ts';
-  import { LESSON_SHAPES } from '../lessons/two-shapes/two-shapes.ts';
-  import { progress } from '../learn.svelte.ts';
-  import { RUN_LENGTH } from '../lessons/find-it/find-it.ts';
-  import { twoShapes, TWO_SHAPES } from '../lessons/two-shapes/two-shapes.svelte.ts';
-  import { twoStrings, TWO_STRINGS } from '../lessons/two-strings/two-strings.svelte.ts';
-  import { TARGETS } from '../lessons/two-strings/two-strings.ts';
-  import Check from '../../ui/check/Check.svelte';
-  import Icon from '../../ui/icon/Icon.svelte';
-  import LessonCards from './LessonCards.svelte';
-  import PathTabs from './PathTabs.svelte';
-  import Button from '../../ui/button/Button.svelte';
-  import type { LessonId } from '../learn.types.ts';
-  import type { PathLesson } from './path.types.ts';
+  import { BASICS } from '../../lessons/basics/basics.svelte.ts';
+  import { findIt, FIND_IT } from '../../lessons/find-it/find-it.svelte.ts';
+  import { LESSON_SHAPES } from '../../lessons/two-shapes/two-shapes.ts';
+  import { progress } from '../../learn.svelte.ts';
+  import { RUN_LENGTH } from '../../lessons/find-it/find-it.ts';
+  import { twoShapes, TWO_SHAPES } from '../../lessons/two-shapes/two-shapes.svelte.ts';
+  import { twoStrings, TWO_STRINGS } from '../../lessons/two-strings/two-strings.svelte.ts';
+  import { TARGETS } from '../../lessons/two-strings/two-strings.ts';
+  import Check from '../../../ui/check/Check.svelte';
+  import Icon from '../../../ui/icon/Icon.svelte';
+  import LessonCards from '../lesson-cards/LessonCards.svelte';
+  import PathTabs from '../tabs/PathTabs.svelte';
+  import Button from '../../../ui/button/Button.svelte';
+  import type { LessonId } from '../../learn.types.ts';
+  import type { PathLesson } from '../path.types.ts';
 
   const done = $derived(progress.isDone(BASICS));
   const ORDER: LessonId[] = [BASICS, TWO_STRINGS, TWO_SHAPES, FIND_IT];

@@ -1,5 +1,5 @@
 /** The neck diagram's types (see ScaleNeck.svelte). */
-import type { Place } from './scale.types.ts';
+import type { Place } from '../scale/scale.types.ts';
 
 /**
  * A note on the neck, `label` on it. Its kind: the root, another note of the scale, one out

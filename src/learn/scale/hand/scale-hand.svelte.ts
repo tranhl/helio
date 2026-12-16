@@ -10,7 +10,7 @@ import { NoteEar } from '../../../common/audio/note-ear.ts';
 import { progress } from '../../learn.svelte.ts';
 import type { Frame } from '../../../common/audio/listener.types.ts';
 import type { LessonId } from '../../learn.types.ts';
-import type { HeardLine } from '../../lessons/lesson-bar.types.ts';
+import type { HeardLine } from '../../lesson-bar/lesson-bar.types.ts';
 
 export const SCALE_HAND = 'scale-hand' satisfies LessonId;
 

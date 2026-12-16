@@ -11,11 +11,11 @@
   import { basics } from './basics.svelte.ts';
   import Check from '../../../ui/check/Check.svelte';
   import Icon from '../../../ui/icon/Icon.svelte';
-  import LessonBar from '../LessonBar.svelte';
-  import ShapeChart from './ShapeChart.svelte';
+  import LessonBar from '../../lesson-bar/LessonBar.svelte';
+  import ShapeChart from './shape-chart/ShapeChart.svelte';
   import Button from '../../../ui/button/Button.svelte';
   import type { Heard } from './basics.types.ts';
-  import type { HeardLine } from '../lesson-bar.types.ts';
+  import type { HeardLine } from '../../lesson-bar/lesson-bar.types.ts';
 
   const parts: (HTMLElement | null)[] = []; // each part's section
 

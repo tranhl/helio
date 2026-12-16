@@ -5,7 +5,7 @@
   above it, in up to two lanes (the boxes).
 -->
 <script lang="ts">
-  import { INLAYS, STRING_NAMES } from './scale.ts';
+  import { INLAYS, STRING_NAMES } from '../scale/scale.ts';
   import type { NeckBand, NeckDot } from './scale-neck.types.ts';
 
   interface Props {
