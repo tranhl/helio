@@ -31,3 +31,4 @@
 - [How a string is told to ring](string-ear.md) — evidence from the partials only it makes, weighed by learned points, with doubt as a third answer; what was tried, the limits; check a change with `npm run fuzz`, which stays out of CI
 - [Practice brings up the slowest most](practice-slowest-most.md) — Chords' Practice picks by recent change time squared, the user's rule in place of spaced repetition; which details are my calls
 - [Finger names in Drills](drills-finger-names.md) — under the stage's neck, the finger for each fret, with a Fingers switch under Show; the user asked for both and a switch, the row, *reach* and the walk's names are my calls
+- [Confirm design decisions](confirm-design-decisions.md) — put a design decision to the user, with a recommendation, and build once they've answered; the user's rule from 2026-12-18
