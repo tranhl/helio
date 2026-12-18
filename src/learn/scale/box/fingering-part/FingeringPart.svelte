@@ -3,7 +3,7 @@
   import { ACCENT_NAMES } from '../../../../common/theme.ts';
   import { settings } from '../../../../settings/settings.svelte.ts';
   import { BOX_LESSONS, boxDrill as drill } from '../box-drill.svelte.ts';
-  import { boxIn, degreeOf, fingerFor, G_MAJOR, spanOf, STRING_LABELS } from '../../scale.ts';
+  import { boxIn, degreeOf, fingersOf, G_MAJOR, spanOf, STRING_LABELS } from '../../scale.ts';
   import ScaleNeck from '../../../scale-neck/ScaleNeck.svelte';
   import Segmented from '../../../../ui/segmented/Segmented.svelte';
   import type { NeckDot } from '../../../scale-neck/scale-neck.types.ts';
@@ -26,7 +26,7 @@
       return { ...note, label: String(degree), kind: degree === 1 ? 'root' : 'note', ring: note.string === next.string && note.fret === next.fret };
     }),
   );
-  const fingers = $derived(Object.fromEntries(Array.from({ length: span.hi - span.lo + 1 }, (_, i) => [span.lo + i, fingerFor(box, span.lo + i)])));
+  const fingers = $derived(fingersOf(box));
 </script>
 
 <section class="lesson-part scale-part box-part" aria-labelledby="boxTitle">

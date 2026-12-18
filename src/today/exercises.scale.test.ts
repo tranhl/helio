@@ -115,17 +115,17 @@ test('a scale as its stage reads it: its way up, then its way down, each named f
   ]);
 });
 
-test('a scale’s squares say each note’s number in the scale, the same in every key, in the groups it is played in', () => {
+test('a scale’s squares say each note’s number in the scale, the same in every key, in the groups it is played in, and their titles its finger', () => {
   const notes = neckNotes(scale(1, 'straight'));
   expect(notes, 'a note for each note played').toHaveLength(scaleRun(1, 'straight').length);
   // Box 1 of G: the low E's F♯ G A, then the A string's B C D.
   expect(notes.slice(0, 6)).toEqual([
-    { group: 0, label: '7', title: 'number 7 in the scale' },
-    { group: 0, label: '1', title: 'number 1 in the scale' },
-    { group: 0, label: '2', title: 'number 2 in the scale' },
-    { group: 1, label: '3', title: 'number 3 in the scale' },
-    { group: 1, label: '4', title: 'number 4 in the scale' },
-    { group: 1, label: '5', title: 'number 5 in the scale' },
+    { group: 0, label: '7', title: 'number 7 in the scale, index finger' },
+    { group: 0, label: '1', title: 'number 1 in the scale, middle finger' },
+    { group: 0, label: '2', title: 'number 2 in the scale, pinky' },
+    { group: 1, label: '3', title: 'number 3 in the scale, index finger' },
+    { group: 1, label: '4', title: 'number 4 in the scale, middle finger' },
+    { group: 1, label: '5', title: 'number 5 in the scale, pinky' },
   ]);
   for (const pattern of SCALE_PATTERNS) {
     expect(neckNotes(scale(1, pattern, B_FLAT)), `${pattern}: B♭'s box 1, three frets up, the same numbers`).toEqual(neckNotes(scale(1, pattern)));

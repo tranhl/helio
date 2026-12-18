@@ -33,6 +33,7 @@ export const DEFAULT_PICKS: DrillPicks = {
   spider: { pattern: simplePattern('1234'), fret: SPIDER_FRET, notes: 'quarters', bpm: START_BPM },
   scale: { box: 1, pattern: 'straight', key: G_MAJOR, notes: TODAY_NOTES, bpm: START_BPM },
   ladder: true,
+  fingers: true,
   advanced: false,
   orders: [],
 };
@@ -77,6 +78,7 @@ export function sanitizePicks(raw: unknown): DrillPicks {
       ...readRepeats(scale.repeats),
     },
     ladder: typeof picks.ladder === 'boolean' ? picks.ladder : DEFAULT_PICKS.ladder,
+    fingers: typeof picks.fingers === 'boolean' ? picks.fingers : DEFAULT_PICKS.fingers,
     advanced: typeof picks.advanced === 'boolean' ? picks.advanced : DEFAULT_PICKS.advanced,
     orders: Array.isArray(picks.orders) ? [...new Set(picks.orders.filter(isFingerOrder))].filter((order) => !COMMON_ORDERS.includes(order)) : [],
   };

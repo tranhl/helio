@@ -159,6 +159,12 @@ class Drills {
     this.#set({ ...withPlaying(this.picks, { bpm: this.bpm }), ladder: on });
   }
 
+  /** Shows the fingers' names under the stage's neck, or hides them: at any time, a run under way included, which it leaves as it is. */
+  showFingers(on: boolean) {
+    this.picks = { ...this.picks, fingers: on };
+    this.#save();
+  }
+
   /** Space: starts or stops a run. */
   toggle() {
     this.#endPreview();

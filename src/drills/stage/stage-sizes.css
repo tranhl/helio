@@ -59,6 +59,11 @@
   .tab {
     --step: 22px;
   }
+
+  /* The fingers' names under frets 36 px wide: at 10 px MIDDLE fits its fret, with a gap to the names beside it. */
+  .drills-run .neck-finger {
+    font-size: 10px;
+  }
 }
 
 /*
@@ -94,11 +99,30 @@
   /*
    * Six strings under the frets' numbers (a line of 11 px type), 2 px apart, and under them the
    * room for the low E's pile, 13 px less a quarter of a string's height (see today/run-notes.css,
-   * where a step is an eighth of it): five and three quarter strings' height, and 42 px.
+   * where a step is an eighth of it): five and three quarter strings' height, and 42 px. With
+   * the fingers' names under it, those too (--under).
    */
   .drills-stage .walk-neck {
-    --cell: clamp(26px, (100cqh - 42px) / 5.75, 40px);
+    --cell: clamp(26px, (100cqh - 42px - var(--under, 0px)) / 5.75, 40px);
     row-gap: 2px;
+  }
+
+  /*
+   * Room too short for the fingers' names under strings as close as they go (26 px apart, 211 px
+   * with the names): the names go, not the strings, and the low E's pile has the neck's foot back.
+   * A phone held upright has closer strings, and its own measure (below).
+   */
+  @media (min-width: 601px) {
+    @container (max-height: 211px) {
+      .drills-stage :is(.neck-finger, .neck-under) {
+        display: none;
+      }
+
+      .drills-stage .walk-neck.fingered {
+        --under: 0px;
+        padding-bottom: var(--pile);
+      }
+    }
   }
 }
 
@@ -124,7 +148,7 @@
 
   /* As the short screens' neck (above), with 4 px more under it: where the squares are smaller than 26 px, their pile reaches further below them. */
   .drills-run .walk-neck {
-    --cell: clamp(16px, (100cqh - 46px) / 5.75, 40px);
+    --cell: clamp(16px, (100cqh - 46px - var(--under, 0px)) / 5.75, 40px);
   }
 
   .drills-run .walk-dot {
@@ -136,6 +160,18 @@
   /* A string's name no taller than its string's row. */
   .drills-run .neck-name {
     line-height: 1;
+  }
+
+  /* As on the short screens (above): with the strings 16 px apart and the names, the neck is 157 px tall. In less, the names go. */
+  @container (max-height: 157px) {
+    .drills-run :is(.neck-finger, .neck-under) {
+      display: none;
+    }
+
+    .drills-run .walk-neck.fingered {
+      --under: 0px;
+      padding-bottom: var(--pile);
+    }
   }
 }
 

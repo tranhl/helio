@@ -154,7 +154,7 @@ export type TimedExercise = Extract<Exercise, { kind: 'spider' | 'scale' }>;
 /**
  * A note of a timed exercise as the walk's neck shows it (see neckNotes): the group it's played
  * in, the hand's notes from one place, counted up from 0; what its square says; and the square's
- * title after its string and fret ("finger 3, played 2 of 4", "number 5 in the scale").
+ * title after its string and fret ("finger 3, played 2 of 4", "number 5 in the scale, ring finger").
  */
 export interface NeckNote {
   group: number;

@@ -398,8 +398,9 @@ There's no switch between the two exercises. Press anything in a panel and its e
 | Notes to a click | Quarters, eighths or sixteenths. The walk starts on quarters, the scale on eighths. |
 | Tempo | − and + move it by 4 bpm |
 | Repeats | How many times through a run plays the exercise, with no stop: 1× to 8×, − and + moving it by one. See [Repeats](#repeats). |
+| Show | **Fingers**: under the neck, the finger that plays each fret. On to start with. See [Reading the neck](#reading-the-neck). |
 
-All three are the exercise on the stage's. Each exercise keeps its own, and they're kept when you leave. The tempo ladder is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
+The first three are the exercise on the stage's. Each exercise keeps its own, and they're kept when you leave. **Fingers** is for both exercises, and you can switch it during a run. The tempo ladder is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
 
 The line over the neck names the exercise. A walk's has its finger order, then its shape and what changes on the way back, where they aren't the plain walk's, then *up the neck* if the hand moves, then the fret it's walked from: *Spider walk 1 2 3 4 up the neck from fret 5*. The shape has its small drawing before it, and **Reverse** and **Mirror** have their icons, as they do under **Your ladders**. A scale's has its key, its box and its pattern: *G major box 2 in thirds*. Beside the line are the tempo, the note value and how many notes the run has, then, for a run played more than once through, how long it lasts after the count-in, *324 notes 1:21*. **Legend** is at the stage's top right. A line that doesn't fit beside the tempo has the tempo, the note value and the note count under it. On a phone on its side the tempo and notes sit under **Start** instead, so a long name leaves the neck its room.
 
@@ -502,12 +503,13 @@ Changing anything, or starting a run, starts the stage over.
 
 ### Reading the neck
 
-The exercise is drawn on the neck as you look down at it, with the high e on top. The list below is for the walk. A scale is drawn the same way, but each square is numbered by its place in the scale, 1 for the root, and its groups follow its pattern: a string's notes for **Up and back**, each run of three or four notes, or each note and the one after next for **Thirds**.
+The exercise is drawn on the neck as you look down at it, with the high e on top. The list below is for the walk. A scale is drawn the same way, but each square is numbered by the note's place in the scale, not by a finger or an order: 1 is the root, so a box that starts a note under the root starts on 7. Its groups follow its pattern: a string's notes for **Up and back**, each run of three or four notes, or each note and the one after next for **Thirds**.
 
 - A square marks each note's string and fret. It's numbered by when it's played in its group of four, so on one string 1 3 2 4 reads 1 3 2 4 across the frets. Hover a square, or tap it on a touch screen, for its finger.
 - The places of the group you're on are shaded, each note's string at its fret. On one string that's a bar from the index finger's fret to the pinky's. Across strings it's a square for each note, so on **Diagonal** it's a staircase. Before a run, the first group's places are shaded.
 - Only the four notes of the group you're on and the four of the next stand out, on every shape. The shading tells the two apart. The rest of the walk is drawn quieter, and a note played keeps its colour.
 - Where the walk plays a note more than once, the ones still to come wait behind the one in front, offset up and to the right. Each slides to the front as its group comes up. The ones played drop behind, down and to the left. A pile shows two behind the one in front at most. However deep it gets, it stays whole on the neck, and the neck doesn't scroll up and down. On a short phone held upright the squares get smaller for it, 16 px at the least.
+- Under the neck, each fret has the name of the finger that plays it, with **Fingers** on under **Show**. The walk's four are named from the index finger's fret, and move with the hand up the neck. A scale's are its box's: one finger a fret, and *reach* on a fret outside those four, which your index finger stretches back to or your pinky stretches on to. Hover a scale's square, or tap it, for its finger too. On a phone too short for them, the names are left out.
 - Each note is coloured as it's heard. **Legend**, at the stage's top right, says what each colour and mark means, on the neck, the tab and the map, in the walk's words or the scale's.
 - Once a run is over, a line under the neck says how many notes were right and in time, whether that's clean, and where the tempo goes. The line is gone when you change a setting. Before a run it shows only if something is in the way, such as a microphone that isn't on.
 
@@ -713,7 +715,7 @@ Everything is kept in `localStorage`. It stays on this device, in this browser. 
 | `helio:practice:v1` | The practice log behind the activity grid |
 | `helio:today:v1` | Today's plan |
 | `helio:ladder:v1` | The tempo ladder: a rung for each exercise climbed |
-| `helio:drills:v1` | The picks in Drills: each exercise's, which is on the stage, whether **Pattern** is on **Advanced**, and your own finger orders |
+| `helio:drills:v1` | The picks in Drills: each exercise's, which is on the stage, whether **Pattern** is on **Advanced**, whether **Fingers** is on, and your own finger orders |
 | `helio:drill-runs:v1` | Drills runs, the newest 200 |
 | `helio:learn:v1` and `helio:learn:…:v1` | Which lessons are done, and each lesson's own progress |
 

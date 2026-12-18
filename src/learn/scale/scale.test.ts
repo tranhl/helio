@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOX_NUMBERS, boxesIn, boxIn, degreeOf, fingerFor, G_MAJOR, judge, KEYS, midiAt, noteName, notesOf, OPEN, scaleNames, spanOf, stepUp, upAndDown } from './scale.ts';
+import { BOX_NUMBERS, boxesIn, boxIn, degreeOf, fingerFor, fingerSaid, fingersOf, G_MAJOR, judge, KEYS, midiAt, noteName, notesOf, OPEN, scaleNames, spanOf, stepUp, upAndDown } from './scale.ts';
 
 const key = (name: string) => KEYS.find((k) => k.name === name) ?? G_MAJOR;
 
@@ -44,6 +44,17 @@ describe('the five boxes', () => {
     }
     expect(fingerFor(boxIn(1, G_MAJOR), 3)).toBe('middle');
     expect(fingerFor(boxIn(2, G_MAJOR), 4)).toBe('reach');
+  });
+
+  it('have a finger for each fret they take, the same fingers in every key', () => {
+    expect(fingersOf(boxIn(1, G_MAJOR))).toEqual({ 2: 'index', 3: 'middle', 4: 'ring', 5: 'pinky' });
+    expect(fingersOf(boxIn(2, G_MAJOR)), 'a fret below the index finger').toEqual({ 4: 'reach', 5: 'index', 6: 'middle', 7: 'ring', 8: 'pinky' });
+    expect(fingersOf(boxIn(4, G_MAJOR)), 'a fret past the pinky').toEqual({ 9: 'index', 10: 'middle', 11: 'ring', 12: 'pinky', 13: 'reach' });
+    const c = KEYS.find((k) => k.name === 'C')!;
+    expect(fingersOf(boxIn(1, c)), 'box 1 of C, five frets up').toEqual({ 7: 'index', 8: 'middle', 9: 'ring', 10: 'pinky' });
+    const box = boxIn(2, G_MAJOR);
+    expect([4, 5, 6, 7, 8].map((fret) => fingerSaid(box, fret))).toEqual(['index finger, stretched back a fret', 'index finger', 'middle finger', 'ring finger', 'pinky']);
+    expect(fingerSaid(boxIn(4, G_MAJOR), 13)).toBe('pinky, stretched a fret further');
   });
 
   it('start between frets 1 and 12 in every key', () => {

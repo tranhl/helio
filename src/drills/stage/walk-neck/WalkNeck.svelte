@@ -12,6 +12,9 @@
   due there in front (see stackDepths): the next one waits behind, up and to the right, and slides
   into place as it comes up; the one played drops behind, down and to the left.
 
+  Given `fingers` (a scale's box's, or the walk's four from where the hand is), it names the
+  finger for each fret under the neck, as the box lessons' neck does (NeckFingers).
+
   Given `preview`, a note's place in the plan, the neck shows the run as it stands when that note
   is the one to play, whatever the runner holds, and grades nothing: a preview steps through it.
 
@@ -35,6 +38,7 @@
   import { INLAYS, STRING_LABELS, STRING_NAMES } from '../../../learn/scale/scale.ts';
   import { inView, stackDepths, tallyPlaces } from '../../../today/exercises.ts';
   import Icon from '../../../ui/icon/Icon.svelte';
+  import NeckFingers from '../../../learn/scale-neck/neck-fingers/NeckFingers.svelte';
   import type { NeckNote, NoteSpan, PlaceTally } from '../../../today/today.types.ts';
   import type { NoteRunner } from '../../../today/runner.svelte.ts';
   import type { TimingPlan } from '../../../today/timing.types.ts';
@@ -48,6 +52,8 @@
     name: string;
     /** What each square's number says, for a screen reader: "by when it's played in its group of four". */
     numbered: string;
+    /** The finger that plays each fret, named under the neck: a scale's box's (see fingersOf), or the walk's four. None, no names. */
+    fingers?: Record<number, string> | null;
     /** The note a preview is on, shown as the one to play; null with no preview. */
     preview?: number | null;
     /** Once the run is over, each place it played is counted in place of its notes. */
@@ -57,7 +63,7 @@
     id: string;
   }
 
-  let { runner, plan, neckNotes, name, numbered, preview = null, tally = false, shown, id }: Props = $props();
+  let { runner, plan, neckNotes, name, numbered, fingers = null, preview = null, tally = false, shown, id }: Props = $props();
 
   const STRINGS = [5, 4, 3, 2, 1, 0];
   const PILE = 2; // notes shown behind the front one, either way; more sit under the last
@@ -134,13 +140,13 @@
 
 <div class="neck-wrap" bind:this={wrap}>
   <div
-    class="neck walk-neck"
+    class={['neck', 'walk-neck', { fingered: fingers }]}
     {id}
     data-downbeat={runner.downbeat ?? ''}
     role="img"
     aria-label={tallies
       ? `${name} on the neck, frets ${lo} to ${hi}, each place the run played ticked where every note there was right and in time, or saying how many weren't`
-      : `${name} on the neck, frets ${lo} to ${hi}, each note numbered ${numbered}, the places of the group being played shaded`}
+      : `${name} on the neck, frets ${lo} to ${hi}, each note numbered ${numbered}, the places of the group being played shaded${fingers ? ', the finger that plays each fret named under it' : ''}`}
     style:--frets={frets.length}
   >
     <span class="neck-corner" style:grid-row={1}></span>
@@ -173,5 +179,6 @@
         </span>
       {/each}
     {/each}
+    {#if fingers}<NeckFingers {frets} {fingers} row={8} />{/if}
   </div>
 </div>

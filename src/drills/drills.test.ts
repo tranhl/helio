@@ -19,6 +19,7 @@ test('the picks kept are read back, and any that are not a choice are the defaul
     spider: { pattern: { order: '1234', strings: [0, 0, 0, 0], reverse: false, mirror: false, upTheNeck: false }, fret: 5, notes: 'quarters', bpm: 60 },
     scale: { box: 1, pattern: 'straight', key: { name: 'G', pc: 7 }, notes: 'eighths', bpm: 60 },
     ladder: true,
+    fingers: true,
     advanced: false,
     orders: [],
   });
@@ -46,6 +47,7 @@ test('each exercise keeps its own picks, the one on the stage too, and they are 
     spider: { pattern: { order: '2413', strings: [0, 2, 0, 2], reverse: false, mirror: true, upTheNeck: false }, fret: 7, notes: 'sixteenths', bpm: 92 },
     scale: { box: 4, pattern: 'thirds', key: keyNamed('B♭'), notes: 'quarters', bpm: 120 },
     ladder: false,
+    fingers: false,
     advanced: true,
     orders: ['2413', '3142'],
   };
@@ -63,11 +65,12 @@ test('the picks kept before Drills played scales are the spider walk’s, nothin
     spider: { pattern: { order: '2413', strings: [0, 1, 0, 1], reverse: true, mirror: false, upTheNeck: false }, fret: 2, notes: 'sixteenths', bpm: 92 },
     scale: DEFAULT_PICKS.scale,
     ladder: false,
+    fingers: true, // picks kept before the fingers' names could be hidden show them
     advanced: true,
     orders: ['2413'],
   });
   expect(sanitizePicks({ pattern: '1324', fret: 7 }), 'picks kept before the ladder could be turned off, or the note value picked').toEqual(spiderPicks({ pattern: simplePattern('1324'), fret: 7 }));
-  expect(sanitizePicks({ pattern: '1123', fret: 10, notes: 'halves', ladder: 'no', bpm: 200, advanced: 1, orders: 'none' })).toEqual(DEFAULT_PICKS);
+  expect(sanitizePicks({ pattern: '1123', fret: 10, notes: 'halves', ladder: 'no', fingers: 0, bpm: 200, advanced: 1, orders: 'none' })).toEqual(DEFAULT_PICKS);
 });
 
 test('the picks kept before the walk had patterns read back as that order on one string, the same both ways, nothing else lost', () => {
@@ -76,6 +79,7 @@ test('the picks kept before the walk had patterns read back as that order on one
     spider: { pattern: { order: '1423', strings: [0, 0, 0, 0], reverse: false, mirror: false, upTheNeck: false }, fret: 2, notes: 'eighths', bpm: 92 },
     scale: DEFAULT_PICKS.scale,
     ladder: false,
+    fingers: true,
     ...SIMPLE,
   });
 });

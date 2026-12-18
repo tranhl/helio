@@ -1,7 +1,8 @@
 <!--
   The Drills view, laid out as the Chords view is: the exercise on the stage (DrillsStage), the
   spider walk or a scale box, with Start. Under the stage, what both are played in (the note value
-  and the tempo, each exercise remembering its own), the tempo ladder (TempoLadder), how the run is
+  and the tempo, each exercise remembering its own) and what the stage shows (the fingers' names
+  under its neck), the tempo ladder (TempoLadder), how the run is
   going, and the runs played before (see history/DrillHistory.svelte); beside them, a panel for
   each exercise (SpiderPanel, ScalePanel), pressing anything in which puts it on the stage. On one
   column, the panels come between the run's settings and the ladder.
@@ -22,6 +23,7 @@
   import TempoLadder from './tempo-ladder/TempoLadder.svelte';
   import Stepper from '../ui/stepper/Stepper.svelte';
   import Field from '../ui/field/Field.svelte';
+  import Toggle from '../ui/toggle/Toggle.svelte';
   import Stat from '../ui/stat/Stat.svelte';
   import Card from '../ui/card/Card.svelte';
 
@@ -64,6 +66,18 @@
         </Stepper>
       </Field>
       <RepeatsField />
+      <!-- What the stage shows, for both exercises alike, and during a run too. -->
+      <Field label="Show" labelId="drillsShowLabel">
+        <div class="toggles" role="group" aria-labelledby="drillsShowLabel">
+          <Toggle
+            id="drillsShowFingers"
+            text="Fingers"
+            title="Under the neck, the finger that plays each fret"
+            checked={drills.picks.fingers}
+            onchange={(on) => drills.showFingers(on)}
+          />
+        </div>
+      </Field>
     </Card>
   </div>
 

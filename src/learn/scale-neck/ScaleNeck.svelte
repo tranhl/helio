@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
   import { INLAYS, STRING_NAMES } from '../scale/scale.ts';
+  import NeckFingers from './neck-fingers/NeckFingers.svelte';
   import type { NeckBand, NeckDot } from './scale-neck.types.ts';
 
   interface Props {
@@ -49,9 +50,6 @@
         </span>
       {/each}
     {/each}
-    {#if fingers}
-      <span style:grid-row={10}></span>
-      {#each frets as fret (fret)}<span class="neck-finger" class:reach={fingers[fret] === 'reach'} style:grid-row={10}>{fingers[fret] ?? ''}</span>{/each}
-    {/if}
+    {#if fingers}<NeckFingers {frets} {fingers} row={10} />{/if}
   </div>
 </div>

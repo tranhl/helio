@@ -208,7 +208,7 @@ src/learn/                  Learn
   lessons.ts                every path and lesson, by id
   path/                     the two paths: a card per lesson, and the card of each lesson to start with
   lesson-back/, lesson-bar/ what every lesson has: the way back to the path, and the listening bar
-  scale-neck/               the neck the major scale's lessons and path draw, and the Drills stage
+  scale-neck/               the neck the major scale's lessons and path draw, and the Drills stage; the fingers' names under either (neck-fingers/)
   lessons/                  the barre chords path, and the fretboard lessons 1 and 3 draw
     basics/                 lesson 0: its three parts, the E shape at every fret, which fret it's heard at, its chart
     two-strings/            lesson 1: the drill, judging a note heard, when a note is solid, the fretboard

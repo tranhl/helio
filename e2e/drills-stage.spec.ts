@@ -158,6 +158,7 @@ test('drills: the Legend on the neck’s card opens what its notes and colours m
   // Each item a swatch, a digit on those drawn with one, then what it means.
   await expect(key.getByRole('list', { name: 'Neck' }).locator('li')).toHaveText([
     '1Order in its group of four',
+    'ringUnder each fret: the finger that plays it',
     '1Play now',
     'Under your fingers',
     '1Other groups',
@@ -184,4 +185,55 @@ test('drills: the Legend on the neck’s card opens what its notes and colours m
   await page.locator('#drillsLadderHeading').click();
   await expect(key).toBeHidden();
   await expect(legend).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('drills: Show, under the stage, has Fingers, on to start with: the finger for each fret named under the neck, the walk\'s from where the hand is and a scale\'s box\'s; off, the names and their line of the Legend go, during a run too, and it stays off after a reload', async ({
+  page,
+}) => {
+  await page.goto('/#drills');
+  const names = page.locator('#drillsNeck .neck-finger');
+  const fingers = page.locator('#drillsShowFingers');
+  const wrap = page.locator('#drillsStage .neck-wrap');
+  await expect(page.locator('#drillsShowLabel'), 'in the card under the stage, with the tempo').toHaveText('Show');
+  await expect(page.locator('#drillsView .run-options #drillsShowFingers')).toHaveCount(1);
+  await expect(fingers).toBeChecked();
+  // The walk from fret 5, its neck frets 4 to 9: a finger a fret from the index finger's.
+  await expect(names).toHaveText(['', 'index', 'middle', 'ring', 'pinky', '']);
+  expect(await wrap.evaluate((el) => el.scrollHeight - el.clientHeight), "the names don't make the neck scroll up and down").toBe(0);
+  // Up the neck, the names are where the hand is: brought to the walk's second time across, a fret up.
+  await page.locator('#drillsWalk').getByRole('button', { name: 'Up the neck' }).click();
+  await expect(names.filter({ hasText: /./ })).toHaveText(['index', 'middle', 'ring', 'pinky']);
+  const under = () => page.locator('#drillsNeck').evaluate((neck) => {
+    const frets = [...neck.querySelectorAll('.neck-no')].map((no) => no.textContent);
+    return [...neck.querySelectorAll('.neck-finger')].flatMap((name, i) => (name.textContent ? [`${frets[i]} ${name.textContent}`] : []));
+  });
+  expect(await under()).toEqual(['5 index', '6 middle', '7 ring', '8 pinky']);
+  await page.locator('#drillsMap').focus();
+  await page.keyboard.press('PageUp');
+  await expect.poll(under, 'the second time across').toEqual(['6 index', '7 middle', '8 ring', '9 pinky']);
+  await page.locator('#drillsWalk').getByRole('button', { name: 'In place' }).click();
+
+  // Off: no names, and the Legend doesn't explain them.
+  await fingers.uncheck();
+  await expect(names).toHaveCount(0);
+  await page.locator('#drillsLegend').click();
+  await expect(page.locator('#drillsLegendPopover').getByRole('list', { name: 'Neck' }).locator('li').nth(1)).toHaveText('1Play now');
+  await page.keyboard.press('Escape');
+  await page.locator('#drillsBox').getByRole('button', { name: /^Box 2,/ }).click();
+  await expect(page.locator('#drillsStage')).toHaveAttribute('aria-label', 'Scale');
+  await expect(names, "nor a scale's").toHaveCount(0);
+
+  // On again during a run, which goes on.
+  await page.locator('#drillsStart').click();
+  await expect(page.locator('#drillsStage')).toHaveClass(/running/);
+  await fingers.check();
+  await expect(names).toHaveText(['', 'reach', 'index', 'middle', 'ring', 'pinky', '']);
+  await expect(page.locator('#drillsStage'), 'the run is left as it is').toHaveClass(/running/);
+  await fingers.uncheck();
+  await page.locator('#drillsStart').click();
+  await expect(page.locator('#drillsStage')).not.toHaveClass(/running/);
+
+  await page.reload();
+  await expect(fingers, 'kept').not.toBeChecked();
+  await expect(names).toHaveCount(0);
 });

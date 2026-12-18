@@ -102,6 +102,19 @@ export function fingerFor(box: Box, fret: number): string {
   return FINGERS[fret - box.index] ?? 'reach';
 }
 
+/** A box's finger for each fret it takes, by fret (see fingerFor). */
+export function fingersOf(box: Box): Record<number, string> {
+  const { lo, hi } = spanOf(box);
+  return Object.fromEntries(Array.from({ length: hi - lo + 1 }, (_, i) => [lo + i, fingerFor(box, lo + i)]));
+}
+
+/** The finger that plays a fret of a box, in words: "index finger", "pinky", or the one that stretches to a fret outside its four. */
+export function fingerSaid(box: Box, fret: number): string {
+  if (fret < box.index) return 'index finger, stretched back a fret';
+  if (fret > box.index + FINGERS.length - 1) return 'pinky, stretched a fret further';
+  return `${FINGERS[fret - box.index]} finger`.replace('pinky finger', 'pinky');
+}
+
 /** Notes up, then back down: the top one once. */
 export const upAndDown = <T>(notes: T[]): T[] => [...notes, ...notes.slice(0, -1).reverse()];
 

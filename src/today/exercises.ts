@@ -4,7 +4,7 @@
  * one finger to a fret, in a pattern; the scale (played in Today, and in Drills) goes through a
  * box of a key, G major in Today (see scale.ts), in one of four patterns.
  */
-import { boxIn, degreeOf, G_MAJOR, midiAt, notesOf } from '../learn/scale/scale.ts';
+import { boxIn, degreeOf, fingerSaid, G_MAJOR, midiAt, notesOf } from '../learn/scale/scale.ts';
 import type { BoxNumber, Key, Place } from '../learn/scale/scale.types.ts';
 import { rightInTime, worstGrade } from './timing.ts';
 import type { Finger, FingerOrder, NeckNote, PlaceTally, RunGroup, RunNote, RunPass, ScalePattern, SpiderPattern, SpiderShape, StageRun, StringUp, TimedExercise, WalkNote } from './today.types.ts';
@@ -282,22 +282,24 @@ export const placesOf = (exercise: TimedExercise): Place[] =>
 /** A note of the spider walk as the neck shows it (see neckNotes): numbered by when it's played in its group of four, its finger in its title. */
 export const walkSquare = ({ group, order, finger }: WalkNote): NeckNote => ({ group, label: String(order), title: `finger ${finger}, played ${order} of 4` });
 
-/** A note of a scale in `key` as the neck shows it (see neckNotes): numbered by its place in the key's scale, 1 the root. */
-export const scaleSquare =
-  (key: Key) =>
-  ({ group, string, fret }: RunNote): NeckNote => {
+/** A note of a box of a scale in `key` as the neck shows it (see neckNotes): numbered by its place in the key's scale, 1 the root, its finger in its title. */
+export const scaleSquare = (number: BoxNumber, key: Key) => {
+  const box = boxIn(number, key);
+  return ({ group, string, fret }: RunNote): NeckNote => {
     const degree = degreeOf(midiAt({ string, fret }), key);
-    return { group, label: String(degree), title: `number ${degree} in the scale` };
+    return { group, label: String(degree), title: `number ${degree} in the scale, ${fingerSaid(box, fret)}` };
   };
+};
 
 /**
  * Each note of a timed exercise as the walk's neck shows it (see NeckNote), in the order of
  * placesOf. The spider walk's are in its groups of four (see spiderRun), each numbered by when
  * it's played in its group (so on one string the squares read the finger order: 1 3 2 4 reads
  * 1 3 2 4 across the frets), its finger in its title. A scale's are in the groups it's played in
- * (see scaleGroups), each numbered by its place in the key's scale, 1 the root.
+ * (see scaleGroups), each numbered by its place in the key's scale, 1 the root, its finger in its
+ * title.
  */
 export function neckNotes(exercise: TimedExercise): NeckNote[] {
   if (exercise.kind === 'spider') return spiderRun(exercise.fret, exercise.pattern).notes.map(walkSquare);
-  return scaleHalves(exercise.box, exercise.pattern, exercise.key).notes.map(scaleSquare(exercise.key));
+  return scaleHalves(exercise.box, exercise.pattern, exercise.key).notes.map(scaleSquare(exercise.box, exercise.key));
 }

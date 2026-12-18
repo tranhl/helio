@@ -2,7 +2,8 @@
   The Drills stage: the exercise on it, the spider walk or a scale box, with Start, and the legend
   for the stage at its top right. It reads the exercise as it's played (see repeatRun): a line
   naming the pass at the hand (the walk's time across the strings, a scale's way up or down), the
-  neck holding the whole run with the group being played and the next standing out, the run as tab
+  neck holding the whole run with the group being played and the next standing out, and under it
+  the finger for each fret where the player has them shown, the run as tab
   moving under a line that stands still (TabStrip), and the map of its groups (WalkMap). A run
   played several times through is the whole run on the tab, the time through at the line on the
   neck and the map, which time it is said over the neck, and how long it is in time beside its
@@ -17,6 +18,7 @@
   import { drills, PREVIEW_STEP_MS } from '../drills.svelte.ts';
   import { gradeNote } from '../../today/timing.ts';
   import { showWhole } from '../../common/in-view.ts';
+  import { boxIn, FINGERS, fingersOf } from '../../learn/scale/scale.ts';
   import Icon from '../../ui/icon/Icon.svelte';
   import PassName from '../pass-name/PassName.svelte';
   import RunKey from '../../today/run-key/RunKey.svelte';
@@ -69,6 +71,16 @@
   /** The pass at the line, and the one after it. */
   const pass = $derived(staged.passes[staged.notes[at].pass]);
   const next = $derived(staged.passes[pass.i + 1]);
+  /**
+   * The finger that plays each fret, named under the neck where the player has them shown: a
+   * scale's box's, or the walk's four from the index finger's fret, which up the neck is the
+   * fret of the pass at the line.
+   */
+  const fingers = $derived.by(() => {
+    if (!drills.picks.fingers) return null;
+    if (exercise.kind === 'scale') return fingersOf(boxIn(exercise.box, exercise.key));
+    return Object.fromEntries(FINGERS.map((finger, i) => [pass.from + i, finger]));
+  });
   /** Up the neck, the fret the hand goes to next; null where it stays. */
   const turn = $derived(next && next.from !== pass.from ? next.from : null);
   /** The notes on the neck: the time through at the line, and the group after it across the join (see neckSpan). */
@@ -106,7 +118,7 @@
           >{/if}</span
       >
     </div>
-    <RunKey id="drillsLegend" neck={exercise.kind === 'scale' ? 'scale' : 'walk'} />
+    <RunKey id="drillsLegend" neck={exercise.kind === 'scale' ? 'scale' : 'walk'} fingers={fingers !== null} />
   </div>
   <!-- The neck, the tab and the map, one under the other; on a phone on its side the tab and the map alone, and held upright once the run is over. -->
   <div class="drills-run" class:over>
@@ -118,7 +130,7 @@
           >{:else if turn !== null}{' '}<span>Next turn: fret <b>{turn}</b></span>{/if}
       </p>
     {/if}
-    <WalkNeck {runner} plan={run} neckNotes={neck} name={named.neck} numbered={named.numbered} preview={neckAt} {shown} tally id="drillsNeck" />
+    <WalkNeck {runner} plan={run} neckNotes={neck} name={named.neck} numbered={named.numbered} {fingers} preview={neckAt} {shown} tally id="drillsNeck" />
     <TabStrip
       run={staged}
       name={named.tab}

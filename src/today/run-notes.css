@@ -52,7 +52,24 @@
    * its place, and the margin round a square (26 px) in its cell takes in part of that. Without
    * the rest the pile is cut off at the neck's foot, and the neck scrolls up and down.
    */
-  padding-bottom: max(0px, 2 * var(--step) - (var(--cell) - 26px) / 2);
+  --pile: max(0px, 2 * var(--step) - (var(--cell) - 26px) / 2);
+  padding-bottom: var(--pile);
+}
+
+/*
+ * The stage's neck with the finger for each fret named under it (NeckFingers): the room for the low E's
+ * pile is over the names. --under is what the names add to the neck's height, for a screen that
+ * sizes the strings to the room (see drills/stage/stage-sizes.css): their line, 16.5 px at most,
+ * and the gap over it.
+ */
+.walk-neck.fingered {
+  --under: 19px;
+  padding-bottom: 0;
+}
+
+.walk-neck .neck-finger {
+  margin-top: var(--pile);
+  white-space: nowrap;
 }
 
 .walk-neck .neck-cell {
@@ -72,6 +89,11 @@
   z-index: 5;
   background: var(--surface);
   box-shadow: 0 12px 0 var(--surface);
+}
+
+/* The corner under the strings' names, beside the fingers' names: the neck's last row, with nothing under it to cover. */
+.walk-neck .neck-under {
+  box-shadow: none;
 }
 
 .walk-dot {

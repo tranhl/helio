@@ -53,7 +53,7 @@ const drawn = (button: Locator) =>
     return style.backgroundColor === 'rgba(0, 0, 0, 0)' ? (style.boxShadow.includes('inset') || style.borderColor === style.color ? 'outlined' : 'plain') : 'filled';
   });
 
-test('drills: picking a box puts the scale on the stage, drawn on the neck as the walk is, each square numbered by its place in the scale; its panel says so, and the Spider walk panel says what it would play, its picks outlined', async ({
+test('drills: picking a box puts the scale on the stage, drawn on the neck as the walk is, each square numbered by its place in the scale, the finger for each fret named under it; its panel says so, and the Spider walk panel says what it would play, its picks outlined', async ({
   page,
 }) => {
   await page.goto('/#drills');
@@ -90,7 +90,13 @@ test('drills: picking a box puts the scale on the stage, drawn on the neck as th
   await expect(page.locator('#drillsNeck .walk-dot'), 'a square a note').toHaveCount(33);
   const labels = await page.locator('#drillsNeck .walk-dot').allTextContents();
   expect([...new Set(labels)].toSorted(), 'each numbered by its place in the scale').toEqual(['1', '2', '3', '4', '5', '6', '7']);
-  await expect(page.locator('#drillsStage').locator('.neck-dot, .timing-strip, .neck-finger'), "not the lessons' neck, its root yellow and its fingers named, nor a note strip").toHaveCount(0);
+  await expect(page.locator('#drillsStage').locator('.neck-dot, .timing-strip'), "not the lessons' neck, its root yellow, nor a note strip").toHaveCount(0);
+  // Under the neck, frets 3 to 9, the finger for each fret of the box: the index finger on fret 5, and fret 4 a stretch.
+  await expect(page.locator('#drillsNeck .neck-finger'), 'the finger for each fret').toHaveText(['', 'reach', 'index', 'middle', 'ring', 'pinky', '']);
+  // A place has a square for the way up and one for the way down.
+  await expect(page.locator('#drillsNeck [title="low E string, fret 5, number 2 in the scale, index finger"]'), "a square's finger in its title").toHaveCount(2);
+  await expect(page.locator('#drillsNeck [title="D string, fret 4, number 7 in the scale, index finger, stretched back a fret"]')).toHaveCount(2);
+  await expect(page.locator('#drillsNeck'), 'and said for a screen reader').toHaveAttribute('aria-label', /each note numbered by its place in the scale, .* the finger that plays each fret named under it$/);
   await expect(page.locator('#drillsNeck .neck-cell.hand'), 'the places being played shaded').not.toHaveCount(0);
 
   // The panels: the scale's on the stage, the walk's idle, its title's square hollow and its picks outlined.
@@ -109,7 +115,9 @@ test('drills: picking a box puts the scale on the stage, drawn on the neck as th
   await expect(key.locator('.legend-label')).toHaveText(['Neck', 'Tab', 'Map', 'Timing']);
   // Each item a swatch, a digit on those drawn with one, then what it means.
   await expect(key.getByRole('list', { name: 'Neck' }).locator('li')).toHaveText([
-    '1Its number in the scale',
+    "1The note's place in the scale: 1 is the root",
+    'ringUnder each fret: the finger that plays it',
+    'reachA fret your index finger or pinky stretches to',
     '1Play now',
     'Being played',
     '1The rest of the box',

@@ -1,4 +1,18 @@
-/* The stage's legend: a fret on its string, the box on the line, and the map's marks, drawn as they are. */
+/* The stage's legend: a finger's name under a scale's neck, a fret on its string, the box on the line, and the map's marks, drawn as they are. */
+.key-swatch.finger-name {
+  width: auto;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.key-swatch.finger-name.reach {
+  color: var(--faint);
+}
+
 .key-swatch.tab-fret {
   width: 24px;
   border: 0;

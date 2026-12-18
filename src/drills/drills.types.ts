@@ -54,6 +54,8 @@ export interface DrillPicks {
   scale: ScalePicks;
   /** On the tempo ladder: each run played at the rung's tempo, and climbing it. */
   ladder: boolean;
+  /** The finger that plays each fret named under the stage's neck. */
+  fingers: boolean;
   /** The pattern editor shown (see PatternPanel). */
   advanced: boolean;
   /** The orders the player entered in the editor, kept in its list: none of them a common one. */

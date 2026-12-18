@@ -77,7 +77,7 @@ export function repeatRun(exercise: DrillExercise, times: number): Staged {
     return { run, neck: run.notes.map(walkSquare) };
   }
   const run = repeated(scaleHalves(exercise.box, exercise.pattern, exercise.key), times, scaleJoin);
-  return { run, neck: run.notes.map(scaleSquare(exercise.key)) };
+  return { run, neck: run.notes.map(scaleSquare(exercise.box, exercise.key)) };
 }
 
 /**

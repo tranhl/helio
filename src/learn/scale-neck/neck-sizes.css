@@ -8,9 +8,9 @@
   }
 }
 
-/* A phone, where the neck scrolls anyway: frets under the fingers' names wide enough for MIDDLE. */
+/* A phone, where the neck scrolls anyway: frets under the fingers' names wide enough for MIDDLE. Not Drills' neck, a window on the hand (see drills/stage/stage-sizes.css). */
 @media (pointer: coarse) and (max-width: 600px) {
-  .neck:has(.neck-finger) {
+  .neck:not(.walk-neck):has(.neck-finger) {
     min-width: calc(28px + var(--frets) * 44px);
   }
 }

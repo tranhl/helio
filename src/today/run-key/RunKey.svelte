@@ -7,16 +7,18 @@
   import { CLEAN_RULE, TIMING } from './run-key.ts';
   import Legend from '../../ui/legend/Legend.svelte';
   import type { Snippet } from 'svelte';
-  import type { LegendGroup } from '../../ui/legend/legend.types.ts';
+  import type { LegendGroup, LegendItem } from '../../ui/legend/legend.types.ts';
 
   interface Props {
     id: string;
     /** What's on the stage, its neck, tab and map: the spider walk's or a scale's. None, a strip. */
     neck?: 'walk' | 'scale';
+    /** The stage's neck has the fingers' names under it. */
+    fingers?: boolean;
     children?: Snippet;
   }
 
-  let { id, neck, children }: Props = $props();
+  let { id, neck, fingers = false, children }: Props = $props();
 
   /**
    * The stage's neck holds the whole run, each note numbered (the walk's by its order in its
@@ -57,7 +59,7 @@
       {
         label: 'Neck',
         items: [
-          { swatch: '', digit: '1', text: 'Its number in the scale' },
+          { swatch: '', digit: '1', text: "The note's place in the scale: 1 is the root" },
           { swatch: 'now', digit: '1', text: 'Play now' },
           { swatch: 'hand', text: 'Being played' },
           { swatch: 'far', digit: '1', text: 'The rest of the box' },
@@ -82,7 +84,19 @@
     ],
   };
 
-  const groups: LegendGroup[] = $derived([...(neck ? STAGE[neck] : [{ label: 'Notes', items: [{ swatch: 'strip', digit: '5', text: 'Fret' }] }]), TIMING]);
+  /** The fingers' names under the neck, where the player has them shown: after what a square's number says. A scale's box can have a fret outside the hand's four. */
+  const FINGERS: Record<NonNullable<Props['neck']>, LegendItem[]> = {
+    walk: [{ swatch: 'finger-name', digit: 'ring', text: 'Under each fret: the finger that plays it' }],
+    scale: [
+      { swatch: 'finger-name', digit: 'ring', text: 'Under each fret: the finger that plays it' },
+      { swatch: 'finger-name reach', digit: 'reach', text: 'A fret your index finger or pinky stretches to' },
+    ],
+  };
+
+  const stage = $derived(
+    neck && STAGE[neck].map((group) => (fingers && group.label === 'Neck' ? { ...group, items: [group.items[0], ...FINGERS[neck], ...group.items.slice(1)] } : group)),
+  );
+  const groups: LegendGroup[] = $derived([...(stage ?? [{ label: 'Notes', items: [{ swatch: 'strip', digit: '5', text: 'Fret' }] }]), TIMING]);
 </script>
 
 <Legend {id} {groups}>
