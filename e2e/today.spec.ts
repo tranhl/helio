@@ -192,6 +192,7 @@ test('today: the scale block in threes is played in triplets, a group of three t
   await expect(scale.locator('h3')).toHaveText('Box 1, in threes');
   await scale.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.locator('#todayTempo')).toHaveText('60 bpm Triplets 90 notes');
+  await expect(page.locator('#todaySay'), 'the line before a run names the notes to a click').toHaveText('4 clicks count you in, then play three notes to each click.');
   // Three notes to a click: 15 groups of three up and 15 down. Its ladder key is unit-tested.
 
   await page.clock.setFixedTime(new Date(2026, 11, 20, 10));
@@ -199,6 +200,7 @@ test('today: the scale block in threes is played in triplets, a group of three t
   await expect(scale.locator('h3')).toHaveText('Box 1, in fours');
   await scale.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.locator('#todayTempo')).toHaveText('60 bpm Eighths 112 notes');
+  await expect(page.locator('#todaySay')).toHaveText('4 clicks count you in, then play two notes to each click.');
 });
 
 test('today: a block skipped can be taken back, and the plan is done once every block is done or skipped', async ({ page }) => {

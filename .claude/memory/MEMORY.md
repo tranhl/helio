@@ -32,4 +32,4 @@
 - [Practice brings up the slowest most](practice-slowest-most.md) — Chords' Practice picks by recent change time squared, the user's rule in place of spaced repetition; which details are my calls
 - [Finger names in Drills](drills-finger-names.md) — under the stage's neck, the finger for each fret, with a Fingers switch under Show; the user asked for both and a switch, the row, *reach* and the walk's names are my calls
 - [Confirm design decisions](confirm-design-decisions.md) — put a design decision to the user, with a recommendation, and build once they've answered; the user's rule from 2026-12-18
-- [Scale groups on the click](scale-groups-on-the-click.md) — triplets for Threes only, the turn note twice in threes, fours and thirds, Today's Threes in triplets on a ladder of its own; the user's picks from 2026-12-19
+- [Scale groups on the click](scale-groups-on-the-click.md) — triplets for Threes only, the turn note twice in threes, fours and thirds, Today's Threes in triplets on a ladder of its own, the count-in line naming the notes to a click; the user's picks from 2026-12-19

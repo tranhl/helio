@@ -144,7 +144,7 @@
     />
     <WalkMap run={staged} name={named.map} {grades} {at} onpick={free ? (group) => drills.look(staged.groups[group].notes[0].i) : null} id="drillsMap" />
   </div>
-  <RunSay {runner} verdict={drills.verdict} neck id="drillsSay" />
+  <RunSay {runner} verdict={drills.verdict} notes={exercise.notes} neck id="drillsSay" />
   <!-- The stage's foot: Start, and at its right end Preview, which steps the neck through the notes of what's on the stage. -->
   <div class="drills-foot">
     <StartButton {running} countdown={runner.countdown} id="drillsStart" onclick={() => drills.toggle()} />

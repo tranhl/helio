@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { buildPlan, climb, finished, isClean, ladderKey, LENGTHS, notesFor, noteValuesFor, PER_BEAT, planOf, readLadderKey, sanitizeLadder, sanitizeRecord, SPIDER_FRET, START_BPM, todayNotes } from './plan.ts';
+import { buildPlan, climb, finished, isClean, ladderKey, LENGTHS, notesFor, notesToAClick, noteValuesFor, PER_BEAT, planOf, readLadderKey, sanitizeLadder, sanitizeRecord, SPIDER_FRET, START_BPM, todayNotes } from './plan.ts';
 import { SCALE_PATTERNS } from './exercises.ts';
 import { simplePattern } from './exercises.ts';
 import { G_MAJOR, KEYS } from '../learn/scale/scale.ts';
@@ -224,6 +224,13 @@ test('triplets, three notes to a click, are a scale in threes’ alone; out of t
   }
   expect(noteValuesFor({ kind: 'spider' })).toEqual(['quarters', 'eighths', 'sixteenths']);
   expect(notesFor({ kind: 'scale', pattern: 'threes' }, 'triplets')).toBe('triplets');
+});
+
+test('a line tells the player how many notes go to each click, in the note value the run is played in', () => {
+  expect(notesToAClick('quarters')).toBe('a note on each click');
+  expect(notesToAClick('eighths')).toBe('two notes to each click');
+  expect(notesToAClick('triplets')).toBe('three notes to each click');
+  expect(notesToAClick('sixteenths')).toBe('four notes to each click');
 });
 
 test('a run is clean with nine notes in ten right and within 60 ms of the click', () => {

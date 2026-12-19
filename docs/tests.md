@@ -284,6 +284,7 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - Each plan fills its minutes exactly.
 - It brings in the scale once a box is learned.
 - Today plays a scale in threes in triplets, on the ladder `scale:<box>:threes/triplets`, and every other pattern, and the walk, in eighths.
+- The line before a run names the notes to a click for each note value: *a note on each click*, then *two*, *three* and *four notes to each click*.
 - It turns its patterns and boxes from day to day, and ends with Rhythm every day.
 
 **The tempo ladder.**
@@ -435,7 +436,7 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 - A scale played to the end in Drills, once the block's time is up, leaves the Drills block to do. A walk played to the end there then finishes it. So does a walk up the neck.
 - The Chords block is played in its own view, with the bar there, and is done by a Chords run.
 - The day is kept across a reload.
-- With box 1 learned, on a threes day (19 December 2026) the scale block's line reads *60 bpm Triplets 90 notes*; the day after, in fours, *60 bpm Eighths 112 notes*.
+- With box 1 learned, on a threes day (19 December 2026) the scale block's line reads *60 bpm Triplets 90 notes*, and the line before a run says *three notes to each click*; the day after, in fours, *60 bpm Eighths 112 notes* and *two notes to each click*.
 - A block skipped can be taken back.
 - A block done sets off confetti that's gone in a few seconds. A block skipped, or one done with reduced motion asked for, sets off none.
 - The plan moves on by itself to the next block unless the player stays, and goes back to Today once it's all done.

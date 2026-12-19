@@ -50,6 +50,9 @@ export const notesFor = (played: PlayedKind, notes: NoteValue): NoteValue => (no
 export const todayNotes = (played: PlayedKind): NoteValue => (played.kind === 'scale' && played.pattern === 'threes' ? 'triplets' : TODAY_NOTES);
 /** A note value as a control or a line names it: "Eighths". */
 export const notesName = (notes: NoteValue) => notes[0].toUpperCase() + notes.slice(1);
+const TO_A_CLICK = ['a note on', 'two notes to', 'three notes to', 'four notes to'];
+/** How many notes a note value puts to a click, as a line tells the player: "three notes to each click". */
+export const notesToAClick = (notes: NoteValue) => `${TO_A_CLICK[PER_BEAT[notes] - 1]} each click`;
 /** The share of a run's notes played right, and within 60 ms of the click, for it to be clean. */
 export const CLEAN_SHARE = 0.9;
 

@@ -1,15 +1,16 @@
 ---
 name: scale-groups-on-the-click
-description: A scale's groups and the click, decided 2026-12-19; triplets for Threes only, the turn note played twice in threes, fours and thirds, Today's Threes in triplets; whose calls and what saved data depends on
+description: A scale's groups and the click, decided 2026-12-19; triplets for Threes only, the turn note played twice in threes, fours and thirds, Today's Threes in triplets, the count-in line naming the notes to a click; whose calls and what saved data depends on
 metadata:
   type: project
 ---
 
-A scale in threes, fours or thirds is built so that a group can sit on each click. Three parts, all picked by the user on 2026-12-19 from options put to them:
+A scale in threes, fours or thirds is built so that a group can sit on each click. Four parts, all picked by the user on 2026-12-19 from options put to them:
 
 - **Triplets** (three notes to a click) are in **Notes to a click** for a scale in **Threes** alone. The user's report: "Because thirds are played in three per click, the eighths and sixteenth settings causes the thirds to become out of sync with the metronome", and their suggestion: "add an option to the notes per click that is exclusive to the thirds scales setting". They meant Threes; they confirmed it. They picked "Triplets, for Threes only" over Threes always in triplets and over triplets for every pattern. Eighths and sixteenths stay on the list for Threes, and picking Threes doesn't change the note value.
 - **The turn note is played twice** in threes, fours and thirds: 6 7 8, then 8 7 6. Before, the top note was played once and the first group down was a note short, which put the whole way down a note off the click in any note value (fours in sixteenths: 14 of 14 groups on a click up, 1 of 14 down). The user picked this over leaving the turn alone. The same goes for the lowest note where a repeat starts over. Up and back (straight) keeps its single top note and single lowest note.
 - **Today's scale block plays Threes in triplets**, and every other pattern in eighths as before. Asked "Should Today's Threes block play in triplets too?", told it would start that block on a new tempo ladder at 60 bpm, the user said: "Yes, use triplets".
+- **Today's line before a run names the notes to a click**: "4 clicks count you in, then play three notes to each click." in triplets, "two notes to each click" in eighths. It used to say "then play a note on each", wrong in both. I proposed those two wordings and the user said: "Change the line". `notesToAClick` in `src/today/plan.ts` is the wording; "a note on each click" for quarters and "four notes to each click" for sixteenths are mine, by the same pattern, and Today plays in neither. Drills shows no such line (its neck shows the note to play).
 
 Measured after the change, box 1: threes in triplets, fours in eighths or sixteenths, thirds in eighths, every group starts on a click, up and down, each time through.
 

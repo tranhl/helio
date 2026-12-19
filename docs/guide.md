@@ -338,7 +338,7 @@ Some of it changes from day to day:
 
 **The spider walk** crosses the strings from the low E with the fingers in the day's order. It then bounces off the high e and goes straight back across from the B string, on the same frets, in the same order. So the high e is played once, and every other string twice.
 
-**The scale** is played in Today with a click, from a strip, in eighths. In threes it's played in triplets, three notes to a click, so each group of three starts on a click. Each note is timed and its pitch checked, as in the Rhythm view. Each note is coloured as it's heard. **Legend**, beside **Start**, explains the colours.
+**The scale** is played in Today with a click, from a strip, in eighths. In threes it's played in triplets, three notes to a click, so each group of three starts on a click. Before a run, the line under the strip says how many notes go to each click: *4 clicks count you in, then play two notes to each click*, or *three notes* in triplets. Each note is timed and its pitch checked, as in the Rhythm view. Each note is coloured as it's heard. **Legend**, beside **Start**, explains the colours.
 
 Four clicks count a run in. They count down on the Start button, 4 to 1, and the bar along the block's foot drains as they go.
 

@@ -35,6 +35,6 @@
     <StartButton running={runner.running} countdown={runner.countdown} spaceKey={false} id="todayStart" onclick={() => today.toggle()} />
   </div>
   <NoteStrip {runner} plan={run} id="todayStrip" />
-  <RunSay {runner} verdict={today.verdict} id="todaySay" />
+  <RunSay {runner} verdict={today.verdict} notes={block.notes} id="todaySay" />
   <ProgressBar value={runner.progress} />
 </div>
