@@ -17,17 +17,30 @@ import type { ScalePattern } from '../today.types.ts';
  */
 const MISSES: Record<string, number> = { 'fingers lifting': 1, 'each string ringing on': 2, 'a laptop mic': 1 };
 
-/** The tests of one pattern: every box at 60 and 100 bpm, a test for each way of playing (10 runs each). */
+/**
+ * In triplets at 100 bpm, five notes a second, a third note may be missed with each string ringing
+ * on (boxes 4 and 5, of 84 and 90 notes), on the way up and never the top note played twice. It's
+ * the speed, not the triplets: sixteenths at 80 bpm miss the same notes. Still a clean run.
+ */
+const allowed = (scenario: string, perBeat: number) => MISSES[scenario] + (perBeat === 3 && scenario === 'each string ringing on' ? 1 : 0);
+
+/** Notes to a click, as a run's name says them. */
+const SAID: Record<number, string> = { 2: 'eighths', 3: 'triplets' };
+
+/**
+ * The tests of one pattern: every box at 60 and 100 bpm in eighths, a test for each way of playing
+ * (10 runs each). In threes, in triplets too, which only threes is played in (see noteValuesFor).
+ */
 export function testScale(pattern: ScalePattern) {
   for (const [scenario, playing] of Object.entries(SCENARIOS)) {
     test(`a scale box played ${pattern} is heard right, the notes crossing strings back and forth: ${scenario}`, { timeout: 300_000 }, () => {
       const rows: string[] = [];
       for (const box of BOX_NUMBERS) {
-        for (const bpm of [60, 100]) {
-          const run = `${scenario}: box ${box} ${pattern} at ${bpm} bpm in eighths`;
-          const s = time(planRun(scaleRun(box, pattern), { bpm, perBeat: 2 }), playing);
+        for (const [bpm, perBeat] of [[60, 2], [100, 2], ...(pattern === 'threes' ? [[60, 3], [100, 3]] : [])]) {
+          const run = `${scenario}: box ${box} ${pattern} at ${bpm} bpm in ${SAID[perBeat]}`;
+          const s = time(planRun(scaleRun(box, pattern), { bpm, perBeat }), playing);
           rows.push(`${run}: right ${s.right}/${s.notes}, error ${s.medianError} ms, extras ${s.extras} ${s.misses.join('; ')}`);
-          expect(s.notes - s.right, `${run}: notes not heard right`).toBeLessThanOrEqual(MISSES[scenario]);
+          expect(s.notes - s.right, `${run}: notes not heard right`).toBeLessThanOrEqual(allowed(scenario, perBeat));
           expect(s.medianError, `${run}: median timing error, ms`).toBeLessThan(3);
         }
       }

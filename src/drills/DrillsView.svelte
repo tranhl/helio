@@ -8,7 +8,7 @@
   column, the panels come between the run's settings and the ladder.
 -->
 <script lang="ts">
-  import { BPM_STEP, goodNotes, MAX_BPM, MIN_BPM, NOTE_VALUES } from '../today/plan.ts';
+  import { BPM_STEP, goodNotes, MAX_BPM, MIN_BPM, notesName, noteValuesFor } from '../today/plan.ts';
   import { drills } from './drills.svelte.ts';
   import { navigation } from '../app/navigation.svelte.ts';
   import { runGrades } from './history/history.ts';
@@ -44,14 +44,14 @@
   <div class="main-col main-head">
     <DrillsStage />
 
-    <!-- What both exercises are played in, each remembering its own: these act on the one on the stage. -->
+    <!-- What both exercises are played in, each remembering its own: these act on the one on the stage. A scale in threes has triplets among its note values, and nothing else does. -->
     <Card class="controls run-options" aria-label="Run settings">
       <Field label="Notes to a click" labelId="drillsNotesLabel">
         <Dropdown
           id="drillsNotes"
           labelledby="drillsNotesLabel"
           value={exercise.notes}
-          options={NOTE_VALUES.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))}
+          options={noteValuesFor(exercise).map((value) => ({ value, label: notesName(value) }))}
           disabled={running}
           onpick={(notes) => drills.setNotes(notes)}
         />

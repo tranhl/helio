@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { buildPlan, climb, finished, isClean, ladderKey, LENGTHS, planOf, readLadderKey, sanitizeLadder, sanitizeRecord, SPIDER_FRET, START_BPM } from './plan.ts';
+import { buildPlan, climb, finished, isClean, ladderKey, LENGTHS, notesFor, noteValuesFor, PER_BEAT, planOf, readLadderKey, sanitizeLadder, sanitizeRecord, SPIDER_FRET, START_BPM } from './plan.ts';
+import { SCALE_PATTERNS } from './exercises.ts';
 import { simplePattern } from './exercises.ts';
 import { G_MAJOR, KEYS } from '../learn/scale/scale.ts';
 import { addDays } from './log/log.ts';
@@ -156,6 +157,8 @@ test('a ladder key is read back as the exercise it was written for; a key it nev
     'scale:3:fours/sixteenths',
     'scale:4:thirds@F♯/quarters',
     'scale:1:straight@C',
+    'scale:1:threes/triplets',
+    'scale:5:threes@B♭/triplets',
   ];
   for (const key of kept) {
     const exercise = readLadderKey(key);
@@ -184,6 +187,9 @@ test('a ladder key is read back as the exercise it was written for; a key it nev
     'spider:1324.0101c4@1/sixteenths',
     'spider:1123',
     'spider:1234/halves',
+    'spider:1234/triplets', // triplets are a scale in threes' alone
+    'scale:2:fours/triplets',
+    'scale:2:thirds@C/triplets',
     'scale:6:threes',
     'scale:1:fives',
     'scale:1:straight@G',
@@ -195,6 +201,18 @@ test('a ladder key is read back as the exercise it was written for; a key it nev
     'bad',
   ];
   for (const key of unread) expect(readLadderKey(key), key).toBeNull();
+});
+
+test('triplets, three notes to a click, are a scale in threes’ alone; out of threes a scale in triplets goes back to eighths', () => {
+  expect(PER_BEAT.triplets).toBe(3);
+  expect(noteValuesFor({ kind: 'scale', pattern: 'threes' })).toEqual(['quarters', 'eighths', 'triplets', 'sixteenths']);
+  for (const pattern of SCALE_PATTERNS.filter((p) => p !== 'threes')) {
+    expect(noteValuesFor({ kind: 'scale', pattern }), pattern).toEqual(['quarters', 'eighths', 'sixteenths']);
+    expect(notesFor({ kind: 'scale', pattern }, 'triplets'), pattern).toBe('eighths');
+    expect(notesFor({ kind: 'scale', pattern }, 'sixteenths'), `${pattern}: any other value is kept`).toBe('sixteenths');
+  }
+  expect(noteValuesFor({ kind: 'spider' })).toEqual(['quarters', 'eighths', 'sixteenths']);
+  expect(notesFor({ kind: 'scale', pattern: 'threes' }, 'triplets')).toBe('triplets');
 });
 
 test('a run is clean with nine notes in ten right and within 60 ms of the click', () => {

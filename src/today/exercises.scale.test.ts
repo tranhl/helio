@@ -12,7 +12,7 @@ const B_FLAT = keyNamed('B♭');
 
 const scale = (box: BoxNumber, pattern: ScalePattern, key: Key = G_MAJOR): TimedExercise => ({ kind: 'scale', box, pattern, key, notes: 'eighths' });
 
-test('each scale pattern plays only the box, starts and ends on its lowest note, and never repeats a note', () => {
+test('each scale pattern plays only the box, and starts and ends on its lowest note; straight, no note is played twice running, and in a pattern of groups the top note alone, at the turn', () => {
   for (const box of BOX_NUMBERS) {
     for (const pattern of SCALE_PATTERNS) {
       const run = scaleRun(box, pattern);
@@ -21,7 +21,8 @@ test('each scale pattern plays only the box, starts and ends on its lowest note,
       expect(midis.every((m) => degreeOf(m, G_MAJOR) > 0), `box ${box} ${pattern}: in G major`).toBe(true);
       expect(midis[0], `box ${box} ${pattern}: starts lowest`).toBe(lowest);
       expect(midis.at(-1), `box ${box} ${pattern}: ends lowest`).toBe(lowest);
-      expect(midis.some((m, i) => i > 0 && m === midis[i - 1]), `box ${box} ${pattern}: a note twice running`).toBe(false);
+      const again = midis.filter((m, i) => i > 0 && m === midis[i - 1]);
+      expect(again, `box ${box} ${pattern}: the notes played twice running`).toEqual(pattern === 'straight' ? [] : [Math.max(...midis)]);
     }
   }
 });
@@ -31,8 +32,9 @@ test('box 1 in threes goes 1 2 3, 2 3 4 … to the top, and down the same way', 
   const notes = straight.slice(0, (straight.length + 1) / 2); // up, the top once
   const threes = scaleRun(1, 'threes');
   expect(threes.slice(0, 6)).toEqual([notes[0], notes[1], notes[2], notes[1], notes[2], notes[3]]);
-  // Up: a group of three from each note but the top two; down the same, the top note shared.
-  expect(threes).toHaveLength(2 * 3 * (notes.length - 2) - 1);
+  // Up: a group of three from each note but the top two; down the same, the top note played both ways.
+  expect(threes).toHaveLength(2 * 3 * (notes.length - 2));
+  expect(threes.slice(threes.length / 2 - 3, threes.length / 2 + 3), 'the turn: the top three up, then the same three down').toEqual([...notes.slice(-3), ...notes.slice(-3).toReversed()]);
   expect(scaleRun(1, 'thirds').slice(0, 4)).toEqual([notes[0], notes[2], notes[1], notes[3]]);
 });
 
@@ -50,7 +52,7 @@ test('a box in another key is G major’s box slid along the neck, its lowest fr
     }
 });
 
-test('a scale is played in groups: each run of three or four notes, each note and the one after next, or each string; the top note once, the first group down a note shorter', () => {
+test('a scale is played in groups: each run of three or four notes, or each note and the one after next, every group whole and the top note played both ways; or each string, the top note once', () => {
   for (const key of [G_MAJOR, B_FLAT])
     for (const box of BOX_NUMBERS) {
       const straight = scaleRun(box, 'straight', key);
@@ -59,11 +61,11 @@ test('a scale is played in groups: each run of three or four notes, each note an
       for (const [pattern, size] of [['threes', 3], ['fours', 4], ['thirds', 2]] as const) {
         const groups = scaleGroups(box, pattern, key);
         const each = pattern === 'thirds' ? n - 2 : n - size + 1; // groups each way: one from each note but the top one, two or three
-        expect(groups.map((group) => group.length), `box ${box} in ${key.name} ${pattern}: each group's notes`).toEqual([...Array(each).fill(size), size - 1, ...Array(each - 1).fill(size)]);
+        expect(groups.map((group) => group.length), `box ${box} in ${key.name} ${pattern}: each group's notes`).toEqual(Array(2 * each).fill(size));
         expect(groups.flat(), `box ${box} in ${key.name} ${pattern}: the run`).toEqual(scaleRun(box, pattern, key));
         expect(groups[1], `box ${box} in ${key.name} ${pattern}: the second group`).toEqual(pattern === 'thirds' ? [up[1], up[3]] : up.slice(1, 1 + size));
-        expect(groups[each], `box ${box} in ${key.name} ${pattern}: the first group down, its top note played at the end of the way up`).toEqual(
-          pattern === 'thirds' ? [up[n - 3]] : up.slice(n - size, n - 1).toReversed(),
+        expect(groups[each], `box ${box} in ${key.name} ${pattern}: the first group down, from the top note the way up ended on`).toEqual(
+          pattern === 'thirds' ? [up[n - 1], up[n - 3]] : up.slice(n - size).toReversed(),
         );
       }
       const strings = scaleGroups(box, 'straight', key);
@@ -105,7 +107,7 @@ test('a scale as its stage reads it: its way up, then its way down, each named f
         const [up, down] = run.passes.map((pass) => pass.groups.flatMap((group) => group.notes.map(midiAt)));
         const top = Math.max(...up, ...down);
         expect(up.at(-1), `${name}: the way up ends on the top note`).toBe(top);
-        expect(Math.max(...down), `${name}: which the way down doesn't play again`).toBeLessThan(top);
+        expect(down.flatMap((midi, i) => (midi === top ? [i] : [])), `${name}: which the way down starts on in a pattern of groups; straight, it isn't played again`).toEqual(pattern === 'straight' ? [] : [0]);
       }
   // Box 1 of G, straight: up its strings' 3 3 3 3 2 3 notes, then down from the high e's other two.
   const straight = scaleHalves(1, 'straight');

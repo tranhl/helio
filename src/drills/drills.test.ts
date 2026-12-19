@@ -41,6 +41,13 @@ test('the picks kept are read back, and any that are not a choice are the defaul
   expect(sanitizePicks({ spider: { fret: 4.5 } }).spider.fret).toBe(5);
 });
 
+test('triplets are kept for a scale in threes alone: with any other pattern, or the spider walk, they are read back as the default', () => {
+  const scale = (pattern: ScalePattern) => sanitizePicks({ scale: { box: 2, pattern, key: 'G', notes: 'triplets', bpm: 72 } }).scale.notes;
+  expect(scale('threes')).toBe('triplets');
+  expect(SCALE_PATTERNS.filter((pattern) => pattern !== 'threes').map(scale)).toEqual(['eighths', 'eighths', 'eighths']);
+  expect(sanitizePicks({ spider: { pattern: '1234', fret: 5, notes: 'triplets' } }).spider.notes).toBe('quarters');
+});
+
 test('each exercise keeps its own picks, the one on the stage too, and they are read back as they were; the scale’s key is kept by its name', () => {
   const picks: DrillPicks = {
     playing: 'scale',
@@ -260,9 +267,9 @@ test('This run writes a scale a line a half, up then down; a half with more note
   // Box 1 straight: 17 notes up and 16 down, a line each; on a phone, two.
   expect(lines(scaleHalves(1, 'straight'), false)).toEqual(['0: 0 1 2 3 4 5', '1: 6 7 8 9 10 11']);
   expect(lines(scaleHalves(1, 'straight'), true)).toEqual(['0: 0 1 2', '0 on: 3 4 5', '1: 6 7 8', '1 on: 9 10 11']);
-  // In threes, 45 notes up and 44 down: two lines each, of 24 and 21 then 23 and 21; on a phone, four, of 12 at most.
-  expect(lengths(scaleHalves(1, 'threes'), false)).toEqual([24, 21, 23, 21]);
-  expect(lengths(scaleHalves(1, 'threes'), true)).toEqual([12, 12, 12, 9, 11, 12, 12, 9]);
+  // In threes, 45 notes up and 45 down: two lines each, of 24 and 21; on a phone, four, of 12 at most.
+  expect(lengths(scaleHalves(1, 'threes'), false)).toEqual([24, 21, 24, 21]);
+  expect(lengths(scaleHalves(1, 'threes'), true)).toEqual([12, 12, 12, 9, 12, 12, 12, 9]);
   expect(lines(scaleHalves(1, 'threes'), false).map((line) => line.split(':')[0])).toEqual(['0', '0 on', '1', '1 on']);
   // Every note once, in the order played, and never more on a line than the walk's most: 24, or 12 on a phone.
   for (const box of BOX_NUMBERS)

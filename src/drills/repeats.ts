@@ -7,7 +7,7 @@
 import { scaleHalves, scaleSquare, spiderRun, walkSquare } from '../today/exercises.ts';
 import type { DrillExercise } from './drills.types.ts';
 import type { Join, Staged } from './repeats.types.ts';
-import type { NoteSpan, RunNote, RunPass, RunRepeat, StageRun } from '../today/today.types.ts';
+import type { NoteSpan, RunNote, RunPass, RunRepeat, ScalePattern, StageRun } from '../today/today.types.ts';
 
 /** The fewest and the most times through a run plays. */
 export const MIN_REPEATS = 1;
@@ -29,8 +29,12 @@ const samePlace = (a: RunNote | undefined, b: RunNote) => a?.string === b.string
  */
 const walkJoin: Join = (before, first) => (first.length === before.length && first.every((note, k) => samePlace(before[k], note)) ? [] : first);
 
-/** A scale goes round again as it turns at its top: the note that ends one time through and would start the next, its lowest, is played once. */
-const scaleJoin: Join = (before, first) => (samePlace(before.at(-1), first[0]) ? first.slice(1) : first);
+/**
+ * A scale goes round again as it turns at its top (see scaleWays). Its lowest note ends one time
+ * through and starts the next: straight, it's played once; in threes, fours and thirds both
+ * times, every group whole, so each time through starts where the first did against the click.
+ */
+const scaleJoin = (pattern: ScalePattern): Join => (before, first) => (pattern === 'straight' && samePlace(before.at(-1), first[0]) ? first.slice(1) : first);
 
 /**
  * A run of `once` played `times` times through: each time its passes, groups and notes again,
@@ -76,7 +80,7 @@ export function repeatRun(exercise: DrillExercise, times: number): Staged {
     const run = repeated(spiderRun(exercise.fret, exercise.pattern), times, walkJoin);
     return { run, neck: run.notes.map(walkSquare) };
   }
-  const run = repeated(scaleHalves(exercise.box, exercise.pattern, exercise.key), times, scaleJoin);
+  const run = repeated(scaleHalves(exercise.box, exercise.pattern, exercise.key), times, scaleJoin(exercise.pattern));
   return { run, neck: run.notes.map(scaleSquare(exercise.box, exercise.key)) };
 }
 

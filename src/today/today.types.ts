@@ -122,8 +122,14 @@ export interface StageRun<N extends RunNote = RunNote> {
  */
 export type ScalePattern = 'straight' | 'threes' | 'fours' | 'thirds';
 
-/** How many notes to each click: one (quarters), two (eighths) or four (sixteenths). */
-export type NoteValue = 'quarters' | 'eighths' | 'sixteenths';
+/**
+ * How many notes to each click: one (quarters), two (eighths), three (triplets) or four
+ * (sixteenths). Triplets are for a scale in threes alone (see noteValuesFor).
+ */
+export type NoteValue = 'quarters' | 'eighths' | 'triplets' | 'sixteenths';
+
+/** What a note value is picked for: the spider walk, or a scale in a pattern. */
+export type PlayedKind = { kind: 'spider' } | { kind: 'scale'; pattern: ScalePattern };
 
 /** How long the day's practice is, in minutes. */
 export type Length = 10 | 20 | 30;

@@ -182,6 +182,9 @@ test('a scale is saved as its box, its pattern and its key by name, and read bac
     extras: 1,
   });
   expect(sanitizeRun(JSON.parse(JSON.stringify(record))), 'read back as it was').toEqual(record);
+  expect(sanitizeRun({ ...record, pattern: 'threes', notes: 'triplets' }), 'in threes, in triplets').toEqual({ ...record, pattern: 'threes', notes: 'triplets' });
+  expect(sanitizeRun({ ...record, notes: 'triplets' }), 'triplets are a scale in threes’ alone: in thirds it is not a run').toEqual(null);
+  expect(sanitizeRun({ ...sampleRun({ pattern: '1234' }), notes: 'triplets' }), 'nor the walk in triplets').toEqual(null);
   expect(runSummary(record), 'judged as a walk is').toEqual({ notes: 5, good: 2, clean: false });
   const broken: [string, unknown][] = [
     ['box', 6],

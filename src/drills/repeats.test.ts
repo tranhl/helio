@@ -91,13 +91,20 @@ test('up the neck, each time through starts again from the fret picked, down fro
   expect(four.repeats.map((repeat) => repeat.lead)).toEqual([0, 0]);
 });
 
-test('a scale goes round again as it turns at the top: its lowest note, which ends one time and would start the next, played once', () => {
+test('a scale goes round again as it turns at the top: straight, its lowest note, which ends one time and would start the next, is played once; in a pattern of groups, both times, each time through whole', () => {
   const { run } = repeatRun(scale(1, 'straight'), 2);
   expect(run.notes).toHaveLength(33 + 32);
   expect(notesOf(run, 30, 36), 'down to the F sharp on the low E, then up from the G').toBe('E5 E3 E2 E3 E5 A2');
   expect(run.repeats.map((repeat) => repeat.lead)).toEqual([0, 1]);
   expect(run.repeats[1].passes[0].groups[0].notes.map(named), 'its first string a note shorter').toEqual(['E3', 'E5']);
-  // Every box, in every pattern, two keys, up to eight times through: no note twice running, and each time after the first is the first without its first note.
+  // In threes the last group down, E5 E3 E2, is followed by the first up whole.
+  const threes = repeatRun(scale(1, 'threes'), 2).run;
+  expect(threes.notes).toHaveLength(90 + 90);
+  expect(notesOf(threes, 87, 93), 'down to the F sharp on the low E, then up from it again').toBe('E5 E3 E2 E2 E3 E5');
+  expect(notesOf(threes, 42, 48), 'the turn at the top, the A on the high e both ways').toBe('e2 e3 e5 e5 e3 e2');
+  expect(threes.repeats.map((repeat) => repeat.lead)).toEqual([0, 0]);
+  // Every box, in every pattern, two keys, up to eight times through. Straight, no note is played twice running, and each time after the first is the
+  // first without its first note. In a pattern of groups a note is played twice at each join and each turn and nowhere else, and each time is the first whole.
   const faults: string[] = [];
   for (const key of [G_MAJOR, B_FLAT])
     for (const box of BOX_NUMBERS)
@@ -105,9 +112,11 @@ test('a scale goes round again as it turns at the top: its lowest note, which en
         const once = repeatRun(scale(box, way, key), 1).run;
         const { run: eight } = repeatRun(scale(box, way, key), MAX_REPEATS);
         const name = `box ${box} ${way} in ${key.name}`;
-        if (twice(eight).length) faults.push(`${name}: twice running at ${twice(eight)}`);
+        const lead = way === 'straight' ? 1 : 0;
+        const again = lead ? [] : eight.repeats.flatMap((repeat) => [...(repeat.i ? [repeat.notes[0].i] : []), repeat.passes[1].groups[0].notes[0].i]);
+        if (String(twice(eight)) !== String(again)) faults.push(`${name}: twice running at ${twice(eight)}, not ${again}`);
         for (const repeat of eight.repeats.slice(1))
-          if (frets(repeat.notes) !== frets(once.notes.slice(1)) || repeat.lead !== 1) faults.push(`${name}: time ${repeat.i + 1}`);
+          if (frets(repeat.notes) !== frets(once.notes.slice(lead)) || repeat.lead !== lead) faults.push(`${name}: time ${repeat.i + 1}`);
       }
   expect(faults).toEqual([]);
 });
@@ -121,7 +130,22 @@ test('the notes a run comes to, once, twice and eight times through', () => {
   expect(counts(walk(1, pattern('1234', ONE_STRING, { upTheNeck: true }))), 'up the neck from fret 1').toEqual([216, 432, 1728]);
   expect(counts(walk(5, pattern('1234', ONE_STRING, { upTheNeck: true }))), 'up the neck from fret 5').toEqual([120, 240, 960]);
   expect(counts(scale(1, 'straight')), 'box 1 up and back').toEqual([33, 65, 257]);
-  expect(counts(scale(1, 'thirds')), 'box 1 in thirds: 15 pairs up, 15 down less the top note').toEqual([59, 117, 465]);
+  expect(counts(scale(1, 'thirds')), 'box 1 in thirds: 15 pairs up and 15 down, the top note played both ways').toEqual([60, 120, 480]);
+  expect(counts(scale(1, 'threes')), 'box 1 in threes: 15 groups of three up and 15 down').toEqual([90, 180, 720]);
+  expect(counts(scale(1, 'fours')), 'box 1 in fours: 14 groups of four up and 14 down').toEqual([112, 224, 896]);
+});
+
+test('a scale in groups, with a group to a click, starts every group on a click: up, down and each time through', () => {
+  // Threes in triplets, fours in sixteenths, thirds in eighths: a group's first note is a whole number of groups into the run.
+  const faults: string[] = [];
+  for (const key of [G_MAJOR, B_FLAT])
+    for (const box of BOX_NUMBERS)
+      for (const [way, size] of [['threes', 3], ['fours', 4], ['thirds', 2]] as const) {
+        const { run } = repeatRun(scale(box, way, key), MAX_REPEATS);
+        const off = run.groups.filter((group) => group.notes[0].i % size || group.notes.length !== size);
+        if (off.length) faults.push(`box ${box} ${way} in ${key.name}: ${off.length} of ${run.groups.length} groups off the click`);
+      }
+  expect(faults).toEqual([]);
 });
 
 test('every walk, any times through: the times hold their passes, the passes their groups and the groups their notes, each once and in order; each time after the first plays the first’s notes from its lead on', () => {

@@ -226,7 +226,7 @@ const byString = (notes: Place[]): Place[][] =>
     return strings;
   }, []);
 
-/** A note played twice running is dropped, its group a note shorter: where the way up ends on the note the way down starts. */
+/** A note played twice running is dropped, its group a note shorter: where a scale played straight ends its way up on the note its way down starts. */
 const withoutRepeats = (groups: Place[][]): Place[][] =>
   groups.map((group, g) => group.filter((place, i) => !samePlace(i ? group[i - 1] : groups[g - 1]?.at(-1), place))).filter((group) => group.length);
 
@@ -234,14 +234,20 @@ const withoutRepeats = (groups: Place[][]): Place[][] =>
  * A box of a key played in a pattern, its way up from its lowest note and its way down to it, in
  * the groups the hand plays it in: in threes or fours, each run of three or four notes; in thirds,
  * each note and the one after next; straight, each string's notes, the top string's once up and
- * once down. The top note, where the way up ends and the way down starts, is played once, on the
- * way up: the way down's first group is a note shorter.
+ * once down.
+ *
+ * The top note ends the way up and starts the way down. Straight, it's played once, on the way
+ * up, and the way down's first group is a note shorter. In threes, fours and thirds it's played
+ * both times, as these are usually practised (6 7 8, then 8 7 6), so every group is whole and a
+ * group starts where the one before it did against the click, down as up: with a group to a
+ * click, each on one. Played once, the whole way down sat a note off the click.
  */
 function scaleWays(box: BoxNumber, pattern: ScalePattern, key: Key): [up: Place[][], down: Place[][]] {
   const notes: Place[] = notesOf(boxIn(box, key)).map(({ string, fret }) => ({ string, fret }));
   const way = { straight: byString, threes: (n: Place[]) => runsOf(n, 3), fours: (n: Place[]) => runsOf(n, 4), thirds }[pattern];
-  const up = way(notes);
-  const groups = withoutRepeats([...up, ...way(notes.toReversed())]);
+  const [up, down] = [way(notes), way(notes.toReversed())];
+  if (pattern !== 'straight') return [up, down];
+  const groups = withoutRepeats([...up, ...down]);
   return [groups.slice(0, up.length), groups.slice(up.length)]; // no note follows itself on the way up, so its groups are all there
 }
 

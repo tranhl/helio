@@ -10,7 +10,7 @@
 import { keptPicks, playable, sanitizePicks } from './drills.ts';
 import { NoteRunner } from '../today/runner.svelte.ts';
 import { ladder } from '../today/ladder.svelte.ts';
-import { clampBpm, judgeRun, PER_BEAT } from '../today/plan.ts';
+import { clampBpm, judgeRun, notesFor, noteValuesFor, PER_BEAT } from '../today/plan.ts';
 import { COUNT_IN, planRun } from '../today/timing.ts';
 import { practice } from '../today/log/log.svelte.ts';
 import { today } from '../today/today.svelte.ts';
@@ -100,9 +100,14 @@ class Drills {
     this.#set({ ...this.picks, playing: 'spider', spider: playable({ ...this.picks.spider, ...changes }) });
   }
 
-  /** Picks the scale, in another box, pattern, key or note value, or as it was: on the stage, between runs. */
+  /**
+   * Picks the scale, in another box, pattern, key or note value, or as it was: on the stage,
+   * between runs. In a pattern its note value isn't played in (triplets, out of threes), it goes
+   * back to eighths (see notesFor).
+   */
   pickScale(changes: Partial<ScalePicks> = {}) {
-    this.#set({ ...this.picks, playing: 'scale', scale: { ...this.picks.scale, ...changes } });
+    const scale = { ...this.picks.scale, ...changes };
+    this.#set({ ...this.picks, playing: 'scale', scale: { ...scale, notes: notesFor({ kind: 'scale', pattern: scale.pattern }, scale.notes) } });
   }
 
   /** Picks a ladder's exercise (see ladderRows), or Today's: its picks take what it plays, and it goes on the stage. */
@@ -118,8 +123,9 @@ class Drills {
     this.#set(picks.playing === 'spider' ? { ...picks, spider: { ...once(picks.spider), ...repeats } } : { ...picks, scale: { ...once(picks.scale), ...repeats } });
   }
 
-  /** Sets the note value of the exercise on the stage, between runs. */
+  /** Sets the note value of the exercise on the stage, between runs: one it's played in (see noteValuesFor). */
   setNotes(notes: NoteValue) {
+    if (!noteValuesFor(this.exercise).includes(notes)) return;
     this.#set(withPlaying(this.picks, { notes }));
   }
 

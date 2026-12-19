@@ -8,7 +8,7 @@ import { daysBetween } from './log/log.ts';
 import { gradeNote, rightInTime } from './timing.ts';
 import { BOX_NUMBERS, G_MAJOR, KEYS } from '../learn/scale/scale.ts';
 import { patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern, SIMPLE_ORDERS } from './exercises.ts';
-import type { Block, BlockStatus, DayPlan, DayRecord, ExerciseKind, Ladder, Learned, Length, NoteValue, Rung, RunVerdict, TimedExercise } from './today.types.ts';
+import type { Block, BlockStatus, DayPlan, DayRecord, ExerciseKind, Ladder, Learned, Length, NoteValue, PlayedKind, Rung, RunVerdict, TimedExercise } from './today.types.ts';
 import type { DayKey } from './log/log.types.ts';
 import type { NoteGrade, NoteResult } from './timing.types.ts';
 
@@ -32,10 +32,22 @@ export const BPM_STEP = 4;
 export const CLEAN_TO_CLIMB = 2;
 export const MESSY_TO_DROP = 2;
 /** Notes to each click, for each note value. */
-export const PER_BEAT: Record<NoteValue, number> = { quarters: 1, eighths: 2, sixteenths: 4 };
-export const NOTE_VALUES: NoteValue[] = ['quarters', 'eighths', 'sixteenths'];
+export const PER_BEAT: Record<NoteValue, number> = { quarters: 1, eighths: 2, triplets: 3, sixteenths: 4 };
+/** Every note value, by its notes to a click. An exercise isn't played in each of them: see noteValuesFor. */
+export const NOTE_VALUES: NoteValue[] = ['quarters', 'eighths', 'triplets', 'sixteenths'];
 /** Today's exercises are played in eighths. */
 export const TODAY_NOTES: NoteValue = 'eighths';
+/**
+ * The note values an exercise is played in. Triplets are for a scale in threes alone: three notes
+ * to a click put each of its groups of three on a click, which no other value does (in eighths 8
+ * of box 1's 15 groups up start on one, in sixteenths 4). Any other exercise in triplets would
+ * fall off the click the same way.
+ */
+export const noteValuesFor = (played: PlayedKind): NoteValue[] => NOTE_VALUES.filter((notes) => notes !== 'triplets' || (played.kind === 'scale' && played.pattern === 'threes'));
+/** A note value as an exercise is played in it: itself, or TODAY_NOTES where the exercise isn't played in it (triplets, once the scale has left threes). */
+export const notesFor = (played: PlayedKind, notes: NoteValue): NoteValue => (noteValuesFor(played).includes(notes) ? notes : TODAY_NOTES);
+/** A note value as a control names it: "Eighths". */
+export const notesName = (notes: NoteValue) => notes[0].toUpperCase() + notes.slice(1);
 /** The share of a run's notes played right, and within 60 ms of the click, for it to be clean. */
 export const CLEAN_SHARE = 0.9;
 
@@ -115,12 +127,12 @@ export function readLadderKey(key: string): TimedExercise | null {
   const [, box, scale, name = G_MAJOR.name, scaleNotes = TODAY_NOTES] = /^scale:(\d):(\w+)(?:@([^/]+))?(?:\/(\w+))?$/.exec(key) ?? [];
   const exact = (exercise: TimedExercise) => (ladderKey(exercise) === key ? exercise : null);
   const pattern = readPattern(code);
-  const value = NOTE_VALUES.find((n) => n === notes);
+  const value = noteValuesFor({ kind: 'spider' }).find((n) => n === notes);
   if (pattern && value) return exact({ kind: 'spider', pattern, fret: fret ? Number(fret) : SPIDER_FRET, notes: value });
   const number = BOX_NUMBERS.find((b) => String(b) === box);
   const way = SCALE_PATTERNS.find((p) => p === scale);
   const inKey = KEYS.find((k) => k.name === name);
-  const scaleValue = NOTE_VALUES.find((n) => n === scaleNotes);
+  const scaleValue = way && noteValuesFor({ kind: 'scale', pattern: way }).find((n) => n === scaleNotes);
   return number && way && inKey && scaleValue ? exact({ kind: 'scale', box: number, pattern: way, key: inKey, notes: scaleValue }) : null;
 }
 

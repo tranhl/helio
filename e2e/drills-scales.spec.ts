@@ -213,7 +213,7 @@ test("drills: a scale's stage is the walk's, in the scale's words: its way up, t
   await expect(page.locator('#drillsWhere')).toHaveText('Scale G major box 1 in threes');
   await page.keyboard.press('Space');
   await expect(page.locator('#drillsRuns')).toHaveText('1', { timeout: 25_000 });
-  await expect(heads).toHaveText(['Up, frets 2 to 5 0 of 24', 'Frets 2 to 5, on 0 of 21', 'Down, frets 2 to 5 0 of 23', 'Frets 2 to 5, on 0 of 21']);
+  await expect(heads).toHaveText(['Up, frets 2 to 5 0 of 24', 'Frets 2 to 5, on 0 of 21', 'Down, frets 2 to 5 0 of 24', 'Frets 2 to 5, on 0 of 21']);
   const columns = (k: number) =>
     page.locator('#drillsRunTab .run-tab-line').nth(k).locator('.run-note').evaluateAll((notes) => notes.map((note) => Math.round(note.getBoundingClientRect().x)));
   expect((await columns(1)).slice(0, 20), "the lines' notes a column apart, one over another").toEqual((await columns(0)).slice(0, 20));
@@ -265,7 +265,7 @@ test('drills: there is no switch between the exercises; pressing the pick a pane
   const preview = page.locator('#drillsPreview');
   await page.locator('#drillsBox').getByRole('button', { name: /^Box 2,/ }).click();
   await preview.click();
-  await expect(where).toHaveText(/^Preview\snote\s\d+\sof\s59$/);
+  await expect(where).toHaveText(/^Preview\snote\s\d+\sof\s60$/);
   await expect(scale, 'the scale stays on the stage').toHaveText('On the stage');
   await page.locator('#drillsPattern').getByRole('button', { name: '1 2 3 4' }).click();
   await expect(preview).toHaveText('Preview');
@@ -326,6 +326,38 @@ test("drills: a scale run played to the end climbs its own ladder; G major in ei
   await expect(say).toContainText(/clean\. Up to 100 bpm\./, { timeout: 25_000 });
   await expect(ladders, 'each key climbed on its own').toHaveText(['Box 1 up and back Today G major eighths 104 bpm', 'Box 1 up and back D major eighths 100 bpm']);
   await expect(page.locator('#drillsRuns')).toHaveText('2');
+});
+
+test('drills: Triplets are in Notes to a click for a scale in threes alone, three notes to a click; out of threes, a scale in triplets goes back to eighths', async ({ page }) => {
+  await page.goto('/#drills');
+  const notes = page.locator('#drillsNotes');
+  const pattern = page.locator('#drillsScalePattern');
+  const meter = page.locator('#drillsMeter');
+  /** The list's choices, opened and closed again. */
+  const listed = async () => {
+    await notes.click();
+    const names = await page.locator(`#${await notes.getAttribute('aria-controls')}`).getByRole('button').allTextContents();
+    await page.keyboard.press('Escape');
+    return names.map((name) => name.trim());
+  };
+  expect(await listed(), 'the spider walk').toEqual(['Quarters', 'Eighths', 'Sixteenths']);
+  await page.locator('#drillsBox').getByRole('button', { name: /^Box 1,/ }).click();
+  expect(await listed(), 'the scale up and back').toEqual(['Quarters', 'Eighths', 'Sixteenths']);
+
+  await choose(pattern, 'Threes');
+  await expect(notes, 'threes keeps the note value it had').toHaveText('Eighths');
+  expect(await listed(), 'in threes').toEqual(['Quarters', 'Eighths', 'Triplets', 'Sixteenths']);
+  await choose(notes, 'Triplets');
+  // 15 groups of three up and 15 down, the top note played both ways: a group to a click.
+  await expect(meter).toHaveText('60 bpm triplets 90 notes');
+
+  await page.reload();
+  await expect(notes, 'kept across a reload').toHaveText('Triplets');
+  await expect(page.locator('#drillsWhere')).toHaveText('Scale G major box 1 in threes');
+  await choose(pattern, 'Fours');
+  await expect(notes, 'out of threes').toHaveText('Eighths');
+  expect(await listed()).toEqual(['Quarters', 'Eighths', 'Sixteenths']);
+  await expect(meter).toHaveText('60 bpm eighths 112 notes');
 });
 
 test('drills: Notes to a click and Tempo act on the exercise on the stage, each exercise remembering its own, after a reload too', async ({ page }) => {

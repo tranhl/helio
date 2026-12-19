@@ -1,5 +1,5 @@
 import { readJson, storageKey, writeJson } from '../../common/storage.ts';
-import { judgeGrades, NOTE_VALUES, SPIDER_FRET, START_BPM } from '../../today/plan.ts';
+import { judgeGrades, noteValuesFor, SPIDER_FRET, START_BPM } from '../../today/plan.ts';
 import { patternCode, readPattern, SCALE_PATTERNS } from '../../today/exercises.ts';
 import { BOX_NUMBERS, KEYS } from '../../learn/scale/scale.ts';
 import { gradeHeard, gradeNote } from '../../today/timing.ts';
@@ -66,12 +66,12 @@ function readPlayed(raw: Record<string, unknown>): DrillPlayed | null {
  * note that isn't one of them is dropped, bad numbers fall back, and times through that aren't
  * from 2 to MAX_REPEATS are once (see readRepeats). Null if it isn't a run: what
  * it played doesn't read back (a walk's pattern, see readPattern; a scale's box, pattern or key),
- * its note value isn't one, or it has no notes.
+ * its note value isn't one it's played in (see noteValuesFor), or it has no notes.
  */
 export function sanitizeRun(raw: unknown): DrillRecord | null {
   if (!isObject(raw) || !Array.isArray(raw.offsets) || raw.offsets.length === 0) return null;
   const played = readPlayed(raw);
-  const notes = NOTE_VALUES.find((n) => n === raw.notes);
+  const notes = played && noteValuesFor(played).find((n) => n === raw.notes);
   if (!played || !notes) return null;
   const offsets = raw.offsets.map((offset) => (isFiniteNumber(offset) ? offset : null));
   return {

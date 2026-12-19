@@ -395,7 +395,7 @@ There's no switch between the two exercises. Press anything in a panel and its e
 
 | Run setting | Choices |
 | --- | --- |
-| Notes to a click | Quarters, eighths or sixteenths. The walk starts on quarters, the scale on eighths. |
+| Notes to a click | Quarters, eighths or sixteenths, and for a scale in **Threes**, triplets: three notes to a click, so each group of three starts on a click. The walk starts on quarters, the scale on eighths. A scale on triplets goes back to eighths when its pattern leaves Threes. |
 | Tempo | − and + move it by 4 bpm |
 | Repeats | How many times through a run plays the exercise, with no stop: 1× to 8×, − and + moving it by one. See [Repeats](#repeats). |
 | Show | **Fingers**: under the neck, the finger that plays each fret. On to start with. See [Reading the neck](#reading-the-neck). |
@@ -469,7 +469,8 @@ Each time through follows on from the last the way the exercise already turns at
 | The walk in place, where the way back plays each group as the way down does | The low E group ends one time and would start the next. It's played once, as the high e's is at the turn, so the next time starts down from the A string. | 44, 84 and 324, on one string |
 | The walk in place, reversed or mirrored | The low E group is played both ways, as the high e's is: back, then down. Reversed, the note at the turn is played twice in a row, as it is at the high e. | 48, 96 and 384, reversed on one string |
 | Up the neck | Each time through starts again from the fret picked, down from the low E, with the hand back where it began. Nothing is left out, since the hand has moved. | 120, 240 and 960 from fret 5; 216, 432 and 1728 from fret 1 |
-| A scale | Its lowest note ends one time and would start the next, so it's played once. | 33, 65 and 257, box 1 up and back |
+| A scale, up and back | Its lowest note ends one time and would start the next, so it's played once. | 33, 65 and 257, box 1 |
+| A scale in threes, fours or thirds | Its lowest note is played both times, as its top note is at the turn, so every group is whole and each time through starts on the click as the first did. | 90, 180 and 720, box 1 in threes |
 
 A run played more than once through climbs the exercise's own ladder, judged over the whole run like any other. **Preview** steps through it once.
 
@@ -481,7 +482,7 @@ Nothing sounds, nothing is listened for, nothing is coloured, and no run is coun
 
 ### Reading the stage
 
-The stage reads the exercise four ways, one under the other, the spider walk and a scale alike. The walk is read a time across the strings at a time. A scale is read in two halves, its way up from its lowest note to its top note, then its way down. The top note is played once, at the end of the way up.
+The stage reads the exercise four ways, one under the other, the spider walk and a scale alike. The walk is read a time across the strings at a time. A scale is read in two halves, its way up from its lowest note to its top note, then its way down. Up and back, the top note is played once, at the end of the way up. In threes, fours and thirds it's played both ways (6 7 8, then 8 7 6), so no group is a note short and the way down falls on the click as the way up does: with a group to a click (threes in triplets, fours in sixteenths, thirds in eighths), every group starts on one.
 
 - **The line over the neck** says where your hand is: which way the walk is crossing the strings, or which half of the scale you're on, and the frets under your fingers, such as *Down, frets 5 to 8* or *Up, frets 2 to 5*. A scale's frets are its box's. Up the neck, its right end says the fret your index finger goes to when the walk next turns, *Next turn: fret 6*. The last time across has none, and in place the hand doesn't move, so there's none, nor for a scale. For a run played more than once through, the right end says which time through you're on, *Repeat 2 of 4*, before any next turn. On a phone under 600 px tall held upright, the line is left out: the tab names each time across or half.
 - **The neck** holds the whole run, the group you're on and the next standing out at your hand's place. See [Reading the neck](#reading-the-neck). For a run played more than once through, it holds the time through you're on and the first group of the next, so a place is never piled deeper than in a single time through.

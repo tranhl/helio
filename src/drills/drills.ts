@@ -1,12 +1,12 @@
 /** The Drills view's picks, reading them back, the ladders listed under the stage, a finger order as it's written, how a walk's way back is marked, where the walk's tab stops once a run is over, its lines in This run, and a scale's keys and patterns as Drills names them. */
-import { ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES, readLadderKey, rungOf, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
+import { ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES, noteValuesFor, readLadderKey, rungOf, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
 import { COMMON_ORDERS, isFingerOrder, isTodays, patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern } from '../today/exercises.ts';
 import { BOX_NUMBERS, G_MAJOR, KEYS } from '../learn/scale/scale.ts';
 import { rightInTime, worstGrade } from '../today/timing.ts';
 import { readRepeats } from './repeats.ts';
 import type { DrillExercise, DrillPicks, LadderRow, SpiderPicks, TabLine } from './drills.types.ts';
 import type { BoxNumber, Key } from '../learn/scale/scale.types.ts';
-import type { FingerOrder, Ladder, NoteValue, Rung, RunGroup, RunNote, ScalePattern, SpiderPattern, StageRun, TimedExercise } from '../today/today.types.ts';
+import type { FingerOrder, Ladder, NoteValue, PlayedKind, Rung, RunGroup, RunNote, ScalePattern, SpiderPattern, StageRun, TimedExercise } from '../today/today.types.ts';
 import type { NoteGrade } from '../today/timing.types.ts';
 
 /** The frets the index finger can start on: the 9th keeps the walk's highest note at the 12th. */
@@ -44,14 +44,16 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 /** A whole number from lo to hi, as stored, or the default. */
 const wholeIn = (raw: unknown, lo: number, hi: number, fallback: number) => (Number.isInteger(raw) && Number(raw) >= lo && Number(raw) <= hi ? Number(raw) : fallback);
 
-/** A note value, as stored, or the default. */
-const noteValue = (raw: unknown, fallback: NoteValue) => NOTE_VALUES.find((n) => n === raw) ?? fallback;
+/** A note value, as stored, or the default: one the exercise is played in (see noteValuesFor). */
+const noteValue = (raw: unknown, fallback: NoteValue, played: PlayedKind) => noteValuesFor(played).find((n) => n === raw) ?? fallback;
 
 /**
  * The picks as stored, read back: any that aren't one of the choices are the default. The
  * spider's pattern is kept as a word (see keptPicks): a finger order alone, as kept before the
  * walk had patterns, is that order on one string. It's read as Drills plays it (see playable):
- * up the neck, from the 9th fret it starts on the 8th. The scale's key is kept as its name.
+ * up the neck, from the 9th fret it starts on the 8th. The scale's key is kept as its name, and
+ * its note value is one its pattern is played in: triplets kept with any pattern but threes are
+ * the default.
  * Picks kept before Drills played scales have the spider walk's at the top level: they're the
  * spider walk's, nothing lost.
  */
@@ -60,20 +62,21 @@ export function sanitizePicks(raw: unknown): DrillPicks {
   const spider = isObject(picks.spider) ? picks.spider : picks;
   const scale = isObject(picks.scale) ? picks.scale : {};
   const { spider: spiderDefault, scale: scaleDefault } = DEFAULT_PICKS;
+  const scalePattern = SCALE_PATTERNS.find((p) => p === scale.pattern) ?? scaleDefault.pattern;
   return {
     playing: picks.playing === 'scale' ? 'scale' : 'spider',
     spider: playable({
       pattern: readPattern(spider.pattern) ?? spiderDefault.pattern,
       fret: wholeIn(spider.fret, MIN_DRILL_FRET, MAX_DRILL_FRET, spiderDefault.fret),
-      notes: noteValue(spider.notes, spiderDefault.notes),
+      notes: noteValue(spider.notes, spiderDefault.notes, { kind: 'spider' }),
       bpm: wholeIn(spider.bpm, MIN_BPM, MAX_BPM, spiderDefault.bpm),
       ...readRepeats(spider.repeats),
     }),
     scale: {
       box: BOX_NUMBERS.find((b) => b === scale.box) ?? scaleDefault.box,
-      pattern: SCALE_PATTERNS.find((p) => p === scale.pattern) ?? scaleDefault.pattern,
+      pattern: scalePattern,
       key: KEYS.find((k) => k.name === scale.key) ?? scaleDefault.key,
-      notes: noteValue(scale.notes, scaleDefault.notes),
+      notes: noteValue(scale.notes, scaleDefault.notes, { kind: 'scale', pattern: scalePattern }),
       bpm: wholeIn(scale.bpm, MIN_BPM, MAX_BPM, scaleDefault.bpm),
       ...readRepeats(scale.repeats),
     },
