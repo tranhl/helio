@@ -338,7 +338,7 @@ Some of it changes from day to day:
 
 **The spider walk** crosses the strings from the low E with the fingers in the day's order. It then bounces off the high e and goes straight back across from the B string, on the same frets, in the same order. So the high e is played once, and every other string twice.
 
-**The scale** is played in Today with a click, from a strip. Each note is timed and its pitch checked, as in the Rhythm view. Each note is coloured as it's heard. **Legend**, beside **Start**, explains the colours.
+**The scale** is played in Today with a click, from a strip, in eighths. In threes it's played in triplets, three notes to a click, so each group of three starts on a click. Each note is timed and its pitch checked, as in the Rhythm view. Each note is coloured as it's heard. **Legend**, beside **Start**, explains the colours.
 
 Four clicks count a run in. They count down on the Start button, 4 to 1, and the bar along the block's foot drains as they go.
 
@@ -348,7 +348,7 @@ The scale and the spider walk each climb their own tempo ladder.
 
 | Rule | How it works |
 | --- | --- |
-| Start | 60 bpm, in eighths |
+| Start | 60 bpm, in eighths. A scale in threes is in triplets. |
 | A clean run | Nine notes in ten right, and within 60 ms of the click |
 | Two clean runs in a row | Up 4 bpm |
 | Two runs in a row that aren't clean | Down 4 bpm |
@@ -516,7 +516,7 @@ The exercise is drawn on the neck as you look down at it, with the high e on top
 
 ### The tempo ladder in Drills
 
-Each spider walk pattern, in place or up the neck, from each fret, in each note value, climbs its own ladder. Two patterns that make the same walk share one: on one string, reversed and mirrored do. Each scale box climbs its own too, for each pattern, key and note value. The plain walk's ladders from fret 5 in eighths are the ones Today's Drills block climbs, and a learned box's ladders in G major in eighths are the ones Today's Scale block climbs, so practice here counts there.
+Each spider walk pattern, in place or up the neck, from each fret, in each note value, climbs its own ladder. Two patterns that make the same walk share one: on one string, reversed and mirrored do. Each scale box climbs its own too, for each pattern, key and note value. The plain walk's ladders from fret 5 in eighths are the ones Today's Drills block climbs, and a learned box's ladders in G major in eighths are the ones Today's Scale block climbs, so practice here counts there. In threes, Today's ladder is the one in triplets.
 
 The switch at the right of the **Tempo ladder** card's head turns the ladder on or off, and the **i** beside the card's name says what the ladder does. Under them the ladder is drawn as three rungs on their side: the one below at the left, the tempo you're on, lit, in the middle, and the one above at the right. On a phone held upright they stack, the one above on top. The one above is the tempo two clean runs in a row reach, and a square on it fills for each clean run. The one below is the tempo two runs in a row that aren't clean drop to, and a crossed square on it fills for each. At 160 bpm, the top, there's no rung above, and at 40 bpm none below. With the ladder off, the rungs are dimmed.
 

@@ -29,13 +29,13 @@ Mine, approved only as part of G2 as a whole, so open to change:
 - Pressing anything in a panel counts as selecting, the pick it already has included; the idle panel shows its picks outlined so that reads as doing something. The playing panel says "On the stage".
 - A scale's square shows the note's number in the scale. The user took C major box 1's first square, a 7, for a finger ("I don't even have 7 fingers!", 2026-12-17), then asked for both. The square kept its number and the fingers went under the neck: [[drills-finger-names]].
 - A ladder per box, pattern, key and note value, as the walk has one per fret.
-- The Today badge marks every scale ladder Today can climb (G major, eighths, a learned box), not only today's.
+- The Today badge marks every scale ladder Today can climb (G major, a learned box, in eighths, or in triplets for threes since 2026-12-19: see [[scale-groups-on-the-click]]), not only today's.
 
 **Why:** the user said they were "not a fan of it being locked behind lesson progress", and steered each round of the design towards the Chords page's structure and fewer controls.
 
 **How to apply:**
 
-- Saved data from before must keep reading back. A scale in G major in eighths keeps the ladder key `scale:<box>:<pattern>`, which Today shares. Picks saved flat are the spider walk's. A history record with no `kind` is a spider walk.
+- Saved data from before must keep reading back. A scale in G major in eighths keeps the ladder key `scale:<box>:<pattern>`, which Today shares for every pattern but threes. Picks saved flat are the spider walk's. A history record with no `kind` is a spider walk.
 - Only a spider walk played in Drills can finish Today's Drills block (`today.walked()`); a scale run there must not.
 - Don't gate a scale option on lessons, and don't add an exercise switch.
 - Don't renumber boxes by where they lie in a key. Where a box's place matters to the reader, show its frets (`boxesIn` in `src/learn/scale/scale.ts` gives a key's boxes up the neck). Only G, A♭ and F♯ run 1 to 5.

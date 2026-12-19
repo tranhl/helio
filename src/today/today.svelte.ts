@@ -88,7 +88,7 @@ class Today {
     return [...blocks.slice(from), ...blocks.slice(0, from)].find((b) => b.status === 'todo') ?? null;
   }
 
-  /** The run the scale under way plays next: at its rung's tempo, in its note value (TODAY_NOTES, eighths). */
+  /** The run the scale under way plays next: at its rung's tempo, in its note value (see todayNotes: eighths, or triplets in threes). */
   get run(): TimingPlan | null {
     const block = this.block;
     return playedHere(block) ? planRun(placesOf(block), { bpm: ladder.rung(block).bpm, perBeat: PER_BEAT[block.notes] }) : null;

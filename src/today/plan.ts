@@ -35,7 +35,7 @@ export const MESSY_TO_DROP = 2;
 export const PER_BEAT: Record<NoteValue, number> = { quarters: 1, eighths: 2, triplets: 3, sixteenths: 4 };
 /** Every note value, by its notes to a click. An exercise isn't played in each of them: see noteValuesFor. */
 export const NOTE_VALUES: NoteValue[] = ['quarters', 'eighths', 'triplets', 'sixteenths'];
-/** Today's exercises are played in eighths. */
+/** Today's exercises are played in eighths, all but a scale in threes (see todayNotes). */
 export const TODAY_NOTES: NoteValue = 'eighths';
 /**
  * The note values an exercise is played in. Triplets are for a scale in threes alone: three notes
@@ -46,7 +46,9 @@ export const TODAY_NOTES: NoteValue = 'eighths';
 export const noteValuesFor = (played: PlayedKind): NoteValue[] => NOTE_VALUES.filter((notes) => notes !== 'triplets' || (played.kind === 'scale' && played.pattern === 'threes'));
 /** A note value as an exercise is played in it: itself, or TODAY_NOTES where the exercise isn't played in it (triplets, once the scale has left threes). */
 export const notesFor = (played: PlayedKind, notes: NoteValue): NoteValue => (noteValuesFor(played).includes(notes) ? notes : TODAY_NOTES);
-/** A note value as a control names it: "Eighths". */
+/** The note value Today plays an exercise in: TODAY_NOTES, and triplets for a scale in threes, a group of three to a click. */
+export const todayNotes = (played: PlayedKind): NoteValue => (played.kind === 'scale' && played.pattern === 'threes' ? 'triplets' : TODAY_NOTES);
+/** A note value as a control or a line names it: "Eighths". */
 export const notesName = (notes: NoteValue) => notes[0].toUpperCase() + notes.slice(1);
 /** The share of a run's notes played right, and within 60 ms of the click, for it to be clean. */
 export const CLEAN_SHARE = 0.9;
@@ -71,7 +73,7 @@ export function buildPlan(day: DayKey, length: Length, learned: Learned): DayPla
   ];
   if (boxes.length) {
     const pattern = SCALE_PATTERNS[Math.floor(n / boxes.length) % SCALE_PATTERNS.length];
-    blocks.push({ kind: 'scale', box: boxes[n % boxes.length], pattern, key: G_MAJOR, notes: TODAY_NOTES, minutes: minutes.scale, status: 'todo' });
+    blocks.push({ kind: 'scale', box: boxes[n % boxes.length], pattern, key: G_MAJOR, notes: todayNotes({ kind: 'scale', pattern }), minutes: minutes.scale, status: 'todo' });
   }
   blocks.push({ kind: 'chords', minutes: minutes.chords, status: 'todo' });
   blocks.push({ kind: 'rhythm', minutes: minutes.rhythm, status: 'todo' });
@@ -114,7 +116,8 @@ const notesPart = (notes: NoteValue) => (notes === TODAY_NOTES ? '' : `/${notes}
  * the same both ways, it's the order alone, as it was before the walk had patterns: spider:1324
  * is Today's, spider:1234.0101rm@7/quarters not. A scale in G major in TODAY_NOTES is keyed as
  * it was before it could be played in another, which Today and Drills share: scale:2:thirds is
- * Today's, scale:2:thirds@B♭/sixteenths not.
+ * Today's, scale:2:thirds@B♭/sixteenths not. In threes Today plays triplets (see todayNotes), so
+ * its key there is scale:2:threes/triplets, and scale:2:threes is Drills' alone.
  */
 export const ladderKey = (exercise: TimedExercise) =>
   exercise.kind === 'spider'

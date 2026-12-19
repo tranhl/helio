@@ -228,6 +228,16 @@ test('the scales listed come first: by box, then pattern, then key, G first, the
   expect(ladderRows(rungs, picked, [2])).toHaveLength(7);
 });
 
+test('in threes, the ladder Today climbs is the one in triplets; the one in eighths is Drills’ alone', () => {
+  const rungs = { 'scale:2:threes': { bpm: 72, clean: 0, messy: 0 }, 'scale:2:threes/triplets': { bpm: 64, clean: 0, messy: 0 } };
+  const rows = ladderRows(rungs, scale(2, 'threes', G_MAJOR, 'triplets'), [2]);
+  expect(rows.map((row) => [row.exercise.notes, row.rung.bpm, row.today])).toEqual([
+    ['eighths', 72, false],
+    ['triplets', 64, true],
+  ]);
+  expect(ladderRows(rungs, scale(2, 'threes', G_MAJOR, 'triplets'), [1]).map((row) => row.today), 'box 2 not learned').toEqual([false, false]);
+});
+
 test('the keys offered for a scale are the twelve, each once, G major first, then the rest from C', () => {
   expect(DRILL_KEYS.map((key) => key.name)).toEqual(['G', ...KEYS.map((key) => key.name).filter((name) => name !== 'G')]);
   expect(DRILL_KEYS[1].name).toBe('C');

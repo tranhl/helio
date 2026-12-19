@@ -283,6 +283,7 @@ The frame tests check that frames are counted on by the audio they share, whatev
 
 - Each plan fills its minutes exactly.
 - It brings in the scale once a box is learned.
+- Today plays a scale in threes in triplets, on the ladder `scale:<box>:threes/triplets`, and every other pattern, and the walk, in eighths.
 - It turns its patterns and boxes from day to day, and ends with Rhythm every day.
 
 **The tempo ladder.**
@@ -293,7 +294,7 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - Drills' picks are read back safely, those saved before the pattern editor included. A walk up the neck is kept and read back; one kept on fret 9 starts on 8, and one in place stays on 9. A pattern kept with a `c` code is the plain walk, the rest of the picks kept. A walk's picks are played as Drills can: the plainest pattern, from a fret it moves up from.
 - A walk up the neck's ladder is listed after the walk in place in its order and shape, and isn't Today's. One from fret 9, which it never starts on, isn't listed, nor one with a `c` code.
 - Drills lists each ladder climbed, read back from its key, one at 60 bpm with only a run that wasn't clean counted among them, and the one picked: by finger order, then shape, then the way back, then fret, then note value. It tags the plain walk's from fret 5 in eighths, the ones Today climbs.
-- The scales are listed first: by box, then pattern, then key, G first, then note value. A box learned, in G major, in eighths, is tagged as Today's. The keys a scale can be played in are the twelve, each once, G major first, then the rest from C.
+- The scales are listed first: by box, then pattern, then key, G first, then note value. A box learned, in G major, in eighths, is tagged as Today's. In threes it's the ladder in triplets that's tagged, and the one in eighths isn't. The keys a scale can be played in are the twelve, each once, G major first, then the rest from C.
 - Once a walk is over, its tab stops on the first wrong note or note not heard, past any early or late; with none, on the first early or late; with neither, on the first note.
 - **This run** writes a walk a line a time across, and on a phone two, the first with half its groups, one more where they don't share evenly, the second *on* with the rest: up the neck from fret 5, reversed, five lines of six groups, or ten of three; in place, the way back's five groups three then two; on the diagonal, three groups a time across, two then one. Every note is on a line once, in the order played, on six shapes.
 - **This run** writes a scale a line a half, up then down, and on a phone two: box 1 straight, a line of six strings each half, or two of three. In threes, a half has more notes than the walk has on a line, so it goes on over two lines, of 24 and 21 notes each way, and four on a phone, of 12 at most. Every note is on a line once, in the order played, and no line has more than 24 notes, or 12 on a phone, for every box and pattern.
@@ -434,6 +435,7 @@ The tuner also opens over a lesson and closes back to it, where the player was, 
 - A scale played to the end in Drills, once the block's time is up, leaves the Drills block to do. A walk played to the end there then finishes it. So does a walk up the neck.
 - The Chords block is played in its own view, with the bar there, and is done by a Chords run.
 - The day is kept across a reload.
+- With box 1 learned, on a threes day (19 December 2026) the scale block's line reads *60 bpm Triplets 90 notes*; the day after, in fours, *60 bpm Eighths 112 notes*.
 - A block skipped can be taken back.
 - A block done sets off confetti that's gone in a few seconds. A block skipped, or one done with reduced motion asked for, sets off none.
 - The plan moves on by itself to the next block unless the player stays, and goes back to Today once it's all done.

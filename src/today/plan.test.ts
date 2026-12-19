@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { buildPlan, climb, finished, isClean, ladderKey, LENGTHS, notesFor, noteValuesFor, PER_BEAT, planOf, readLadderKey, sanitizeLadder, sanitizeRecord, SPIDER_FRET, START_BPM } from './plan.ts';
+import { buildPlan, climb, finished, isClean, ladderKey, LENGTHS, notesFor, noteValuesFor, PER_BEAT, planOf, readLadderKey, sanitizeLadder, sanitizeRecord, SPIDER_FRET, START_BPM, todayNotes } from './plan.ts';
 import { SCALE_PATTERNS } from './exercises.ts';
 import { simplePattern } from './exercises.ts';
 import { G_MAJOR, KEYS } from '../learn/scale/scale.ts';
@@ -27,7 +27,18 @@ test('the scale comes in once a box is learned; until then the spider walk has i
   expect(without.blocks.map((b) => b.kind)).not.toContain('scale');
   expect(without.blocks.find((b) => b.kind === 'spider')?.minutes).toBe(9);
   const withBox = buildPlan('2026-12-07', 20, { boxes: [1] });
-  expect(withBox.blocks.find((b) => b.kind === 'scale'), 'in G major, in eighths').toMatchObject({ box: 1, key: G_MAJOR, notes: 'eighths', minutes: 5 });
+  expect(withBox.blocks.find((b) => b.kind === 'scale'), 'in G major; a threes day, so in triplets').toMatchObject({ box: 1, pattern: 'threes', key: G_MAJOR, notes: 'triplets', minutes: 5 });
+  expect(buildPlan('2026-12-08', 20, { boxes: [1] }).blocks.find((b) => b.kind === 'scale'), 'the day after, in fours: in eighths').toMatchObject({ pattern: 'fours', notes: 'eighths' });
+});
+
+test('Today plays a scale in threes in triplets, a group of three to a click, and everything else in eighths; its threes climb the triplets ladder', () => {
+  expect(SCALE_PATTERNS.map((pattern) => todayNotes({ kind: 'scale', pattern }))).toEqual(['eighths', 'triplets', 'eighths', 'eighths']);
+  expect(todayNotes({ kind: 'spider' })).toBe('eighths');
+  const days = Array.from({ length: 8 }, (_, i) => buildPlan(addDays('2026-12-07', i), 20, { boxes: [1, 2] }));
+  const scales = days.flatMap((plan) => plan.blocks.filter((b) => b.kind === 'scale'));
+  expect(scales.map((b) => `${b.pattern} ${b.notes}`).toSorted()).toEqual(['fours eighths', 'fours eighths', 'straight eighths', 'straight eighths', 'thirds eighths', 'thirds eighths', 'threes triplets', 'threes triplets']);
+  expect(scales.filter((b) => b.pattern === 'threes').map(ladderKey).toSorted(), 'a ladder of its own, not the one in eighths').toEqual(['scale:1:threes/triplets', 'scale:2:threes/triplets']);
+  expect(days.every((plan) => plan.blocks.find((b) => b.kind === 'spider' && b.notes === 'eighths')), 'the walk in eighths every day').toBe(true);
 });
 
 test('from day to day the patterns turn and the boxes learned take turns; the plan ends with rhythm every day', () => {

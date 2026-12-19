@@ -183,6 +183,24 @@ test('today: a walk up the neck, played in Drills, finishes the Drills block too
   await expect(banner).toContainText('Done.');
 });
 
+test('today: the scale block in threes is played in triplets, a group of three to a click; in another pattern, in eighths', async ({ page }) => {
+  // Box 1 learned: with one box the pattern turns each day. 19 December 2026 is a threes day, the 20th a fours day.
+  await page.addInitScript(() => localStorage.setItem('helio:learn:scale-boxes:v1', JSON.stringify({ clean: { 1: 3 } })));
+  await page.clock.setFixedTime(new Date(2026, 11, 19, 10));
+  await page.goto('/#today');
+  const scale = page.locator('#todayBlocks li[data-kind="scale"]');
+  await expect(scale.locator('h3')).toHaveText('Box 1, in threes');
+  await scale.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.locator('#todayTempo')).toHaveText('60 bpm Triplets 90 notes');
+  // Three notes to a click: 15 groups of three up and 15 down. Its ladder key is unit-tested.
+
+  await page.clock.setFixedTime(new Date(2026, 11, 20, 10));
+  await page.reload();
+  await expect(scale.locator('h3')).toHaveText('Box 1, in fours');
+  await scale.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.locator('#todayTempo')).toHaveText('60 bpm Eighths 112 notes');
+});
+
 test('today: a block skipped can be taken back, and the plan is done once every block is done or skipped', async ({ page }) => {
   await page.goto('/#today');
   await page.locator('#todayLength button', { hasText: '10 min' }).click();

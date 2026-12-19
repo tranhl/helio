@@ -1,5 +1,5 @@
 /** The Drills view's picks, reading them back, the ladders listed under the stage, a finger order as it's written, how a walk's way back is marked, where the walk's tab stops once a run is over, its lines in This run, and a scale's keys and patterns as Drills names them. */
-import { ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES, noteValuesFor, readLadderKey, rungOf, SPIDER_FRET, START_BPM, TODAY_NOTES } from '../today/plan.ts';
+import { ladderKey, MAX_BPM, MIN_BPM, NOTE_VALUES, noteValuesFor, readLadderKey, rungOf, SPIDER_FRET, START_BPM, TODAY_NOTES, todayNotes } from '../today/plan.ts';
 import { COMMON_ORDERS, isFingerOrder, isTodays, patternCode, plainest, readPattern, SCALE_PATTERNS, simplePattern } from '../today/exercises.ts';
 import { BOX_NUMBERS, G_MAJOR, KEYS } from '../learn/scale/scale.ts';
 import { rightInTime, worstGrade } from '../today/timing.ts';
@@ -176,7 +176,7 @@ const listedAt = (exercise: DrillExercise) =>
 
 /** Whether Today climbs an exercise's ladder too, with these boxes learned (see Today.learned). */
 const todays = (exercise: DrillExercise, learned: BoxNumber[]) =>
-  exercise.notes === TODAY_NOTES &&
+  exercise.notes === todayNotes(exercise) &&
   (exercise.kind === 'spider' ? exercise.fret === SPIDER_FRET && isTodays(exercise.pattern) : exercise.key.name === G_MAJOR.name && learned.includes(exercise.box));
 
 /**

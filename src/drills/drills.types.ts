@@ -15,7 +15,7 @@ export interface LadderRow {
   current: boolean;
   /**
    * The ladder Today climbs too: a spider walk in one of its orders from SPIDER_FRET, or a box
-   * learned in G major; either in TODAY_NOTES.
+   * learned in G major; either in the note value Today plays it in (see todayNotes).
    */
   today: boolean;
 }
