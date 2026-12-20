@@ -35,7 +35,7 @@ export interface StrumOptions {
   sympathetic?: number[];
 }
 
-/** A sine dying away (see dampedSines()): its frequency, how loud it is as it's struck, its decay a second, its phase at the strike, and the seconds from the strike to the first sample (negative: the strike comes after it). */
+/** A sine dying away (see Ringing, and dampedSines()): its frequency, how loud it is as it's struck, its decay a second, its phase at the strike, and the seconds from the strike to the first sample (negative: the strike comes after it). */
 export interface DampedSine {
   hz: number;
   amp: number;

@@ -1,98 +1,56 @@
 /** Test helpers: a synthesized guitar, and a seeded random number generator. The unit tests use them, and so does the end-to-end tests' fake microphone (e2e/fake-mic.ts). */
 import { STRING_MIDI } from '../../chords/chords.ts';
-import type { AmpOptions, DampedSine, Phasor, SineOptions, StrumOptions } from './synth.types.ts';
+import { Kept } from './kept.ts';
+import { Ringing } from './ringing.ts';
+import type { AmpOptions, DampedSine, SineOptions, StrumOptions } from './synth.types.ts';
 
 /** How loud a string ringing in sympathy is (see strum()): its harmonics read about 3% to 10% of the loudest note. */
 const SYMPATHETIC = 0.03;
 
 export function mulberry32(seed: number): () => number {
-  // The state the next call starts from, in an array of 32-bit integers. Kept in a variable it is
-  // boxed whenever it's too big for a small integer, and a call took four times as long.
-  const state = new Int32Array([(seed + 0x6d2b79f5) | 0]);
-  return () => {
-    const s = state[0];
-    state[0] = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), s | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  const state = seeded(seed);
+  return () => next(state);
 }
 
 /**
- * Adds sines dying away to `out`, each from its strike on, in the order given.
- *
- * A sine is a pointer that one complex multiply turns and shrinks each sample: an oscillator's
- * coupled form (its 2D rotation) with a damping factor, as in Smith's "Digital Sinusoid
- * Generators" (Physical Audio Signal Processing) and Mathews and Smith's two-pole filters (SMAC
- * 2003). Against a sine and an exponential worked out for every sample it is about six times
- * faster, and moves a sample here and there by its last digits (see docs/tests.md).
- *
- * A sample of a sine waits for the one before it, and for nothing else, so four sines stepped in
- * one loop take little longer than one. Four in a row that start together are stepped that way.
- * Each is still added to a sample in its turn and rounded as it would be alone, so the sound is
- * the same to the last bit.
+ * The state a generator starts from (see mulberry32), in an array of 32-bit integers. Kept in a
+ * variable it is boxed whenever it's too big for a small integer, and a call took four times as long.
  */
-export function dampedSines(out: Float32Array, sines: DampedSine[]): void {
-  const phasors = sines.map((sine) => phasorOf(sine, out.length));
-  for (let at = 0; at < phasors.length; ) {
-    const [a, b, c, d] = phasors.slice(at, at + 4);
-    if (d && b.first === a.first && c.first === a.first && d.first === a.first) {
-      four(out, a, b, c, d);
-      at += 4;
-    } else {
-      one(out, a);
-      at++;
-    }
-  }
+const seeded = (seed: number) => new Int32Array([(seed + 0x6d2b79f5) | 0]);
+
+function next(state: Int32Array): number {
+  const s = state[0];
+  state[0] = (s + 0x6d2b79f5) | 0;
+  let t = Math.imul(s ^ (s >>> 15), s | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
-function phasorOf({ hz, amp, decay, phase, since, sampleRate }: DampedSine, length: number): Phasor {
-  // The first sample at or after the strike.
-  let first = Math.max(0, Math.ceil(-since * sampleRate) - 1);
-  while (first < length && since + first / sampleRate < 0) first++;
-  const t = since + first / sampleRate;
-  const turn = (2 * Math.PI * hz) / sampleRate;
-  const fade = Math.exp(-decay / sampleRate);
-  const loud = amp * Math.exp(-decay * t);
-  const angle = 2 * Math.PI * hz * t + phase;
-  return { first, x: loud * Math.cos(angle), y: loud * Math.sin(angle), cos: Math.cos(turn) * fade, sin: Math.sin(turn) * fade };
+/**
+ * Writes `mixed`, scaled by `gain`, to `sound` with noise up to `loud` either way: a number from
+ * the generator for each sample, the same numbers next() gives. The generator is stepped here,
+ * its state in a local, in the pass that scales the strum: a pass to scale and then a call for
+ * every sample took twice as long.
+ */
+function withNoise(sound: Float32Array, mixed: Float32Array, gain: number, loud: number, state: Int32Array): void {
+  let s = state[0];
+  for (let i = 0; i < sound.length; i++) {
+    let t = Math.imul(s ^ (s >>> 15), s | 1);
+    s = (s + 0x6d2b79f5) | 0;
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    sound[i] = Math.fround(mixed[i] * gain) + loud * (2 * (((t ^ (t >>> 14)) >>> 0) / 4294967296) - 1);
+  }
+  state[0] = s;
 }
 
-function one(out: Float32Array, { first, x, y, cos, sin }: Phasor): void {
-  for (let i = first; i < out.length; i++) {
-    out[i] += y;
-    const turned = x * cos - y * sin;
-    y = x * sin + y * cos;
-    x = turned;
-  }
-}
+/** The most memory strums made already are kept in, and as much again for their strings (see strum()): bytes. */
+const ROOM = 64e6;
+const strums = new Kept<Float32Array>(ROOM, (sound) => sound.byteLength);
+const strings = new Kept<Ringing>(ROOM, (string) => string.bytes);
 
-function four(out: Float32Array, a: Phasor, b: Phasor, c: Phasor, d: Phasor): void {
-  let { x: ax, y: ay } = a;
-  let { x: bx, y: by } = b;
-  let { x: cx, y: cy } = c;
-  let { x: dx, y: dy } = d;
-  const { cos: aCos, sin: aSin } = a;
-  const { cos: bCos, sin: bSin } = b;
-  const { cos: cCos, sin: cSin } = c;
-  const { cos: dCos, sin: dSin } = d;
-  for (let i = a.first; i < out.length; i++) {
-    // Rounded to a float after each, as four passes over the samples would.
-    out[i] = Math.fround(Math.fround(Math.fround(out[i] + ay) + by) + cy) + dy;
-    const aTurned = ax * aCos - ay * aSin;
-    ay = ax * aSin + ay * aCos;
-    ax = aTurned;
-    const bTurned = bx * bCos - by * bSin;
-    by = bx * bSin + by * bCos;
-    bx = bTurned;
-    const cTurned = cx * cCos - cy * cSin;
-    cy = cx * cSin + cy * cCos;
-    cx = cTurned;
-    const dTurned = dx * dCos - dy * dSin;
-    dy = dx * dSin + dy * dCos;
-    dx = dTurned;
-  }
-}
+/** Where a strum is mixed, and each string in turn: kept from one strum to the next, so their memory is asked for once. */
+let mixing = new Float32Array(0);
+let plucked = new Float32Array(0);
 
 /**
  * Additive model of a strummed chord. Each string is a damped, slightly inharmonic
@@ -105,43 +63,72 @@ function four(out: Float32Array, a: Phasor, b: Phasor, c: Phasor, d: Phasor): vo
  * acoustic guitar's body thumping as the strum lands (`body`, `bodyHz`), open strings left
  * out of the chord ringing along quietly (`ringAlong`) or in sympathy (`sympathetic`), and an
  * electric guitar's amp (`drive`, `cabHz`: see amp()).
+ *
+ * A strum's samples don't depend on how many are asked for (but for one case, below), so each
+ * strum made is kept, the longest of it, and the same strum asked for again is cut from that. So
+ * is each string's sound before its buzz and pick: the tests play the same strings in many strums.
  */
-export function strum(
+export function strum(frets: number[], options: StrumOptions = {}): Float32Array {
+  const { length, ...how } = filledIn(options);
+  // A string that buzzes draws its pick's noise after its buzz's, which is drawn all the way along: such a strum is kept at its own length only.
+  const whole = how.pick && how.buzz.length ? length : '';
+  const key = `${frets}|${Object.values(how).join('|')}|${whole}`;
+  const made = strums.get(key);
+  if (made && made.length >= length) return made.slice(0, length);
+  const sound = play(frets, length, how);
+  strums.put(key, sound);
+  // The caller's own copy: the one kept must stay as it is.
+  return sound.slice();
+}
+
+/** Every option, the ones left out at what they are by default. */
+function filledIn({
+  sampleRate = 48000,
+  offset = 0.15,
+  length = 16384,
+  strumMs = 10,
+  cents = 0,
+  noiseDb = -60,
+  seed = 1,
+  lowCutHz = 0,
+  muted = [],
+  maxHarmonic = 24,
+  level = 1,
+  pick = 0,
+  buzz = [],
+  buzzAmount = 1,
+  drive = 0,
+  cabHz = 0,
+  body = 0,
+  bodyHz = [110, 198],
+  ringAlong = [],
+  sympathetic = [],
+}: StrumOptions): Required<StrumOptions> {
+  return { sampleRate, offset, length, strumMs, cents, noiseDb, seed, lowCutHz, muted, maxHarmonic, level, pick, buzz, buzzAmount, drive, cabHz, body, bodyHz, ringAlong, sympathetic };
+}
+
+/** A strum made from nothing but its strings' sounds, where those are kept. */
+function play(
   frets: number[],
-  {
-    sampleRate = 48000,
-    offset = 0.15,
-    length = 16384,
-    strumMs = 10,
-    cents = 0,
-    noiseDb = -60,
-    seed = 1,
-    lowCutHz = 0,
-    muted = [],
-    maxHarmonic = 24,
-    level = 1,
-    pick = 0,
-    buzz = [],
-    buzzAmount = 1,
-    drive = 0,
-    cabHz = 0,
-    body = 0,
-    bodyHz = [110, 198],
-    ringAlong = [],
-    sympathetic = [],
-  }: StrumOptions = {},
+  length: number,
+  { sampleRate, offset, strumMs, cents, noiseDb, seed, lowCutHz, muted, maxHarmonic, level, pick, buzz, buzzAmount, drive, cabHz, body, bodyHz, ringAlong, sympathetic }: Omit<Required<StrumOptions>, 'length'>,
 ): Float32Array {
-  const rand = mulberry32(seed);
-  const out = new Float32Array(length);
-  const string = new Float32Array(length);
+  const rand = seeded(seed);
+  // How many numbers the strings have drawn: with the seed, it says what every later one will be.
+  let drawn = 0;
+  const draw = () => (drawn++, next(rand));
+  if (mixing.length < length) [mixing, plucked] = [new Float32Array(length), new Float32Array(length)];
+  const out = mixing.subarray(0, length);
+  const string = plucked.subarray(0, length);
+  let sounding = 0;
   frets.forEach((fret, s) => {
-    const gain = 0.5 + 0.5 * rand();
-    const pluck = 0.1 + 0.12 * rand();
-    const inharmonicity = 0.00005 + 0.0001 * rand();
+    const before = drawn;
+    const gain = 0.5 + 0.5 * draw();
+    const pluck = 0.1 + 0.12 * draw();
+    const inharmonicity = 0.00005 + 0.0001 * draw();
     if (fret < 0 || muted.includes(s)) return;
     const f0 = 440 * 2 ** ((STRING_MIDI[s] + fret - 69 + cents / 100) / 12);
     const sinceStrike = offset - (s * strumMs) / 1000;
-    string.fill(0);
     const fundamental = gain * Math.abs(Math.sin(Math.PI * pluck));
     const harmonics: DampedSine[] = [];
     for (let h = 1; h <= maxHarmonic; h++) {
@@ -150,10 +137,15 @@ export function strum(
       let amp = (gain * Math.abs(Math.sin(Math.PI * h * pluck))) / h;
       if (lowCutHz && fh < lowCutHz) amp *= (fh / lowCutHz) ** 2;
       const decay = 0.8 + 0.5 * h;
-      const phase = rand() * 2 * Math.PI;
+      const phase = draw() * 2 * Math.PI;
       harmonics.push({ hz: fh, amp, decay, phase, since: sinceStrike, sampleRate });
     }
-    dampedSines(string, harmonics);
+    // All that the string's sines depend on. The low cut counts only where it reaches the string's lowest harmonic.
+    const cut = harmonics.length && harmonics[0].hz < lowCutHz ? lowCutHz : 0;
+    const key = [seed, before, f0, sinceStrike, cut, maxHarmonic, sampleRate].join('|');
+    const ringing = strings.get(key) ?? new Ringing(harmonics);
+    string.set(ringing.first(length).subarray(0, length));
+    strings.put(key, ringing);
     // Extra randomness comes from its own generator so these options never shift the base sound.
     const noise = mulberry32(seed * 7919 + s * 131 + 17);
     if (buzz.includes(s)) {
@@ -175,8 +167,11 @@ export function strum(
         if (t >= 0 && t < 0.015) string[i] += pick * gain * Math.exp(-t / 0.004) * (2 * noise() - 1);
       }
     }
-    for (let i = 0; i < length; i++) out[i] += string[i];
+    // The first string is copied in, the rest added to it.
+    if (sounding++) for (let i = 0; i < length; i++) out[i] += string[i];
+    else out.set(string);
   });
+  if (!sounding) out.fill(0);
   const others: DampedSine[] = [];
   // An acoustic's body thumps as the strum lands: its air and top resonances (`bodyHz`),
   // wherever this guitar has them whatever its tuning. At `body` 1 they are as loud as a string
@@ -212,12 +207,25 @@ export function strum(
       others.push({ hz: h * f0, amp, decay, phase, since: sinceStrike, sampleRate });
     }
   }
-  dampedSines(out, others);
-  const noiseAmp = 10 ** (noiseDb / 20) * Math.sqrt(3);
-  for (let i = 0; i < length; i++) out[i] *= 0.2 * level;
-  amp(out, { sampleRate, drive, cabHz });
-  for (let i = 0; i < length; i++) out[i] += noiseAmp * (2 * rand() - 1);
-  return out;
+  if (others.length) {
+    // Kept like a string, under all they depend on: only the strings ringing along draw from the seed.
+    const key = ['others', offset, strumMs, cents, lowCutHz, maxHarmonic, sampleRate, body, bodyHz, sympathetic, ringAlong, ringAlong.length ? seed : ''].join('|');
+    const ringing = strings.get(key) ?? new Ringing(others);
+    const more = ringing.first(length);
+    strings.put(key, ringing);
+    for (let i = 0; i < length; i++) out[i] += more[i];
+  }
+  let gain = 0.2 * level;
+  if (drive > 0 || cabHz > 0) {
+    // An amp takes the strum at its level.
+    for (let i = 0; i < length; i++) out[i] *= gain;
+    amp(out, { sampleRate, drive, cabHz });
+    gain = 1;
+  }
+  // The strum's own samples are written once, here: the rest was mixed in memory used again for the next.
+  const sound = new Float32Array(length);
+  withNoise(sound, out, gain, 10 ** (noiseDb / 20) * Math.sqrt(3), rand);
+  return sound;
 }
 
 /**

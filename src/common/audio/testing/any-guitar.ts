@@ -8,7 +8,8 @@
  * one of them). An Em's open G string, at 196 Hz, is right where most bodies resonate.
  */
 import { STRING_MIDI } from '../../chords/chords.ts';
-import { amp, dampedSines, mulberry32 } from './synth.ts';
+import { dampedSines } from './damped-sines.ts';
+import { amp, mulberry32 } from './synth.ts';
 import type { Knobs, Mistake, Ring } from './any-guitar.types.ts';
 import type { DampedSine } from './synth.types.ts';
 
