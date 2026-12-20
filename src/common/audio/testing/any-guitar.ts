@@ -8,8 +8,9 @@
  * one of them). An Em's open G string, at 196 Hz, is right where most bodies resonate.
  */
 import { STRING_MIDI } from '../../chords/chords.ts';
-import { amp, dampedSine, mulberry32 } from './synth.ts';
+import { amp, dampedSines, mulberry32 } from './synth.ts';
 import type { Knobs, Mistake, Ring } from './any-guitar.types.ts';
+import type { DampedSine } from './synth.types.ts';
 
 export const SAMPLE_RATE = 44100;
 /** Seconds into the recording that the strum starts. */
@@ -39,9 +40,9 @@ export function anyGuitar(random: () => number): Knobs {
 const decibels = (db: number) => 10 ** (db / 20);
 const hzOf = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
-/** Adds something ringing, dying away from where it starts. Too quiet to hear, it's left out. */
-function ring(out: Float32Array, { hz, amp: loud, decay, phase, from }: Ring) {
-  if (loud >= 1e-5) dampedSine(out, { hz, amp: loud, decay, phase, since: -from / SAMPLE_RATE, sampleRate: SAMPLE_RATE });
+/** Lists something ringing, dying away from where it starts. Too quiet to hear, it's left out. */
+function ring(rings: DampedSine[], { hz, amp: loud, decay, phase, from }: Ring) {
+  if (loud >= 1e-5) rings.push({ hz, amp: loud, decay, phase, since: -from / SAMPLE_RATE, sampleRate: SAMPLE_RATE });
 }
 
 /** The fret each string really sounds at (−1: not at all), mistake and all. */
@@ -63,6 +64,7 @@ export function strumAny(frets: number[], knobs: Knobs, mistake: Mistake | null,
   const played = playedFrets(frets, mistake);
   const deadened = (s: number) => mistake?.kind === 'deadened' && mistake.string === s;
   const strike = Math.round(STRIKE * SAMPLE_RATE);
+  const rings: DampedSine[] = [];
 
   // The mic and room: a gain every third of an octave, the same for every string.
   const gains = Array.from({ length: 24 }, () => spread() * knobs.room);
@@ -105,8 +107,8 @@ export function strumAny(frets: number[], knobs: Knobs, mistake: Mistake | null,
       const decay = (0.9 + 0.35 * h + 0.5 * beat) * knobs.decay;
       // Two ways of swinging: one the body takes, and one it hardly does.
       const tail = 0.6 * (1 - 0.94 * near);
-      ring(out, { hz, amp: loud * (1 - tail), decay: decay + taken + dead, phase: phases[0], from });
-      ring(out, { hz: hz + 0.4 * beat, amp: loud * tail, decay: 0.8 * decay + dead, phase: phases[1], from });
+      ring(rings, { hz, amp: loud * (1 - tail), decay: decay + taken + dead, phase: phases[0], from });
+      ring(rings, { hz: hz + 0.4 * beat, amp: loud * tail, decay: 0.8 * decay + dead, phase: phases[1], from });
     });
   });
 
@@ -122,10 +124,11 @@ export function strumAny(frets: number[], knobs: Knobs, mistake: Mistake | null,
         const shared = Math.round((h * open) / f0);
         return shared >= 1 && shared <= 8 && Math.abs(shared * f0 - h * open) < 4 ? [1 / shared] : [];
       });
-      if (driven.length) ring(out, { hz: h * open * 2 ** (knobs.cents / 1200), amp: knobs.sympathy * Math.max(...driven), decay: 1.3, phase, from: strike });
+      if (driven.length) ring(rings, { hz: h * open * 2 ** (knobs.cents / 1200), amp: knobs.sympathy * Math.max(...driven), decay: 1.3, phase, from: strike });
     }
   });
-  for (const { hz, takes } of resonances) ring(out, { hz, amp: knobs.thump * random(), decay: takes, phase: anyPhase(), from: strike });
+  for (const { hz, takes } of resonances) ring(rings, { hz, amp: knobs.thump * random(), decay: takes, phase: anyPhase(), from: strike });
+  dampedSines(out, rings);
 
   for (let i = 0; i < out.length; i++) out[i] *= 0.12;
   if (knobs.drive) amp(out, { sampleRate: SAMPLE_RATE, drive: knobs.drive * 1.6, cabHz: knobs.cab });
