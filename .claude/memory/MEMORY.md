@@ -33,4 +33,5 @@
 - [Finger names in Drills](drills-finger-names.md) — under the stage's neck, the finger for each fret, with a Fingers switch under Show; the user asked for both and a switch, the row, *reach* and the walk's names are my calls
 - [Confirm design decisions](confirm-design-decisions.md) — put a design decision to the user, with a recommendation, and build once they've answered; the user's rule from 2026-12-18
 - [Scale groups on the click](scale-groups-on-the-click.md) — triplets for Threes only, the turn note twice in threes, fours and thirds, Today's Threes in triplets on a ladder of its own, the count-in line naming the notes to a click; the user's picks from 2026-12-19
+- [Local checks run --changed](local-checks-changed.md) — unit tests locally with `vitest run --changed`, the user's ask from 2026-12-20; two tests it can't see; the browser tests run whole before a commit
 - [Unit test cost](unit-test-cost.md) — the listening tests are 72% of the time; the run waits for its longest file, then it's the CPU; more runs go in a new file

@@ -11,6 +11,8 @@ There are two kinds of test. Neither needs a guitar: both play a synthesized one
 
 Turborepo keeps each step's result in `.turbo/`, by the files that went into it (`turbo.json` lists them). A step whose files haven't changed since it last passed is skipped: an edit to a unit test doesn't rerun the end-to-end tests, and an edit to these docs reruns nothing. `npx turbo run test --force` runs a step again regardless.
 
+While working, `npx vitest run --changed` runs only the unit test files that import a file changed since the last commit: a second or two for most changes, against about 85 for every test. It can't see a file a test reads from disk. Two tests read `src/ui/base.css` and `index.html` that way (`src/ui/contrast.test.ts`, `src/common/theme.test.ts`), so run those by name when either changes. The end-to-end tests have no such flag for a change to the app: Playwright's `--only-changed` sees only a change to a spec.
+
 The end-to-end tests serve the app on port 8766. Set `E2E_PORT` to pick another, so that two checkouts can run them at once: `E2E_PORT=8767 npm run test:e2e`.
 
 The end-to-end tests run side by side, on a little over half the machine's cores. The audio is real-time, so under that load a strum is now and then heard late. A test that fails is tried once more, and the run reports it as flaky if it then passes. To run them one at a time with nothing forgiven: `npm run test:e2e -- --workers=1 --retries=0`.

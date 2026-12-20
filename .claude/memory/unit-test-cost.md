@@ -12,4 +12,4 @@ The user asked on 2026-12-20 which unit tests cost the most. Measured that day o
 - A file's tests run one after the other, so the whole run waits for its longest file. On 2026-12-19 I added the triplets runs to `timing.scale.threes.test.ts`, which doubled it to 101 s and made every full run about 102 s. Split into two files on 2026-12-20, the run is about 85 s (81 to 90 over four runs), and the longest file is fours, 79 s.
 - Past that it's the CPU: 1,050 s over 14 workers is 75 s. Ten workers take as long as fourteen, the four slow cores adding little. Cutting files finer saves a few seconds at most. Going lower means less audio played (fewer runs: the user's call, it's coverage) or a cheaper synth.
 
-**How to apply:** when adding runs to a listening test, put them in a file of their own once the file would pass about a minute, and time the full run before and after.
+**How to apply:** when adding runs to a listening test, put them in a file of their own once the file would pass about a minute, and time the full run before and after. Locally the full run is rarely needed: see [[local-checks-changed]].
