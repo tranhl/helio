@@ -8,8 +8,6 @@ export interface Echo {
   heard: number;
   /** One heard that `shape` didn't explain, kept while `shape` rests on a single hearing: if the next agrees with it, `shape` was wrong. */
   rival: Float32Array | null;
-  /** Samples from when it's played to where `shape` begins in what the mic hears, as last heard; null until it's been found. */
-  delay: number | null;
   /** How loud it arrives against `shape`, as last heard. */
   gain: number;
   /** How much else there has been in the echo's own sound where it's heard, against the echo (power, 0 = none). */

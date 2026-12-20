@@ -156,8 +156,12 @@ Why three are allowed across strings in sixteenths: a note picked just after a h
 - With headphones on, nothing is learned and no sample is changed.
 - When a click reaches the microphone is measured to a tenth of a millisecond by the first beat, 20 to 140 ms after it's played, whatever the browser reports. It stays there under the guitar, and follows the clocks drifting apart to 0.3 ms. With headphones on there is no measure.
 - A click with a note over it isn't learned from.
-- An echo that stops is forgotten.
+- An echo that stops is forgotten, and the other with it.
 - After a gap in the audio, the echoes are learned afresh.
+- Forty minutes after the last run, with each click a sample early or late by chance, the click is found in the count-in and measured within a tenth of a millisecond.
+- A click that comes back 3 ms later than it did is measured where it now is by the first beat. One that comes back 35 ms later is never measured where it was, and is measured by the first beat of the next run.
+
+`src/common/audio/path.test.ts` holds the tracker those rest on, with no audio. A delay drifting by 100 parts per million is followed from the second hearing. A second sound first heard while it drifts doesn't throw the drift off. Over 200 sets of chance, a click is never further off than it's looked for, from a beat on to forty minutes on. A step in the path is taken from the hearing that shows it, and leaves the drift standing.
 
 The frame tests check that frames are counted on by the audio they share, whatever the clock says, and not at all when they share none. Audio that a browser changes a little on each reading is counted on the same way, by where it's closest, a held note included. It still isn't counted on when it shares nothing, or matches only somewhere the audio's blocks can't put it.
 

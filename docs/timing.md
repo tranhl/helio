@@ -136,9 +136,15 @@ The mic never hears a sound as it was played. The speakers, the room and the mic
 
 1. **Find it.** The first time a sound is played, the canceller finds it in the audio by the sound as played. It keeps what the mic heard there as the echo.
 2. **Subtract it.** Each time the sound is played again, the echo is subtracted where it's expected, as it arrives. Once all of it is in, the echo is lined up with what was heard, to a fraction of a sample and in loudness, and subtracted as heard.
-3. **Follow the drift.** The delay drifts when the mic and the speakers keep their own clocks. Heard on its own, a sound is where it's found. Under the guitar it isn't searched for, because the best match there may be the guitar. It's nudged the way its own slope says it's off, and nudged less the more the guitar has been in its way.
-4. **Learn only from clear hearings.** An echo is learned only from a hearing it explains all but 5% of. So a note played over a click isn't learned as part of the click. A count-in's clicks, heard on their own, are what teach it.
-5. **Forget what's gone.** An echo that isn't where it's expected two times running is forgotten. That happens when headphones are plugged in. With headphones on from the start, nothing is found, nothing is learned, and the audio is left as it was.
+3. **Follow the delay.** The delay shifts when the player or the laptop moves, and drifts when the mic and the speakers keep their own clocks. Heard on its own, a sound is where it's found. Under the guitar it isn't searched for, because the best match there may be the guitar. Its own slope says which way it's off, and that counts for less the more the guitar has been in its way.
+4. **Know how sure that is.** Every hearing goes to one tracker (`src/common/audio/path.ts`), which holds the path's shift, its drift and each sound's own offset, with how well each is known. A sound is looked for 1 ms either side of where it's expected while that's sure. The longer since a sound was heard, the less sure it is, and the further either side it's looked for, up to 20 ms. Beyond that it's found afresh, as it first was.
+5. **Look again before giving up.** A sound that should stand clear where it's expected, and doesn't, is looked for up to 20 ms either side there and then. Found, it's taken from where it now is.
+6. **Learn only from clear hearings.** An echo is learned only from a hearing it explains all but 5% of. So a note played over a click isn't learned as part of the click. A count-in's clicks, heard on their own, are what teach it.
+7. **Forget what's gone.** A sound that isn't anywhere near where it's expected two times running has gone, or the path has changed. Every echo is then forgotten and learned afresh. That happens when headphones are plugged in, or other speakers are chosen. With headphones on from the start, nothing is found, nothing is learned, and the audio is left as it was.
+
+**Where the tracker comes from.** It's a Kalman filter of the kind used to track a clock's offset and skew: the delay and how fast it's changing, with a doubt for each that grows between measurements ([Tracking Low-Precision Clocks With Time-Varying Drifts Using Kalman Filtering](https://doi.org/10.1109/TNET.2011.2158656), IEEE/ACM Transactions on Networking). Each sound's offset is added to its state the way a landmark is added to a map in SLAM. How far a sound is looked for comes from that doubt, which is how a radar tracker sizes the gate it accepts a return in. Microsoft's echo canceller estimates the drift between a sound card's two clocks by a regression that keeps its variance, for the same reason ([US 8,295,475](https://patents.google.com/patent/US8295475)). The nudge under the guitar is the early-late gate of a delay-locked loop.
+
+**Why it's there.** Before it, the drift was a running average of the last few hearings, and it was carried on as though exact. On a laptop each click arrives a sample early or late by chance, so that average was a few parts per million out: 2 to 7 in two captures where the true drift was nil. Forty minutes on, with the page left open, that put the click 5 to 17 ms from where it was looked for. It wasn't found there, the wrong place was kept, and the run was timed by it.
 
 **Counting samples.** The canceller has to know which sample each sound falls on, and the audio clock alone can be a block off. So the listener counts the audio sample by sample from frame to frame, by where two frames overlap (`samplesOn` in `src/common/audio/listener.ts`). If some audio is missed, the echoes are learned afresh from the sounds still to come.
 
@@ -153,12 +159,14 @@ Some browsers hand the same audio back a little changed each time a page reads i
 | The click heard back | Taken out |
 | --- | --- |
 | The app's click, as loud as the pick | 21 dB |
-| The app's click, three times as loud | 29 dB |
-| The app's click, the clocks drifting apart by 20 parts per million | 22 dB |
-| The app's click, the clocks drifting apart by 100 parts per million | 21 dB |
+| The app's click, three times as loud | 30 dB |
+| The app's click, the clocks drifting apart by 20 parts per million | 21 dB |
+| The app's click, the clocks drifting apart by 100 parts per million | 22 dB |
 | The app's click, 40% of the room's reflections moved once the playing starts | 17 dB |
-| A pure tone at 7 or 8.4 kHz (the cues are pure tones too) | 23 dB |
+| A pure tone at 7 or 8.4 kHz (the cues are pure tones too) | 24 dB |
 | A pure tone, the clocks drifting apart by 100 parts per million | 23 dB |
+
+With each click a sample early or late by chance, and a run started forty minutes after the last with the page left open, the click is measured within 0.02 ms of where it is by the first beat, three times of three, and 14 dB of it is taken out. Before the tracker, the first of the three was measured 11.8 ms off, and 3.5 dB of it was taken out. A click that comes back 3 ms later than it did is measured where it is by the first beat. One that comes back 35 ms later is never measured where it was: every echo is learned afresh, and it's measured by the first beat of the next run.
 
 **What that's worth to the timers.**
 

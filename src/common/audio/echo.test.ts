@@ -26,14 +26,16 @@ const note = (string: number, fret: number, seconds: number, seed: number) => {
  * guitar plays a note on every click and one between), what it did, and how long after a click
  * is played it makes the mic's audio have it: by the first beat, and at the end.
  */
-function run({ click = 'app', delay = 0.062, reported = 0.045, driftPpm = 0, movedShare = 0, loud = 1, noteOverFirst = false, stops = Infinity, silent = false, gapAt = Infinity }: Scene = {}) {
+function run({ click = 'app', delay = 0.062, reported = 0.045, driftPpm = 0, movedShare = 0, loud = 1, noteOverFirst = false, stops = Infinity, silent = false, gapAt = Infinity, beats = BEATS, canceller = new EchoCanceller(SR), base = 0, jitter = 0 }: Scene = {}) {
   const sounds = { accent: click === 'app' ? clickSound(true, SR) : toneClick(true), beat: click === 'app' ? clickSound(false, SR) : toneClick(false) };
-  const length = Math.ceil((T0 + BEATS * BEAT + 0.5) * SR);
+  const length = Math.ceil((T0 + beats * BEAT + 0.5) * SR);
   const played: Played[] = [];
   // Played early by the delay, so each click reaches the mic with the note played to it.
-  for (let beat = -4; beat < BEATS; beat++) played.push({ sound: beat % 4 === 0 ? sounds.accent : sounds.beat, at: Math.round((T0 + beat * BEAT - delay) * SR) / SR, level: LEVEL[click] });
+  for (let beat = -4; beat < beats; beat++) played.push({ sound: beat % 4 === 0 ? sounds.accent : sounds.beat, at: Math.round((T0 + beat * BEAT - delay) * SR) / SR, level: LEVEL[click] });
+  // Heard a sample early or late, by chance.
+  const chance = mulberry32(jitter);
   const echo = heardBack(
-    played.filter((p) => p.at < stops).map((p) => ({ ...p, level: p.level * loud })),
+    played.filter((p) => p.at < stops).map((p) => ({ ...p, level: p.level * loud, at: p.at + (jitter ? (2 * chance() - 1) / SR : 0) })),
     length,
     { delay, driftPpm, path: roomPath(), pathAfter: roomPath({ movedShare, movedBy: 5 }), moved: T0 - delay - BEAT / 2 },
   );
@@ -46,12 +48,11 @@ function run({ click = 'app', delay = 0.062, reported = 0.045, driftPpm = 0, mov
     const from = Math.round(at * SR);
     for (let i = 0; i < sound.length && from + i < length; i++) mic[from + i] += sound[i] * (i > (BEAT / 2) * SR ? Math.exp((-(i - (BEAT / 2) * SR) / SR) * 60) : 1);
   };
-  if (!silent) for (let i = 0; i < 2 * BEATS; i++) pluck(T0 + (i * BEAT) / 2 + (2 * rand() - 1) * 0.01, 100 + i);
+  if (!silent) for (let i = 0; i < 2 * beats; i++) pluck(T0 + (i * BEAT) / 2 + (2 * rand() - 1) * 0.01, 100 + i);
   if (noteOverFirst) pluck(T0 - 4 * BEAT + 0.004, 999);
 
-  const canceller = new EchoCanceller(SR);
   canceller.latency = reported;
-  for (const p of played) canceller.played(p.sound, p.at, p.level);
+  for (const p of played) canceller.played(p.sound, base + p.at, p.level);
   let before = 0;
   let after = 0;
   let touched = 0;
@@ -61,7 +62,7 @@ function run({ click = 'app', delay = 0.062, reported = 0.045, driftPpm = 0, mov
     if (end / SR < T0) byFirstBeat = arrival();
     const frame = mic.slice(end - SIZE, end);
     if (end / SR >= gapAt && (end - HOP) / SR < gapAt) canceller.reset();
-    canceller.clean(frame, end);
+    canceller.clean(frame, base * SR + end);
     for (let i = SIZE - HOP; i < SIZE; i++) {
       const removed = mic[end - SIZE + i] - frame[i];
       if (removed !== 0) touched++;
@@ -70,7 +71,7 @@ function run({ click = 'app', delay = 0.062, reported = 0.045, driftPpm = 0, mov
       after += (echo[end - SIZE + i] - removed) ** 2;
     }
   }
-  return { removedDb: 10 * Math.log10(before / after), touched, stats: canceller.stats, arrival: arrival(), byFirstBeat };
+  return { removedDb: 10 * Math.log10(before / after), touched, stats: { ...canceller.stats }, arrival: arrival(), byFirstBeat };
 }
 
 test('a sound shifted by part of a sample is the sound as it was between its samples', () => {
@@ -155,7 +156,7 @@ test('a click with a note over it in the count-in is not learned from, and nothi
 test('an echo that stops coming back is forgotten, and the audio then left alone', () => {
   // No guitar: the quiet shows at once that the click expected isn't there.
   const stopped = run({ silent: true, stops: T0 + 4 * BEAT });
-  expect(stopped.stats.missing, 'echoes forgotten').toBe(2);
+  expect(stopped.stats.missing, 'found missing: the first takes the other with it').toBe(1);
   const all = run({ silent: true });
   expect(stopped.touched, 'samples changed').toBeLessThan(all.touched * 0.75);
 });
@@ -167,4 +168,35 @@ test('after a gap in the audio the echoes are learned afresh, from the clicks al
   expect(gap.stats.missing, 'echoes taken as gone').toBe(0);
   expect(gap.touched, 'samples changed: all but the two clicks learned from again').toBeGreaterThan(none.touched * 0.8);
   expect(gap.removedDb).toBeGreaterThan(8);
+});
+
+test('after a long pause with the page left open, the click is found again in the count-in, where it was', () => {
+  // Each click arrives a sample early or late by chance, as a laptop's do. So how fast the
+  // delay drifts is only roughly known, and forty minutes on the click is looked for further off.
+  for (const seed of [1, 2, 3]) {
+    const canceller = new EchoCanceller(SR);
+    run({ canceller, beats: 8, jitter: seed });
+    run({ canceller, beats: 8, jitter: seed + 10, base: 30 });
+    const later = run({ canceller, beats: 8, jitter: seed + 20, base: 30 + 2400 });
+    console.info(`forty minutes on, seed ${seed}: measured ${((later.byFirstBeat ?? NaN) * 1000).toFixed(2)} ms by the first beat, ${((later.arrival ?? NaN) * 1000).toFixed(2)} ms at the end; ${later.removedDb.toFixed(1)} dB taken out`);
+    expect(later.stats.missing, 'found missing').toBe(0);
+    expect(Math.abs((later.byFirstBeat ?? NaN) - 0.062) * 1000, `seed ${seed}, by the first beat: how far out, ms`).toBeLessThan(0.1);
+    expect(Math.abs((later.arrival ?? NaN) - 0.062) * 1000, `seed ${seed}, at the end: how far out, ms`).toBeLessThan(0.1);
+    expect(later.removedDb, `seed ${seed}: still taken out`).toBeGreaterThan(6);
+  }
+});
+
+test('a click that comes back sooner or later than it did is found where it now is', () => {
+  const canceller = new EchoCanceller(SR);
+  run({ canceller, beats: 8 });
+  // 3 ms on, as with the laptop moved a metre: not where it's looked for at first, but near.
+  const near = run({ canceller, beats: 8, base: 30, delay: 0.065 });
+  expect(near.stats.missing, 'found missing, 3 ms on').toBe(0);
+  expect(Math.abs((near.byFirstBeat ?? NaN) - 0.065) * 1000, '3 ms on, by the first beat: how far out, ms').toBeLessThan(0.1);
+  // 35 ms on, as with other speakers: missing from anywhere near, so every echo is learned afresh.
+  const far = run({ canceller, beats: 8, base: 60, delay: 0.1 });
+  expect(far.stats.missing, 'found missing, 35 ms on').toBe(1);
+  expect(far.arrival === null || Math.abs(far.arrival - 0.1) < 1e-4, `35 ms on: no measure or the right one, never the old (${far.arrival})`).toBe(true);
+  const next = run({ canceller, beats: 8, base: 90, delay: 0.1 });
+  expect(Math.abs((next.byFirstBeat ?? NaN) - 0.1) * 1000, 'the run after, by the first beat: how far out, ms').toBeLessThan(0.1);
 });
