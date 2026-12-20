@@ -8,7 +8,7 @@
  * one of them). An Em's open G string, at 196 Hz, is right where most bodies resonate.
  */
 import { STRING_MIDI } from '../../chords/chords.ts';
-import { amp, mulberry32 } from './synth.ts';
+import { amp, dampedSine, mulberry32 } from './synth.ts';
 import type { Knobs, Mistake, Ring } from './any-guitar.types.ts';
 
 export const SAMPLE_RATE = 44100;
@@ -39,20 +39,9 @@ export function anyGuitar(random: () => number): Knobs {
 const decibels = (db: number) => 10 ** (db / 20);
 const hzOf = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
-/** Adds something ringing, dying away from where it starts. */
+/** Adds something ringing, dying away from where it starts. Too quiet to hear, it's left out. */
 function ring(out: Float32Array, { hz, amp: loud, decay, phase, from }: Ring) {
-  if (loud < 1e-5) return;
-  // A phasor turned sample by sample: the same as a sine and an exponential worked out each time, and much faster.
-  const turn = (2 * Math.PI * hz) / SAMPLE_RATE;
-  const fade = Math.exp(-decay / SAMPLE_RATE);
-  const cos = Math.cos(turn) * fade;
-  const sin = Math.sin(turn) * fade;
-  let x = loud * Math.cos(phase);
-  let y = loud * Math.sin(phase);
-  for (let i = from; i < out.length; i++) {
-    out[i] += y;
-    [x, y] = [x * cos - y * sin, x * sin + y * cos];
-  }
+  if (loud >= 1e-5) dampedSine(out, { hz, amp: loud, decay, phase, since: -from / SAMPLE_RATE, sampleRate: SAMPLE_RATE });
 }
 
 /** The fret each string really sounds at (−1: not at all), mistake and all. */

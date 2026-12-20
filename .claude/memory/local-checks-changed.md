@@ -7,7 +7,7 @@ metadata:
 
 Run the unit tests locally with `npx vitest run --changed` (through devbox). It runs only the test files that import a file changed since the last commit. The user asked for it on 2026-12-20, to speed up the local loop: "Perhaps when running local checks, use the `--changed` flag where possible?" It was their answer to a per-file test cache I had offered to build, which wasn't built.
 
-**Why:** the full unit run was about 100 s on 14 cores when this was measured (about 85 s since: see [[unit-test-cost]]), and most changes reach few tests. Measured on the three commits of 2026-12-19: the last one alone, 4 files in 1 s; the last two, 4 files in 2 s; all three, 23 files in 88 s. The third changed a scale's notes, which the listening tests play (16 of the 23 files are `src/today/timing.*`). So it saves nearly everything unless the change reaches the listener or what it's played (`plan.ts`, `exercises.ts`, `scale.ts`).
+**Why:** the full unit run was about 100 s on 14 cores when this was measured (about 41 s since the test synth was made faster: see [[unit-test-cost]]), and most changes reach few tests. Measured on the three commits of 2026-12-19: the last one alone, 4 files in 1 s; the last two, 4 files in 2 s; all three, 23 files in 88 s. The third changed a scale's notes, which the listening tests play (16 of the 23 files are `src/today/timing.*`). So it saves nearly everything unless the change reaches the listener or what it's played (`plan.ts`, `exercises.ts`, `scale.ts`).
 
 **How to apply:**
 

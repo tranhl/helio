@@ -11,7 +11,7 @@ There are two kinds of test. Neither needs a guitar: both play a synthesized one
 
 Turborepo keeps each step's result in `.turbo/`, by the files that went into it (`turbo.json` lists them). A step whose files haven't changed since it last passed is skipped: an edit to a unit test doesn't rerun the end-to-end tests, and an edit to these docs reruns nothing. `npx turbo run test --force` runs a step again regardless.
 
-While working, `npx vitest run --changed` runs only the unit test files that import a file changed since the last commit: a second or two for most changes, against about 85 for every test. It can't see a file a test reads from disk. Two tests read `src/ui/base.css` and `index.html` that way (`src/ui/contrast.test.ts`, `src/common/theme.test.ts`), so run those by name when either changes. The end-to-end tests have no such flag for a change to the app: Playwright's `--only-changed` sees only a change to a spec.
+While working, `npx vitest run --changed` runs only the unit test files that import a file changed since the last commit: a second or two for most changes, against about 40 for every test. It can't see a file a test reads from disk. Two tests read `src/ui/base.css` and `index.html` that way (`src/ui/contrast.test.ts`, `src/common/theme.test.ts`), so run those by name when either changes. The end-to-end tests have no such flag for a change to the app: Playwright's `--only-changed` sees only a change to a spec.
 
 The end-to-end tests serve the app on port 8766. Set `E2E_PORT` to pick another, so that two checkouts can run them at once: `E2E_PORT=8767 npm run test:e2e`.
 
@@ -22,6 +22,8 @@ The end-to-end tests run side by side, on a little over half the machine's cores
 The detectors are tested on synthesized strums from `src/common/audio/testing/`: a synthesized guitar, strums under twelve playing conditions, and a room the app's sounds come back through.
 
 The twelve conditions include out of tune, a thin laptop mic, a noisy room, a chord ringing out, a slow strum, and an electric through a clean or crunchy amp.
+
+**How the guitar is played.** A string is its harmonics added up, each a sine dying away. `dampedSine()` in `synth.ts` makes one as a pointer that a single complex multiply turns and shrinks each sample. This is an oscillator's coupled form, or 2D rotation ([Smith, "Digital Sinusoid Generators"](https://ccrma.stanford.edu/~jos/pasp/Digital_Sinusoid_Generators.html)), with a damping factor as two-pole resonators have ([Mathews and Smith, 2003](https://ccrma.stanford.edu/~jos/smac03maxjos/Modified_Coupled_Form_Resonator.html)). Working out a sine and an exponential for every sample instead took 65% of the unit tests' time. A strum is now about six times quicker to make, and the tests take about 40 seconds where they took 85. Over 240 strums, 0.01% of the samples moved, none by more than 141 dB under its strum's peak. The guitar picked at random already played this way, and plays as it did, sample for sample.
 
 ### The chord library
 

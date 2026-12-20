@@ -1,6 +1,6 @@
 /** Test helpers: a synthesized guitar, and a seeded random number generator. The unit tests use them, and so does the end-to-end tests' fake microphone (e2e/fake-mic.ts). */
 import { STRING_MIDI } from '../../chords/chords.ts';
-import type { AmpOptions, SineOptions, StrumOptions } from './synth.types.ts';
+import type { AmpOptions, DampedSine, SineOptions, StrumOptions } from './synth.types.ts';
 
 /** How loud a string ringing in sympathy is (see strum()): its harmonics read about 3% to 10% of the loudest note. */
 const SYMPATHETIC = 0.03;
@@ -12,6 +12,35 @@ export function mulberry32(seed: number): () => number {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/**
+ * Adds a sine dying away to `out`, from its strike on.
+ *
+ * The sine is a pointer that one complex multiply turns and shrinks each sample: an oscillator's
+ * coupled form (its 2D rotation) with a damping factor, as in Smith's "Digital Sinusoid
+ * Generators" (Physical Audio Signal Processing) and Mathews and Smith's two-pole filters (SMAC
+ * 2003). Against a sine and an exponential worked out for every sample it is about six times
+ * faster, and moves a sample here and there by its last digits (see docs/tests.md).
+ */
+export function dampedSine(out: Float32Array, { hz, amp, decay, phase, since, sampleRate }: DampedSine): void {
+  // The first sample at or after the strike.
+  let first = Math.max(0, Math.ceil(-since * sampleRate) - 1);
+  while (first < out.length && since + first / sampleRate < 0) first++;
+  const t = since + first / sampleRate;
+  const turn = (2 * Math.PI * hz) / sampleRate;
+  const fade = Math.exp(-decay / sampleRate);
+  const cos = Math.cos(turn) * fade;
+  const sin = Math.sin(turn) * fade;
+  const loud = amp * Math.exp(-decay * t);
+  let x = loud * Math.cos(2 * Math.PI * hz * t + phase);
+  let y = loud * Math.sin(2 * Math.PI * hz * t + phase);
+  for (let i = first; i < out.length; i++) {
+    out[i] += y;
+    const turned = x * cos - y * sin;
+    y = x * sin + y * cos;
+    x = turned;
+  }
 }
 
 /**
@@ -70,11 +99,7 @@ export function strum(
       if (lowCutHz && fh < lowCutHz) amp *= (fh / lowCutHz) ** 2;
       const decay = 0.8 + 0.5 * h;
       const phase = rand() * 2 * Math.PI;
-      for (let i = 0; i < length; i++) {
-        const t = sinceStrike + i / sampleRate;
-        if (t < 0) continue;
-        string[i] += amp * Math.exp(-decay * t) * Math.sin(2 * Math.PI * fh * t + phase);
-      }
+      dampedSine(string, { hz: fh, amp, decay, phase, since: sinceStrike, sampleRate });
     }
     // Extra randomness comes from its own generator so these options never shift the base sound.
     const noise = mulberry32(seed * 7919 + s * 131 + 17);
@@ -107,10 +132,7 @@ export function strum(
       [bodyHz[1], 0.6, 0.12],
     ]) {
       const cut = lowCutHz && hz < lowCutHz ? (hz / lowCutHz) ** 2 : 1;
-      for (let i = 0; i < length; i++) {
-        const t = offset + i / sampleRate;
-        if (t >= 0) out[i] += body * cut * gain * Math.exp(-t / tau) * Math.sin(2 * Math.PI * hz * t);
-      }
+      dampedSine(out, { hz, amp: body * cut * gain, decay: 1 / tau, phase: 0, since: offset, sampleRate });
     }
   }
   // Open strings left out of the chord, ringing in sympathy with it: their second and third
@@ -119,10 +141,7 @@ export function strum(
     const f0 = 440 * 2 ** ((STRING_MIDI[s] - 69 + cents / 100) / 12);
     for (const h of [2, 3]) {
       const cut = lowCutHz && h * f0 < lowCutHz ? ((h * f0) / lowCutHz) ** 2 : 1;
-      for (let i = 0; i < length; i++) {
-        const t = offset + i / sampleRate;
-        if (t >= 0) out[i] += SYMPATHETIC * cut * Math.exp(-1.3 * t) * Math.sin(2 * Math.PI * h * f0 * t);
-      }
+      dampedSine(out, { hz: h * f0, amp: SYMPATHETIC * cut, decay: 1.3, phase: 0, since: offset, sampleRate });
     }
   }
   // Open strings left out of the chord, ringing along quietly (set off by the others, or brushed).
@@ -134,10 +153,7 @@ export function strum(
       const amp = (0.12 * Math.abs(Math.sin(Math.PI * h * 0.15))) / h;
       const decay = 0.8 + 0.5 * h;
       const phase = along() * 2 * Math.PI;
-      for (let i = 0; i < length; i++) {
-        const t = sinceStrike + i / sampleRate;
-        if (t >= 0) out[i] += amp * Math.exp(-decay * t) * Math.sin(2 * Math.PI * h * f0 * t + phase);
-      }
+      dampedSine(out, { hz: h * f0, amp, decay, phase, since: sinceStrike, sampleRate });
     }
   }
   const noiseAmp = 10 ** (noiseDb / 20) * Math.sqrt(3);

@@ -35,6 +35,16 @@ export interface StrumOptions {
   sympathetic?: number[];
 }
 
+/** A sine dying away (see dampedSine()): its frequency, how loud it is as it's struck, its decay a second, its phase at the strike, and the seconds from the strike to the first sample (negative: the strike comes after it). */
+export interface DampedSine {
+  hz: number;
+  amp: number;
+  decay: number;
+  phase: number;
+  since: number;
+  sampleRate: number;
+}
+
 export interface AmpOptions {
   sampleRate?: number;
   drive?: number;
