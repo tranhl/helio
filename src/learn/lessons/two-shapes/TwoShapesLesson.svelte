@@ -53,13 +53,16 @@
         <span class="sb-root">Root on {describeStrings([BARRE_SHAPES[shape].rootString])}</span>
         <Stepper
           class="sb-fret"
-          role="group"
-          aria-label="Where the {shape} shape's charts are"
-          less={{ label: 'Down a fret', disabled: fret <= BARRE_FRET_MIN, onclick: () => lesson.nudge(shape, -1) }}
-          more={{ label: 'Up a fret', disabled: fret >= BARRE_FRET_MAX, onclick: () => lesson.nudge(shape, 1) }}
-        >
-          <output id="shapeFret{shape}">fret {fret}</output>
-        </Stepper>
+          id="shapeFret{shape}"
+          label="Where the {shape} shape's charts are"
+          before="fret"
+          value={fret}
+          min={BARRE_FRET_MIN}
+          max={BARRE_FRET_MAX}
+          less={{ label: 'Down a fret' }}
+          more={{ label: 'Up a fret' }}
+          onchange={(to) => lesson.moveTo(shape, to)}
+        />
       </div>
       <div class="sb-cells">
         {#each SHAPE_QUALITIES as quality (quality)}

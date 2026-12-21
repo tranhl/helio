@@ -51,7 +51,7 @@ The stage shows a chord and its chart. Play the chord, and the next one comes up
 
 | | Challenge | Practice |
 | --- | --- | --- |
-| Time per chord | 1 to 10 s, in half-second steps. The clock counts down. | No limit. A clock counts up. |
+| Time per chord | 1 to 10 s. − and + move it by half a second, or type a number, to a tenth of a second. The clock counts down. | No limit. A clock counts up. |
 | A chord you don't play | When time runs out it is marked wrong (with what it sounded like) or "nothing heard", and the run moves on. | It waits until you play it. `→` or **Skip** moves on. |
 | Order | Shuffled, or in the order you selected the chords | The slowest chords come up most. See [Practice order](#practice-order) |
 
@@ -163,7 +163,7 @@ Strum a chord progression to a metronome, one chord a bar. `#rhythm` opens the v
 | --- | --- |
 | Progression | G–D–Em–C, a 12-bar blues and others |
 | Strumming pattern | Whole notes, quarter notes, eighth notes, D · DU · UDU, D · D · DU · D |
-| Tempo | 40 to 140 bpm |
+| Tempo | 40 to 140 bpm. − and + move it by 5, or type a number. |
 | Times through | How many times to play the progression |
 
 Under **Make it your own**, beside the stage, you can:
@@ -272,7 +272,7 @@ The app hears the note as the tuner does, so it can't tell the strings apart. Th
 
 `#learn/two-shapes`. A board of eight charts: the E shape (root on the low E string) and the A shape (root on the A string), each as a major, minor, 7 and m7 chord.
 
-- Each chart is the chord at its row's fret. − and + move it.
+- Each chart is the chord at its row's fret. − and + move it, or type the fret.
 - Every string is labelled by the part it plays: R, 3 or ♭3, 5, ♭7.
 - A dashed ring marks where a finger sat in the major shape before minor or 7 moved it.
 - The board asks for one shape at a time (*Play this*). Click another shape to pick it.
@@ -396,8 +396,8 @@ There's no switch between the two exercises. Press anything in a panel and its e
 | Run setting | Choices |
 | --- | --- |
 | Notes to a click | Quarters, eighths or sixteenths, and for a scale in **Threes**, triplets: three notes to a click, so each group of three starts on a click. The walk starts on quarters, the scale on eighths. A scale on triplets goes back to eighths when its pattern leaves Threes. |
-| Tempo | − and + move it by 4 bpm |
-| Repeats | How many times through a run plays the exercise, with no stop: 1× to 8×, − and + moving it by one. See [Repeats](#repeats). |
+| Tempo | 40 to 160 bpm. − and + move it by 4, or type a number. |
+| Repeats | How many times through a run plays the exercise, with no stop: 1× to 8×, − and + moving it by one, or typed. See [Repeats](#repeats). |
 | Show | **Fingers**: under the neck, the finger that plays each fret. On to start with. See [Reading the neck](#reading-the-neck). |
 
 The first three are the exercise on the stage's. Each exercise keeps its own, and they're kept when you leave. **Fingers** is for both exercises, and you can switch it during a run. The tempo ladder is on to start with. While it's on, **Tempo** says *on the ladder*, because each run can move it.
@@ -412,7 +412,7 @@ The line over the neck names the exercise. A walk's has its finger order, then i
 | Finger order, on Basic | 1 2 3 4, 1 3 2 4 or 1 4 2 3. Any other pattern is set under **Advanced**. |
 | Walk | **In place**, the walk as Today plays it, or **Up the neck**. On Basic and Advanced alike. |
 | On the way back up | **Reverse**: each group of four is played backwards once the walk turns at the high e, the same notes with the last first. Under **Advanced**, **Mirror** too. On Basic, **Reverse** is alone, since on one string mirroring plays what reversing does. |
-| Index finger on | The fret the index finger starts on: any from 1 to 9, with − and +, or 1 to 8 up the neck. It starts on 5. |
+| Index finger on | The fret the index finger starts on: any from 1 to 9, with − and + or typed, or 1 to 8 up the neck. It starts on 5. |
 
 Picking a finger order on Basic keeps **Reverse** and **Walk** as they were. Reversed, each order climbs a ladder of its own: only the plain walk's are Today's.
 
@@ -555,7 +555,7 @@ The tuning-fork button beside Settings, top right, opens the tuner. Press it aga
 - Play one string. The tuner shows the note, how many cents off it is on a needle, and whether to tighten or loosen the string.
 - The tuner picks the nearest string by itself. To tune a string that is far off, choose the string yourself.
 - A string held in tune for half a second gets a check.
-- The reference pitch is adjustable: A4 = 430 to 450 Hz.
+- The reference pitch is adjustable: A4 = 430 to 450 Hz, with − and + or typed.
 
 ## Light or dark
 
@@ -695,13 +695,16 @@ Some browsers can't keep the screen awake. There the switch is off, and the line
 | `H` | Take a hint | Learn: Find it |
 | `→` | Skip the chord | Chords, in Practice mode |
 | `↑` `↓` | Time per chord, ±0.5 s. Hold `Shift` for ±1 s. | Chords, in Challenge mode |
+| `Enter` in a number's box | Keep the number typed, and leave the box. Leaving it any other way keeps it too. A number past a limit becomes the limit. | Every number with − and + beside it |
+| `Escape` in a number's box | Put back the number it had | Every number with − and + beside it |
+| `↑` `↓` in a number's box | A step up or down, as + and − | Every number with − and + beside it |
 | `↓` on the view menu, then `↑` `↓` and `Enter` | Open the menu and pick a view | The view menu |
 | `↓` on a dropdown, then `↑` `↓`, `Home` `End` and `Enter` | Open its list and pick from it. In the **Order** list, `→` reaches a saved order's **X**, and `←` goes back. | Every dropdown: **Notes to a click**, **Order** and the scale's **Key** and **Pattern** in Drills, **Progression**, **Strumming** and each bar's chord in Rhythm, and **Input** in Settings, the intro and the tuner |
 | `Escape` | Close a dropdown's list. In Settings, the next `Escape` closes Settings. | Every dropdown |
 | `Escape` | Stop entering an order on the dots | Drills, under **Advanced** |
 | `Escape` | Skip the intro | The intro |
 
-`Space` and `T` do nothing while Settings is open.
+`Space` and `T` do nothing while Settings is open, or while a number is being typed: `Enter` leaves its box.
 
 ## Your data
 

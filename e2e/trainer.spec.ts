@@ -82,7 +82,7 @@ test('challenge: chords played in time are scored right, with change times', asy
 test('challenge: chords that time out count as the whole limit in the average', async ({ page, app }) => {
   await app.open('challenge');
   for (let i = 0; i < 4; i++) await page.locator('#timeDown').click(); // 3 s → 1 s
-  await expect(page.locator('#timeField')).toContainText('1.0 s');
+  await expect(page.locator('#timeValue')).toHaveValue('1.0');
   await app.start();
   await app.waitForChord();
   await page.waitForTimeout(2_800); // two chords run out of time

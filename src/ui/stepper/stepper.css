@@ -1,24 +1,76 @@
-/* A value stepped by the buttons either side of it (Stepper.svelte), and the value's figure (.time-value). */
-
-.time-value {
-  min-width: 3.4em;
-  text-align: center;
-  font-size: 24px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
+/* A number typed or stepped (Stepper.svelte): one box round a minus, the number with its words, and a plus. */
 
 .stepper {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: inline-flex;
+  align-items: stretch;
+  height: 40px;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
 }
 
-.stepper output {
-  min-width: 116px;
-  text-align: center;
-  font-weight: 600;
+/* The number, the words before it and its unit, centred between the buttons; a press anywhere on it is a press on the number. */
+.stepper-value {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(1ch - 1px); /* a space, less the number's room for the cursor */
+  min-width: max(3.6em, calc(var(--most) * 1ch + 14px)); /* room to press, where the number is a digit */
+  padding: 0 6px;
+  font-size: 16px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: text;
+}
+
+/* The number, and a unit that sits against it. */
+.stepper-figure {
+  display: flex;
+  align-items: center;
+}
+
+/* As wide as what is in it, with room for the cursor: it reads as the words beside it do. */
+.stepper-number {
+  width: calc(var(--digits) * 1ch + 2px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: inherit;
+  text-align: center;
+}
+
+/* Typed in, the box is ringed, not the few digits in it. */
+.stepper-number:focus-visible {
+  outline: none;
+}
+
+.stepper:has(.stepper-number:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.stepper-value:has(.stepper-number:read-only),
+.stepper-value:has(.stepper-number:disabled),
+.stepper-number:read-only {
+  cursor: default;
+}
+
+/* Turned off, as during a run, the number is still read: only the buttons dim. */
+.stepper-number:disabled {
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+
+.stepper .btn.icon {
+  flex: none;
+  width: 36px;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
 }
 
 /* The minus and plus, as big as the font's own glyphs drew them in its place: a 9 px mark. */
@@ -27,35 +79,16 @@
   height: 12px;
 }
 
-/* Under its label (Field), a control like the others: one box round the buttons and the value. */
-.control .stepper {
-  gap: 0;
-  padding: 0;
-  background: var(--surface-2);
-  border: 2px solid var(--border);
-}
-
-/* Stretched to its column (the run options' grid, a panel), the value stays centred between the buttons. */
-.control .stepper output {
-  flex: 1;
-}
-
-.control .stepper .btn.icon {
-  width: 36px;
-  height: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-}
-
 @media (hover: hover) {
-  .control .stepper .btn.icon:hover {
+  .stepper .btn.icon:not(:disabled):hover {
     background: var(--text);
     color: var(--bg);
   }
 }
 
-.control .time-value {
-  min-width: 3.6em;
-  font-size: 16px;
+/* A touch screen: as tall as the controls beside it, round 44 px buttons. */
+@media (pointer: coarse) {
+  .stepper {
+    height: 48px;
+  }
 }

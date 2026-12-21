@@ -23,7 +23,7 @@
   const ms = $derived(Math.round(offset * 1000));
   const own = $derived(settings.timingOffset !== null);
 
-  const set = (value: number) => updateSettings({ timingOffset: clampOffset((Number.isFinite(value) ? value : ms) / 1000) });
+  const set = (value: number) => updateSettings({ timingOffset: clampOffset(value / 1000) });
 
   const said = $derived(
     calibrator.running
@@ -48,28 +48,17 @@
   <Row label="Offset" labelId="timingLabel">
     <Stepper
       class="timing-stepper"
-      role="group"
-      aria-labelledby="timingLabel"
-      less={{ id: 'timingDown', label: '1 ms less', disabled: calibrator.running || ms <= MIN, onclick: () => set(ms - 1) }}
-      more={{ id: 'timingUp', label: '1 ms more', disabled: calibrator.running || ms >= MAX, onclick: () => set(ms + 1) }}
-    >
-      <label class="timing-value">
-        <input
-          type="number"
-          id="timingValue"
-          aria-label="Timing offset, in milliseconds"
-          min={MIN}
-          max={MAX}
-          step="1"
-          value={ms}
-          disabled={calibrator.running}
-          onchange={(e) => {
-            set(e.currentTarget.valueAsNumber);
-            e.currentTarget.value = String(ms); // what was kept, if what was typed is off the bar
-          }}
-        /> ms</label
-      >
-    </Stepper>
+      id="timingValue"
+      labelledby="timingLabel"
+      value={ms}
+      min={MIN}
+      max={MAX}
+      unit="ms"
+      disabled={calibrator.running}
+      less={{ id: 'timingDown', label: '1 ms less' }}
+      more={{ id: 'timingUp', label: '1 ms more' }}
+      onchange={set}
+    />
     <Button
       small
       id="timingCalibrate"

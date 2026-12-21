@@ -37,13 +37,16 @@
   </div>
   <div class="play-row">
     <Stepper
-      role="group"
-      aria-label="Where your hand is"
-      less={{ label: 'Hand down a fret', disabled: lesson.hand <= 1, onclick: () => lesson.moveHand(lesson.hand - 1) }}
-      more={{ label: 'Hand up a fret', disabled: lesson.hand >= 12, onclick: () => lesson.moveHand(lesson.hand + 1) }}
-    >
-      <output id="handFret">Index on fret {lesson.hand}</output>
-    </Stepper>
+      id="handFret"
+      label="Where your hand is"
+      before="Index on fret"
+      value={lesson.hand}
+      min={1}
+      max={12}
+      less={{ label: 'Hand down a fret' }}
+      more={{ label: 'Hand up a fret' }}
+      onchange={(fret) => lesson.moveHand(fret)}
+    />
     <Segmented id="handJump" aria-label="Jump to a box" options={jumps} value={lesson.hand} onpick={(fret) => lesson.moveHand(fret)} />
   </div>
   <p class="say" class:good={at.box !== null} id="handSaid" aria-live="polite">{at.text}</p>

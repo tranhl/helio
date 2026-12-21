@@ -109,11 +109,19 @@
   </Field>
   <Field label="Time per note" labelId="drillTimeLabel">
     <Stepper
-      less={{ label: 'Less time', disabled: drill.running || drill.options.time <= TIME_PER_NOTE.min, onclick: () => drill.setTime(drill.options.time - TIME_PER_NOTE.step) }}
-      more={{ label: 'More time', disabled: drill.running || drill.options.time >= TIME_PER_NOTE.max, onclick: () => drill.setTime(drill.options.time + TIME_PER_NOTE.step) }}
-    >
-      <output class="time-value" id="drillTime" aria-labelledby="drillTimeLabel">{formatSeconds(drill.options.time)}</output>
-    </Stepper>
+      id="drillTime"
+      labelledby="drillTimeLabel"
+      value={drill.options.time}
+      min={TIME_PER_NOTE.min}
+      max={TIME_PER_NOTE.max}
+      step={TIME_PER_NOTE.step}
+      decimals={1}
+      unit="s"
+      disabled={drill.running}
+      less={{ label: 'Less time' }}
+      more={{ label: 'More time' }}
+      onchange={(seconds) => drill.setTime(seconds)}
+    />
   </Field>
   <span class="spacer"></span>
   <StartButton running={drill.running} id="drillStart" onclick={() => drill.toggle()} />

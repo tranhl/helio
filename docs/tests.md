@@ -540,6 +540,12 @@ On a phone, a tap shows a title's text, which has no hover to show it, and the n
 - The gallery's theme buttons switch the page between dark and light, without changing the theme the app keeps.
 - **Both themes** shows the gallery twice side by side, dark and light, each as tall as the room under the bar; **Phone** shows it in one frame 390 px wide.
 
+### A number typed or stepped (`stepper.spec.ts`)
+
+- In the gallery, a click on a stepper's number picks all of it, and what is typed takes its place. Enter keeps it and leaves the box, and so does leaving the box. A number between the buttons' steps is kept as typed, and the buttons step from there. One past a limit becomes the limit, and that button goes off. Escape puts the old number back, an empty box changes nothing, and letters aren't taken. Up and Down step it as the buttons do.
+- A stepper with words before its number is read out with them (*Fret 5*), and a press on the words is a press on the number. A sign for a unit sits against the number (*3×*). A time is kept to a tenth of a second, a comma read as the point. With typing turned off the buttons and the arrow keys still step it. Disabled, neither the number nor a button works.
+- In the views a typed number is kept and saved: 93 bpm in Rhythm, where the buttons step by 5; 4.3 s for a chord, where they step by half a second; 101 bpm in Drills; 442 Hz in the tuner. A fret typed past where the walk fits becomes the highest that does.
+
 ### The timing offset (`calibration.spec.ts`)
 
 - **Calibrate** plays the click, and the line waits for four picks. With a pick on each of fourteen clicks and then fourteen picks 40 ms behind theirs, the line follows by 40 ms, give or take a block of the browser's audio. The offset is saved as it moves, and Settings then says it was set by you.

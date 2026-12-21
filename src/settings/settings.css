@@ -130,34 +130,9 @@
   transform: translateX(-50%);
 }
 
+/* The offset's stepper takes the row, and Calibrate its end. */
 .timing-stepper {
   flex: 1;
-}
-
-.timing-value {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  font-weight: 600;
-}
-
-/* The number is typed, or stepped by the buttons beside it: the browser's own arrows are left out. */
-.timing-value input {
-  width: 64px;
-  padding: 6px 8px;
-  border: 2px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  appearance: textfield;
-}
-
-.timing-value input::-webkit-inner-spin-button,
-.timing-value input::-webkit-outer-spin-button {
-  appearance: none;
-  margin: 0;
 }
 
 .timing-said {

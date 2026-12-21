@@ -15,10 +15,10 @@ test('drills: the spider walk in the order and from the fret picked climbs its o
   const higher = page.locator('#drillsFretUp');
 
   // From fret 5 in eighths, each order is on the rung Today's spider walk climbs.
-  await expect(fret, 'where Drills starts').toHaveText('Fret 5');
+  await expect(fret, 'where Drills starts').toHaveValue('5');
   await choose(page.locator('#drillsNotes'), 'Eighths');
   await pattern.getByRole('button', { name: '1 3 2 4' }).click();
-  await expect(page.locator('#drillsTempo')).toContainText('88 bpm');
+  await expect(page.locator('#drillsTempo')).toHaveValue('88');
 
   // From fret 1, on a rung of its own, the open strings and the nut beside the walk; it goes no lower.
   await pattern.getByRole('button', { name: '1 4 2 3' }).click();
@@ -32,11 +32,11 @@ test('drills: the spider walk in the order and from the fret picked climbs its o
   });
   expect(shades.before.filter((shade) => shade !== 'rgba(0, 0, 0, 0)'), 'the places shaded').toHaveLength(4);
   expect(shades.after, 'the shading, right after the fret changes').toEqual(shades.before);
-  await expect(fret).toHaveText('Fret 4');
+  await expect(fret).toHaveValue('4');
   for (let i = 0; i < 3; i++) await lower.click();
-  await expect(fret).toHaveText('Fret 1');
+  await expect(fret).toHaveValue('1');
   await expect(lower).toBeDisabled();
-  await expect(page.locator('#drillsTempo')).toHaveText('120 bpm');
+  await expect(page.locator('#drillsTempo')).toHaveValue('120');
   await expect(page.locator('#drillsNeck .neck-no').first()).toHaveText('0');
   // Each square says when it's played in its group of four: 1 4 2 3 reads 1 3 4 2 across the frets, on the A and the low E.
   await expect(page.locator('#drillsNeck .walk-dot:not(.far)')).toHaveText(['1', '3', '4', '2', '1', '3', '4', '2']);
@@ -68,27 +68,27 @@ test('drills: the spider walk in the order and from the fret picked climbs its o
   });
   await expect(page.locator('#drillsStart .countdown-count'), 'the count-in counts its clicks down on Start as they sound').toHaveText(/^[1-4]$/);
   await expect(page.locator('#drillsSay'), 'a clean run, the second in a row, climbs a step').toContainText(/clean\. Up to 124 bpm\./, { timeout: 25_000 });
-  await expect(page.locator('#drillsTempo')).toContainText('124 bpm');
+  await expect(page.locator('#drillsTempo')).toHaveValue('124');
   await expect(page.locator('#drillsLadders button[aria-pressed="true"]')).toHaveText('1 4 2 3 fret 1 eighths 124 bpm');
   await expect(page.locator('#drillsTab .tab-note.tight')).not.toHaveCount(0);
 
   // The same order from fret 5 hasn't moved.
   for (let i = 0; i < 4; i++) await higher.click();
-  await expect(fret).toHaveText('Fret 5');
-  await expect(page.locator('#drillsTempo')).toContainText('60 bpm');
+  await expect(fret).toHaveValue('5');
+  await expect(page.locator('#drillsTempo')).toHaveValue('60');
   await expect(page.locator('#drillsSay'), 'before a run, nothing is said under the neck').toHaveText('');
   await expect(page.locator('#drillsSay'), 'and the line takes no room there').toHaveClass(/sr-only/);
   await expect(page.locator('#drillsStart .countdown-count')).toHaveCount(0);
 
   // Fret 9 is the highest: its walk's highest note is at the 12th.
   for (let i = 0; i < 4; i++) await higher.click();
-  await expect(fret).toHaveText('Fret 9');
+  await expect(fret).toHaveValue('9');
   await expect(higher).toBeDisabled();
 
   // The picks are kept, and the run counts on Today's grid.
   await page.reload();
   await expect(pattern.getByRole('button', { name: '1 4 2 3' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(fret).toHaveText('Fret 9');
+  await expect(fret).toHaveValue('9');
   await expect(page.locator('#drillsNotes')).toHaveText('Eighths');
   await page.goto('/#today');
   await expect(page.locator('#activityTitle')).toHaveText('1 activity in the last year');
@@ -106,23 +106,23 @@ test('drills: the tempo is set by hand; with the ladder off, runs are played at 
   const rung = page.locator('#drillsLadders button', { hasText: '1 2 3 4 Today fret 5 eighths' });
   await choose(page.locator('#drillsNotes'), 'Eighths');
   await expect(ladderOn).toBeChecked();
-  await expect(tempo).toHaveText('100 bpm');
+  await expect(tempo).toHaveValue('100');
   await expect(onLadder, 'on the ladder, the tempo moves between runs').toBeVisible();
   await expect(onLadder).toHaveText('on the ladder');
 
   // Off the ladder, the tempo stays where the rung had it, and is set by hand; it's kept.
   await page.locator('#drillsView .drills-ladder label.switch').click();
   await expect(ladderOn).not.toBeChecked();
-  await expect(tempo).toHaveText('100 bpm');
+  await expect(tempo).toHaveValue('100');
   await expect(onLadder, 'off it, nothing says so').toBeHidden();
   for (let i = 0; i < 5; i++) await page.locator('#drillsFaster').click();
-  await expect(tempo).toHaveText('120 bpm');
+  await expect(tempo).toHaveValue('120');
   await expect(page.locator('#drillsClean'), 'no clean runs counted off the ladder').toHaveCount(0);
   await expect(page.locator('#drillsView .ladder-climb')).toHaveText('Runs are played at the tempo set, and leave the ladder as it is.');
   await page.reload();
   await expect(page.locator('#micBadge')).toHaveText('Listening');
   await expect(ladderOn).not.toBeChecked();
-  await expect(tempo).toHaveText('120 bpm');
+  await expect(tempo).toHaveValue('120');
 
   await page.evaluate(async () => {
     const { planRun } = await import('/src/today/timing.ts');
@@ -149,16 +149,16 @@ test('drills: the tempo is set by hand; with the ladder off, runs are played at 
   const say = page.locator('#drillsSay');
   await expect(say, 'a clean run, played off the ladder').toContainText(/in time: clean\./, { timeout: 25_000 });
   await expect(say, 'says nothing of the ladder').not.toContainText('bpm');
-  await expect(tempo).toHaveText('120 bpm');
+  await expect(tempo).toHaveValue('120');
   await expect(page.locator('#drillsRuns')).toHaveText('1');
   await expect(rung).toContainText('100 bpm');
 
   // Back on, the rung is as it was, one clean run in; a tempo set there starts its clean runs over.
   await page.locator('#drillsView .drills-ladder label.switch').click();
-  await expect(tempo).toHaveText('100 bpm');
+  await expect(tempo).toHaveValue('100');
   await expect(page.locator('#drillsClean')).toHaveText('1 of 2 clean runs, then 104 bpm');
   await page.locator('#drillsSlower').click();
-  await expect(tempo).toHaveText('96 bpm');
+  await expect(tempo).toHaveValue('96');
   await expect(page.locator('#drillsClean')).toHaveText('0 of 2 clean runs, then 100 bpm');
   await expect(rung).toContainText('96 bpm');
 });
@@ -175,7 +175,7 @@ test("drills: a run that isn't clean leaves the tempo and counts on the rung bel
   const say = page.locator('#drillsSay');
   const rungs = page.locator('#drillsRungs .rung');
   const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('helio:ladder:v1') ?? '{}')['spider:1234']);
-  await expect(tempo).toHaveText('156 bpm');
+  await expect(tempo).toHaveValue('156');
   await expect(rungs).toHaveText(['160 bpm', '156 bpm', '152 bpm']);
   await expect(rungs.first().locator('.pip.on'), 'the clean run counted').toHaveCount(1);
   await expect(rungs.last().locator('.pip.on')).toHaveCount(0);
@@ -184,7 +184,7 @@ test("drills: a run that isn't clean leaves the tempo and counts on the rung bel
   // Nothing played: a run that isn't clean. The tempo stays, the clean run is no longer counted, and a crossed square fills.
   await page.keyboard.press('Space');
   await expect(say).toContainText("0 of 44 right and in time: not clean yet. One more run that isn't clean and it's back to 152 bpm.", { timeout: 25_000 });
-  await expect(tempo).toHaveText('156 bpm');
+  await expect(tempo).toHaveValue('156');
   await expect(rungs).toHaveText(['160 bpm', '156 bpm', '152 bpm']);
   await expect(rungs.first().locator('.pip.on')).toHaveCount(0);
   await expect(rungs.last().locator('.pip.miss.on')).toHaveCount(1);
@@ -195,7 +195,7 @@ test("drills: a run that isn't clean leaves the tempo and counts on the rung bel
   // The second in a row: down a step, and both counts start over.
   await page.keyboard.press('Space');
   await expect(say).toContainText('0 of 44 right and in time: not clean yet. Back to 152 bpm.', { timeout: 25_000 });
-  await expect(tempo).toHaveText('152 bpm');
+  await expect(tempo).toHaveValue('152');
   await expect(rungs).toHaveText(['156 bpm', '152 bpm', '148 bpm']);
   await expect(page.locator('#drillsRungs .pip.on')).toHaveCount(0);
   await expect(page.locator('#drillsMessy')).toHaveText("0 of 2 runs that weren't clean, then 148 bpm");
@@ -220,7 +220,7 @@ test('drills: the walk is played in the note value picked, quarters to start wit
   // Quarters to start with, a rung of their own, listed beside the one in eighths and marked as the one picked.
   await expect(notes).toHaveText('Quarters');
   await expect(meter).toHaveText('152 bpm quarters 44 notes');
-  await expect(tempo).toHaveText('152 bpm');
+  await expect(tempo).toHaveValue('152');
   await expect(ladders).toHaveText(['1 2 3 4 fret 5 quarters 152 bpm', '1 2 3 4 Today fret 5 eighths 100 bpm']);
   await expect(ladders.first()).toHaveAttribute('aria-pressed', 'true');
   await choose(notes, 'Eighths');
@@ -250,15 +250,15 @@ test('drills: the walk is played in the note value picked, quarters to start wit
     plan.notes.forEach((note, i) => window.fakeMic.play(ids[i], (downbeat - now) / 1000 + note.at));
   });
   await expect(page.locator('#drillsSay'), 'a clean run in quarters, the second in a row').toContainText(/clean\. Up to 156 bpm\./, { timeout: 35_000 });
-  await expect(tempo).toHaveText('156 bpm');
+  await expect(tempo).toHaveValue('156');
 
   // Eighths haven't moved; the note value picked is kept.
   await choose(notes, 'Eighths');
-  await expect(tempo).toHaveText('100 bpm');
+  await expect(tempo).toHaveValue('100');
   await page.reload();
   await expect(page.locator('#micBadge')).toHaveText('Listening');
   await expect(notes).toHaveText('Eighths');
-  await expect(tempo).toHaveText('100 bpm');
+  await expect(tempo).toHaveValue('100');
 });
 
 test('drills: under the stage, the ladders climbed and the one picked, marked; picking one plays it', async ({ page }) => {
@@ -313,9 +313,9 @@ test('drills: under the stage, the ladders climbed and the one picked, marked; p
   // Picking one plays it: its finger order, fret and note value, at its tempo.
   await ladders.first().click();
   await expect(page.locator('#drillsPattern button[aria-pressed="true"]')).toHaveText('1 2 3 4');
-  await expect(page.locator('#drillsFret')).toHaveText('Fret 5');
+  await expect(page.locator('#drillsFret')).toHaveValue('5');
   await expect(page.locator('#drillsNotes')).toHaveText('Quarters');
-  await expect(page.locator('#drillsTempo')).toHaveText('64 bpm');
+  await expect(page.locator('#drillsTempo')).toHaveValue('64');
   await expect(picked).toHaveText('1 2 3 4 fret 5 quarters 64 bpm');
   await expect(ladders).toHaveText(['1 2 3 4 fret 5 quarters 64 bpm', '1 4 2 3 fret 4 sixteenths 68 bpm']);
 });

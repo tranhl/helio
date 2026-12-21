@@ -41,10 +41,6 @@
   align-self: center;
 }
 
-.sb-fret output {
-  min-width: 7ch;
-}
-
 .sb-cells {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

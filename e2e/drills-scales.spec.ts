@@ -282,7 +282,7 @@ test('drills: there is no switch between the exercises; pressing the pick a pane
   await page.locator('#drillsLadders button', { hasText: '1 3 2 4' }).click();
   await expect(where).toHaveText('Spider walk 1 3 2 4 from fret 3');
   await expect(page.locator('#drillsNotes')).toHaveText('Eighths');
-  await expect(page.locator('#drillsTempo')).toHaveText('76 bpm');
+  await expect(page.locator('#drillsTempo')).toHaveValue('76');
   await expect(spider).toHaveText('On the stage');
 });
 
@@ -301,7 +301,7 @@ test("drills: a scale run played to the end climbs its own ladder; G major in ei
   const ladders = page.locator('#drillsLadders button');
   const say = page.locator('#drillsSay');
   await expect(page.locator('#drillsWhere')).toHaveText('Scale G major box 1 up and back down');
-  await expect(page.locator('#drillsTempo'), "the rung Today's box 1 climbs").toHaveText('100 bpm');
+  await expect(page.locator('#drillsTempo'), "the rung Today's box 1 climbs").toHaveValue('100');
   await expect(ladders).toHaveText(['Box 1 up and back Today G major eighths 100 bpm', 'Box 1 up and back D major eighths 96 bpm']);
   await expect(page.locator('#drillsNeck .neck-no').first(), 'box 1 of G from fret 2').toHaveText('1');
 
@@ -309,7 +309,7 @@ test("drills: a scale run played to the end climbs its own ladder; G major in ei
   await expect(page.locator('#drillsBox button').first(), 'no picking another box while a run is under way').toBeDisabled();
   await expect(page.locator('#drillsKey'), 'nor another key').toBeDisabled();
   await expect(say, 'a clean run, the second in a row, climbs a step').toContainText(/clean\. Up to 104 bpm\./, { timeout: 25_000 });
-  await expect(page.locator('#drillsTempo')).toHaveText('104 bpm');
+  await expect(page.locator('#drillsTempo')).toHaveValue('104');
   await expect(ladders.first()).toHaveText('Box 1 up and back Today G major eighths 104 bpm');
 
   // D major: the same box five frets up the neck, on a ladder of its own.
@@ -320,7 +320,7 @@ test("drills: a scale run played to the end climbs its own ladder; G major in ei
   await expect(page.locator('#drillsBox .seg-label'), "D's boxes, lowest first").toHaveText(['3', '4', '5', '1', '2']);
   await expect(page.locator('#drillsBox .seg-note'), 'and their frets').toHaveText(['2–5', '4–8', '6–10', '9–12', '11–15']);
   await expect(page.locator('#drillsBox [aria-pressed="true"]'), 'box 1 still the one picked').toHaveAccessibleName('Box 1, frets 9 to 12');
-  await expect(page.locator('#drillsTempo')).toHaveText('96 bpm');
+  await expect(page.locator('#drillsTempo')).toHaveValue('96');
   await expect(page.locator('#drillsLadders button[aria-pressed="true"]')).toHaveText('Box 1 up and back D major eighths 96 bpm');
   await playScale(page, { box: 1, pattern: 'straight', key: 'D', bpm: 96 }, 400);
   await expect(say).toContainText(/clean\. Up to 100 bpm\./, { timeout: 25_000 });
@@ -373,26 +373,26 @@ test('drills: Notes to a click and Tempo act on the exercise on the stage, each 
   await choose(notes, 'Sixteenths');
   await page.locator('#drillsFaster').click();
   await page.locator('#drillsFaster').click();
-  await expect(tempo).toHaveText('68 bpm');
+  await expect(tempo).toHaveValue('68');
   await box.click();
   await expect(notes, 'the scale as it starts').toHaveText('Eighths');
-  await expect(tempo).toHaveText('60 bpm');
+  await expect(tempo).toHaveValue('60');
   await choose(notes, 'Quarters');
   await page.locator('#drillsSlower').click();
-  await expect(tempo).toHaveText('56 bpm');
+  await expect(tempo).toHaveValue('56');
   await walk.click();
   await expect(notes).toHaveText('Sixteenths');
-  await expect(tempo).toHaveText('68 bpm');
+  await expect(tempo).toHaveValue('68');
   await expect(page.locator('#drillsMeter')).toHaveText('68 bpm sixteenths 44 notes');
 
   await page.reload();
   await expect(page.locator('#drillsWhere')).toHaveText('Spider walk 1 2 3 4 from fret 5');
   await expect(notes).toHaveText('Sixteenths');
-  await expect(tempo).toHaveText('68 bpm');
+  await expect(tempo).toHaveValue('68');
   await choose(page.locator('#drillsKey'), 'G major');
   await expect(page.locator('#drillsWhere')).toHaveText('Scale G major box 1 up and back down');
   await expect(notes).toHaveText('Quarters');
-  await expect(tempo).toHaveText('56 bpm');
+  await expect(tempo).toHaveValue('56');
   await expect(page.locator('#drillsMeter')).toHaveText('56 bpm quarters 33 notes');
 });
 
@@ -431,15 +431,15 @@ test("drills: Your ladders, under the stage, lists both exercises' ladders as ti
   await expect(page.locator('#drillsScalePattern')).toHaveText('Fours');
   await expect(page.locator('#drillsKey')).toHaveText('B♭ major');
   await expect(page.locator('#drillsNotes')).toHaveText('Sixteenths');
-  await expect(page.locator('#drillsTempo')).toHaveText('84 bpm');
+  await expect(page.locator('#drillsTempo')).toHaveValue('84');
   await expect(picked).toHaveText('Box 3 fours B♭ major sixteenths 84 bpm');
 
   // A walk's: on the stage, from its fret, in its note value, at its tempo.
   await ladders.last().click();
   await expect(where).toHaveText('Spider walk 1 4 2 3 from fret 7');
-  await expect(page.locator('#drillsFret')).toHaveText('Fret 7');
+  await expect(page.locator('#drillsFret')).toHaveValue('7');
   await expect(page.locator('#drillsNotes')).toHaveText('Quarters');
-  await expect(page.locator('#drillsTempo')).toHaveText('72 bpm');
+  await expect(page.locator('#drillsTempo')).toHaveValue('72');
   await expect(page.locator('#drillsScaleState')).toHaveText('Box 3 in fours');
 });
 

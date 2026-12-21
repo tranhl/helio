@@ -101,7 +101,7 @@ test('learn: lesson 1 asks for a note on a string, says where a wrong one is, an
   // The A string's naturals, with time to spare.
   await page.locator('#drillStrings button[data-value="A"]').click();
   for (let i = 0; i < 8; i++) await page.getByRole('button', { name: 'More time' }).click();
-  await expect(page.locator('#drillTime')).toHaveText('8.0 s');
+  await expect(page.locator('#drillTime')).toHaveValue('8.0');
 
   await page.locator('#drillStart').click();
   await expect(page.locator('#drillWhere')).toHaveText('on the A string');
@@ -134,7 +134,7 @@ test('learn: in lesson 1 a note not found in time shows where it was, then the n
   await page.goto('/#learn/two-strings');
   await expect(page.locator('#lessonListening')).toHaveText('Listening');
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Less time' }).click();
-  await expect(page.locator('#drillTime')).toHaveText('2.0 s');
+  await expect(page.locator('#drillTime')).toHaveValue('2.0');
   await page.getByRole('heading', { name: 'Notes on two strings' }).click(); // off the buttons, which Space would press
   await page.keyboard.press('Space');
   const name = (await page.locator('#drillNote').textContent()) ?? '';
@@ -168,7 +168,7 @@ test('learn: lesson 2 asks for each shape in turn, hears it anywhere on the neck
   await strum(page, barre('E-major', 5));
   await expect(page.locator('#shape-E-major')).toHaveClass(/played/);
   await expect(page.locator('#lessonHeard')).toHaveText('Heard A, E shape, fret 5');
-  await expect(page.locator('#shapeFretE')).toHaveText('fret 5');
+  await expect(page.locator('#shapeFretE')).toHaveValue('5');
   await expect(page.locator('#shape-E-minor')).toHaveAccessibleName('Am, the E shape at fret 5');
   await expect(page.locator('#shape-E-minor')).toHaveClass(/asked/);
 

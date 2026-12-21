@@ -40,14 +40,14 @@ test("drills: Walk is In place to start with, or Up the neck, on Basic and Advan
 
   // Fret 8 at most, so the hand moves at least once. In place, 9 again; up the neck from 9, it starts on 8.
   for (let i = 0; i < 3; i++) await page.locator('#drillsFretUp').click();
-  await expect(fret).toHaveText('Fret 8');
+  await expect(fret).toHaveValue('8');
   await expect(page.locator('#drillsMeter'), 'twice across').toHaveText('60 bpm eighths 48 notes');
   await expect(page.locator('#drillsFretUp')).toBeDisabled();
   await walk.getByRole('button', { name: 'In place' }).click();
   await page.locator('#drillsFretUp').click();
-  await expect(fret).toHaveText('Fret 9');
+  await expect(fret).toHaveValue('9');
   await upTheNeck.click();
-  await expect(fret).toHaveText('Fret 8');
+  await expect(fret).toHaveValue('8');
   await expect(where).toHaveText('Spider walk 1 2 3 4 reversed up the neck from fret 8');
 
   // Advanced: the same choice in the same place, Mirror beside Reverse; the diagonal up the neck, three groups each time across.

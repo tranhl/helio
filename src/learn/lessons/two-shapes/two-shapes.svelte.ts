@@ -46,9 +46,9 @@ class TwoShapesLesson {
     this.asked = id;
   }
 
-  /** Moves a row's charts a fret up or down the neck. */
-  nudge(shape: BarreShape, by: number) {
-    this.frets[shape] = Math.min(BARRE_FRET_MAX, Math.max(BARRE_FRET_MIN, this.frets[shape] + by));
+  /** Moves a row's charts to a fret. */
+  moveTo(shape: BarreShape, fret: number) {
+    this.frets[shape] = Math.min(BARRE_FRET_MAX, Math.max(BARRE_FRET_MIN, Math.round(fret)));
   }
 
   /** A microphone frame. */

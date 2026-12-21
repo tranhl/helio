@@ -1,7 +1,6 @@
 <!-- The run options under the stage: Challenge or Practice, time per chord, shuffled or in order, chords per run, and what the stage shows. -->
 <script lang="ts">
-  import { RUN_OPTIONS, TIME_STEP } from "../../../settings/settings.ts";
-  import { formatSeconds } from "../../../common/format.ts";
+  import { RUN_OPTIONS, TIME_MAX, TIME_MIN, TIME_STEP } from "../../../settings/settings.ts";
   import {
     setMode,
     setOrder,
@@ -47,13 +46,18 @@
   </Field>
   <Field label="Time per chord" labelId="timeLabel" id="timeField" hidden={settings.mode === "practice"}>
     <Stepper
-      less={{ id: 'timeDown', label: 'Less time', onclick: () => setTimeLimit(settings.timeLimit - TIME_STEP) }}
-      more={{ id: 'timeUp', label: 'More time', onclick: () => setTimeLimit(settings.timeLimit + TIME_STEP) }}
-    >
-      <output class="time-value" id="timeValue" aria-labelledby="timeLabel">
-        {formatSeconds(settings.timeLimit)}
-      </output>
-    </Stepper>
+      id="timeValue"
+      labelledby="timeLabel"
+      value={settings.timeLimit}
+      min={TIME_MIN}
+      max={TIME_MAX}
+      step={TIME_STEP}
+      decimals={1}
+      unit="s"
+      less={{ id: 'timeDown', label: 'Less time' }}
+      more={{ id: 'timeUp', label: 'More time' }}
+      onchange={setTimeLimit}
+    />
   </Field>
   <Field label="Order" labelId="orderLabel" id="orderField" hidden={settings.mode === "practice"}>
     <Segmented

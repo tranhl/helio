@@ -15,9 +15,15 @@
 
 <Field label="Repeats" labelId="drillsRepeatsLabel">
   <Stepper
-    less={{ id: 'drillsFewer', label: 'Fewer repeats', disabled: running || repeats <= MIN_REPEATS, onclick: () => drills.setRepeats(repeats - 1) }}
-    more={{ id: 'drillsMore', label: 'More repeats', disabled: running || repeats >= MAX_REPEATS, onclick: () => drills.setRepeats(repeats + 1) }}
-  >
-    <output class="time-value" id="drillsRepeats" aria-labelledby="drillsRepeatsLabel">{repeats}×</output>
-  </Stepper>
+    id="drillsRepeats"
+    labelledby="drillsRepeatsLabel"
+    value={repeats}
+    min={MIN_REPEATS}
+    max={MAX_REPEATS}
+    unit="×"
+    disabled={running}
+    less={{ id: 'drillsFewer', label: 'Fewer repeats' }}
+    more={{ id: 'drillsMore', label: 'More repeats' }}
+    onchange={(times) => drills.setRepeats(times)}
+  />
 </Field>

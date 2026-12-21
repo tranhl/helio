@@ -146,7 +146,8 @@ export function saveDrill(drill: Drill) {
   }
 }
 
+/** A time for a note that can be set: to a tenth of a second, between the limits. */
 export function clampTime(seconds: number): number {
-  const { min, max, step } = TIME_PER_NOTE;
-  return Math.min(max, Math.max(min, Math.round(seconds / step) * step));
+  const { min, max } = TIME_PER_NOTE;
+  return Math.min(max, Math.max(min, Math.round(seconds * 10) / 10));
 }

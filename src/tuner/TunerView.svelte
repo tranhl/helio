@@ -113,13 +113,17 @@
   <Card class="tuner-settings" aria-label="Tuner settings">
     <Row label="Reference" labelId="a4Label">
       <Stepper
-        role="group"
-        aria-labelledby="a4Label"
-        less={{ id: 'a4Down', label: 'Lower reference pitch', disabled: settings.a4 <= A4_MIN, onclick: () => tuner.setA4(settings.a4 - 1) }}
-        more={{ id: 'a4Up', label: 'Raise reference pitch', disabled: settings.a4 >= A4_MAX, onclick: () => tuner.setA4(settings.a4 + 1) }}
-      >
-        <output id="a4Value" aria-live="polite">A4 = {settings.a4} Hz</output>
-      </Stepper>
+        id="a4Value"
+        labelledby="a4Label"
+        before="A4 ="
+        unit="Hz"
+        value={settings.a4}
+        min={A4_MIN}
+        max={A4_MAX}
+        less={{ id: 'a4Down', label: 'Lower reference pitch' }}
+        more={{ id: 'a4Up', label: 'Raise reference pitch' }}
+        onchange={(a4) => tuner.setA4(a4)}
+      />
     </Row>
     <div id="tunerMicOn" class="tuner-mic-on" hidden={mic.state !== 'on'}>
       <Row label="Input" labelId="tunerDeviceLabel">

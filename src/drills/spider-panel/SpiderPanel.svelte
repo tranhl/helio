@@ -114,10 +114,16 @@
   </Field>
   <Field label="Index finger on" labelId="drillsFretLabel">
     <Stepper
-      less={{ id: 'drillsFretDown', label: 'Lower fret', disabled: running || spider.fret <= MIN_DRILL_FRET, onclick: () => drills.pickSpider({ fret: spider.fret - 1 }) }}
-      more={{ id: 'drillsFretUp', label: 'Higher fret', disabled: running || spider.fret >= maxFret(pattern), onclick: () => drills.pickSpider({ fret: spider.fret + 1 }) }}
-    >
-      <output class="time-value" id="drillsFret" aria-labelledby="drillsFretLabel">Fret {spider.fret}</output>
-    </Stepper>
+      id="drillsFret"
+      labelledby="drillsFretLabel"
+      before="Fret"
+      value={spider.fret}
+      min={MIN_DRILL_FRET}
+      max={maxFret(pattern)}
+      disabled={running}
+      less={{ id: 'drillsFretDown', label: 'Lower fret' }}
+      more={{ id: 'drillsFretUp', label: 'Higher fret' }}
+      onchange={(fret) => drills.pickSpider({ fret })}
+    />
   </Field>
 </SavedPanel>

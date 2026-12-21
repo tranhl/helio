@@ -182,7 +182,7 @@ test('drills: reversed or mirrored, the way back up changes; a walk across strin
 
   // On one string, mirrored would be the same walk as reversed, so Mirror is off and can't be turned on. Plain is Today's ladder.
   const plain = await walk('');
-  await expect(tempo).toHaveText('100 bpm');
+  await expect(tempo).toHaveValue('100');
   await expect(page.locator('#drillsMirror')).toBeDisabled();
   await reverse.click();
   expect(await walk('reversed ')).not.toEqual(plain);
@@ -223,7 +223,7 @@ test('drills: reversed or mirrored, the way back up changes; a walk across strin
 
   // Reversed, on its own ladder, a clean run short of a step: played back up as reversed, a step up.
   await reverse.click();
-  await expect(tempo).toHaveText('120 bpm');
+  await expect(tempo).toHaveValue('120');
   await page.evaluate(async () => {
     const { planRun } = await import('/src/today/timing.ts');
     const { spiderWalk } = await import('/src/today/exercises.ts');
@@ -257,12 +257,12 @@ test('drills: reversed or mirrored, the way back up changes; a walk across strin
   await ladders.first().click();
   await expect(page.locator('#drillsShape [aria-pressed="true"]')).toHaveText('One string');
   await expect(page.locator('#drillsReverse')).not.toBeChecked();
-  await expect(tempo).toHaveText('100 bpm');
+  await expect(tempo).toHaveValue('100');
   await ladders.nth(1).click();
   await expect(page.locator('#drillsShape [aria-pressed="true"]')).toHaveText('Two strings');
   await expect(page.locator('#drillsReverse')).toBeChecked();
   await expect(page.locator('#drillsMirror')).not.toBeChecked();
-  await expect(tempo).toHaveText('124 bpm');
+  await expect(tempo).toHaveValue('124');
 });
 
 test("drills: the way back up is the Spider walk panel's, after the pattern and before the fret, on Basic and Advanced; on Basic, Reverse alone, an order picked keeping it; reversed, a finger order climbs a ladder of its own, not Today's", async ({
@@ -323,7 +323,7 @@ test("drills: the way back up is the Spider walk panel's, after the pattern and 
   await orders.getByRole('button', { name: '1 2 3 4' }).click();
   await expect(where).toHaveText('Spider walk 1 2 3 4 reversed from fret 5');
   await expect(page.locator('#drillsPatternNote')).toHaveCount(0);
-  await expect(page.locator('#drillsTempo'), "its ladder's tempo").toHaveText('64 bpm');
+  await expect(page.locator('#drillsTempo'), "its ladder's tempo").toHaveValue('64');
 
   // Reverse off: the plain walk, Today's.
   await reverse.click();

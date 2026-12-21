@@ -80,10 +80,6 @@
   min-width: 0;
 }
 
-.drills-panel .stepper output {
-  min-width: 84px;
-}
-
 /* Under the boxes, the lesson that teaches the one picked: learned, a check before it; and a link to it. */
 .drills-lesson {
   display: flex;

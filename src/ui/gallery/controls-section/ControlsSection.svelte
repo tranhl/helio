@@ -15,10 +15,15 @@
   import Toggle from '../../toggle/Toggle.svelte';
 
   const MIN_BPM = 40;
+  const MAX_BPM = 160;
   let mode = $state('challenge');
   let value = $state('eighths');
   let order = $state('shuffled');
   let bpm = $state(MIN_BPM);
+  let fret = $state(5);
+  let times = $state(3);
+  let seconds = $state(4);
+  let reference = $state(440);
   let on = $state(true);
   let chart = $state(true);
   let next = $state(false);
@@ -91,17 +96,30 @@
       <span class="field-label" id="galleryOffLabel">Order</span>
       <Dropdown id="galleryOff" labelledby="galleryOffLabel" options={[{ value: 'a', label: 'Shuffled' }]} value="a" disabled onpick={() => {}} />
     </Specimen>
-    <Specimen label="Stepper: at its least, minus disabled and saying why" component="Stepper Field">
+    <Specimen label="Stepper: a number typed or stepped, its unit in the box; at its least, minus disabled and saying why" component="Stepper Field">
       <Field label="Tempo" labelId="galleryTempoLabel">
         <Stepper
-          role="group"
-          aria-labelledby="galleryTempoLabel"
-          less={{ label: 'Slower', disabled: bpm <= MIN_BPM, title: `${MIN_BPM} bpm at the least`, onclick: () => (bpm -= 5) }}
-          more={{ label: 'Faster', onclick: () => (bpm += 5) }}
-        >
-          <output class="time-value">{bpm} bpm</output>
-        </Stepper>
+          id="galleryTempo"
+          labelledby="galleryTempoLabel"
+          value={bpm}
+          min={MIN_BPM}
+          max={MAX_BPM}
+          step={5}
+          unit="bpm"
+          less={{ id: 'gallerySlower', label: 'Slower', title: bpm <= MIN_BPM ? `${MIN_BPM} bpm at the least` : undefined }}
+          more={{ id: 'galleryFaster', label: 'Faster' }}
+          onchange={(to) => (bpm = to)}
+        />
       </Field>
+    </Specimen>
+    <Specimen label="Stepper with words before the number; with a unit that sits against it; to a tenth" component="Stepper">
+      <Stepper id="galleryFret" label="Index finger on" before="Fret" value={fret} min={1} max={12} less={{ label: 'Lower fret' }} more={{ label: 'Higher fret' }} onchange={(to) => (fret = to)} />
+      <Stepper id="galleryTimes" label="Repeats" value={times} min={1} max={8} unit="×" less={{ label: 'Fewer repeats' }} more={{ label: 'More repeats' }} onchange={(to) => (times = to)} />
+      <Stepper id="gallerySeconds" label="Time per chord" value={seconds} min={1} max={10} step={0.5} decimals={1} unit="s" less={{ label: 'Less time' }} more={{ label: 'More time' }} onchange={(to) => (seconds = to)} />
+    </Specimen>
+    <Specimen label="Stepper stepped only (editable off), and disabled" component="Stepper">
+      <Stepper id="galleryStepped" label="Index finger on" before="Fret" value={fret} min={1} max={12} editable={false} less={{ label: 'Lower fret' }} more={{ label: 'Higher fret' }} onchange={(to) => (fret = to)} />
+      <Stepper id="galleryStepperOff" label="Tempo" value={bpm} min={MIN_BPM} max={MAX_BPM} unit="bpm" disabled less={{ label: 'Slower' }} more={{ label: 'Faster' }} onchange={() => {}} />
     </Specimen>
     <Specimen label="Switch, with its words and an icon, and disabled" component="Switch">
       <Switch id="gallerySwitch" checked={on} text={on ? 'On' : 'Off'} onchange={(checked) => (on = checked)} />
@@ -137,14 +155,7 @@
           />
         </Field>
         <Field label="Tempo" labelId="galleryCardTempoLabel">
-          <Stepper
-            role="group"
-            aria-labelledby="galleryCardTempoLabel"
-            less={{ label: 'Slower', disabled: bpm <= MIN_BPM, onclick: () => (bpm -= 5) }}
-            more={{ label: 'Faster', onclick: () => (bpm += 5) }}
-          >
-            <output class="time-value">{bpm} bpm</output>
-          </Stepper>
+          <Stepper labelledby="galleryCardTempoLabel" value={bpm} min={MIN_BPM} max={MAX_BPM} step={5} unit="bpm" less={{ label: 'Slower' }} more={{ label: 'Faster' }} onchange={(to) => (bpm = to)} />
         </Field>
         <Field label="Show" labelId="galleryCardShowLabel">
           <div class="toggles" role="group" aria-labelledby="galleryCardShowLabel">
@@ -154,10 +165,13 @@
         </Field>
       </Card>
     </Specimen>
-    <Specimen label="Row: a label beside its control, here a range; over it on a phone" component="Row" wide>
+    <Specimen label="Row: a label beside its control, here a range and a Stepper; over it on a phone" component="Row Stepper" wide>
       <div>
         <Row label="Volume" labelId="galleryVolumeLabel">
           <input type="range" min="0" max="100" aria-labelledby="galleryVolumeLabel" bind:value={volume} />
+        </Row>
+        <Row label="Reference" labelId="galleryReferenceLabel">
+          <Stepper labelledby="galleryReferenceLabel" before="A4 =" unit="Hz" value={reference} min={430} max={450} less={{ label: 'Lower reference pitch' }} more={{ label: 'Raise reference pitch' }} onchange={(to) => (reference = to)} />
         </Row>
         <Row label="A label long enough to wrap" labelId="galleryLongLabel">
           <Segmented aria-labelledby="galleryLongLabel" options={[{ value: 'a', label: 'One' }, { value: 'b', label: 'Two' }]} value="a" onpick={() => {}} />

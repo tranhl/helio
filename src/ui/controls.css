@@ -18,8 +18,7 @@
   min-width: 0;
 }
 
-.control .segmented,
-.control .stepper {
+.control .segmented {
   height: 40px;
 }
 
@@ -36,11 +35,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
   gap: 14px 12px;
-}
-
-/* Half a panel wide, a stepper's value takes what its buttons leave. */
-.control-pair .stepper output {
-  min-width: 0;
 }
 
 /* Independent on/off toggles: highlighted like the chord chips when on. */
@@ -176,7 +170,6 @@
 /* A touch screen: a row of controls lines up at the height of one with a border round 44 px buttons. */
 @media (pointer: coarse) {
   .control .segmented,
-  .control .stepper,
   .control .dropdown-btn,
   .toggles {
     height: 48px;

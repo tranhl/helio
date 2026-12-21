@@ -16,7 +16,7 @@ test("drills: Repeats, in the run's settings, plays a run 1× to 8× through; ea
   // Once through, as a run always was: no length, no repeat on the line over the neck, no row of them over the map.
   await expect(page.locator('#drillsRepeatsLabel')).toHaveText('Repeats');
   await expect(repeats).toHaveAccessibleName('Repeats');
-  await expect(repeats).toHaveText('1×');
+  await expect(repeats).toHaveValue('1');
   await expect(fewer).toBeDisabled();
   await expect(meter).toHaveText('120 bpm eighths 44 notes');
   await expect(page.locator('#drillsPos')).toHaveText('Down, frets 5 to 8');
@@ -24,7 +24,7 @@ test("drills: Repeats, in the run's settings, plays a run 1× to 8× through; ea
 
   // Twice through: the plain walk goes on from the A string, 40 notes more, 21 s of eighths at 120.
   await more.click();
-  await expect(repeats).toHaveText('2×');
+  await expect(repeats).toHaveValue('2');
   await expect(meter).toHaveText('120 bpm eighths 84 notes 0:21');
   await expect(page.locator('#drillsPos')).toHaveText('Down, frets 5 to 8 Repeat 1 of 2');
   await expect(page.locator('#drillsTab .tab-note'), 'the tab is the whole run').toHaveCount(84);
@@ -37,31 +37,31 @@ test("drills: Repeats, in the run's settings, plays a run 1× to 8× through; ea
 
   // Up to eight: 324 notes, 1:21.
   for (let n = 3; n <= 8; n++) await more.click();
-  await expect(repeats).toHaveText('8×');
+  await expect(repeats).toHaveValue('8');
   await expect(more).toBeDisabled();
   await expect(meter).toHaveText('120 bpm eighths 324 notes 1:21');
 
   // The scale keeps its own: once through, till it's picked to play more.
   await page.locator('#drillsBox').getByRole('button', { name: /^Box 1,/ }).click();
   await expect(page.locator('#drillsStage')).toHaveAttribute('aria-label', 'Scale');
-  await expect(repeats).toHaveText('1×');
+  await expect(repeats).toHaveValue('1');
   await expect(meter).toHaveText('60 bpm eighths 33 notes');
   await more.click();
   await more.click();
   await expect(meter, 'its lowest note once at each join: 33, then 32 and 32').toHaveText('60 bpm eighths 97 notes 0:49');
   await page.locator('#drillsPattern').getByRole('button', { name: '1 2 3 4' }).click();
-  await expect(repeats).toHaveText('8×');
+  await expect(repeats).toHaveValue('8');
 
   // Kept: each its own, read back on a reload; once through kept as nothing, as picks were.
   await page.reload();
-  await expect(repeats).toHaveText('8×');
+  await expect(repeats).toHaveValue('8');
   await page.locator('#drillsBox').getByRole('button', { name: /^Box 1,/ }).click();
-  await expect(repeats).toHaveText('3×');
+  await expect(repeats).toHaveValue('3');
   const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('helio:drills:v1') ?? '{}'));
   expect(await kept()).toMatchObject({ spider: { repeats: 8 }, scale: { repeats: 3 } });
   await fewer.click();
   await fewer.click();
-  await expect(repeats).toHaveText('1×');
+  await expect(repeats).toHaveValue('1');
   expect((await kept()).scale, 'once through: none kept').not.toHaveProperty('repeats');
   await expect(meter).toHaveText('60 bpm eighths 33 notes');
 
@@ -188,10 +188,10 @@ test("today: Drills plays Today's walk once through, whatever times through the 
     if (!localStorage.getItem('helio:drills:v1')) localStorage.setItem('helio:drills:v1', JSON.stringify({ spider: { pattern: '1234', fret: 5, notes: 'eighths', bpm: 120, repeats: 4 }, ladder: true }));
   });
   await page.goto('/#drills');
-  await expect(page.locator('#drillsRepeats')).toHaveText('4×');
+  await expect(page.locator('#drillsRepeats')).toHaveValue('4');
   await page.goto('/#today');
   await page.locator('#todayBlocks li[data-kind="spider"]').getByRole('button', { name: 'Go to Drills' }).click();
   await expect(page).toHaveURL(/#drills$/);
-  await expect(page.locator('#drillsRepeats')).toHaveText('1×');
+  await expect(page.locator('#drillsRepeats')).toHaveValue('1');
   await expect(page.locator('#drillsMeter')).toHaveText(/ 44 notes$/);
 });

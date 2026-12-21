@@ -40,9 +40,9 @@ test('today: the Drills block plays the spider walk in Drills, climbing the ladd
   await expect(banner).toContainText('Drills');
   await expect(page.locator('#drillsPattern button[aria-pressed="true"]'), "the whole pattern is Today's: on one string, plain").toHaveText([...pattern].join(' '));
   await expect(page.locator('#drillsWhere')).toHaveText(`Spider walk ${[...pattern].join(' ')} from fret 5`);
-  await expect(page.locator('#drillsFret')).toHaveText('Fret 5');
+  await expect(page.locator('#drillsFret')).toHaveValue('5');
   await expect(page.locator('#drillsNotes'), "Today's walk is in eighths").toHaveText('Eighths');
-  await expect(page.locator('#drillsTempo')).toHaveText('120 bpm');
+  await expect(page.locator('#drillsTempo')).toHaveValue('120');
   // On the strip: every note but the high e's is played on the way up and again, on the same fret, on the way back.
   const tab = await page.locator('#drillsTab .tab-note').evaluateAll((notes) => notes.map((note) => note.getAttribute('title')));
   expect(tab).toHaveLength(44);
@@ -78,7 +78,7 @@ test('today: the Drills block plays the spider walk in Drills, climbing the ladd
   });
 
   await expect(page.locator('#drillsSay'), 'a clean run, the second in a row, climbs a step').toContainText(/clean\. Up to 124 bpm\./, { timeout: 25_000 });
-  await expect(page.locator('#drillsTempo')).toHaveText('124 bpm');
+  await expect(page.locator('#drillsTempo')).toHaveValue('124');
   await expect(page.locator('#drillsHistoryList .run-more'), "kept in Drills' History, as played in Today").toHaveText(/in Today/);
   await expect(banner, 'one run, before its time is up, does not finish the block').toContainText('of 9:00');
   await banner.getByRole('button', { name: 'Done' }).click();

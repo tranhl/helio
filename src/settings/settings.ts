@@ -3,7 +3,7 @@ import { CATEGORIES, CHORD_MAP } from '../common/chords/chords.ts';
 import { STRICTNESS, TONES } from '../common/audio/chroma.ts';
 import { RESPONSE } from '../common/audio/response.ts';
 import { BUZZ_SENSITIVITY, BASELINE_MAX_SAMPLES } from '../common/audio/buzz.ts';
-import { BPM_MAX, BPM_MIN, BPM_STEP, CUSTOM, GRIDS, MAX_BARS, PATTERNS, PROGRESSIONS, currentPattern, maxBpm } from '../rhythm/rhythm.ts';
+import { BPM_MAX, BPM_MIN, CUSTOM, GRIDS, MAX_BARS, PATTERNS, PROGRESSIONS, currentPattern, maxBpm } from '../rhythm/rhythm.ts';
 import { storageKey } from '../common/storage.ts';
 import { PRESETS } from '../trainer/setup/presets.ts';
 import type { BarreSelection } from '../common/chords/barre.types.ts';
@@ -60,13 +60,14 @@ export const DEFAULTS: Readonly<Settings> = Object.freeze<Settings>({
 
 export const REPEAT_OPTIONS = [1, 2, 4];
 
-/** A tempo the stepper can show: in steps, from BPM_MIN to `max` (the pattern's, see maxBpm). */
+/** A tempo that can be set: a whole number from BPM_MIN to `max` (the pattern's, see maxBpm). Typed, it needn't be on a step. */
 export function clampBpm(value: number, max = BPM_MAX): number {
-  return Math.min(max, Math.max(BPM_MIN, Math.round(value / BPM_STEP) * BPM_STEP));
+  return Math.min(max, Math.max(BPM_MIN, Math.round(value)));
 }
 
+/** A time for a chord that can be set: to a tenth of a second, from TIME_MIN to TIME_MAX. */
 export function clampTime(value: number): number {
-  return Math.min(TIME_MAX, Math.max(TIME_MIN, Math.round(value / TIME_STEP) * TIME_STEP));
+  return Math.min(TIME_MAX, Math.max(TIME_MIN, Math.round(value * 10) / 10));
 }
 
 /** Whether a value read back is one of these. */

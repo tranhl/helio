@@ -59,11 +59,18 @@
       <Field label="Tempo" labelId="drillsTempoLabel" class="drills-tempo">
         {#snippet note()}<span class="note drills-tempo-note" class:off={!climbing} id="drillsTempoNote">on the ladder</span>{/snippet}
         <Stepper
-          less={{ id: 'drillsSlower', label: 'Slower', disabled: running || bpm <= MIN_BPM, onclick: () => drills.setBpm(bpm - BPM_STEP) }}
-          more={{ id: 'drillsFaster', label: 'Faster', disabled: running || bpm >= MAX_BPM, onclick: () => drills.setBpm(bpm + BPM_STEP) }}
-        >
-          <output class="time-value" id="drillsTempo" aria-labelledby="drillsTempoLabel">{bpm} bpm</output>
-        </Stepper>
+          id="drillsTempo"
+          labelledby="drillsTempoLabel"
+          value={bpm}
+          min={MIN_BPM}
+          max={MAX_BPM}
+          step={BPM_STEP}
+          unit="bpm"
+          disabled={running}
+          less={{ id: 'drillsSlower', label: 'Slower' }}
+          more={{ id: 'drillsFaster', label: 'Faster' }}
+          onchange={(to) => drills.setBpm(to)}
+        />
       </Field>
       <RepeatsField />
       <!-- What the stage shows, for both exercises alike, and during a run too. -->

@@ -38,11 +38,18 @@
   </Field>
   <Field label="Tempo" labelId="bpmLabel">
     <Stepper
-      less={{ id: 'bpmDown', label: 'Slower', disabled: rhythm.running || settings.bpm <= BPM_MIN, onclick: () => rhythm.set('bpm', clampBpm(settings.bpm - BPM_STEP, rhythm.maxBpm)) }}
-      more={{ id: 'bpmUp', label: 'Faster', title: settings.bpm >= rhythm.maxBpm ? `${rhythm.maxBpm} bpm is as fast as this pattern can be heard` : undefined, disabled: rhythm.running || settings.bpm >= rhythm.maxBpm, onclick: () => rhythm.set('bpm', clampBpm(settings.bpm + BPM_STEP, rhythm.maxBpm)) }}
-    >
-      <output class="time-value" id="bpmValue" aria-labelledby="bpmLabel">{settings.bpm} bpm</output>
-    </Stepper>
+      id="bpmValue"
+      labelledby="bpmLabel"
+      value={settings.bpm}
+      min={BPM_MIN}
+      max={rhythm.maxBpm}
+      step={BPM_STEP}
+      unit="bpm"
+      disabled={rhythm.running}
+      less={{ id: 'bpmDown', label: 'Slower' }}
+      more={{ id: 'bpmUp', label: 'Faster', title: settings.bpm >= rhythm.maxBpm ? `${rhythm.maxBpm} bpm is as fast as this pattern can be heard` : undefined }}
+      onchange={(bpm) => rhythm.set('bpm', clampBpm(bpm, rhythm.maxBpm))}
+    />
   </Field>
   <Field label="Times through" labelId="repeatsLabel">
     <Segmented

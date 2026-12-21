@@ -68,23 +68,27 @@
   <div class="control-pair">
     <Field label="From fret" labelId="barreFromLabel">
       <Stepper
-        role="group"
-        aria-labelledby="barreFromLabel"
-        less={{ id: 'barreFromDown', label: 'Lower first fret', disabled: barre.from <= BARRE_FRET_MIN, onclick: () => setBarre({ from: barre.from - 1 }) }}
-        more={{ id: 'barreFromUp', label: 'Raise first fret', disabled: barre.from >= barre.to, onclick: () => setBarre({ from: barre.from + 1 }) }}
-      >
-        <output class="time-value" id="barreFrom" aria-labelledby="barreFromLabel">{barre.from}</output>
-      </Stepper>
+        id="barreFrom"
+        labelledby="barreFromLabel"
+        value={barre.from}
+        min={BARRE_FRET_MIN}
+        max={barre.to}
+        less={{ id: 'barreFromDown', label: 'Lower first fret' }}
+        more={{ id: 'barreFromUp', label: 'Raise first fret' }}
+        onchange={(from) => setBarre({ from })}
+      />
     </Field>
     <Field label="To fret" labelId="barreToLabel">
       <Stepper
-        role="group"
-        aria-labelledby="barreToLabel"
-        less={{ id: 'barreToDown', label: 'Lower last fret', disabled: barre.to <= barre.from, onclick: () => setBarre({ to: barre.to - 1 }) }}
-        more={{ id: 'barreToUp', label: 'Raise last fret', disabled: barre.to >= BARRE_FRET_MAX, onclick: () => setBarre({ to: barre.to + 1 }) }}
-      >
-        <output class="time-value" id="barreTo" aria-labelledby="barreToLabel">{barre.to}</output>
-      </Stepper>
+        id="barreTo"
+        labelledby="barreToLabel"
+        value={barre.to}
+        min={barre.from}
+        max={BARRE_FRET_MAX}
+        less={{ id: 'barreToDown', label: 'Lower last fret' }}
+        more={{ id: 'barreToUp', label: 'Raise last fret' }}
+        onchange={(to) => setBarre({ to })}
+      />
     </Field>
   </div>
   {#if barre.shapes.length}

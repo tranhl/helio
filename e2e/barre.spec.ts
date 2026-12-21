@@ -15,8 +15,8 @@ async function pickBarreG(page: Page) {
   await page.locator('#barreQualities button', { hasText: 'Minor' }).click();
   for (let i = 0; i < 2; i++) await page.locator('#barreFromUp').click(); // 1 → 3
   for (let i = 0; i < 4; i++) await page.locator('#barreToDown').click(); // 7 → 3
-  await expect(page.locator('#barreFrom')).toHaveText('3');
-  await expect(page.locator('#barreTo')).toHaveText('3');
+  await expect(page.locator('#barreFrom')).toHaveValue('3');
+  await expect(page.locator('#barreTo')).toHaveValue('3');
   await expect(page.locator('#barreCount')).toHaveText('1 selected');
 }
 
@@ -62,8 +62,8 @@ test('the barre chords picked survive a reload', async ({ page, app }) => {
   await page.reload();
   await expect(page.locator('#barreShapes button[aria-pressed="true"]')).toHaveText(['A shape']);
   await expect(page.locator('#barreQualities button[aria-pressed="true"]')).toHaveText(['Major', 'Minor', 'm7']);
-  await expect(page.locator('#barreFrom')).toHaveText('1');
-  await expect(page.locator('#barreTo')).toHaveText('8');
+  await expect(page.locator('#barreFrom')).toHaveValue('1');
+  await expect(page.locator('#barreTo')).toHaveValue('8');
   await expect(page.locator('#barreCount')).toHaveText('24 selected');
   await expect(page.locator('#poolCount'), 'the open chords picked are kept beside them').toHaveText('8 selected');
 });

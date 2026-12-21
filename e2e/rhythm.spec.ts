@@ -301,7 +301,7 @@ test('rhythm: a strumming pattern in sixteenths', async ({ page }) => {
   await expect(lane).toHaveCount(16);
   await expect(page.locator('#strumEdit .count')).toHaveText([...'1e&a2e&a3e&a4e&a']);
   await expect(page.locator('#rhythmPattern')).toHaveText('Custom');
-  await expect(page.locator('#bpmValue')).toHaveText('70 bpm');
+  await expect(page.locator('#bpmValue')).toHaveValue('70');
   await expect(page.locator('#bpmUp'), 'as fast as sixteenths can be heard').toBeDisabled();
 
   // Strums on the e and a: up on the a of 1, down on the e of 2, down on 3, up on the a of
@@ -347,7 +347,7 @@ test('rhythm: a pattern of your own saved in eighths loads as it was', async ({ 
   await page.goto('/#rhythm');
   await expect(page.locator('#rhythmPattern')).toHaveText('Custom');
   await expect(page.locator('#gridSeg [aria-pressed="true"]')).toHaveText('Eighths');
-  await expect(page.locator('#bpmValue')).toHaveText('120 bpm');
+  await expect(page.locator('#bpmValue')).toHaveValue('120');
   await expect(page.locator('#rhythmLane li')).toHaveCount(8);
   await expect(page.locator('#rhythmLane .strum')).toHaveCount(4);
   await expect(page.locator('#strumEdit .count')).toHaveText([...'1&2&3&4&']);

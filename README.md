@@ -147,7 +147,7 @@ src/ui/                     the component library, each component in a folder of
   Button, StartButton, LinkButton   a button in its variants; a tool's Start and Stop; a quiet text link
   Field, Row                a control under its label, or beside it
   Segmented, Dropdown       a row of options, one picked; a button naming the value picked, and the list it opens
-  Stepper, Switch, Toggle, Chip   less and more; on or off; a toggle in a row; a chord or shape in or out of a run
+  Stepper, Switch, Toggle, Chip   a number typed or stepped; on or off; a toggle in a row; a chord or shape in or out of a run
   Card, SidePanel           a card, its head, the hero; a card beside the stage that folds to its head
   Stat, Badge, ProgressBar  a figure and what it counts; a word in a box; the bar along a tool's card
   TrendChart, RunsCard      a figure over recent runs, a column a run; a History card's frame, its Export and Clear

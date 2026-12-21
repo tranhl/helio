@@ -57,7 +57,7 @@ test('scale: in lesson 1, each circled note played builds box 1 a note further, 
 
   // Part 3: box 2 is where the index finger is on fret 5.
   await page.locator('#handJump button', { hasText: 'Box 2' }).click();
-  await expect(page.locator('#handFret')).toHaveText('Index on fret 5');
+  await expect(page.locator('#handFret')).toHaveValue('5');
   await expect(page.locator('#handSaid')).toContainText('Box 2: 17 notes');
   await page.getByRole('button', { name: 'Hand down a fret' }).click();
   await expect(page.locator('#handSaid')).toContainText('Not one of the five boxes');
