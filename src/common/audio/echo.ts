@@ -173,6 +173,13 @@ export class EchoCanceller {
     const end = start + samples.length;
     const e = s.echo;
     const span = this.#lead + e.dry.length + this.#tail;
+    // Looked for as far either side as it may be: at the most, as far as a frame has room for with the next still holding it.
+    const room = Math.max(this.#reach, Math.min(this.#wide, Math.floor((samples.length - span) / 2) - this.#hop - TAPS - 2));
+    const margin = room + TAPS + 2;
+    // Still to come. How sure its place is waits till it's due: a run's clicks are all played up front, and
+    // until a few are heard nothing is known of the drift as far ahead as its last.
+    const expected = e.shape ? this.#path.place(e, s.at) : null;
+    if (expected !== null && s.at + expected - margin >= end) return true;
     // Unheard for so long that it may be further off than it's looked for: found afresh, as it first was.
     if (e.shape && this.#path.doubt(e, s.at) > this.#wide) this.#forget(e);
     if (!e.shape && !s.found) {
@@ -188,11 +195,8 @@ export class EchoCanceller {
     const delay = this.#path.place(e, s.at);
     if (delay === null) return false;
     const from = s.at + delay;
-    // Looked for as far either side as it may be: at the most, as far as a frame has room for with the next still holding it.
-    const room = Math.max(this.#reach, Math.min(this.#wide, Math.floor((samples.length - span) / 2) - this.#hop - TAPS - 2));
     const reach = Math.min(room, Math.max(this.#reach, Math.ceil(this.#path.doubt(e, s.at))));
-    const margin = room + TAPS + 2;
-    if (from - margin >= end) return true; // still to come
+    if (from - margin >= end) return true; // found just now, and still to come
     if (!s.settled && from + span + margin <= end) {
       if (from - margin < start) {
         // Never seen whole.

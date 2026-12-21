@@ -159,6 +159,7 @@ Why three are allowed across strings in sixteenths: a note picked just after a h
 - An echo that stops is forgotten, and the other with it.
 - After a gap in the audio, the echoes are learned afresh.
 - Forty minutes after the last run, with each click a sample early or late by chance, the click is found in the count-in and measured within a tenth of a millisecond.
+- A run of sixty beats, its last click over half a minute after its first, is measured by the first beat as a short one is.
 - A click that comes back 3 ms later than it did is measured where it now is by the first beat. One that comes back 35 ms later is never measured where it was, and is measured by the first beat of the next run.
 
 `src/common/audio/path.test.ts` holds the tracker those rest on, with no audio. A delay drifting by 100 parts per million is followed from the second hearing. A second sound first heard while it drifts doesn't throw the drift off. Over 200 sets of chance, a click is never further off than it's looked for, from a beat on to forty minutes on. A step in the path is taken from the hearing that shows it, and leaves the drift standing.

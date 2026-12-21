@@ -139,6 +139,16 @@ test('when a click reaches the microphone is measured by the first beat, to a te
   expect(run({ noteOverFirst: true }).byFirstBeat, 'a note over the first click: the other click still measures it').not.toBeNull();
 });
 
+test('a run whose last click is half a minute off is measured by the first beat all the same', () => {
+  // Every click of a run is played up front. Its last is then further ahead than a click can be placed from one hearing.
+  const long = run({ beats: 60 });
+  console.info(`60 beats: measured ${((long.byFirstBeat ?? NaN) * 1000).toFixed(2)} ms by the first beat, ${((long.arrival ?? NaN) * 1000).toFixed(2)} ms at the end; ${long.removedDb.toFixed(1)} dB taken out, ${long.stats.missing} found missing`);
+  expect(Math.abs((long.byFirstBeat ?? NaN) - 0.062) * 1000, 'by the first beat: how far out, ms').toBeLessThan(0.1);
+  expect(Math.abs((long.arrival ?? NaN) - 0.062) * 1000, 'at the end: how far out, ms').toBeLessThan(0.1);
+  expect(long.stats.missing, 'found missing').toBe(0);
+  expect(long.removedDb).toBeGreaterThan(15);
+});
+
 test('with headphones on nothing comes back, nothing is learned, and the audio is left as it was', () => {
   const headphones = run({ loud: 0 });
   expect(headphones.stats.learned).toBe(0);
