@@ -27,11 +27,13 @@ export interface TimingPlan extends Tempo {
 
 /**
  * A note the app heard: when it began (seconds from the first beat), its pitch (MIDI, or
- * null if none was clear), and how long after it began the app knew both.
+ * null if none was clear), how loud it began (the RMS of its first 30 ms, 0 if those were
+ * gone by the time it was read), and how long after it began the app knew all three.
  */
 export interface HeardNote {
   at: number;
   midi: number | null;
+  level: number;
   lag: number;
 }
 

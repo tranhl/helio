@@ -15,7 +15,7 @@
 - [Research before audio processing](research-before-audio-dsp.md) — search how the field solves it, report the sources, build on a trusted technique
 - [Click loudness](click-loudness.md) — the click is at its ceiling, 10 dB under the cues; louder means a longer click, which is the user's call
 - [Captures folder](captures-folder.md) — helioDiagnose() files go in captures/ (git-ignored); Downloads is unreadable
-- [Latency is measured](latency-measured.md) — a timing offset on the browser's latency: the player's own wins, else measured from the click; the Settings bar is the user's design; the canceller's delay tracker, the long runs it broke for a day, and the 30 ms steps in the user's saved runs; unchecked on a phone or by ear
+- [Latency is measured](latency-measured.md) — a timing offset on the browser's latency: the player's own wins, else measured from the click; the Settings bar is the user's design; the canceller's delay tracker, the long runs it broke for a day, and the 30 ms steps in the user's saved runs; Calibrate goes by the loudest sound around a click; unchecked on a phone or by ear
 - [Tempo ladder rule](tempo-ladder-rule.md) — two runs in a row move it, up or down; the user's rule, "in a row" for the way down is my reading
 - [Scales in Drills](scales-in-drills.md) — built to the approved design; which calls were the user's and which mine; a box's number is its fingering, listed by fret in a key, never renumbered; the rules old saved ladders, picks and runs depend on
 - [Reverse and Mirror](reverse-mirror-names.md) — Reverse plays each group backwards, Mirror flips the shape; swapped on 2026-12-14, saved patterns kept their names

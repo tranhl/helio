@@ -29,7 +29,7 @@ const PLAN = planRun([5, 6, 7, 8, 7].map((fret) => ({ string: 1, fret })), { bpm
 const heardAs = (played: (number | null)[], wrong: number[] = []): NoteResult[] =>
   PLAN.notes.map((note, i) => {
     const offset = played[i];
-    return { note, heard: offset === null ? null : { at: note.at + offset, midi: note.midi + (wrong.includes(i) ? 1 : 0), lag: 0.1 } };
+    return { note, heard: offset === null ? null : { at: note.at + offset, midi: note.midi + (wrong.includes(i) ? 1 : 0), level: 0.1, lag: 0.1 } };
   });
 
 /** A note 16 ms late, one 47 ms early, one 94 ms late, a wrong note 16 ms late, and one not heard (offsets exact in binary). */
@@ -39,7 +39,7 @@ const finished = (results: NoteResult[], extras = 0): FinishedRun => ({
   started: STARTED,
   plan: PLAN,
   results,
-  extras: Array.from({ length: extras }, (_, i) => ({ at: 2 + i, midi: 50, lag: 0.1 })),
+  extras: Array.from({ length: extras }, (_, i) => ({ at: 2 + i, midi: 50, level: 0.1, lag: 0.1 })),
 });
 
 const walk = { kind: 'spider', pattern: { order: '1324', strings: [0, 1, 0, 1], reverse: true, mirror: false, upTheNeck: false }, fret: 7, notes: 'eighths' } as const;

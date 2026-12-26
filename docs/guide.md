@@ -671,7 +671,7 @@ The bar shows it as a yellow line, from 100 ms before the browser's estimate (th
 You can set it two ways:
 
 - **By hand.** The two buttons move it a millisecond at a time, or type a number. A bigger offset makes your notes read earlier.
-- **By playing.** Press **Calibrate**, and pick one note on every click. After four picks the line starts to follow where your picks land. Press **Stop** once it has settled. It stops by itself after 32 clicks. A run under way in the view behind Settings is stopped first.
+- **By playing.** Press **Calibrate**, and pick one note on every click. After four picks the line starts to follow where your picks land. Of the sounds around a click the loudest counts as your pick, so setting the pick on the string ahead of the beat doesn't move the line. Press **Stop** once it has settled. It stops by itself after 32 clicks. A run under way in the view behind Settings is stopped first.
 
 Set it by playing when you wear headphones, where Helio can't hear its click, and again when you change them. Calibrating takes the way you play with the click as on the click: if you tend to pick a little early, that is taken out too.
 

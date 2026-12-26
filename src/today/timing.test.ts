@@ -14,11 +14,11 @@ test('a run puts its notes on the beat: eighths at 120 bpm are 0.25 s apart', ()
 test('each note heard goes to the planned note nearest it; one in the count-in, or a second for the same note, is an extra', () => {
   const plan = planRun(spiderWalk(1), { bpm: 60, perBeat: 1 }); // a note a second
   const heard: HeardNote[] = [
-    { at: -0.8, midi: 41, lag: 0.08 }, // the count-in
-    { at: 0.02, midi: 41, lag: 0.08 },
-    { at: 0.98, midi: 42, lag: 0.08 },
-    { at: 1.2, midi: 42, lag: 0.08 }, // the same note again, further off
-    { at: 3.05, midi: 40, lag: 0.08 }, // the wrong pitch
+    { at: -0.8, midi: 41, level: 0.1, lag: 0.08 }, // the count-in
+    { at: 0.02, midi: 41, level: 0.1, lag: 0.08 },
+    { at: 0.98, midi: 42, level: 0.1, lag: 0.08 },
+    { at: 1.2, midi: 42, level: 0.1, lag: 0.08 }, // the same note again, further off
+    { at: 3.05, midi: 40, level: 0.1, lag: 0.08 }, // the wrong pitch
   ];
   const { results, extras } = matchNotes(plan, heard);
   expect(results.slice(0, 4).map((r) => r.heard?.at ?? null)).toEqual([0.02, 0.98, null, 3.05]);

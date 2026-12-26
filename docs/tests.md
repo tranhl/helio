@@ -183,7 +183,10 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - A measure that drifts by half a millisecond is followed without moving those times. One that jumps moves them. A click lost mid-run leaves the last measure standing.
 - A run that begins with the click already heard is on the measure from its first frame.
 - An offset the player set is kept to, whatever the click says, and nothing is measured.
-- A calibration (`src/settings/timing/calibration.test.ts`) pairs each click with the first pick from 150 ms before it to 150 ms before the next: a second sound in a beat isn't a second pick, and a pick 580 ms late is still its own click's.
+- A calibration (`src/settings/timing/calibration.test.ts`) pairs each click with one pick from 150 ms before it to 150 ms before the next: a second sound in a beat isn't a second pick, and a pick 580 ms late is still its own click's.
+- Of the sounds around a click the loudest is its pick: with the pick set down 100 ms ahead of every note, a tenth as loud, and a string brushed after, the offset is the notes' to within 5 ms.
+- A click with nothing over a third as loud as the picks has no pick, and a pick half as hard as the rest still counts. With every other click missed and a quiet sound in its beat, the offset goes by the twelve picks.
+- Heard by the note timer (`calibration.heard.test.ts`): sixteen notes, the pick set on the string 80 to 180 ms ahead of each. The timer reads those sounds 20 dB under the notes, and the offset is within 5 ms of the notes'. By the first sound of each beat it would be 99 ms early.
 - The offset is where the picks land, in whole milliseconds, to within 5 ms, for picks 20 ms early to 240 ms late. Two picks fumbled and one missed move it by less than 6 ms.
 - It waits for four picks, then moves with each, and goes by the newest twelve: a player who settles 30 ms later is followed there.
 - An offset stays on the bar, which runs from 100 ms before the browser's figure to 400 ms after it.

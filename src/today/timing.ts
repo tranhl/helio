@@ -25,6 +25,8 @@ const HIGHEST = 88;
 export const PITCH_READY = PITCH_FROM + RISE_SPAN + 0.001;
 /** Seconds after a note during which another onset is taken for the same one. */
 const HOLD_OFF = 0.06;
+/** Seconds of a note, from where it begins, that its level is taken over: its attack. */
+const LEVEL_SPAN = 0.03;
 /**
  * One note picked brings less that is new than a strum, above all over another string still
  * ringing: the onset thresholds for strums, scaled down by this.
@@ -83,7 +85,7 @@ export class NoteTimer {
     const done: HeardNote[] = [];
     this.#pending = this.#pending.filter((at) => {
       if (end < at + PITCH_READY) return true;
-      done.push({ at, midi: this.#pitch(samples, end, at), lag: end - at });
+      done.push({ at, midi: this.#pitch(samples, end, at), level: this.#level(samples, end, at), lag: end - at });
       return false;
     });
     this.heard.push(...done);
@@ -96,6 +98,19 @@ export class NoteTimer {
     this.#pending = this.#pending.map((at) => at - by);
     this.#last -= by;
     this.#onsets.last -= by; // the detector holds off by the same clock
+  }
+
+  /**
+   * How loud a note that began at `at` was as it began. A pick set down on a string, or a string
+   * brushed, is told from a note picked by this (see settings/timing/calibration.ts).
+   */
+  #level(samples: Float32Array, end: number, at: number): number {
+    const begins = samples.length - Math.round((end - at) * this.#sampleRate);
+    const span = Math.round(LEVEL_SPAN * this.#sampleRate);
+    if (begins < 0 || begins + span > samples.length) return 0;
+    let squares = 0;
+    for (let i = begins; i < begins + span; i++) squares += samples[i] * samples[i];
+    return Math.sqrt(squares / span);
   }
 
   /** The pitch (MIDI) of a note that began at `at`, or null. */

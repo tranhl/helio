@@ -235,7 +235,7 @@ test('a line tells the player how many notes go to each click, in the note value
 
 test('a run is clean with nine notes in ten right and within 60 ms of the click', () => {
   const note = { string: 0, fret: 5, midi: 45, at: 0 };
-  const played = (offset: number, midi = 45): NoteResult => ({ note, heard: { at: offset, midi, lag: 0.1 } });
+  const played = (offset: number, midi = 45): NoteResult => ({ note, heard: { at: offset, midi, level: 0.1, lag: 0.1 } });
   const run = (bad: NoteResult) => [...Array(9).fill(played(0.02)), bad];
   expect(isClean(run(played(0.08)))).toBe(true); // one late
   expect(isClean([...run(played(0.08)).slice(1), played(0, 47)])).toBe(false); // one late and one wrong

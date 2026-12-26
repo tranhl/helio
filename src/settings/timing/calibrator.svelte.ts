@@ -3,7 +3,8 @@
  * metronome plays, the player picks a note on every click, and the offset in Settings follows
  * where the picks land, pick by pick, until Stop or the last click. Each pick is heard as a
  * run's notes are (see NoteTimer), and timed by the latency the browser reports alone, so that
- * where the picks land is what that figure leaves out.
+ * where the picks land is what that figure leaves out. Of the sounds around a click the loudest
+ * is its pick (see pickOffsets).
  *
  * While it runs the microphone's frames come here and not to the view under Settings (see
  * app/frames.ts), and whatever was running there is stopped first (see onStart): two clicks
@@ -93,12 +94,11 @@ class Calibrator {
     if (!run) return;
     const end = frame.time + frame.span / 2 - run.t0 - run.reported; // the newest sample, in seconds from the first click
     if (run.timer.hear(frame.samples, end, frame.voiced).length) {
-      const heard = run.timer.heard.map((note) => note.at);
-      this.picks = pickOffsets(heard, BEAT).length;
-      const offset = offsetFromPicks(heard, BEAT);
+      this.picks = pickOffsets(run.timer.heard, BEAT).length;
+      const offset = offsetFromPicks(run.timer.heard, BEAT);
       if (offset !== null) updateSettings({ timingOffset: offset });
     }
-    if (end > LENGTH) this.stop(offsetFromPicks(run.timer.heard.map((note) => note.at), BEAT) === null ? 'Too few picks were heard to go by. Pick one note on every click.' : '');
+    if (end > LENGTH) this.stop(offsetFromPicks(run.timer.heard, BEAT) === null ? 'Too few picks were heard to go by. Pick one note on every click.' : '');
   }
 }
 
