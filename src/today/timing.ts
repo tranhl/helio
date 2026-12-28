@@ -7,7 +7,7 @@
  */
 import { gradeStrum } from '../rhythm/rhythm.ts';
 import { COARSE_ONSET, OnsetDetector, STRONG_ONSET, locateOnset } from '../common/audio/listener.ts';
-import { fft } from '../common/audio/fft.ts';
+import { realMagnitudes } from '../common/audio/fft.ts';
 import { STRING_MIDI } from '../common/chords/chords.ts';
 import type { Place } from '../learn/scale/scale.types.ts';
 import type { BegunNote, HeardNote, NoteGrade, NoteResult, PlannedNote, Tempo, TimerOptions, TimingPlan, TimingSummary } from './timing.types.ts';
@@ -130,15 +130,22 @@ export function startLevel(samples: Float32Array, begins: number, sampleRate: nu
   return Math.sqrt(squares / span);
 }
 
+const hanns = new Map<number, Float64Array>(); // the Hann window of each length asked for: a cosine a sample was a third of a spectrum's time
+
+function hann(n: number): Float64Array {
+  let window = hanns.get(n);
+  if (!window) hanns.set(n, (window = Float64Array.from({ length: n }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n))));
+  return window;
+}
+
 /** A Hann-windowed magnitude spectrum, zero-padded to RISE_FFT. */
 function spectrum(samples: Float32Array): Float64Array {
   const re = new Float64Array(RISE_FFT);
-  const im = new Float64Array(RISE_FFT);
   const n = samples.length;
-  for (let i = 0; i < n; i++) re[i] = samples[i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n));
-  fft(re, im);
+  const window = hann(n);
+  for (let i = 0; i < n; i++) re[i] = samples[i] * window[i];
   const magnitude = new Float64Array(RISE_FFT / 2);
-  for (let k = 0; k < magnitude.length; k++) magnitude[k] = Math.hypot(re[k], im[k]);
+  realMagnitudes(re, magnitude);
   return magnitude;
 }
 

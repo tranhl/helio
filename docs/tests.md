@@ -31,6 +31,17 @@ Working out a sine and an exponential for every sample took 65% of the unit test
 
 The guitar picked at random keeps the way `strum()` played before: `dampedSines()` in `damped-sines.ts` makes a sine as a pointer that a single complex multiply turns and shrinks each sample, four sines to a loop. This is an oscillator's coupled form, or 2D rotation (Smith, above), with a damping factor as two-pole resonators have ([Mathews and Smith, 2003](https://ccrma.stanford.edu/~jos/smac03maxjos/Modified_Coupled_Form_Resonator.html)). It plays as it did, sample for sample, so the fuzzer's figures and the points the string check learned from it stand.
 
+### The FFT
+
+`src/common/audio/fft.test.ts` holds the transform every spectrum comes from. It does two stages of the radix-2 transform in each pass over its arrays, and takes a spectrum of real samples through a transform of half the size (see the comment in `fft.ts` for the sources).
+
+- At every size from 1 to 512, an odd number of stages and an even one, the FFT is the transform worked out by its definition, a sum over every sample for every bin. A size that is no power of two is refused.
+- Swapping the real and imaginary parts on the way in and out gives the inverse, as the echo canceller uses it.
+- The magnitudes of real values through the half-size transform are those of the whole transform.
+- A spectrum reads a sine on a bin at its amplitude, half of it in each bin beside, and nothing three bins away. The samples are left as they were.
+
+Against the transform before it (one stage a pass, real samples through a whole complex transform), a complex transform gives the same numbers to the bit. A spectrum's values differ in 23 of 51.7 million over a fortieth of the fuzzer's strums, each by one unit in a float's last place, and all 44,870 of the fuzzer's outcomes are the same. A 16384-sample spectrum takes 140 µs where it took 770.
+
 ### The chord library
 
 - Every voicing, open and barre, matches its chord formula and the root its name says.
@@ -355,7 +366,7 @@ Mistakes that make no sound of their own are left out of the figures, such as a 
 
 | Command | What it does |
 | --- | --- |
-| `npm run fuzz` | Every chord and every string: about 45,000 strums, in 5 to 6 minutes on a 14-core machine |
+| `npm run fuzz` | Every chord and every string: about 45,000 strums. It took 5 to 6 minutes on a 14-core machine, and takes a sixth of that since the FFT was made quicker: 161 s against 990 s on the same night, a night that machine was short of cores, with every strum's outcome the same |
 | `npm run fuzz -- --every 10` | One strum in ten, for a quick look |
 | `npm run fuzz -- --chords Em,G --kinds right` | Only these chords, only played right. The kinds are `right`, `silent`, `deadened`, `fret` and `extra` |
 | `npm run fuzz -- --level strict` | Judged as on another strictness |
