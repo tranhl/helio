@@ -59,7 +59,7 @@ npx playwright install chromium
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Serves the app on <http://localhost:8765> and reloads on every change |
-| `npm run check` | Type-checks the app and its unit tests with svelte-check, and the end-to-end tests and configs with `tsc` |
+| `npm run check` | Type-checks the app and its unit tests with svelte-check, then the end-to-end tests, scripts and configs with `tsc`. Each keeps what it worked out (in `.svelte-check/` and `node_modules/.cache/`), so a second check is quicker |
 | `npm test` | Runs the unit tests (Vitest) |
 | `npm run test:watch` | Reruns the unit tests on every change |
 | `npm run test:e2e` | Runs the end-to-end tests (Playwright, headless Chromium) |

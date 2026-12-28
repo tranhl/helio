@@ -17,4 +17,4 @@ Run the unit tests locally with `npx vitest run --changed` (through devbox). It 
 - The full unit run is CI's, on every push. Leaving it out locally is my reading of "where possible".
 - The browser tests have no equal. Playwright's `--only-changed` sees a change to a spec file or what it imports, not one to the app: for the same three commits it listed the two spec files they edited, 16 tests, though `src/` had changed under most of the others. While working, run the spec files for the area changed. Before a commit, the whole browser run (about 96 s), as before; keeping that is my call.
 - A finer cache for the browser tests was estimated and set aside. Every page loads the whole app, and 283 of its 408 files are reachable from the shell around the views, so a cache by the views a spec visits would have rerun everything for 12 of the last 14 commits.
-- The type check (4 s) and the build (1 s) run whole.
+- The type check and the build (1 s) run whole. The type check keeps a cache since 2026-12-27 and takes about 2 s once warm.
