@@ -7,7 +7,7 @@ There are two kinds of test. Neither needs a guitar: both play a synthesized one
 | [Unit tests](#unit-tests) | `*.test.ts`, beside the code each one tests | The listening, judging and timing modules, directly (Vitest) | `npm test` |
 | [End-to-end tests](#end-to-end-tests) | `e2e/*.spec.ts` | The real app in Chromium, with a fake microphone (Playwright) | `npm run test:e2e` |
 
-`npm run ci` runs everything: the type check, the unit tests and the build side by side, then the end-to-end tests on their own, because their audio is real-time. It takes a little over two minutes on a 14-core machine.
+`npm run ci` runs everything: the type check, the unit tests and the build side by side, then the end-to-end tests on their own, because their audio is real-time. On a 14-core machine the unit tests take about 13 seconds and the end-to-end tests about a minute (measured on 2026-12-27 and 28).
 
 Turborepo keeps each step's result in `.turbo/`, by the files that went into it (`turbo.json` lists them). A step whose files haven't changed since it last passed is skipped: an edit to a unit test doesn't rerun the end-to-end tests, and an edit to these docs reruns nothing. `npx turbo run test --force` runs a step again regardless.
 
@@ -15,11 +15,15 @@ While working, `npx vitest run --changed` runs only the unit test files that imp
 
 The end-to-end tests serve the app on port 8766. Set `E2E_PORT` to pick another, so that two checkouts can run them at once: `E2E_PORT=8767 npm run test:e2e`.
 
-The end-to-end tests run side by side, on a little over half the machine's cores. The audio is real-time, so under that load a strum is now and then heard late. A test that fails is tried once more, and the run reports it as flaky if it then passes. To run them one at a time with nothing forgiven: `npm run test:e2e -- --workers=1 --retries=0`.
+The end-to-end tests run side by side, one to a core. The audio is real-time, and two thirds of a test's time is a wait for something played to be heard. So a run takes the tests' own seconds, about 730, shared out among the workers: 62 s on 14, and quicker code doesn't shorten it. More workers than cores hardly do either (54 s on 21, 53 s on 28): the dev server answers 346 requests for each page load, and by then the tests wait for it.
+
+A trace is recorded of a test's second try only (`trace: 'on-first-retry'` in `playwright.config.ts`). Recording one of every test, to keep a failure's, took half the processor time of a run (476 s against 243) and about 7 s of it. `--trace on` records every test.
 
 With no trace recorded, a test's steps come a few milliseconds apart, and a key pressed that soon after a click can reach the app before it has caught up. The app drops a clicked button's focus a moment after the click, so that Space stays the run's, and follows a changed address a moment after it changes. So a test waits for what a player would see before it presses the key: `choose()` waits for the dropdown to lose its focus, and a test that clicks a button and then presses a key waits for the same (`not.toBeFocused()`).
 
 When several tests fail their first try at the same instant, on blank pages, the machine's network changed under the browser: Chromium fails every request in flight (`net::ERR_NETWORK_CHANGED`), and a page being loaded comes up empty. They pass when tried again.
+
+The browser opens no stream to the machine's sound output for them (`--disable-audio-output` in `playwright.config.ts`): it keeps a clock of its own for audio, as it does on GitHub's machines, which have no sound device. Nothing is heard while they run.
 
 The type check keeps what it worked out between runs (`svelte-check --incremental` in `.svelte-check/`, `tsc --incremental` in `node_modules/.cache/`): about 2 seconds once warm, 8 from nothing, where with no cache it took 6 to 10.
 

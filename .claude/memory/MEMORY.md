@@ -36,4 +36,5 @@
 - [Local checks run --changed](local-checks-changed.md) — unit tests locally with `vitest run --changed`, the user's ask from 2026-12-20; two tests it can't see; the browser tests run whole before a commit
 - [Stepper is a number field](stepper-number-input.md) — typed or stepped, one box everywhere, words and unit inside, a typed number kept off the step; the user's calls from 2026-12-21, and which details are mine
 - [Unit test cost](unit-test-cost.md) — the synth took the run from 85 s to 35, then the FFT and the timing harness to 13; what's left is spread thin and bound by the CPU; more runs go in a new file
+- [Fake clock turned down](e2e-fake-clock.md) — a fake clock and audio took the browser tests from 70 s to 31; the user turned it down on 2026-12-28 for the risk of drift from the browser's real audio; don't rebuild or offer it; what it showed
 - [Browser tests' first-try failures](e2e-first-try-failures.md) — a key pressed before the app caught up with a click or an address (wait for what the player sees), or the Mac's network changing (several blank pages at one instant); found 2026-12-28

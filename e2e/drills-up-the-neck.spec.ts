@@ -116,22 +116,30 @@ const followed = (page: Page, going: string) =>
     return { out: [...out], frames, scrolled, sideways: document.documentElement.scrollWidth - innerWidth };
   }, going);
 
-test('drills: a walk up the neck from fret 1 draws fret 0 to 13; on a phone the neck scrolls sideways inside the stage, never the page, and follows the hand through a preview and a run; History draws a run of 216 notes in its width', async ({
-  page,
-}) => {
+/**
+ * Opens Drills on the diagonal, reversed, up the neck from fret 1: the whole neck in 108 notes. In History, the longest walk there is: on
+ * one string from fret 1, 216 notes. With reduced motion asked for, so the neck is where it's going at once.
+ */
+async function openWholeNeck(page: Page, viewport: { width: number; height: number }) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => {
     if (localStorage.getItem('helio:drills:v1')) return;
-    // The diagonal, reversed: the whole neck in 108 notes. In History, the longest walk there is: on one string from fret 1, 216 notes.
     localStorage.setItem('helio:drills:v1', JSON.stringify({ spider: { pattern: '1234.0123ru', fret: 1, notes: 'sixteenths', bpm: 160 }, ladder: false, advanced: true }));
     const offsets = Array.from({ length: 216 }, (_, i) => [0, 0.04, 0.08, null][i % 4]);
     const run = { kind: 'spider', pattern: '1234u', fret: 1, started: Date.now() - 60_000, seconds: 81, notes: 'eighths', bpm: 160, ladder: true, today: false, offsets, wrong: [6], extras: 0 };
     localStorage.setItem('helio:drill-runs:v1', JSON.stringify([run]));
   });
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize(viewport);
   await page.goto('/#drills');
   await expect(page.locator('#micBadge')).toHaveText('Listening');
   await expect(page.locator('#drillsWhere')).toHaveText('Spider walk 1 2 3 4 diagonal reversed up the neck from fret 1');
+}
+
+// Each of the two below watches every frame of ten seconds and more of real time, so they are two tests: a run of the tests is no shorter than its longest.
+test('drills: a walk up the neck from fret 1 draws fret 0 to 13; on a phone the neck scrolls sideways inside the stage, never the page, and follows the hand through a preview; History draws a run of 216 notes in its width', async ({
+  page,
+}) => {
+  await openWholeNeck(page, { width: 1440, height: 900 });
   await expect(page.locator('#drillsNeck .neck-no'), 'every fret played and one either side').toHaveText(Array.from({ length: 14 }, (_, i) => String(i)));
   const wrap = page.locator('#drillsStage .neck-wrap');
   expect(await wrap.evaluate((el) => el.scrollWidth - el.clientWidth), 'on a desktop, the whole neck in view').toBe(0);
@@ -157,8 +165,12 @@ test('drills: a walk up the neck from fret 1 draws fret 0 to 13; on a phone the 
   expect(preview.scrolled, 'the neck moved on').toBeGreaterThan(100);
   expect(preview.sideways, "the page doesn't scroll sideways").toBe(0);
   await expect(page.locator('#drillsNeck .neck-name').first(), "the strings' names, still at the left").toBeInViewport();
+});
 
-  // A run, played to the end with nothing heard: the same.
+test('drills: on a phone the neck follows the hand through a run up the neck, as through a preview', async ({ page }) => {
+  await openWholeNeck(page, { width: 390, height: 844 });
+
+  // A run, played to the end with nothing heard: the group being played and the next stay in sight, the neck moving on with the hand.
   await page.keyboard.press('Space');
   await expect(page.locator('#drillsStart')).toHaveText(/Stop/);
   const run = await followed(page, '#drillsStart.running');
