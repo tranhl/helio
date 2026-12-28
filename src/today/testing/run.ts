@@ -1,7 +1,7 @@
 import { clickSound } from '../../rhythm/metronome.ts';
 import { magnitudeSpectrum } from '../../common/audio/fft.ts';
 import { bandLevelDb } from '../../common/audio/chroma.ts';
-import { ONSET_THRESHOLD } from '../../common/audio/listener.ts';
+import { ONSET_THRESHOLD, OnsetDetector } from '../../common/audio/listener.ts';
 import { matchNotes, NoteTimer, summarize } from '../timing.ts';
 import { EchoCanceller } from '../../common/audio/echo.ts';
 import { RunLatency } from '../../common/audio/latency.ts';
@@ -24,6 +24,46 @@ const SR = 48000;
 const SIZE = 16384; // the listener's frame: ~0.34 s of audio, every 40 ms
 const HOP = 0.04;
 const LEAD = 0.5; // seconds of silence before the count-in
+
+const GATE_DB = -50; // the noise gate, for the listener's frames and for the timer
+const NEWEST = new OnsetDetector(SR).size; // samples in a frame's newest slice, whose level the timer goes by too
+const hanns = new Map<number, { window: Float64Array; sum: number }>();
+
+/**
+ * The most a slice's level in the band can be (see bandLevelDb): its level with all of its
+ * energy in the band. A spectrum holds as much energy as the windowed samples it's made of
+ * (Parseval's theorem), so this needs no spectrum, and a slice whose ceiling is under the gate
+ * is under the gate.
+ */
+function levelCeilingDb(slice: Float32Array): number {
+  const n = slice.length;
+  let hann = hanns.get(n);
+  if (!hann) {
+    const window = Float64Array.from({ length: n }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n));
+    hanns.set(n, (hann = { window, sum: window.reduce((sum, w) => sum + w, 0) }));
+  }
+  let energy = 0;
+  for (let i = 0; i < n; i++) energy += (slice[i] * hann.window[i]) ** 2;
+  // Bins 1 to n/2 - 1 hold at most half of n times that; a magnitude is a bin's size times 2 over the window's sum.
+  return 10 * Math.log10((2 * n * energy) / (3 * hann.sum ** 2) + 1e-12);
+}
+
+const overGate = (slice: Float32Array): boolean => bandLevelDb(magnitudeSpectrum(slice), SR) > GATE_DB;
+/** The same answer, without the spectrum where the ceiling settles it (0.01 dB is kept for rounding). */
+const overGateQuick = (slice: Float32Array): boolean => levelCeilingDb(slice) > GATE_DB - 0.01 && overGate(slice);
+
+/**
+ * Whether a frame is loud enough to judge, for the timer: what the listener calls `voiced`, the
+ * level of the whole frame over the gate. That level is a 16384-sample spectrum, which the
+ * listener takes anyway and these tests would take for nothing else: it was over half their
+ * time. The timer goes by `voiced` or the newest slice's level over the gate (see
+ * NoteTimer.hear), so where the newest slice is over it the answer is the same either way and
+ * the frame's own level isn't worked out; nor is a spectrum taken of a slice too quiet to be
+ * over the gate wherever its energy lies. A test holds this to the same notes as every frame's
+ * level worked out.
+ */
+const loudEnough = (frame: Float32Array, everyLevel = false): boolean =>
+  everyLevel ? overGate(frame) : overGateQuick(frame.subarray(frame.length - NEWEST)) || overGateQuick(frame);
 
 const ECHO_DELAY = 0.062; // seconds from a click being played to the mic hearing it, and what the browser makes of it
 const ECHO_REPORTED = 0.045;
@@ -79,7 +119,7 @@ function play(
  */
 export function time(plan: TimingPlan, playing: Playing = {}) {
   const { audio, played, t0, clicks } = play(plan, playing);
-  const timer = new NoteTimer(plan, SR, { threshold: ONSET_THRESHOLD.acoustic, gateDb: -50 });
+  const timer = new NoteTimer(plan, SR, { threshold: ONSET_THRESHOLD.acoustic, gateDb: GATE_DB });
   const canceller = playing.leftIn ? null : new EchoCanceller(SR);
   if (canceller) canceller.latency = ECHO_REPORTED;
   for (const click of clicks) canceller?.played(click.sound, click.at, click.level);
@@ -92,7 +132,7 @@ export function time(plan: TimingPlan, playing: Playing = {}) {
     const moved = latency?.read() ?? 0;
     if (moved) timer.rebase(moved);
     // The first beat is played ECHO_DELAY before it reaches the mic at t0: a run told less than that hears every note late.
-    timer.hear(window, now - t0 + (latency ? ECHO_DELAY - latency.seconds : 0), bandLevelDb(magnitudeSpectrum(window), SR) > -50);
+    timer.hear(window, now - t0 + (latency ? ECHO_DELAY - latency.seconds : 0), loudEnough(window, playing.everyLevel));
   }
   const asPlayed = { ...plan, notes: plan.notes.map((note, i) => ({ ...note, at: played[i] })) };
   const { results, extras: all } = matchNotes(asPlayed, timer.heard);

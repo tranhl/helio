@@ -61,6 +61,18 @@ test('a note is as loud as its first 30 ms; one whose start was only put roughly
   expect(startLevel(audio, audio.length - 0.02 * SR, SR, true)).toBe(0);
 });
 
+test('a run is heard the same whether every frame\'s level is worked out, as the listener does, or only where the timer goes by it', () => {
+  // The timer must go on using `voiced` only together with the newest slice's level, or the tests' short cut is wrong.
+  const plan = planRun(spiderWalk(1), { bpm: 120, perBeat: 1 });
+  for (const playing of [{ noiseDb: -45, lowCutHz: 200 }, { late: 0.04, click: 3 }]) {
+    const quick = time(plan, playing);
+    const every = time(plan, { ...playing, everyLevel: true });
+    expect(quick.results.map((r) => r.heard), JSON.stringify(playing)).toEqual(every.results.map((r) => r.heard));
+    expect(quick.extras).toBe(every.extras);
+    expect(quick.right, 'notes heard right').toBeGreaterThan(plan.notes.length / 2);
+  }
+});
+
 test('a run is timed by the click as the microphone hears it, whatever latency the browser reports; with no click heard back, by what it reports', () => {
   const plan = planRun(spiderWalk(1), { bpm: 100, perBeat: 2 });
   // The click really comes back 62 ms after it's played.

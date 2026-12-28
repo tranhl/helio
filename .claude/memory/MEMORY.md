@@ -35,4 +35,4 @@
 - [Scale groups on the click](scale-groups-on-the-click.md) — triplets for Threes only, the turn note twice in threes, fours and thirds, Today's Threes in triplets on a ladder of its own, the count-in line naming the notes to a click; the user's picks from 2026-12-19
 - [Local checks run --changed](local-checks-changed.md) — unit tests locally with `vitest run --changed`, the user's ask from 2026-12-20; two tests it can't see; the browser tests run whole before a commit
 - [Stepper is a number field](stepper-number-input.md) — typed or stepped, one box everywhere, words and unit inside, a typed number kept off the step; the user's calls from 2026-12-21, and which details are mine
-- [Unit test cost](unit-test-cost.md) — three rounds on the synth took the run from 85 s to 35, the synth to 3% of it; 10 times asked, 4.6 reached in plain JS; it waits for its longest file, then it's the CPU; more runs go in a new file
+- [Unit test cost](unit-test-cost.md) — the synth took the run from 85 s to 35, then the FFT and the timing harness to 13; what's left is spread thin and bound by the CPU; more runs go in a new file

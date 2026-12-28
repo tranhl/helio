@@ -25,4 +25,6 @@ export interface Playing {
   told?: number;
   /** Frets above the planned one that each note is played (below, under 0): the hand out of place. */
   offBy?: number[];
+  /** Every frame's own level is worked out, as the listener does it, not only where the timer goes by it (see loudEnough in run.ts). */
+  everyLevel?: boolean;
 }

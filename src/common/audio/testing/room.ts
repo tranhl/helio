@@ -30,12 +30,24 @@ export function place(into: Float32Array, sound: Float32Array, at: number, gain 
   }
 }
 
+const paths = new Map<string, Float32Array>(); // each room made so far, by its options
+const echoes = new WeakMap<Float32Array, WeakMap<Float32Array, Float32Array>>(); // each sound through each path
+
 /**
  * The path from the speakers to the microphone, as what a single sample played becomes: the
  * sound straight across, the room's reflections over the next 80 ms, and the colour the
- * speakers and the mic give it all.
+ * speakers and the mic give it all. The same room is the same array each time, to be read only:
+ * a sound through it is then made once in a test file (see heardBack), where a click through
+ * the room for every run played was a ninth of the unit tests' time.
  */
 export function roomPath({ sampleRate = 48000, seed = 1, reflectionsDb = -10, movedShare = 0, movedBy = 0 }: RoomOptions = {}): Float32Array {
+  const key = [sampleRate, seed, reflectionsDb, movedShare, movedBy].join(' ');
+  let path = paths.get(key);
+  if (!path) paths.set(key, (path = madePath(sampleRate, seed, reflectionsDb, movedShare, movedBy)));
+  return path;
+}
+
+function madePath(sampleRate: number, seed: number, reflectionsDb: number, movedShare: number, movedBy: number): Float32Array {
   const rand = mulberry32(seed * 31 + 5);
   const shift = mulberry32(seed * 77 + 9);
   const reflections = Array.from({ length: 60 }, () => {
@@ -64,11 +76,13 @@ export function convolve(a: Float32Array, b: Float32Array): Float32Array {
 /** What the microphone hears of the sounds played, `length` samples of it: each through the path, late by the delay. */
 export function heardBack(played: Played[], length: number, { sampleRate = 48000, delay, driftPpm = 0, path, pathAfter = path, moved = Infinity }: Leak): Float32Array {
   const out = new Float32Array(length);
-  const echoes = new Map<Float32Array, Map<Float32Array, Float32Array>>([path, pathAfter].map((p) => [p, new Map()]));
   for (const { sound, at, level } of played) {
-    const through = echoes.get(at >= moved ? pathAfter : path)!;
-    if (!through.has(sound)) through.set(sound, convolve(sound, at >= moved ? pathAfter : path));
-    place(out, through.get(sound)!, (at + delay) * sampleRate + driftPpm * 1e-6 * at * sampleRate, level);
+    const by = at >= moved ? pathAfter : path;
+    let through = echoes.get(by);
+    if (!through) echoes.set(by, (through = new WeakMap()));
+    let echo = through.get(sound);
+    if (!echo) through.set(sound, (echo = convolve(sound, by)));
+    place(out, echo, (at + delay) * sampleRate + driftPpm * 1e-6 * at * sampleRate, level);
   }
   return out;
 }
