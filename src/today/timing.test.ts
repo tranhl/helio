@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { matchNotes, planRun, summarize, worstGrade } from './timing.ts';
+import { matchNotes, planRun, startLevel, summarize, worstGrade } from './timing.ts';
 import { spiderWalk } from './exercises.ts';
 import { SCENARIOS, time } from './testing/run.ts';
 import type { HeardNote } from './timing.types.ts';
@@ -45,6 +45,21 @@ for (const [scenario, playing] of Object.entries(SCENARIOS)) {
     console.info(rows.join('\n'));
   });
 }
+
+test('a note is as loud as its first 30 ms; one whose start was only put roughly, as its first 60, so that 30 ms of silence ahead of it don\'t make it silent', () => {
+  const SR = 48000;
+  const audio = new Float32Array(SR / 2);
+  const begins = 0.2 * SR; // a tone of amplitude 0.2 from here on: 0.141 RMS
+  for (let i = begins; i < audio.length; i++) audio[i] = 0.2 * Math.sin((2 * Math.PI * 440 * (i - begins)) / SR);
+  expect(startLevel(audio, begins, SR, true)).toBeCloseTo(0.2 / Math.SQRT2, 3);
+  // Put 30 ms ahead of the note: silence for the first 30 ms, and the note in the next 30.
+  const ahead = begins - 0.03 * SR;
+  expect(startLevel(audio, ahead, SR, true), 'by its first 30 ms').toBe(0);
+  expect(startLevel(audio, ahead, SR, false), 'by its first 60 ms: 3 dB under the note').toBeCloseTo(0.1, 3);
+  // Gone from the audio by the time it's read, at either end.
+  expect(startLevel(audio, -1, SR, true)).toBe(0);
+  expect(startLevel(audio, audio.length - 0.02 * SR, SR, true)).toBe(0);
+});
 
 test('a run is timed by the click as the microphone hears it, whatever latency the browser reports; with no click heard back, by what it reports', () => {
   const plan = planRun(spiderWalk(1), { bpm: 100, perBeat: 2 });

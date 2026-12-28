@@ -10,7 +10,7 @@ import { COARSE_ONSET, OnsetDetector, STRONG_ONSET, locateOnset } from '../commo
 import { fft } from '../common/audio/fft.ts';
 import { STRING_MIDI } from '../common/chords/chords.ts';
 import type { Place } from '../learn/scale/scale.types.ts';
-import type { HeardNote, NoteGrade, NoteResult, PlannedNote, Tempo, TimerOptions, TimingPlan, TimingSummary } from './timing.types.ts';
+import type { BegunNote, HeardNote, NoteGrade, NoteResult, PlannedNote, Tempo, TimerOptions, TimingPlan, TimingSummary } from './timing.types.ts';
 
 /** Seconds after a note begins that its pitch is read from: past the pick's scrape. */
 const PITCH_FROM = 0.015;
@@ -52,7 +52,7 @@ export class NoteTimer {
   #gateDb: number;
   #a4: number;
   #onsets: OnsetDetector;
-  #pending: number[] = []; // notes begun whose pitch can't be read yet
+  #pending: BegunNote[] = []; // notes begun whose pitch can't be read yet
   #last = -Infinity; // when the last note heard began
 
   constructor(plan: TimingPlan, sampleRate: number, { threshold, gateDb, a4 = 440 }: TimerOptions) {
@@ -74,18 +74,18 @@ export class NoteTimer {
     const loud = voiced || this.#onsets.newestLevelDb(samples) > this.#gateDb;
     if (this.#onsets.detect(samples, end, loud)) {
       const search = Math.min(0.1, 0.8 * this.#plan.slot); // not back as far as the note before
-      const before =
-        locateOnset(samples, this.#sampleRate, search) ?? (this.#onsets.lastFlux >= STRONG_ONSET * NOTE_SHARE ? COARSE_ONSET : null);
+      const placed = locateOnset(samples, this.#sampleRate, search);
+      const before = placed ?? (this.#onsets.lastFlux >= STRONG_ONSET * NOTE_SHARE ? COARSE_ONSET : null);
       // A start found again, in the next frame or as notes still ringing beat, is the same note.
       if (before !== null && end - before > this.#last + HOLD_OFF) {
         this.#last = end - before;
-        this.#pending.push(this.#last);
+        this.#pending.push({ at: this.#last, placed: placed !== null });
       }
     }
     const done: HeardNote[] = [];
-    this.#pending = this.#pending.filter((at) => {
+    this.#pending = this.#pending.filter(({ at, placed }) => {
       if (end < at + PITCH_READY) return true;
-      done.push({ at, midi: this.#pitch(samples, end, at), level: this.#level(samples, end, at), lag: end - at });
+      done.push({ at, midi: this.#pitch(samples, end, at), level: this.#level(samples, end, at, placed), lag: end - at });
       return false;
     });
     this.heard.push(...done);
@@ -95,22 +95,14 @@ export class NoteTimer {
   /** Moves every time taken so far `by` seconds earlier: the run's clock was that far out (see RunLatency). */
   rebase(by: number): void {
     this.heard.forEach((note, i) => (this.heard[i] = { ...note, at: note.at - by }));
-    this.#pending = this.#pending.map((at) => at - by);
+    this.#pending = this.#pending.map((note) => ({ ...note, at: note.at - by }));
     this.#last -= by;
     this.#onsets.last -= by; // the detector holds off by the same clock
   }
 
-  /**
-   * How loud a note that began at `at` was as it began. A pick set down on a string, or a string
-   * brushed, is told from a note picked by this (see settings/timing/calibration.ts).
-   */
-  #level(samples: Float32Array, end: number, at: number): number {
-    const begins = samples.length - Math.round((end - at) * this.#sampleRate);
-    const span = Math.round(LEVEL_SPAN * this.#sampleRate);
-    if (begins < 0 || begins + span > samples.length) return 0;
-    let squares = 0;
-    for (let i = begins; i < begins + span; i++) squares += samples[i] * samples[i];
-    return Math.sqrt(squares / span);
+  /** How loud a note that began at `at` was as it began (see startLevel). */
+  #level(samples: Float32Array, end: number, at: number, placed: boolean): number {
+    return startLevel(samples, samples.length - Math.round((end - at) * this.#sampleRate), this.#sampleRate, placed);
   }
 
   /** The pitch (MIDI) of a note that began at `at`, or null. */
@@ -121,6 +113,21 @@ export class NoteTimer {
     if (begins - span < 0 || from + span > samples.length) return null;
     return risenNote(spectrum(samples.subarray(begins - span, begins)), spectrum(samples.subarray(from, from + span)), this.#sampleRate, this.#a4);
   }
+}
+
+/**
+ * How loud a note is as it begins: the RMS of LEVEL_SPAN from its first sample, `begins`. A pick
+ * set down on a string, or a string brushed, is told from a note picked by this (see
+ * settings/timing/calibration.ts). A start only put roughly (not `placed`) can be COARSE_ONSET
+ * ahead of the note, with silence after it, so its level is taken over that much more: at
+ * worst 3 dB under what the note alone would read. 0 if the span has left the audio.
+ */
+export function startLevel(samples: Float32Array, begins: number, sampleRate: number, placed: boolean): number {
+  const span = Math.round((LEVEL_SPAN + (placed ? 0 : COARSE_ONSET)) * sampleRate);
+  if (begins < 0 || begins + span > samples.length) return 0;
+  let squares = 0;
+  for (let i = begins; i < begins + span; i++) squares += samples[i] * samples[i];
+  return Math.sqrt(squares / span);
 }
 
 /** A Hann-windowed magnitude spectrum, zero-padded to RISE_FFT. */

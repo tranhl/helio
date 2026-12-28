@@ -187,6 +187,7 @@ The frame tests check that frames are counted on by the audio they share, whatev
 - Of the sounds around a click the loudest is its pick: with the pick set down 100 ms ahead of every note, a tenth as loud, and a string brushed after, the offset is the notes' to within 5 ms.
 - A click with nothing over a third as loud as the picks has no pick, and a pick half as hard as the rest still counts. With every other click missed and a quiet sound in its beat, the offset goes by the twelve picks.
 - Heard by the note timer (`calibration.heard.test.ts`): sixteen notes, the pick set on the string 80 to 180 ms ahead of each. The timer reads those sounds 20 dB under the notes, and the offset is within 5 ms of the notes'. By the first sound of each beat it would be 99 ms early.
+- A sound is as loud as its first 30 ms, and as its first 60 where its start was only put roughly: a tone that begins 30 ms after such a start reads 3 dB under its level, where over 30 ms it read as silence and its click had no pick (`startLevel`, in `src/today/timing.test.ts`). Out of the audio at either end it reads 0.
 - The offset is where the picks land, in whole milliseconds, to within 5 ms, for picks 20 ms early to 240 ms late. Two picks fumbled and one missed move it by less than 6 ms.
 - It waits for four picks, then moves with each, and goes by the newest twelve: a player who settles 30 ms later is followed there.
 - An offset stays on the bar, which runs from 100 ms before the browser's figure to 400 ms after it.
