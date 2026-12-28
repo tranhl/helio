@@ -34,8 +34,8 @@ jobs:
           restore-keys: turbo-types-
       - run: npx turbo run check
 
-  # The unit tests are about 40 minutes of work for one core, so they're cut into parts that each
-  # run on a machine of its own.
+  # The unit tests are cut into parts that each run on a machine of its own: they were about 40
+  # minutes of work for one core, and are about a third of that since 2026-12-27.
   unit:
     name: Unit tests (Vitest, part ${{ matrix.shard }} of 6)
     runs-on: ubuntu-latest
@@ -58,15 +58,20 @@ jobs:
           restore-keys: turbo-unit-${{ matrix.shard }}-
       - run: npx turbo run test -- --shard=${{ matrix.shard }}/6
 
-  # The end-to-end tests run one at a time here (see playwright.config.ts), each part on a machine of its own.
+  # The end-to-end tests run one at a time here (see playwright.config.ts), each part on a machine
+  # of its own. They're real-time, so a part is as long as its tests' own seconds, and the run
+  # waits for the longest part: scripts/e2e-shard.ts cuts them into parts of as many seconds each
+  # (about 61 s of tests in each of twelve, where the longest of six by Playwright's --shard was
+  # 247 s). With the type check and the unit tests that's 19 machines at once, of the 20 a free
+  # account may have.
   e2e:
-    name: End-to-end tests (Playwright, part ${{ matrix.shard }} of 6)
+    name: End-to-end tests (Playwright, part ${{ matrix.shard }} of 12)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -77,10 +82,17 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: .turbo
-          key: turbo-e2e-${{ matrix.shard }}-${{ github.sha }}
-          restore-keys: turbo-e2e-${{ matrix.shard }}-
-      - run: npx playwright install --with-deps chromium
-      - run: npx turbo run test:e2e -- --shard=${{ matrix.shard }}/6
+          key: turbo-e2e-${{ matrix.shard }}-of-12-${{ github.sha }}
+          restore-keys: turbo-e2e-${{ matrix.shard }}-of-12-
+      # The tests run headless, so only the headless shell is fetched, not the whole browser too.
+      - run: npx playwright install --with-deps --only-shell chromium
+      # On a line of its own, so the step fails if the script does: with no tests named, Playwright would run them all.
+      - name: Pick this part's tests
+        id: part
+        run: |
+          tests=$(node scripts/e2e-shard.ts ${{ matrix.shard }} 12)
+          echo "tests=$tests" >> "$GITHUB_OUTPUT"
+      - run: npx turbo run test:e2e -- ${{ steps.part.outputs.tests }}
       - name: Keep traces of failed tests
         if: failure()
         uses: actions/upload-artifact@v4

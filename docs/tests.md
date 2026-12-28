@@ -27,6 +27,8 @@ The browser opens no stream to the machine's sound output for them (`--disable-a
 
 The type check keeps what it worked out between runs (`svelte-check --incremental` in `.svelte-check/`, `tsc --incremental` in `node_modules/.cache/`): about 2 seconds once warm, 8 from nothing, where with no cache it took 6 to 10.
 
+On GitHub the end-to-end tests run one at a time, in twelve parts, each on a machine of its own. A part takes as long as its tests' own seconds, and Playwright's `--shard` cuts the list by count in the files' order, heavy files first: of six parts the first had 247 s of tests and the quickest 75, and the run waited for the first. `scripts/e2e-shard.ts` cuts them by time instead: each test goes to the part with the least in it so far, the longest first, by the seconds in `e2e/durations.json` (about 61 s a part). A test is in exactly one part whatever those times say, and one with no time kept counts as a middling one. `node scripts/e2e-shard.ts --update run.json` brings the times up to date from a JSON report of a whole run. A test that fails is tried once more, and the run reports it as flaky if it then passes. To run them one at a time with nothing forgiven: `npm run test:e2e -- --workers=1 --retries=0`.
+
 ## Unit tests
 
 The detectors are tested on synthesized strums from `src/common/audio/testing/`: a synthesized guitar, strums under twelve playing conditions, and a room the app's sounds come back through.

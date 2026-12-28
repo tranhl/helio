@@ -1,0 +1,31 @@
+---
+name: dev-loop-speed
+description: The overnight speed-up of 2026-12-27, ten times asked across every loop; what each loop is bound by, what was built, what was left as the user's call, and the sick audio daemon that bent that night's timings
+metadata:
+  type: project
+---
+
+On 2026-12-27 the user asked for "an overnight workflow of optimization across the app to improve cycle times when developing", working without input, aiming "for 10x improvements in speed across the board", over "all tests, all builds, all workflows". Ten times was reached nowhere. What each loop is bound by, so a later session doesn't look in the same places:
+
+- **Unit tests** (34.9 s to 12.8 s early that night; 57 to 70 s against 25 to 29 s side by side at 3 am, the machine by then short of seven cores; 311 to 360 s of processor against 110 to 118 s either time, which is the figure to trust). After that night it is the processor, not the longest file: the listening tests run the app's own listener over minutes of audio. See [[unit-test-cost]] for where the time went and what is left. Less audio played is fewer runs, which is coverage and the user's call.
+- **Browser tests** (108 s on 8 workers to 87 s on 14 that night, the sound service unwell; 62 s on 14 the next day, with a trace recorded on a retry only). They are real-time: a run is the tests' own seconds (about 730) shared among the workers, and two thirds of those are waits for something played to be heard. More workers than cores hardly help: 54 s on 21 and 53 s on 28, for 30% more processor, because the dev server (346 requests a page load) is then what the tests wait for. Chromium's own virtual time doesn't move the audio clock. A clock and audio made in the page did (31 s), and the user turned it down for the risk of drift: see [[e2e-fake-clock]]. What a first-try failure usually is: [[e2e-first-try-failures]].
+- **The type check** (6 to 10 s to about 2 s once warm; 8.3 s from nothing). `svelte-check --incremental`, then `tsc --incremental`, one after the other: I had them side by side, and the user said on 2026-12-27 "Don't split the type checking". The caches are `.svelte-check/` (git-ignored) and `node_modules/.cache/tsc-node.tsbuildinfo`. Checked: an error in a plain `.ts` file, in a component and in `scripts/` each still fails it. CI checks from nothing every time.
+- **The build** is under a second and was left alone.
+- **The fuzzer** got the most, unasked: `npm run fuzz` took 990 s on the old FFT and 161 s on the new in the same hour, its 44,870 outcomes the same byte for byte (`--save` writes them).
+- **CI** (347 s for a green run, the median of 51). A run waits for its slowest end-to-end part, then deploys. Playwright's `--shard` cuts by count in the files' order, and the heavy files come first: of six parts the first had 247 s of tests and the quickest 75. `scripts/e2e-shard.ts` cuts by time (`e2e/durations.json`): twelve parts of about 61 s each. Every test is in exactly one part whatever the times say (checked for 1, 6 and 12 parts: 135 of 135), and tests written in a loop share a line, so they go together. **Not run on GitHub yet**: nothing was pushed that night, so the workflow change is untried there. It is 19 machines at once; a free account may have 20.
+
+**The browser tests open no stream to the machine's sound output** (`--disable-audio-output` in `playwright.config.ts`). Chromium then keeps a clock of its own for audio (the page reports 16 ms of output latency where the real device gave 32), as on GitHub's machines, which have no sound device, and nothing plays through the speakers during a run. It does not keep Chromium away from macOS's sound service altogether: on a Mac the browser still asks it about devices.
+
+**The machine's sound service was unwell that night, and it bent every timing.** `coreaudiod` was using 2 to 10 cores with nothing of mine running, swinging within a minute (229% to 729% in six samples); its processor total went from 5.6 hours at 02:01 to 12.5 hours at 03:00. By that total the trouble began before 02:00, about when that evening's browser runs were made, which is a guess at a cause and no more; SoundSource was running, which I also only note. I couldn't restart the daemon (it needs the user's password). Under it the same unit run took 12.8 s at one hour and 25 to 29 s at another, and `e2e/trainer.spec.ts:29` failed 35 times in 48 on the old code through the real output and 5 in 48 on the new code without it, a comparison that changes two things at once and proves neither.
+
+**Left as the user's call**, none of it built:
+
+- Fewer runs in the listening tests.
+- Changing the arithmetic of onset placement to save about 13 s of the unit tests' processor time: the predictor's sums by the covariance recurrence (`fitPredictor`, 5.7% of the suite) and the filters without a division a sample (`biquad`, 5.5%). Both move the app's numbers in their last digits.
+- `svelte-check --tsgo`, which needs a new package.
+- More browser workers than cores: measured on 2026-12-28 (9 s of 62 for 30% more processor), not applied.
+- Serving a build to the browser tests in place of the dev server (a page load took 86 ms and 6 requests from a build, about 150 ms and 346 from the dev server). The tests load the app's modules by path (`/src/...`), so those would have to be bundled for them.
+- `e2e/trainer.spec.ts:29`, the test that made the CI run of `ff00e5e` red: a chord with its top string a fret up is called "Almost" and then, as it dies away, "Sounds right". It fails now and then on A and on E, more under load. That is the chord judge on a decaying strum, not the test, and wasn't looked into.
+- `e2e/calibration.spec.ts:113` asks for the middle note within 10 ms and read 12 to 15 ms in 4 of 36 runs that night.
+
+**How to apply:** before trying to speed a loop up again, read what bounds it here. Time a change before and after in the same hour, and check `coreaudiod` in `top` first: with it spinning on seven cores the same unit run took twice as long as with it on four. Processor seconds (`time`'s user figure) hold steadier than the clock. Bring `e2e/durations.json` up to date (`node scripts/e2e-shard.ts --update`) when CI's parts have drifted apart, not for every new test.
