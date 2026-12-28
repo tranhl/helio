@@ -63,6 +63,9 @@ export const test = base.extend<TestFixtures>({
 export async function choose(dropdown: Locator, name: string) {
   await dropdown.click();
   await dropdown.page().locator(`#${await dropdown.getAttribute('aria-controls')}`).getByRole('button', { name, exact: true }).click();
+  // The pick gives the dropdown its focus back, and the app drops a clicked button's focus a moment later (App.svelte).
+  // A key pressed before then would go to the dropdown: Space would open it again, and start no run.
+  await expect(dropdown, 'a pick leaves no focus on the dropdown').not.toBeFocused();
 }
 
 export { expect };

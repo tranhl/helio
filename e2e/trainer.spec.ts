@@ -85,7 +85,8 @@ test('challenge: chords that time out count as the whole limit in the average', 
   await expect(page.locator('#timeValue')).toHaveValue('1.0');
   await app.start();
   await app.waitForChord();
-  await page.waitForTimeout(2_800); // two chords run out of time
+  // Two chords run out of time, each 1.65 s after it's shown (its second and the grace after it): 4.1 s from the first, between the second's end at 3.3 and the third's at 4.95.
+  await page.waitForTimeout(3_700);
   await app.start(); // stop
   const results = page.locator('#stage div.results');
   await expect(results).toContainText('0 of 2 right');
@@ -204,6 +205,7 @@ test('T opens the tuner from any view and closes it back, but not while Settings
 
   // From a lesson, and back to it.
   await page.goto('/#learn/scale-basics');
+  await expect(page.locator('#lessonCrumb'), 'the lesson is on screen before T is pressed').toContainText('The major scale');
   await page.keyboard.press('T');
   await expect(page.locator('#tunerView')).toBeVisible();
   await page.keyboard.press('T');

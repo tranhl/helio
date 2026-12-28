@@ -17,6 +17,10 @@ The end-to-end tests serve the app on port 8766. Set `E2E_PORT` to pick another,
 
 The end-to-end tests run side by side, on a little over half the machine's cores. The audio is real-time, so under that load a strum is now and then heard late. A test that fails is tried once more, and the run reports it as flaky if it then passes. To run them one at a time with nothing forgiven: `npm run test:e2e -- --workers=1 --retries=0`.
 
+With no trace recorded, a test's steps come a few milliseconds apart, and a key pressed that soon after a click can reach the app before it has caught up. The app drops a clicked button's focus a moment after the click, so that Space stays the run's, and follows a changed address a moment after it changes. So a test waits for what a player would see before it presses the key: `choose()` waits for the dropdown to lose its focus, and a test that clicks a button and then presses a key waits for the same (`not.toBeFocused()`).
+
+When several tests fail their first try at the same instant, on blank pages, the machine's network changed under the browser: Chromium fails every request in flight (`net::ERR_NETWORK_CHANGED`), and a page being loaded comes up empty. They pass when tried again.
+
 The type check keeps what it worked out between runs (`svelte-check --incremental` in `.svelte-check/`, `tsc --incremental` in `node_modules/.cache/`): about 2 seconds once warm, 8 from nothing, where with no cache it took 6 to 10.
 
 ## Unit tests

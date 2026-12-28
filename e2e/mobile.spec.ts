@@ -229,6 +229,8 @@ for (const screen of SCREENS) {
       await expect(spider).not.toHaveAttribute('open');
       await expect(page.locator('#drillsMode')).toBeHidden();
       await expect(page.locator('#drillsSpiderState')).toHaveText('On the stage');
+      // The fold is saved when the browser says the panel was toggled, a moment after it shuts: a reload before that would lose it.
+      await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('helio:settings:v1') ?? '{}').collapsed), 'the fold saved').toContain('spider');
       await page.reload();
       await expect(page.locator('#drillsWhere')).toHaveText(/^Spider walk /);
       await expect(spider, 'still folded after a reload').not.toHaveAttribute('open');

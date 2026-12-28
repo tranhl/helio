@@ -6,7 +6,7 @@
 - [Shell quirks](shell-quirks.md) — full paths for grep/sed/cat; no `git checkout --`; npm through devbox
 - [Types in .types.ts](types-in-types-files.md) — shapes live beside the code in a .types.ts file
 - [No uppercase chord names](no-uppercase-chord-names.md) — Em must never render as EM; check text-transform
-- [Scale box 1 flake](scale-box-1-flake.md) — known timing flake; don't raise it again
+- [Scale box 1 flake](scale-box-1-flake.md) — was a known timing flake; cause found and fixed 2026-12-27 (a note picked over one still ringing), so a failure now is news
 - [Lesson 0 re-strum gap](lesson-0-restrum-gap.md) — open product decision; don't fix it in passing
 - [No interpunct formatting](no-interpunct-formatting.md) — no dots between parts of a line; use .ends, .facts and .note from base.css
 - [Legend at the top right](legend-top-right.md) — the Drills stage's Legend stays there at every width; the line beside it wraps
@@ -36,3 +36,4 @@
 - [Local checks run --changed](local-checks-changed.md) — unit tests locally with `vitest run --changed`, the user's ask from 2026-12-20; two tests it can't see; the browser tests run whole before a commit
 - [Stepper is a number field](stepper-number-input.md) — typed or stepped, one box everywhere, words and unit inside, a typed number kept off the step; the user's calls from 2026-12-21, and which details are mine
 - [Unit test cost](unit-test-cost.md) — the synth took the run from 85 s to 35, then the FFT and the timing harness to 13; what's left is spread thin and bound by the CPU; more runs go in a new file
+- [Browser tests' first-try failures](e2e-first-try-failures.md) — a key pressed before the app caught up with a click or an address (wait for what the player sees), or the Mac's network changing (several blank pages at one instant); found 2026-12-28

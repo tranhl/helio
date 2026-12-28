@@ -176,6 +176,8 @@ test('rhythm: the Legend button opens what the lane’s colours mean, Escape clo
   await expect(key).toBeVisible();
   await expect(legend).toHaveAttribute('aria-expanded', 'true');
   await expect(key.locator('li')).toHaveText(['Within 30 ms', 'Within 60 ms', 'Early or late', 'Missed']);
+  // The app drops a clicked button's focus a moment after the click: Escape comes after that, as it does from a player.
+  await expect(legend, 'a click leaves no focus on the button, so Space is the run’s').not.toBeFocused();
   await page.keyboard.press('Escape');
   await expect(key).toBeHidden();
   await expect(legend, 'Escape gives the button back its focus').toBeFocused();
@@ -469,6 +471,7 @@ test('rhythm: switching views stops a run; the tuner button opens and closes the
   await expect(page).toHaveURL(/#rhythm$/);
 
   // Keyboard: open with ↓, move with the arrows (wrapping), pick with Enter, close with Escape.
+  await expect(button, 'a click in the menu leaves no focus on the button either').not.toBeFocused();
   await button.focus();
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('#tabRhythm')).toBeFocused();

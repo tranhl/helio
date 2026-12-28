@@ -69,10 +69,12 @@ test('scale: box 1 played up and back down with no wrong notes is a clean run, a
   await expect(page.locator('#boxClean1')).toContainText('0 of 3');
   await expect(page.locator('#boxSay')).toHaveText('Next: F♯, low E string, fret 2 (the 7th note of the scale).');
 
+  // Each note is let ring out before the next is picked (a pluck is damped 0.3 s on): one picked over another still ringing can be heard wrong.
   const run = [...BOX_1, ...BOX_1.slice(0, -1).reverse()];
   for (const [i, [string, fret]] of run.entries()) {
     await pluck(page, string, fret);
     if (i < run.length - 1) await expect(page.locator('#boxRun span.done')).toHaveCount(i + 1);
+    await page.waitForTimeout(300);
   }
   await expect(page.locator('#boxClean1')).toContainText('1 of 3');
   await expect(page.locator('#boxSay')).toContainText('A clean run. Keep going: up again.');
